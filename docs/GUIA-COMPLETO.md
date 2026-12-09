@@ -80,6 +80,7 @@ flowchart LR
 | **Caddy / Proxy Reverso** | `80/TCP`, `443/TCP` | Pública (HTTPS) | Terminação TLS automática, cabeçalhos de segurança e roteamento HTTP/WSS |
 | **LiveKit SFU (sinalização)** | `7880/TCP` | Via Proxy HTTPS/WSS (`wss://lk.exemplo.com`) | Sinalização WebRTC de salas de voz, vídeo e compartilhamento de tela |
 | **LiveKit SFU (mídia)** | `7881/TCP` + faixa UDP (`50000–60000/UDP`) | Pública (ou relay via TURN/Cloudflare) | Fluxo de áudio/vídeo WebRTC de baixa latência |
+| **Caddy Local (Portátil)** | `8090/TCP` | **Exclusivamente `127.0.0.1`** | Acesso local ao app web/API via Caddy no Axon Servidor Portátil |
 | **Painel do Dono v2 (Portátil)** | `8095/TCP` | **Exclusivamente `127.0.0.1`** | Console local de administração, backups, diagnósticos e atualizações 1-clique |
 
 ---

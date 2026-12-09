@@ -194,7 +194,7 @@ Axon `v1.8.3` underwent a comprehensive **10-domain security audit** and ships h
 | **Desktop (Electron)** | Electron Fuses (`RunAsNode=off`, `EnableNodeCliInspectArguments=off`, `OnlyLoadAppFromAsar=on`), fail-closed main-frame IPC guards, keybind schema caps (anti-keylogging), `will-redirect` policy enforcement, absolute `System32` binary resolution |
 | **Portable & Containers** | Non-executing `.env` parser (no `source` injection), `chmod 600` secret files, SHA-256 + hop-by-hop redirect allowlist with dot-segment rejection, symlink-safe `chown -h`, `no-new-privileges:true`, `cap_drop: [ALL]`, `pids_limit: 256`, non-root `uid 1000` |
 | **Owner Panel v2** | Loopback-only (`127.0.0.1:8095`), SHA-256 CSP, strict control/Unicode-newline sanitizer, bounded ReDoS-safe secret redaction, no password interpolation in `argv` |
-| **Repository & Supply Chain** | GitHub Secret Scanning, Push Protection, Dependabot alerts & security updates, branch protection on `main`, SHA-pinned Actions workflows |
+| **Repository & Supply Chain** | GitHub Secret Scanning, Push Protection, Dependabot alerts & security updates, branch protection on `main`, verifiable `SHA256SUMS.txt` releases |
 
 To report a vulnerability privately, use [GitHub Security Advisories](https://github.com/skarL007/axon/security/advisories/new) and read [`SECURITY.md`](SECURITY.md).
 

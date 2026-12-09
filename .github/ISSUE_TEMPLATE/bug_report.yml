@@ -73,7 +73,7 @@ body:
     id: logs
     attributes:
       label: Relevant logs
-      description: Server logs (docker compose logs axon) or browser console output, if any. This is automatically formatted as code.
+      description: Server logs (`docker compose logs backspace` on VPS/Docker Compose, or `docker compose logs axon` on Portable Server) or browser console output, if any. This is automatically formatted as code.
       render: shell
   - type: input
     id: environment

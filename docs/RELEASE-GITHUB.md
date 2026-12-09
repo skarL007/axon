@@ -74,9 +74,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File server-portable\instalador\m
   -Fonte .\build-portatil\codigo-fonte\axon-portatil-codigo-fonte.tar.gz `
   -Saida .\build-portatil\saida
 
-# Copy versioned and canonical zip artifacts
+# Copy versioned portable server archive
 Copy-Item .\build-portatil\saida\Axon-Servidor.zip .\release-assets\Axon-Servidor-1.8.3.zip
-Copy-Item .\build-portatil\saida\Axon-Servidor.zip .\release-assets\Axon-Servidor.zip
 
 # Build lightweight legacy migration updater (~190 KB)
 python server-portable\migracao\montar-migracao.py `
@@ -130,7 +129,6 @@ git push origin main "v${VERSION}"
 
 gh release create "v${VERSION}" \
   "$OUT_DIR/Axon-Servidor-${VERSION}.zip" \
-  "$OUT_DIR/Axon-Servidor.zip" \
   "$OUT_DIR/Migrar-Axon-Servidor.zip" \
   "$OUT_DIR/axon-server-app-${VERSION}-${COMMIT}.tar.gz" \
   "$OUT_DIR/axon-server-scripts-${VERSION}.tar.gz" \
