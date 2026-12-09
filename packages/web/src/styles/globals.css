@@ -1578,8 +1578,206 @@
   50% { transform: translateY(-4px); opacity: 0.95; }
 }
 
+@keyframes mascotClickBounce {
+  0%   { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+  18%  { transform: scale3d(1.07, 0.91, 1) translate3d(0, 3px, 0); }
+  46%  { transform: scale3d(0.94, 1.08, 1) translate3d(0, -7px, 0); }
+  72%  { transform: scale3d(1.03, 0.97, 1) translate3d(0, 1px, 0); }
+  100% { transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+}
+
+@keyframes mascotPulseRing {
+  0%   { transform: scale3d(0.56, 0.56, 1); opacity: 0.78; }
+  100% { transform: scale3d(1.58, 1.58, 1); opacity: 0; }
+}
+
+/* ── Axon neural action-potential choreography (4.2s seamless loop) ── */
+@keyframes axonDendriteTipPulse {
+  0%, 24%, 100% { transform: scale(1); opacity: 0.92; filter: none; }
+  8%            { transform: scale(1.16); opacity: 1; filter: drop-shadow(0 0 6px rgb(var(--accent-sky) / 0.85)); }
+}
+
+@keyframes axonDendriteConduct {
+  0%, 32%, 100% { opacity: 0.86; filter: none; }
+  14%           { opacity: 1; filter: drop-shadow(0 0 5px rgb(var(--accent-sky) / 0.72)); }
+}
+
+@keyframes axonSomaDepolarize {
+  0%, 18%, 46%, 100% { transform: scale(1); filter: none; }
+  29%                { transform: scale(1.055); filter: drop-shadow(0 0 9px rgb(var(--accent-sky) / 0.78)); }
+}
+
+@keyframes axonSomaHalo {
+  0%, 16%, 48%, 100% { opacity: 0.14; transform: scale(0.84); }
+  29%                { opacity: 0.88; transform: scale(1.12); }
+}
+
+@keyframes axonNucleusFlash {
+  0%, 18%, 44%, 100% { opacity: 0.18; transform: scale(0.75); }
+  29%                { opacity: 0.95; transform: scale(1.18); }
+}
+
+@keyframes axonMyelinJump {
+  0%, 100% { transform: scale(1); filter: none; }
+  8%       { transform: scale(1.11); filter: drop-shadow(0 0 8px rgb(var(--accent-sky) / 0.9)); }
+  18%      { transform: scale(1); filter: none; }
+}
+
+@keyframes axonTerminalConduct {
+  0%, 48%, 82%, 100% { opacity: 0.88; filter: none; }
+  62%                { opacity: 1; filter: drop-shadow(0 0 6px rgb(var(--accent-lavender) / 0.75)); }
+}
+
+@keyframes axonImpulseTravel {
+  0%, 32%  { stroke-dashoffset: 84; opacity: 0; }
+  38%      { opacity: 0.95; }
+  66%      { stroke-dashoffset: -84; opacity: 0.95; }
+  74%, 100%{ stroke-dashoffset: -84; opacity: 0; }
+}
+
+@keyframes axonBoutonFire {
+  0%, 100% { transform: scale(1); filter: none; }
+  8%       { transform: scale(1.2); filter: drop-shadow(0 0 9px rgb(var(--accent-mint) / 0.95)); }
+  19%      { transform: scale(1); filter: none; }
+}
+
+@keyframes axonWordmarkShimmer {
+  0%, 54%  { background-position: 100% 50%; }
+  90%, 100%{ background-position: 0% 50%; }
+}
+
+@keyframes axonFilamentSpark {
+  0%, 34%  { transform: translate3d(-120%, 0, 0); opacity: 0; }
+  44%      { opacity: 0.95; }
+  84%      { opacity: 0.85; }
+  94%, 100%{ transform: translate3d(320%, 0, 0); opacity: 0; }
+}
+
 .mascot-float {
   animation: mascotFloat 4.6s ease-in-out infinite;
+}
+
+.mascot-click-bounce {
+  animation: mascotClickBounce 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.mascot-pulse-ring {
+  border: 2px solid rgb(var(--accent-sky) / 0.65);
+  animation: mascotPulseRing 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.axon-mark-animated .axon-dendrite-tip,
+.axon-mark-animated .axon-soma,
+.axon-mark-animated .axon-soma-halo,
+.axon-mark-animated .axon-nucleus-core,
+.axon-mark-animated .axon-myelin-1,
+.axon-mark-animated .axon-myelin-2,
+.axon-mark-animated .axon-bouton-1,
+.axon-mark-animated .axon-bouton-2,
+.axon-mark-animated .axon-bouton-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.axon-mark-animated .axon-dendrite-tip {
+  animation: axonDendriteTipPulse 4.2s ease-in-out infinite;
+}
+
+.axon-mark-animated .axon-dendrite-path {
+  animation: axonDendriteConduct 4.2s ease-in-out infinite;
+}
+
+.axon-mark-animated .axon-soma {
+  animation: axonSomaDepolarize 4.2s ease-in-out infinite;
+}
+
+.axon-mark-animated .axon-soma-halo {
+  animation: axonSomaHalo 4.2s ease-in-out infinite;
+}
+
+.axon-mark-animated .axon-nucleus-core {
+  animation: axonNucleusFlash 4.2s ease-in-out infinite;
+}
+
+.axon-mark-animated .axon-myelin-1 {
+  animation: axonMyelinJump 4.2s ease-out 1.48s infinite;
+}
+
+.axon-mark-animated .axon-myelin-2 {
+  animation: axonMyelinJump 4.2s ease-out 1.92s infinite;
+}
+
+.axon-mark-animated .axon-terminal-path {
+  animation: axonTerminalConduct 4.2s ease-in-out infinite;
+}
+
+.axon-mark-animated .axon-impulse-glow {
+  stroke-dasharray: 28 84;
+  stroke-dashoffset: 84;
+  animation: axonImpulseTravel 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.axon-mark-animated .axon-bouton-1 {
+  animation: axonBoutonFire 4.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.52s infinite;
+}
+
+.axon-mark-animated .axon-bouton-2 {
+  animation: axonBoutonFire 4.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.74s infinite;
+}
+
+.axon-mark-animated .axon-bouton-3 {
+  animation: axonBoutonFire 4.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.96s infinite;
+}
+
+.axon-wordmark-shimmer {
+  background-image: linear-gradient(
+    108deg,
+    rgb(var(--text-primary)) 0%,
+    rgb(var(--text-primary)) 36%,
+    rgb(var(--accent-sky)) 47%,
+    rgb(var(--accent-lavender)) 53%,
+    rgb(var(--text-primary)) 64%,
+    rgb(var(--text-primary)) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: axonWordmarkShimmer 4.2s ease-in-out infinite;
+}
+
+.axon-brand-filament {
+  position: relative;
+  height: 1px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--accent-sky) / 0.28) 28%,
+    rgb(var(--accent-lavender) / 0.28) 72%,
+    transparent
+  );
+}
+
+.axon-brand-filament::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--accent-sky) / 0.95),
+    rgb(var(--accent-mint) / 0.88),
+    transparent
+  );
+  animation: axonFilamentSpark 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform, opacity;
 }
 
 .mascot-zzz-lg {
@@ -1595,17 +1793,45 @@
 }
 
 :root[data-motion="reduced"] .mascot-float,
+:root[data-motion="reduced"] .mascot-click-bounce,
+:root[data-motion="reduced"] .mascot-pulse-ring,
 :root[data-motion="reduced"] .mascot-zzz-lg,
 :root[data-motion="reduced"] .mascot-zzz-md,
-:root[data-motion="reduced"] .mascot-zzz-sm {
+:root[data-motion="reduced"] .mascot-zzz-sm,
+:root[data-motion="reduced"] .axon-mark-animated *,
+:root[data-motion="reduced"] .axon-wordmark-shimmer,
+:root[data-motion="reduced"] .axon-brand-filament::after {
   animation: none !important;
+}
+
+:root[data-motion="reduced"] .axon-wordmark-shimmer {
+  background-image: none;
+  color: rgb(var(--text-primary));
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-motion="reduced"] .axon-brand-filament::after,
+:root[data-motion="reduced"] .mascot-pulse-ring {
+  opacity: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mascot-float,
+  .mascot-click-bounce,
+  .mascot-pulse-ring,
   .mascot-zzz-lg,
   .mascot-zzz-md,
-  .mascot-zzz-sm { animation: none !important; }
+  .mascot-zzz-sm,
+  .axon-mark-animated *,
+  .axon-wordmark-shimmer,
+  .axon-brand-filament::after { animation: none !important; }
+  .axon-wordmark-shimmer {
+    background-image: none;
+    color: rgb(var(--text-primary));
+    -webkit-text-fill-color: currentColor;
+  }
+  .axon-brand-filament::after,
+  .mascot-pulse-ring { opacity: 0 !important; }
   .animate-call-ripple,
   .animate-call-glow,
   .animate-call-button-glow { animation: none !important; }

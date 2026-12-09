@@ -9,7 +9,20 @@ import { Mascot } from '../ui/Mascot';
 import { OfflineQrCode } from '../ui/OfflineQrCode';
 import { AxonMark } from '../ui/AxonMark';
 import { describeError } from '../../i18n/errors';
-import { AuthHeading, AuthShell } from './AuthShell';
+import { AuthHeading, AuthShell, useAuthStagePulse } from './AuthShell';
+
+function LoginAxoCompanion() {
+  const { triggerAuthPulse, pointer } = useAuthStagePulse();
+  return (
+    <Mascot
+      state="idle"
+      className="w-24 h-24 mb-1.5"
+      interactive
+      pointerNorm={pointer}
+      onPulse={() => triggerAuthPulse({ x: 0.68, y: 0.38 })}
+    />
+  );
+}
 
 export function LoginPage() {
   const { t } = useTranslation(['auth', 'common']);
@@ -216,7 +229,7 @@ export function LoginPage() {
 
         {/* Right column (~42%): Axo companion + Offline Mobile QR Code + Live status */}
         <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 bg-surface-base/40 border-t md:border-t-0 border-white/[0.08]">
-          <Mascot state="idle" className="w-20 h-20 mb-2" interactive={false} />
+          <LoginAxoCompanion />
 
           {/* Crisp white QR card with real quiet-zone padding for instant phone scan */}
           <div className="bg-white p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-white/25 flex flex-col items-center">

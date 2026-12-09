@@ -17,6 +17,13 @@ import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { getAvatarGradient } from '../../utils/gradients';
 import { api } from '../../api/client';
 import { Mascot } from '../ui/Mascot';
+import { AxonBrandLockup } from '../ui/AxonBrandLockup';
+import {
+  SynapticField,
+  type SynapticFieldMood,
+  type SynapticFieldPointer,
+  type SynapticFieldPulse,
+} from '../ui/SynapticField';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ActivityCard, hasRichActivity, getActivityAccentClass } from '../ui/ActivityCard';
 import { getPrimaryActivity } from '@backspace/shared/src/activities.js';
@@ -111,7 +118,36 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const { t } = useTranslation(['social', 'common']);
   const [activeTab, setActiveTab] = useState<Tab>('online');
   const [pendingUnfriend, setPendingUnfriend] = useState<{ id: string; name: string } | null>(null);
+  const [loungeMood, setLoungeMood] = useState<SynapticFieldMood>('default');
+  const [loungePointer, setLoungePointer] = useState<SynapticFieldPointer | null>(null);
+  const [loungePulse, setLoungePulse] = useState<SynapticFieldPulse>({ id: 0 });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setLoungeMood('default');
+    setLoungePointer(null);
+  }, [activeTab]);
+
+  const handleLoungePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+    const y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+    setLoungePointer({ x, y });
+  }, []);
+
+  const handleLoungePointerLeave = useCallback(() => {
+    setLoungePointer(null);
+  }, []);
+
+  const handleLoungePulse = useCallback((meta: { source: 'click' | 'beat' }) => {
+    setLoungePulse((prev) => ({
+      id: prev.id + 1,
+      x: 0.5,
+      y: 0.34,
+      color: meta.source === 'click' ? 'mint' : undefined,
+    }));
+  }, []);
   const upsertDmCopy = useSpaceStore((s) => s.upsertDmCopy);
   const addToast = useUIStore((s) => s.addToast);
 
@@ -252,48 +288,35 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               {t('social:sections.online', { n: onlineFriends.length })}
             </h2>
             {onlineFriends.length === 0 ? (
-              <div className="relative flex-1 flex flex-col items-center justify-center min-h-[380px] py-8 px-4 overflow-hidden text-center">
-                {/* Subtle synaptic constellation backdrop */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 800 540"
-                  fill="none"
-                  className="pointer-events-none absolute inset-0 w-full h-full opacity-90"
-                  preserveAspectRatio="xMidYMid slice"
-                >
-                  <g stroke="currentColor" className="text-sky-300/[0.11]" strokeWidth="1">
-                    <path d="M80 120 L220 185 L315 100 L470 130 L595 75 L720 155" />
-                    <path d="M220 185 L175 315 L285 375 L155 470" />
-                    <path d="M595 75 L645 235 L535 330 L680 455" />
-                    <path d="M285 375 L410 440 L535 330" />
-                    <path d="M315 100 L405 220 L535 330" />
-                  </g>
-                  <g fill="currentColor" className="text-sky-300/[0.20]">
-                    <circle cx="80" cy="120" r="2.5" />
-                    <circle cx="220" cy="185" r="3" />
-                    <circle cx="315" cy="100" r="2.5" />
-                    <circle cx="470" cy="130" r="2.2" />
-                    <circle cx="595" cy="75" r="3" />
-                    <circle cx="720" cy="155" r="2.5" />
-                    <circle cx="175" cy="315" r="2.5" />
-                    <circle cx="645" cy="235" r="2.8" />
-                  </g>
-                  <g fill="currentColor" className="text-violet-300/[0.20]">
-                    <circle cx="285" cy="375" r="3" />
-                    <circle cx="535" cy="330" r="3" />
-                    <circle cx="410" cy="440" r="2.5" />
-                  </g>
-                </svg>
+              <div
+                onPointerMove={handleLoungePointerMove}
+                onPointerLeave={handleLoungePointerLeave}
+                className="relative flex-1 flex flex-col items-center justify-center min-h-[380px] py-8 px-4 overflow-hidden text-center"
+              >
+                <SynapticField
+                  variant="lounge"
+                  mood={loungeMood}
+                  anchor={{ x: 0.5, y: 0.34 }}
+                  pointer={loungePointer}
+                  pulse={loungePulse}
+                />
 
                 <div className="relative z-10 flex flex-col items-center max-w-xl">
-                  <Mascot state="idle" className="w-52 h-52 sm:w-56 sm:h-56 mb-3" />
+                  <Mascot
+                    state="idle"
+                    className={mobile ? 'w-48 h-48 mb-3' : 'w-56 h-56 mb-3'}
+                    pointerNorm={loungePointer}
+                    onPulse={handleLoungePulse}
+                  />
+
+                  <AxonBrandLockup size="compact" showFilament className="mb-2" />
 
                   <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-elevated/70 border border-sky-400/20 text-xs font-medium text-sky-200/90 mb-3.5 shadow-sm backdrop-blur-md">
                     <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.8)]" aria-hidden="true" />
                     <span>{t('social:empty.calmBadge')}</span>
                   </div>
 
-                  <p className="font-display text-lg sm:text-xl font-semibold text-txt-primary tracking-[-0.015em] text-balance">
+                  <p className={`font-display ${mobile ? 'text-lg' : 'text-xl'} font-semibold text-txt-primary tracking-[-0.015em] text-balance`}>
                     {t('social:empty.online')}
                   </p>
                   <p className="text-txt-secondary text-sm mt-1.5 max-w-md text-balance">
@@ -304,6 +327,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                     <button
                       type="button"
                       onClick={() => setActiveTab('add')}
+                      onMouseEnter={() => setLoungeMood('add')}
+                      onMouseLeave={() => setLoungeMood('default')}
+                      onFocus={() => setLoungeMood('add')}
+                      onBlur={() => setLoungeMood('default')}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-violet-500/30 transition-all shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md cursor-pointer"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
@@ -315,6 +342,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                     <button
                       type="button"
                       onClick={handleQuickVoiceOrSpace}
+                      onMouseEnter={() => setLoungeMood('voice')}
+                      onMouseLeave={() => setLoungeMood('default')}
+                      onFocus={() => setLoungeMood('voice')}
+                      onBlur={() => setLoungeMood('default')}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-emerald-400/40 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-300" aria-hidden="true">
@@ -327,6 +358,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                     <button
                       type="button"
                       onClick={handleQuickVoiceOrSpace}
+                      onMouseEnter={() => setLoungeMood('watch')}
+                      onMouseLeave={() => setLoungeMood('default')}
+                      onFocus={() => setLoungeMood('watch')}
+                      onBlur={() => setLoungeMood('default')}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-violet-400/45 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-violet-300" aria-hidden="true">
@@ -354,21 +389,43 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               {t('social:sections.all', { n: friends.length })}
             </h2>
             {friends.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 text-center">
-                <Mascot state="lonely" className="w-44 h-44 sm:w-48 sm:h-48 mb-3" />
-                <p className="font-display text-base sm:text-lg font-semibold text-txt-primary text-balance max-w-md">
-                  {t('social:empty.all')}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('add')}
-                  className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  <span>{t('social:empty.actions.addFriend')}</span>
-                </button>
+              <div
+                onPointerMove={handleLoungePointerMove}
+                onPointerLeave={handleLoungePointerLeave}
+                className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 overflow-hidden text-center"
+              >
+                <SynapticField
+                  variant="lounge"
+                  mood={loungeMood}
+                  anchor={{ x: 0.5, y: 0.36 }}
+                  pointer={loungePointer}
+                  pulse={loungePulse}
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  <Mascot
+                    state="lonely"
+                    className={mobile ? 'w-44 h-44 mb-3' : 'w-48 h-48 mb-3'}
+                    pointerNorm={loungePointer}
+                    onPulse={handleLoungePulse}
+                  />
+                  <p className={`font-display ${mobile ? 'text-base' : 'text-lg'} font-semibold text-txt-primary text-balance max-w-md`}>
+                    {t('social:empty.all')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('add')}
+                    onMouseEnter={() => setLoungeMood('add')}
+                    onMouseLeave={() => setLoungeMood('default')}
+                    onFocus={() => setLoungeMood('add')}
+                    onBlur={() => setLoungeMood('default')}
+                    className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>{t('social:empty.actions.addFriend')}</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <>
@@ -386,9 +443,27 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               {t('social:sections.pending', { n: pendingIncoming.length + pendingOutgoing.length })}
             </h2>
             {[...pendingIncoming, ...pendingOutgoing].length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 text-center">
-                <Mascot state="sleeping" className="w-44 h-44 sm:w-48 sm:h-48 mb-3" />
-                <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>
+              <div
+                onPointerMove={handleLoungePointerMove}
+                onPointerLeave={handleLoungePointerLeave}
+                className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 overflow-hidden text-center"
+              >
+                <SynapticField
+                  variant="lounge"
+                  mood="calm"
+                  anchor={{ x: 0.5, y: 0.38 }}
+                  pointer={loungePointer}
+                  pulse={loungePulse}
+                />
+                <div className="relative z-10 flex flex-col items-center">
+                  <Mascot
+                    state="sleeping"
+                    className={mobile ? 'w-44 h-44 mb-3' : 'w-48 h-48 mb-3'}
+                    pointerNorm={loungePointer}
+                    onPulse={handleLoungePulse}
+                  />
+                  <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>
+                </div>
               </div>
             ) : (
               <>
