@@ -14,8 +14,15 @@
   },
   "empty": {
     "online": "大家都去看别的片子了。",
+    "onlineHint": "趁现在没人在线，可以先准备好房间或邀请朋友加入。",
+    "calmBadge": "这里很安静",
+    "actions": {
+      "addFriend": "邀请好友",
+      "joinVoice": "进入语音频道",
+      "watchTogether": "一起看"
+    },
     "all": "还没有好友。每个电影社都始于一份邀请。",
-    "pending": "没有待处理的申请 — Nori 正在小憩。",
+    "pending": "没有待处理的申请 — Axo 正在小憩。",
     "activity": "目前很安静… 当好友开始活动时，会显示在这里！"
   },
   "friend": {

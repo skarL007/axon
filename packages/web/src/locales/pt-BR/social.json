@@ -14,8 +14,15 @@
   },
   "empty": {
     "online": "A turma saiu para ver outro filme.",
+    "onlineHint": "Enquanto ninguém fica online, deixe uma sala pronta ou chame alguém.",
+    "calmBadge": "Tudo calmo por aqui",
+    "actions": {
+      "addFriend": "Adicionar amigo",
+      "joinVoice": "Entrar em sala de voz",
+      "watchTogether": "Assistir Juntos"
+    },
     "all": "Nenhum amigo ainda. Todo cineclube começa com um convite.",
-    "pending": "Nenhuma solicitação pendente — o Nori está tirando uma soneca.",
+    "pending": "Nenhuma solicitação pendente — o Axo está tirando uma soneca.",
     "activity": "Por enquanto está tudo quieto... Quando seus amigos começarem uma atividade, ela aparecerá aqui!"
   },
   "friend": {

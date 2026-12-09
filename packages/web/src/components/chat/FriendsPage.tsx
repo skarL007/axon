@@ -171,6 +171,70 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     }
   };
 
+  const handleQuickVoiceOrSpace = useCallback(() => {
+    const state = useSpaceStore.getState();
+    const { spaces, channels, voiceChannelIds, channelToSpaceMap, lastSelectedSpaceId } = state;
+
+    const preferredSpaceId =
+      lastSelectedSpaceId && spaces.some((s) => s.id === lastSelectedSpaceId)
+        ? lastSelectedSpaceId
+        : spaces[0]?.id ?? null;
+
+    // 1. Prefer a voice channel belonging to the last-selected (or first) space
+    let targetSpaceId: string | null = null;
+    let targetVoiceId: string | null = null;
+
+    if (preferredSpaceId) {
+      const loadedVoice = channels.find((c) => c.type === 'voice' && c.spaceId === preferredSpaceId);
+      if (loadedVoice) {
+        targetSpaceId = preferredSpaceId;
+        targetVoiceId = loadedVoice.id;
+      } else {
+        for (const chId of voiceChannelIds) {
+          if (channelToSpaceMap.get(chId) === preferredSpaceId) {
+            targetSpaceId = preferredSpaceId;
+            targetVoiceId = chId;
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Otherwise pick the first available voice channel across any joined space
+    if (!targetVoiceId) {
+      const anyLoadedVoice = channels.find((c) => c.type === 'voice');
+      if (anyLoadedVoice) {
+        targetSpaceId = anyLoadedVoice.spaceId;
+        targetVoiceId = anyLoadedVoice.id;
+      } else {
+        for (const chId of voiceChannelIds) {
+          const sId = channelToSpaceMap.get(chId);
+          if (sId && spaces.some((s) => s.id === sId)) {
+            targetSpaceId = sId;
+            targetVoiceId = chId;
+            break;
+          }
+        }
+      }
+    }
+
+    if (targetSpaceId && targetVoiceId) {
+      state.setCurrentSpace(targetSpaceId);
+      useUIStore.getState().setShowDms(false);
+      navigate(`/channels/${targetSpaceId}/${targetVoiceId}`);
+      return;
+    }
+
+    if (preferredSpaceId) {
+      state.setCurrentSpace(preferredSpaceId);
+      useUIStore.getState().setShowDms(false);
+      navigate(`/channels/${preferredSpaceId}`);
+      return;
+    }
+
+    useUIStore.getState().openModal('createSpace');
+  }, [navigate]);
+
   const renderTabContent = () => {
     if (isLoading && friends.length === 0 && requests.length === 0) {
       return (
@@ -183,14 +247,96 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     switch (activeTab) {
       case 'online':
         return (
-          <div className="flex-1 overflow-y-auto p-4">
-            <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2">
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col">
+            <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2 flex-shrink-0">
               {t('social:sections.online', { n: onlineFriends.length })}
             </h2>
             {onlineFriends.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full">
-                <Mascot state="idle" className="w-32 h-32 mb-4" />
-                <p className="text-txt-secondary text-sm text-balance text-center">{t('social:empty.online')}</p>
+              <div className="relative flex-1 flex flex-col items-center justify-center min-h-[380px] py-8 px-4 overflow-hidden text-center">
+                {/* Subtle synaptic constellation backdrop */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 800 540"
+                  fill="none"
+                  className="pointer-events-none absolute inset-0 w-full h-full opacity-90"
+                  preserveAspectRatio="xMidYMid slice"
+                >
+                  <g stroke="currentColor" className="text-sky-300/[0.11]" strokeWidth="1">
+                    <path d="M80 120 L220 185 L315 100 L470 130 L595 75 L720 155" />
+                    <path d="M220 185 L175 315 L285 375 L155 470" />
+                    <path d="M595 75 L645 235 L535 330 L680 455" />
+                    <path d="M285 375 L410 440 L535 330" />
+                    <path d="M315 100 L405 220 L535 330" />
+                  </g>
+                  <g fill="currentColor" className="text-sky-300/[0.20]">
+                    <circle cx="80" cy="120" r="2.5" />
+                    <circle cx="220" cy="185" r="3" />
+                    <circle cx="315" cy="100" r="2.5" />
+                    <circle cx="470" cy="130" r="2.2" />
+                    <circle cx="595" cy="75" r="3" />
+                    <circle cx="720" cy="155" r="2.5" />
+                    <circle cx="175" cy="315" r="2.5" />
+                    <circle cx="645" cy="235" r="2.8" />
+                  </g>
+                  <g fill="currentColor" className="text-violet-300/[0.20]">
+                    <circle cx="285" cy="375" r="3" />
+                    <circle cx="535" cy="330" r="3" />
+                    <circle cx="410" cy="440" r="2.5" />
+                  </g>
+                </svg>
+
+                <div className="relative z-10 flex flex-col items-center max-w-xl">
+                  <Mascot state="idle" className="w-52 h-52 sm:w-56 sm:h-56 mb-3" />
+
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-elevated/70 border border-sky-400/20 text-xs font-medium text-sky-200/90 mb-3.5 shadow-sm backdrop-blur-md">
+                    <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.8)]" aria-hidden="true" />
+                    <span>{t('social:empty.calmBadge')}</span>
+                  </div>
+
+                  <p className="font-display text-lg sm:text-xl font-semibold text-txt-primary tracking-[-0.015em] text-balance">
+                    {t('social:empty.online')}
+                  </p>
+                  <p className="text-txt-secondary text-sm mt-1.5 max-w-md text-balance">
+                    {t('social:empty.onlineHint')}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('add')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-violet-500/30 transition-all shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md cursor-pointer"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
+                      <span>{t('social:empty.actions.addFriend')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleQuickVoiceOrSpace}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-emerald-400/40 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-300" aria-hidden="true">
+                        <path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z" />
+                        <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v3M8 22h8" />
+                      </svg>
+                      <span>{t('social:empty.actions.joinVoice')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleQuickVoiceOrSpace}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-violet-400/45 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-violet-300" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="16" rx="3" />
+                        <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
+                      </svg>
+                      <span>{t('social:empty.actions.watchTogether')}</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             ) : (
               <>
@@ -203,14 +349,26 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         );
       case 'all':
         return (
-          <div className="flex-1 overflow-y-auto p-4">
-            <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2">
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col">
+            <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2 flex-shrink-0">
               {t('social:sections.all', { n: friends.length })}
             </h2>
             {friends.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full">
-                <Mascot state="lonely" className="w-32 h-32 mb-4" />
-                <p className="text-txt-secondary text-sm text-balance text-center">{t('social:empty.all')}</p>
+              <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 text-center">
+                <Mascot state="lonely" className="w-44 h-44 sm:w-48 sm:h-48 mb-3" />
+                <p className="font-display text-base sm:text-lg font-semibold text-txt-primary text-balance max-w-md">
+                  {t('social:empty.all')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('add')}
+                  className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  <span>{t('social:empty.actions.addFriend')}</span>
+                </button>
               </div>
             ) : (
               <>
@@ -223,14 +381,14 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         );
       case 'pending':
         return (
-          <div className="flex-1 overflow-y-auto p-4">
-            <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2">
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col">
+            <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2 flex-shrink-0">
               {t('social:sections.pending', { n: pendingIncoming.length + pendingOutgoing.length })}
             </h2>
             {[...pendingIncoming, ...pendingOutgoing].length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full opacity-80">
-                <Mascot state="sleeping" className="w-32 h-32 mb-4" />
-                <p className="text-txt-tertiary text-sm">{t('social:empty.pending')}</p>
+              <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 text-center">
+                <Mascot state="sleeping" className="w-44 h-44 sm:w-48 sm:h-48 mb-3" />
+                <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>
               </div>
             ) : (
               <>

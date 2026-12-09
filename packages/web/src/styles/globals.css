@@ -1148,23 +1148,25 @@
   }
   .auth-card {
     position: relative;
-    border-radius: 1rem;
-    background: linear-gradient(180deg, rgb(var(--bg-elevated) / 0.94), rgb(var(--bg-channel) / 0.96));
-    border: 1px solid var(--glass-border);
+    border-radius: 1.125rem;
+    background: linear-gradient(180deg, rgb(var(--bg-elevated) / 0.86), rgb(var(--bg-channel) / 0.92));
+    -webkit-backdrop-filter: blur(28px) saturate(135%);
+    backdrop-filter: blur(28px) saturate(135%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
     box-shadow:
-      inset 0 1px 0 rgb(var(--beam) / 0.07),
-      0 24px 64px -24px rgb(var(--bg-base) / 0.9),
-      0 0 0 1px rgb(var(--bg-base) / 0.4);
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 28px 72px -24px rgba(2, 6, 18, 0.92),
+      0 0 0 1px rgb(var(--bg-base) / 0.45);
   }
   /* Where the beam lands: a bright hairline across the card's top edge. */
   .auth-card::before {
     content: '';
     position: absolute;
     top: -1px;
-    left: 18%;
-    right: 18%;
+    left: 14%;
+    right: 14%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(var(--beam) / 0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.55), rgba(167, 139, 250, 0.5), transparent);
     pointer-events: none;
   }
   /* The lockup's mark: lit by the theme's lamp. */
@@ -1173,36 +1175,39 @@
     filter: drop-shadow(0 0 14px rgb(var(--marquee) / 0.35));
   }
 
-  /* Cyberpunk auth stage: no projector. Two slow auroras (ice cyan from the
-     top left, orchid from the bottom right) over a faint perspective grid
-     that fades into the dark, and a card edge lit cyan-to-orchid. */
+  /* Cyberpunk auth stage: obsidian #080D18 with soft cyan (#38BDF8) and violet (#A78BFA)
+     auroras and deep frosted obsidian glass card. */
+  :root[data-theme="cyberpunk"] .auth-stage {
+    background-color: #080d18;
+  }
   :root[data-theme="cyberpunk"] .auth-stage::before {
     background-image:
-      radial-gradient(ellipse 55% 45% at 18% 8%, rgb(var(--accent-sky) / 0.13), transparent 70%),
-      radial-gradient(ellipse 50% 42% at 86% 92%, rgb(var(--marquee) / 0.12), transparent 70%),
-      radial-gradient(ellipse 28% 20% at 50% 44%, rgb(var(--accent-primary) / 0.10), transparent 75%);
+      radial-gradient(ellipse 56% 46% at 18% 10%, rgba(56, 189, 248, 0.16), transparent 70%),
+      radial-gradient(ellipse 52% 44% at 86% 90%, rgba(167, 139, 250, 0.15), transparent 70%),
+      radial-gradient(ellipse 30% 24% at 50% 44%, rgb(var(--accent-primary) / 0.12), transparent 75%);
     animation: auroraDrift 22s ease-in-out infinite alternate;
   }
   :root[data-theme="cyberpunk"] .auth-stage::after {
     background:
-      radial-gradient(ellipse 95% 85% at 50% 40%, transparent 45%, rgb(var(--bg-base) / 0.92) 100%),
-      linear-gradient(rgb(var(--accent-sky) / 0.045) 1px, transparent 1px) 0 0 / 64px 64px,
-      linear-gradient(90deg, rgb(var(--accent-sky) / 0.045) 1px, transparent 1px) 0 0 / 64px 64px;
+      radial-gradient(ellipse 95% 85% at 50% 40%, transparent 45%, rgba(8, 13, 24, 0.92) 100%),
+      linear-gradient(rgb(var(--accent-sky) / 0.04) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, rgb(var(--accent-sky) / 0.04) 1px, transparent 1px) 0 0 / 64px 64px;
   }
   :root[data-theme="cyberpunk"] .auth-card {
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgb(var(--bg-elevated) / 0.82), rgb(var(--bg-channel) / 0.9));
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%);
+    border-radius: 1rem;
+    background: linear-gradient(180deg, rgba(16, 24, 41, 0.84), rgba(11, 17, 30, 0.92));
+    -webkit-backdrop-filter: blur(28px) saturate(135%);
+    backdrop-filter: blur(28px) saturate(135%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 30px 80px -30px rgb(0 0 0 / 0.85),
-      0 0 60px -20px rgb(var(--accent-primary) / 0.25);
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 32px 84px -28px rgb(0 0 0 / 0.88),
+      0 0 64px -22px rgba(56, 189, 248, 0.22);
   }
   :root[data-theme="cyberpunk"] .auth-card::before {
     left: 10%;
     right: 10%;
-    background: linear-gradient(90deg, transparent, rgb(var(--accent-sky) / 0.7), rgb(var(--marquee) / 0.7), transparent);
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.72), rgba(167, 139, 250, 0.72), transparent);
   }
   :root[data-theme="cyberpunk"] .auth-card::after {
     content: '';
@@ -1563,7 +1568,44 @@
   z-index: 1;
 }
 
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes mascotZzz {
+  0%, 100% { transform: translateY(0px); opacity: 0.45; }
+  50% { transform: translateY(-4px); opacity: 0.95; }
+}
+
+.mascot-float {
+  animation: mascotFloat 4.6s ease-in-out infinite;
+}
+
+.mascot-zzz-lg {
+  animation: mascotZzz 3.2s ease-in-out infinite;
+}
+
+.mascot-zzz-md {
+  animation: mascotZzz 3.2s ease-in-out 0.45s infinite;
+}
+
+.mascot-zzz-sm {
+  animation: mascotZzz 3.2s ease-in-out 0.9s infinite;
+}
+
+:root[data-motion="reduced"] .mascot-float,
+:root[data-motion="reduced"] .mascot-zzz-lg,
+:root[data-motion="reduced"] .mascot-zzz-md,
+:root[data-motion="reduced"] .mascot-zzz-sm {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mascot-float,
+  .mascot-zzz-lg,
+  .mascot-zzz-md,
+  .mascot-zzz-sm { animation: none !important; }
   .animate-call-ripple,
   .animate-call-glow,
   .animate-call-button-glow { animation: none !important; }

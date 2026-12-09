@@ -14,8 +14,15 @@
   },
   "empty": {
     "online": "Everyone's off watching something else.",
+    "onlineHint": "While nobody's online, get a room ready or invite someone in.",
+    "calmBadge": "All quiet around here",
+    "actions": {
+      "addFriend": "Add a friend",
+      "joinVoice": "Join a voice room",
+      "watchTogether": "Watch Together"
+    },
     "all": "No friends yet. Every film club starts with one invite.",
-    "pending": "No pending requests — Nori is napping.",
+    "pending": "No pending requests — Axo is napping.",
     "activity": "It's quiet for now... When friends start an activity, we'll show it here!"
   },
   "friend": {

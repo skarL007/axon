@@ -603,15 +603,62 @@ describe('FriendsPage', () => {
       expect(screen.queryByText(/Wumpus/)).not.toBeInTheDocument();
     });
 
-    it('shows "No pending requests — Nori is napping." in pending tab when empty', async () => {
+    it('shows "No pending requests — Axo is napping." in pending tab when empty', async () => {
       const user = userEvent.setup();
       useSocialStore.setState({ friends: [], requests: [] });
       renderFriendsPage();
 
       await user.click(screen.getByText('Pending'));
 
-      expect(screen.getByText('No pending requests — Nori is napping.')).toBeInTheDocument();
+      expect(screen.getByText('No pending requests — Axo is napping.')).toBeInTheDocument();
       expect(screen.queryByText(/Wumpus/)).not.toBeInTheDocument();
+    });
+
+    it('switches to Add Friend tab when clicking the empty-state "Add a friend" pill', async () => {
+      const user = userEvent.setup();
+      useSocialStore.setState({ friends: [], requests: [] });
+      renderFriendsPage();
+
+      await user.click(screen.getByRole('button', { name: 'Add a friend' }));
+      expect(screen.getByPlaceholderText(/Search or add by username/)).toBeInTheDocument();
+    });
+
+    it('navigates to the first available voice channel from quick action pills', async () => {
+      const user = userEvent.setup();
+      useSocialStore.setState({ friends: [], requests: [] });
+      useSpaceStore.setState({
+        spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any],
+        channels: [],
+        voiceChannelIds: new Set(['voice-1']),
+        channelToSpaceMap: new Map([['voice-1', 'space-1']]),
+        lastSelectedSpaceId: 'space-1',
+      });
+      renderFriendsPage();
+
+      await user.click(screen.getByRole('button', { name: 'Join a voice room' }));
+      expect(mockNavigate).toHaveBeenCalledWith('/channels/space-1/voice-1');
+
+      mockNavigate.mockClear();
+      await user.click(screen.getByRole('button', { name: 'Watch Together' }));
+      expect(mockNavigate).toHaveBeenCalledWith('/channels/space-1/voice-1');
+    });
+
+    it('opens createSpace modal when quick voice pill is clicked with no spaces joined', async () => {
+      const user = userEvent.setup();
+      const openModal = vi.fn();
+      useSocialStore.setState({ friends: [], requests: [] });
+      useSpaceStore.setState({
+        spaces: [],
+        channels: [],
+        voiceChannelIds: new Set(),
+        channelToSpaceMap: new Map(),
+        lastSelectedSpaceId: null,
+      });
+      useUIStore.setState({ openModal });
+      renderFriendsPage();
+
+      await user.click(screen.getByRole('button', { name: 'Join a voice room' }));
+      expect(openModal).toHaveBeenCalledWith('createSpace');
     });
   });
 });

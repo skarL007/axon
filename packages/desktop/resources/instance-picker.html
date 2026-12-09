@@ -6,8 +6,18 @@
   <title>Axon — Connect</title>
   <style>
     :root {
-      --primary: #7c6cf6;
-      --primary-hover: #6b5ce0;
+      --bg-base: #070b14;
+      --bg-card-top: rgba(16, 24, 41, 0.84);
+      --bg-card-bottom: rgba(11, 17, 30, 0.92);
+      --bg-input: #0b111e;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #5eeab4;
+      --rose: #fb7185;
+      --text-primary: #f4f7ff;
+      --text-secondary: #9aa7c2;
+      --text-muted: #6c7a96;
+      --border-soft: rgba(148, 163, 184, 0.16);
     }
 
     *, *::before, *::after {
@@ -22,9 +32,9 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: #0b0b10;
-      color: #d8d8de;
+      font-family: 'Inter', 'DM Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
       display: flex;
       flex-direction: column;
       user-select: none;
@@ -32,12 +42,28 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Subtle radial gradient at top — matches login page */
+    /* Ambient obsidian cyan-violet auroras matching Axon Login */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: radial-gradient(ellipse at top, rgba(0,97,255,0.06) 0%, transparent 50%);
+      background:
+        radial-gradient(ellipse 60% 48% at 18% 10%, rgba(56, 189, 248, 0.16), transparent 68%),
+        radial-gradient(ellipse 56% 46% at 86% 90%, rgba(167, 139, 250, 0.16), transparent 68%),
+        radial-gradient(ellipse 40% 30% at 50% 45%, rgba(14, 165, 233, 0.08), transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(120, 224, 250, 0.03) 1px, transparent 1px) 0 0 / 56px 56px,
+        linear-gradient(90deg, rgba(120, 224, 250, 0.03) 1px, transparent 1px) 0 0 / 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 90%);
       pointer-events: none;
       z-index: 0;
     }
@@ -46,7 +72,7 @@
     .titlebar {
       height: 32px;
       min-height: 32px;
-      background: #0b0b10;
+      background: transparent;
       -webkit-app-region: drag;
       position: relative;
       z-index: 100;
@@ -60,40 +86,78 @@
       justify-content: center;
       position: relative;
       z-index: 1;
-      padding: 0 2rem 2rem;
+      padding: 0 1.75rem 2rem;
     }
 
     .container {
       -webkit-app-region: no-drag;
       width: 100%;
-      max-width: 480px;
+      max-width: 452px;
     }
 
-    /* ── Card — solid elevated surface (matches login) ── */
+    /* ── Obsidian frosted-glass card ── */
     .card {
-      background: #252530;
-      border-radius: 6px;
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-card-top), var(--bg-card-bottom));
+      -webkit-backdrop-filter: blur(24px) saturate(135%);
+      backdrop-filter: blur(24px) saturate(135%);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
       padding: 2rem;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 28px 72px -24px rgba(0, 0, 0, 0.85),
+        0 0 56px -22px rgba(56, 189, 248, 0.22);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.72), rgba(167, 139, 250, 0.72), transparent);
+      pointer-events: none;
     }
 
     /* ── Header ── */
     .header {
       text-align: center;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.625rem;
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 0.875rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(124, 58, 237, 0.24));
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      box-shadow: 0 10px 26px -10px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7dd3fc;
+    }
+
+    .brand-badge svg {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
     }
 
     .header h1 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
-      color: #efefef;
-      margin-bottom: 0.25rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
     }
 
     .header p {
       font-size: 0.875rem;
-      color: #5c5c68;
-      margin-top: 0.25rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
     }
 
     /* ── Form field ── */
@@ -105,79 +169,63 @@
       display: block;
       font-size: 0.6875rem;
       font-weight: 700;
-      color: #a0a0aa;
+      color: var(--text-secondary);
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.06em;
       margin-bottom: 0.5rem;
     }
 
     .field input {
       width: 100%;
-      padding: 0.625rem 0.75rem;
-      background: #111118;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 4px;
-      color: #efefef;
+      padding: 0.7rem 0.875rem;
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.875rem;
+      font-size: 0.9rem;
       outline: none;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .field input::placeholder {
-      color: #5c5c68;
+      color: var(--text-muted);
     }
 
     .field input:focus {
-      box-shadow: 0 0 0 2px var(--primary), inset 0 1px 2px rgba(0, 0, 0, 0.25);
-      border-color: rgba(0, 97, 255, 0.3);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), inset 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .field input:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
     }
 
-    /* ── Button — accent-primary with white text (matches login) ── */
-    .cancel-btn {
-      width: 100%;
-      margin-top: 0.5rem;
-      padding: 0.625rem;
-      background: transparent;
-      color: #a0a0aa;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .cancel-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.04);
-      color: #efefef;
-    }
-    .cancel-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
+    /* ── Buttons ── */
     .connect-btn {
       width: 100%;
-      padding: 0.625rem;
-      background: var(--primary);
+      padding: 0.72rem 1rem;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 45%, #7c3aed 100%);
       color: #ffffff;
       border: none;
-      border-radius: 4px;
+      border-radius: 10px;
       font-family: inherit;
-      font-size: 0.875rem;
-      font-weight: 500;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: -0.005em;
       cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 10px 26px -8px rgba(56, 189, 248, 0.5);
+      transition: filter 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
     }
 
     .connect-btn:hover:not(:disabled) {
-      background: var(--primary-hover);
+      filter: brightness(1.09);
+    }
+
+    .connect-btn:active:not(:disabled) {
+      transform: translateY(0.5px);
+      filter: brightness(0.97);
     }
 
     .connect-btn:disabled {
@@ -185,58 +233,101 @@
       cursor: not-allowed;
     }
 
-    /* ── Error display — matches login error style ── */
+    .cancel-btn {
+      width: 100%;
+      margin-top: 0.625rem;
+      padding: 0.65rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cancel-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: var(--text-primary);
+    }
+
+    .cancel-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── Error display ── */
     .error-box {
       margin-top: 1rem;
-      padding: 0.75rem;
-      background: rgba(253, 164, 175, 0.1);
-      border: 1px solid rgba(253, 164, 175, 0.3);
-      border-radius: 4px;
-      color: #fca5a5;
-      font-size: 0.875rem;
+      padding: 0.75rem 0.875rem;
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      border-radius: 10px;
+      color: #fda4af;
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* ── Instance info — connected mint status badge ── */
+    .instance-info {
+      margin-top: 1rem;
+      padding: 0.75rem 0.875rem;
+      background: rgba(94, 234, 180, 0.10);
+      border: 1px solid rgba(94, 234, 180, 0.30);
+      border-radius: 10px;
       text-align: center;
     }
 
-    /* ── Instance info — success card with mint accent ── */
-    .instance-info {
-      margin-top: 1rem;
-      padding: 0.75rem;
-      background: rgba(134, 239, 172, 0.1);
-      border: 1px solid rgba(134, 239, 172, 0.25);
-      border-radius: 4px;
-      text-align: center;
+    .instance-info .status-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .instance-info .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(94, 234, 180, 0.85);
+      flex-shrink: 0;
     }
 
     .instance-info .name {
       font-weight: 600;
-      color: #efefef;
+      color: var(--text-primary);
       font-size: 0.875rem;
     }
 
     .instance-info .version {
       font-size: 0.75rem;
-      color: #a0a0aa;
-      margin-top: 0.125rem;
+      color: #a7f3d0;
+      margin-top: 0.175rem;
     }
 
     /* ── Loading state ── */
     .loading-text {
       margin-top: 1rem;
       text-align: center;
-      font-size: 0.8125rem;
-      color: #5c5c68;
+      font-size: 0.825rem;
+      color: var(--text-secondary);
     }
 
     .spinner {
       display: inline-block;
       width: 14px;
       height: 14px;
-      border: 2px solid rgba(92, 92, 104, 0.3);
-      border-top-color: #5c5c68;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--cyan);
       border-radius: 50%;
-      animation: spin 0.6s linear infinite;
+      animation: spin 0.65s linear infinite;
       vertical-align: middle;
-      margin-right: 0.375rem;
+      margin-right: 0.4rem;
     }
 
     @keyframes spin {
@@ -247,21 +338,29 @@
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
-      -webkit-text-fill-color: #efefef;
-      -webkit-box-shadow: 0 0 0px 1000px #111118 inset;
+      -webkit-text-fill-color: var(--text-primary);
+      -webkit-box-shadow: 0 0 0px 1000px var(--bg-input) inset;
       transition: background-color 5000s ease-in-out 0s;
     }
 
     /* ── Selection ── */
     ::selection {
-      background: rgba(134, 239, 172, 0.25);
-      color: #efefef;
+      background: rgba(56, 189, 248, 0.28);
+      color: var(--text-primary);
     }
 
-    /* ── Accessibility: reduced transparency ── */
+    /* ── Accessibility ── */
     @media (prefers-reduced-transparency: reduce) {
       .card {
-        background: #252530;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: #101829;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner {
+        animation: none;
       }
     }
   </style>
@@ -273,6 +372,34 @@
     <div class="container">
       <div class="card">
         <div class="header">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="32" height="22" viewBox="10 50 236 156" fill="none">
+              <path fill-rule="evenodd" d="M52 128a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM74 128a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="currentColor" />
+              <g stroke="currentColor" stroke-width="12" stroke-linecap="round">
+                <path d="M64 104C54 92 46 80 40 62" />
+                <path d="M50 85L28 80" stroke-width="8" />
+                <path d="M54 128H22" />
+                <path d="M64 152C54 164 46 176 40 194" />
+                <path d="M50 171L28 176" stroke-width="8" />
+                <path d="M116 128H190" stroke-width="8" />
+                <path d="M186 128C202 128 210 108 224 98" />
+                <path d="M186 128H230" />
+                <path d="M186 128C202 128 210 148 224 158" />
+              </g>
+              <g fill="currentColor">
+                <circle cx="40" cy="62" r="10" />
+                <circle cx="20" cy="128" r="9" />
+                <circle cx="40" cy="194" r="10" />
+                <circle cx="26" cy="80" r="7" />
+                <circle cx="26" cy="176" r="7" />
+                <rect x="124" y="117" width="26" height="22" rx="11" />
+                <rect x="158" y="117" width="26" height="22" rx="11" />
+                <circle cx="226" cy="97" r="11" />
+                <circle cx="233" cy="128" r="11" />
+                <circle cx="226" cy="159" r="11" />
+              </g>
+            </svg>
+          </div>
           <h1 data-i18n="welcomeTitle">Welcome to Axon</h1>
           <p data-i18n="welcomeSubtitle">Connect to your instance</p>
         </div>
@@ -283,7 +410,7 @@
             <input
               id="url-input"
               type="text"
-              placeholder="backspace.example.com"
+              placeholder="axon.example.com"
               autocomplete="off"
               spellcheck="false"
               autofocus
@@ -294,7 +421,10 @@
         </form>
 
         <div id="instance-info" class="instance-info" style="display: none;">
-          <div class="name" id="instance-name"></div>
+          <div class="status-row">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div class="name" id="instance-name"></div>
+          </div>
           <div class="version" id="instance-version"></div>
         </div>
 
@@ -308,9 +438,9 @@
   </div>
 
   <script>
-    // Strings for the three shipped languages. The main process passes the
-    // language as ?lang= when it loads this page; before the renderer has ever
-    // run, that is the OS locale. Keep in step with packages/desktop/src/l10n.ts.
+    // Strings for all shipped languages. The main process passes the language
+    // as ?lang= when it loads this page; before the renderer has ever run, that
+    // is the OS locale. Keep in step with packages/desktop/src/l10n.ts.
     const STRINGS = {
       en: {
         welcomeTitle: 'Welcome to Axon',
@@ -318,6 +448,7 @@
         switchTitle: 'Switch instance',
         switchSubtitle: 'Connect to a different Axon server, or cancel to stay.',
         urlLabel: 'Instance URL',
+        urlPlaceholder: 'axon.example.com',
         connect: 'Connect',
         cancel: 'Cancel',
         connecting: 'Connecting…',
@@ -325,7 +456,7 @@
         errorTimeout: 'Connection timed out. Check the URL and try again.',
         errorUnreachable: 'Could not connect. Check the URL and try again.',
         errorStatus: 'Could not connect. The server answered with status {status}.',
-        errorNotBackspace: 'That address is not an Axon server.',
+        errorNotAxon: 'That address is not an Axon server.',
         errorOther: 'Could not connect: {message}',
       },
       ru: {
@@ -334,6 +465,7 @@
         switchTitle: 'Сменить сервер',
         switchSubtitle: 'Подключитесь к другому серверу Axon или отмените, чтобы остаться.',
         urlLabel: 'Адрес сервера',
+        urlPlaceholder: 'axon.example.com',
         connect: 'Подключиться',
         cancel: 'Отмена',
         connecting: 'Подключение…',
@@ -341,7 +473,7 @@
         errorTimeout: 'Время ожидания истекло. Проверьте адрес и попробуйте снова.',
         errorUnreachable: 'Не удалось подключиться. Проверьте адрес и попробуйте снова.',
         errorStatus: 'Не удалось подключиться. Сервер ответил статусом {status}.',
-        errorNotBackspace: 'По этому адресу нет сервера Axon.',
+        errorNotAxon: 'По этому адресу нет сервера Axon.',
         errorOther: 'Не удалось подключиться: {message}',
       },
       de: {
@@ -350,6 +482,7 @@
         switchTitle: 'Instanz wechseln',
         switchSubtitle: 'Verbinde dich mit einer anderen Axon-Instanz oder brich ab, um zu bleiben.',
         urlLabel: 'Instanz-URL',
+        urlPlaceholder: 'axon.example.com',
         connect: 'Verbinden',
         cancel: 'Abbrechen',
         connecting: 'Verbindung wird hergestellt…',
@@ -357,7 +490,7 @@
         errorTimeout: 'Zeitüberschreitung. Prüfe die URL und versuche es erneut.',
         errorUnreachable: 'Verbindung nicht möglich. Prüfe die URL und versuche es erneut.',
         errorStatus: 'Verbindung nicht möglich. Der Server hat mit Status {status} geantwortet.',
-        errorNotBackspace: 'Unter dieser Adresse läuft keine Axon-Instanz.',
+        errorNotAxon: 'Unter dieser Adresse läuft keine Axon-Instanz.',
         errorOther: 'Verbindung nicht möglich: {message}',
       },
       zh: {
@@ -366,6 +499,7 @@
         switchTitle: '切换实例',
         switchSubtitle: '连接到其他 Axon 实例，或取消以保留当前实例。',
         urlLabel: '实例 URL',
+        urlPlaceholder: 'axon.example.com',
         connect: '连接',
         cancel: '取消',
         connecting: '正在连接…',
@@ -373,7 +507,7 @@
         errorTimeout: '连接超时。请检查 URL 并重试。',
         errorUnreachable: '无法连接。请检查 URL 并重试。',
         errorStatus: '无法连接。服务器返回状态码 {status}。',
-        errorNotBackspace: '该地址不是 Axon 实例。',
+        errorNotAxon: '该地址不是 Axon 实例。',
         errorOther: '无法连接：{message}',
       },
       'pt-BR': {
@@ -382,6 +516,7 @@
         switchTitle: 'Trocar de instância',
         switchSubtitle: 'Conecte-se a outro servidor Axon ou cancele para continuar na atual.',
         urlLabel: 'URL da instância',
+        urlPlaceholder: 'axon.exemplo.com',
         connect: 'Conectar',
         cancel: 'Cancelar',
         connecting: 'Conectando…',
@@ -389,7 +524,7 @@
         errorTimeout: 'A conexão expirou. Confira a URL e tente de novo.',
         errorUnreachable: 'Não foi possível conectar. Confira a URL e tente de novo.',
         errorStatus: 'Não foi possível conectar. O servidor respondeu com o status {status}.',
-        errorNotBackspace: 'Esse endereço não é de uma instância do Axon.',
+        errorNotAxon: 'Esse endereço não é de uma instância do Axon.',
         errorOther: 'Não foi possível conectar: {message}',
       },
     };
@@ -414,6 +549,10 @@
     const versionEl = document.getElementById('instance-version');
     const cancelBtn = document.getElementById('cancel-btn');
     let savedUrl = null;
+
+    if (input) {
+      input.placeholder = t('urlPlaceholder');
+    }
 
     function normalizeUrl(raw) {
       let url = raw.trim();
@@ -498,7 +637,7 @@
         const data = await res.json();
 
         if (!data.name) {
-          throw Object.assign(new Error('Not an Axon instance'), { pickerReason: 'not-backspace' });
+          throw Object.assign(new Error('Not an Axon instance'), { pickerReason: 'not-axon' });
         }
 
         // Show instance info
@@ -518,8 +657,8 @@
           showError(t('errorTimeout'));
         } else if (err.pickerReason === 'status') {
           showError(t('errorStatus', { status: String(err.status) }));
-        } else if (err.pickerReason === 'not-backspace') {
-          showError(t('errorNotBackspace'));
+        } else if (err.pickerReason === 'not-axon') {
+          showError(t('errorNotAxon'));
         } else if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
           showError(t('errorUnreachable'));
         } else {

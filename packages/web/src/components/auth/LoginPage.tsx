@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/authStore';
 import { api, RateLimitError } from '../../api/client';
 import type { InstanceInfoResponse } from '@backspace/shared';
 import { SourceCodeLink } from '../ui/SourceCodeLink';
+import { Mascot } from '../ui/Mascot';
+import { OfflineQrCode } from '../ui/OfflineQrCode';
+import { AxonMark } from '../ui/AxonMark';
 import { describeError } from '../../i18n/errors';
 import { AuthHeading, AuthShell } from './AuthShell';
 
@@ -12,6 +15,7 @@ export function LoginPage() {
   const { t } = useTranslation(['auth', 'common']);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [retryAfter, setRetryAfter] = useState(0);
   const login = useAuthStore((s) => s.login);
@@ -45,6 +49,13 @@ export function LoginPage() {
     return () => clearInterval(timer);
   }, [retryAfter]);
 
+  const qrOrigin = useMemo(() => {
+    if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+      return window.location.origin;
+    }
+    return 'https://axon.local';
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -76,82 +87,178 @@ export function LoginPage() {
   };
 
   const isDisabled = isLoading || retryAfter > 0;
+  const instanceLabel = instanceInfo?.name?.trim() || t('common:appName');
+  const instanceVersion = instanceInfo?.version ? `v${instanceInfo.version}` : null;
 
   return (
-    <AuthShell>
-        <AuthHeading title={t('auth:login.title')} subtitle={t('auth:login.subtitle')} />
+    <AuthShell wide cardClassName="p-0">
+      <div className="grid grid-cols-1 md:grid-cols-[1.35fr_auto_1fr] items-stretch">
+        {/* Left column (~58%): Credentials form */}
+        <div className="p-6 sm:p-8 md:p-9 flex flex-col justify-center">
+          <AuthHeading
+            align="left"
+            title={t('auth:login.title')}
+            subtitle={t('auth:login.subtitle')}
+          />
 
-        <form onSubmit={handleSubmit}>
-          {retryAfter > 0 && (
-            <div className="mb-5 p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-lg text-sm">
-              <p className="font-medium text-accent-amber">{t('auth:login.rateLimited.title')}</p>
-              <p className="text-txt-secondary mt-0.5">{t('auth:login.rateLimited.retryIn', { seconds: retryAfter })}</p>
+          <form onSubmit={handleSubmit}>
+            {retryAfter > 0 && (
+              <div className="mb-5 p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-xl text-sm">
+                <p className="font-medium text-accent-amber">{t('auth:login.rateLimited.title')}</p>
+                <p className="text-txt-secondary mt-0.5">{t('auth:login.rateLimited.retryIn', { seconds: retryAfter })}</p>
+              </div>
+            )}
+
+            {error && (
+              <div role="alert" className="mb-5 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-xl text-txt-danger text-sm">
+                {error}
+              </div>
+            )}
+
+            <div className="mb-4">
+              <label htmlFor="login-username" className="field-label">
+                {t('common:labels.username')} <span className="text-txt-danger">*</span>
+              </label>
+              <input
+                id="login-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="input-standard w-full py-2.5 px-3.5 rounded-xl bg-surface-input/90 border border-white/[0.09] focus:border-sky-400/55"
+                autoFocus
+                autoComplete="username"
+              />
             </div>
-          )}
 
-          {error && (
-            <div role="alert" className="mb-5 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-lg text-txt-danger text-sm">
-              {error}
+            <div className="mb-6">
+              <label htmlFor="login-password" className="field-label">
+                {t('common:labels.password')} <span className="text-txt-danger">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="input-standard w-full py-2.5 pl-3.5 pr-11 rounded-xl bg-surface-input/90 border border-white/[0.09] focus:border-sky-400/55"
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? t('auth:login.hidePassword') : t('auth:login.showPassword')}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-1.5 my-auto w-8 h-8 rounded-lg flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors cursor-pointer"
+                >
+                  {showPassword ? (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
+                      <path d="M14.12 14.12a3 3 0 11-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
-          )}
 
-          <div className="mb-4">
-            <label htmlFor="login-username" className="field-label">
-              {t('common:labels.username')} <span className="text-txt-danger">*</span>
-            </label>
-            <input
-              id="login-username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="input-standard w-full py-2.5 rounded-lg"
-              autoFocus
-              autoComplete="username"
+            <button
+              type="submit"
+              disabled={isDisabled}
+              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-sky-500 via-cyan-500 to-violet-500 hover:brightness-110 active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_10px_28px_-8px_rgba(56,189,248,0.5)] cursor-pointer"
+            >
+              {retryAfter > 0
+                ? t('auth:login.rateLimited.retryIn', { seconds: retryAfter })
+                : isLoading
+                  ? t('auth:login.submitting')
+                  : t('common:actions.logIn')}
+            </button>
+
+            <div className="mt-5 flex flex-col gap-2 text-sm">
+              <p className="text-txt-secondary">
+                <Trans
+                  t={t}
+                  i18nKey="auth:login.registerPrompt"
+                  components={{
+                    actionLink: (
+                      <Link
+                        to={`/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+                        className="text-txt-link hover:underline font-medium"
+                      />
+                    ),
+                  }}
+                />
+              </p>
+
+              <Link
+                to="/download"
+                className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+                </svg>
+                <span>{t('auth:login.downloadDesktop')}</span>
+              </Link>
+            </div>
+          </form>
+        </div>
+
+        {/* Vertical translucent divider (desktop) */}
+        <div
+          aria-hidden="true"
+          className="hidden md:block w-px my-7 bg-gradient-to-b from-transparent via-slate-400/20 to-transparent"
+        />
+
+        {/* Right column (~42%): Axo companion + Offline Mobile QR Code + Live status */}
+        <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 bg-surface-base/40 border-t md:border-t-0 border-white/[0.08]">
+          <Mascot state="idle" className="w-20 h-20 mb-2" interactive={false} />
+
+          {/* Crisp white QR card with real quiet-zone padding for instant phone scan */}
+          <div className="bg-white p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-white/25 flex flex-col items-center">
+            <OfflineQrCode
+              value={qrOrigin}
+              size={144}
+              quietZone={3}
+              ariaLabel={t('auth:login.mobileQr.ariaLabel')}
             />
+            <div className="mt-1.5 flex items-center gap-1 text-[10px] font-display font-bold tracking-wider uppercase text-slate-700">
+              <AxonMark height={11} className="text-sky-600" />
+              <span>{t('common:appName')}</span>
+            </div>
           </div>
 
-          <div className="mb-5">
-            <label htmlFor="login-password" className="field-label">
-              {t('common:labels.password')} <span className="text-txt-danger">*</span>
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input-standard w-full py-2.5 rounded-lg"
-              autoComplete="current-password"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isDisabled}
-            className="btn-primary w-full py-3"
-          >
-            {retryAfter > 0
-              ? t('auth:login.rateLimited.retryIn', { seconds: retryAfter })
-              : isLoading
-                ? t('auth:login.submitting')
-                : t('common:actions.logIn')}
-          </button>
-
-          <p className="mt-4 text-sm text-txt-secondary text-center">
-            <Trans
-              t={t}
-              i18nKey="auth:login.registerPrompt"
-              components={{
-                actionLink: <Link to={`/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="text-txt-link hover:underline" />,
-              }}
-            />
+          <h2 className="font-display text-base font-semibold text-txt-primary mt-4">
+            {t('auth:login.mobileQr.title')}
+          </h2>
+          <p className="text-xs text-txt-secondary leading-relaxed mt-1.5 max-w-[230px] text-balance">
+            {t('auth:login.mobileQr.subtitle')}
           </p>
-        </form>
 
-        {instanceInfo && (
-          <div className="mt-7 pt-4 border-t border-beam/[0.06] flex justify-center">
-            <SourceCodeLink sourceCodeUrl={instanceInfo.sourceCodeUrl} version={instanceInfo.version} commit={instanceInfo.commit} />
+          {/* Discreet live instance status pill */}
+          <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/70 border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
+            <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.85)]" aria-hidden="true" />
+            <span>
+              {instanceLabel} · {t('auth:login.instanceOnline')}
+              {instanceVersion ? ` · ${instanceVersion}` : ''}
+            </span>
           </div>
-        )}
+
+          {instanceInfo && (
+            <div className="mt-4 pt-3.5 w-full border-t border-beam/[0.08] flex justify-center">
+              <SourceCodeLink
+                sourceCodeUrl={instanceInfo.sourceCodeUrl}
+                version={instanceInfo.version}
+                commit={instanceInfo.commit}
+              />
+            </div>
+          )}
+        </div>
+      </div>
     </AuthShell>
   );
 }

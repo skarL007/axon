@@ -14,8 +14,15 @@
   },
   "empty": {
     "online": "Alle schauen gerade woanders einen Film.",
+    "onlineHint": "Solange niemand online ist, bereite einen Raum vor oder lade jemanden ein.",
+    "calmBadge": "Alles ruhig hier",
+    "actions": {
+      "addFriend": "Einen Freund hinzufügen",
+      "joinVoice": "Sprachraum betreten",
+      "watchTogether": "Zusammen schauen"
+    },
     "all": "Noch keine Freunde. Jeder Filmclub beginnt mit einer Einladung.",
-    "pending": "Keine ausstehenden Anfragen – Nori macht ein Nickerchen.",
+    "pending": "Keine ausstehenden Anfragen – Axo macht ein Nickerchen.",
     "activity": "Gerade ist es ruhig… Sobald deine Freunde etwas unternehmen, siehst du es hier!"
   },
   "friend": {

@@ -135,6 +135,8 @@ export default defineConfig({
         globIgnores: [
           'index.html',
           '**/camera-effects/**',
+          '**/mascot/*.mp4',
+          '**/mascot/*.webm',
           'version.json',
           '**/DesktopDownloadPanel*',
         ],
