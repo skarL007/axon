@@ -9,8 +9,59 @@
 /** Where the instance serves its desktop builds. Same origin as the web client. */
 export const DESKTOP_FEED = '/desktop/';
 
-/** Public GitHub Releases fallback when this instance does not self-host installers in /desktop/. */
-export const GITHUB_RELEASES_LATEST_URL = 'https://github.com/skarL007/axon/releases/latest';
+/** Public GitHub Releases base URL when this instance does not self-host installers in /desktop/. */
+export const GITHUB_RELEASES_BASE_URL = 'https://github.com/skarL007/axon/releases';
+export const GITHUB_RELEASES_LATEST_URL = `${GITHUB_RELEASES_BASE_URL}/latest`;
+
+const SEMVER_VERSION_RE = /^\d+\.\d+\.\d+$/;
+
+export interface GitHubReleaseFallback {
+  windows: AxonRelease;
+  server: AxonServerRelease;
+  releasePageUrl: string;
+}
+
+/**
+ * Direct GitHub Releases download links for a published three-part semver
+ * version (e.g. `1.8.3`), used when the current instance does not self-host
+ * installers under `/desktop/`. Returns null when `version` is absent or not
+ * a plain semver tag.
+ */
+export function buildGitHubReleaseFallback(
+  version: string | null | undefined,
+): GitHubReleaseFallback | null {
+  const trimmed = typeof version === 'string' ? version.trim() : '';
+  if (!SEMVER_VERSION_RE.test(trimmed)) return null;
+  const base = `${GITHUB_RELEASES_BASE_URL}/download/v${trimmed}`;
+  const serverFilename = `Axon-Servidor-${trimmed}.zip`;
+  return {
+    windows: {
+      version: trimmed,
+      installerUrl: `${base}/Axon-${trimmed}-win-x64.exe`,
+      installerSize: null,
+      portableUrl: `${base}/${portableFileName(trimmed)}`,
+      portableSize: null,
+      portableUpdaterUrl: `${base}/${PORTABLE_UPDATER_FILE}`,
+    },
+    server: {
+      version: trimmed,
+      commit: null,
+      releasedAt: null,
+      filename: serverFilename,
+      downloadUrl: `${base}/${serverFilename}`,
+      size: null,
+      sha256: null,
+      changelog: [],
+      migrationPackage: {
+        filename: 'Migrar-Axon-Servidor.zip',
+        downloadUrl: `${base}/Migrar-Axon-Servidor.zip`,
+        size: null,
+        sha256: null,
+      },
+    },
+    releasePageUrl: `${GITHUB_RELEASES_BASE_URL}/tag/v${trimmed}`,
+  };
+}
 
 export interface AxonRelease {
   version: string;

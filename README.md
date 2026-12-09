@@ -13,7 +13,7 @@ Axon is a modern, open-source communication platform (Web PWA, Windows & macOS D
 - **Group Study Mode** — Dedicated focus/study room layout alongside voice and chat.
 - **Exclusive Picture-in-Picture Camera** — Keep a pinned video feed floating cleanly while chatting or switching channels.
 - **1-F5 PWA Auto-Update** — Network-first HTML navigation + prompt-mode service worker guarantees instant updates on refresh without ever dropping active voice calls, Watch Parties, recordings, or uploads.
-- **Axon Portable Server (`Axon-Servidor.zip`)** — Host your own private Axon instance in minutes on Windows 10/11 (WSL2), Linux, or macOS with zero monthly fees:
+- **Axon Portable Server (`Axon-Servidor-<ver>.zip`)** — Host your own private Axon instance in minutes on Windows 10/11 (WSL2), Linux, or macOS with zero monthly fees:
   - **Guided 3-Step Creation Wizard & System Tray (`Axon Servidor.exe`)** — Identity & invite-only privacy by default, access mode (automatic Cloudflare Quick Tunnel, fixed Cloudflare Tunnel domain, or local-only), hardware-recommended stream quality, disk selector, and automated preflight check.
   - **Owner Admin Panel v2** — Local-only (`127.0.0.1:8095`) 5-tab console with strict SHA-256 CSP and zero external Python dependencies: Overview (live CPU/RAM sparklines & active call detector), People & Invites (with offline SVG QR Code), Network/Voice/Quality (with live Upload Bandwidth Calculator), 1-Click Verified SQLite Backups & Atomic Auto-Updates (SHA-256 + rollback), and Diagnostics & Live Logs.
   - **Hardened Containers** — `no-new-privileges:true`, `cap_drop: [ALL]`, `pids_limit: 256`, and non-root `user: 1000:1000` execution.
@@ -27,7 +27,7 @@ Grab the latest builds directly from **[GitHub Releases](https://github.com/skar
 
 | Package | Platform | Description |
 | --- | --- | --- |
-| **`Axon-Servidor.zip`** | Windows 10/11 (x64), Linux (x64), macOS | Turnkey self-hosted portable server (`Axon Servidor.exe`, `axon.sh`, `.command`, Owner Admin Panel v2) |
+| **`Axon-Servidor-<ver>.zip`** | Windows 10/11 (x64), Linux (x64), macOS | Turnkey self-hosted portable server (`Axon Servidor.exe`, `axon.sh`, `.command`, Owner Admin Panel v2) |
 | **`Migrar-Axon-Servidor.zip`** | Windows 10/11 (x64) | Lightweight migration updater for older portable server installs (preserves all data) |
 | **`Axon-<ver>-win-x64.exe`** | Windows 10/11 (x64) | Desktop installer with auto-updates |
 | **`Axon-<ver>-win-x64-portable.exe`** | Windows 10/11 (x64) | Standalone portable desktop client |
@@ -35,11 +35,12 @@ Grab the latest builds directly from **[GitHub Releases](https://github.com/skar
 
 ---
 
+<a id="installation"></a>
 ## Quick Start
 
 ### Option 1 — Portable Server (Easiest, Windows / Linux / macOS)
 
-1. Download **`Axon-Servidor.zip`** from [GitHub Releases](https://github.com/skarL007/axon/releases/latest) and extract all files.
+1. Download **`Axon-Servidor-<ver>.zip`** from [GitHub Releases](https://github.com/skarL007/axon/releases/latest) and extract all files.
 2. **Windows:** Double-click **`Axon Servidor.exe`** and follow the 3-step setup wizard.
    **Linux:** Run `bash axon.sh` (requires Docker Engine).
    **macOS:** Double-click **`Axon Servidor.command`** or run `bash axon.sh` (requires Docker Desktop or OrbStack).
@@ -80,7 +81,7 @@ pnpm --filter @backspace/server exec tsc --noEmit
 
 Quer criar o seu próprio servidor privado do **Axon** em casa, sem mensalidade?
 
-1. Baixe o **`Axon-Servidor.zip`** em **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** e clique com o botão direito → **Extrair tudo…**.
+1. Baixe o **`Axon-Servidor-<ver>.zip`** em **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** e clique com o botão direito → **Extrair tudo…**.
 2. Abra o **`Axon Servidor.exe`** (Windows), **`Axon Servidor.command`** (macOS) ou rode `bash axon.sh` (Linux).
 3. Siga o assistente guiado de 3 passos (nome do servidor, privacidade por convite, acesso via link público automático ou domínio fixo e pré-voo automático).
 4. Ao finalizar, o **Painel Admin v2** abre automaticamente com o link para os amigos, **QR Code offline**, convites, calculadora de upload, backups SQLite em 1 clique e atualizações automáticas com rollback!

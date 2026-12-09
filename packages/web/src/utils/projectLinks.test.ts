@@ -26,7 +26,7 @@ describe('PROJECT_LINKS', () => {
     expect(PROJECT_LINKS).toEqual({
       repository: REPO,
       insights: null,
-      installGuide: `${REPO}#installation`,
+      installGuide: `${REPO}#quick-start`,
       releases: `${REPO}/releases`,
       license: `${REPO}/blob/main/LICENSE`,
       security: `${REPO}/blob/main/SECURITY.md`,

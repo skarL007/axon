@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildGitHubReleaseFallback,
   fetchAxonMacRelease,
   fetchAxonRelease,
   fetchAxonServerRelease,
+  GITHUB_RELEASES_BASE_URL,
+  GITHUB_RELEASES_LATEST_URL,
   parseLatestMacYml,
   parseLatestPortableYml,
   parseLatestServerJson,
@@ -265,5 +268,48 @@ describe('the Axon portable server feed', () => {
         downloadUrl: '/desktop/Axon-Servidor-1.8.2.zip',
         size: 512000000,
       });
+  });
+});
+
+describe('buildGitHubReleaseFallback', () => {
+  it('builds direct GitHub Releases URLs for a valid three-part semver version', () => {
+    const fallback = buildGitHubReleaseFallback('1.8.3');
+    expect(GITHUB_RELEASES_LATEST_URL).toBe(`${GITHUB_RELEASES_BASE_URL}/latest`);
+    expect(fallback).toEqual({
+      windows: {
+        version: '1.8.3',
+        installerUrl: 'https://github.com/skarL007/axon/releases/download/v1.8.3/Axon-1.8.3-win-x64.exe',
+        installerSize: null,
+        portableUrl: 'https://github.com/skarL007/axon/releases/download/v1.8.3/Axon-1.8.3-win-x64-portable.exe',
+        portableSize: null,
+        portableUpdaterUrl: 'https://github.com/skarL007/axon/releases/download/v1.8.3/Atualizar-Axon-Portatil.zip',
+      },
+      server: {
+        version: '1.8.3',
+        commit: null,
+        releasedAt: null,
+        filename: 'Axon-Servidor-1.8.3.zip',
+        downloadUrl: 'https://github.com/skarL007/axon/releases/download/v1.8.3/Axon-Servidor-1.8.3.zip',
+        size: null,
+        sha256: null,
+        changelog: [],
+        migrationPackage: {
+          filename: 'Migrar-Axon-Servidor.zip',
+          downloadUrl: 'https://github.com/skarL007/axon/releases/download/v1.8.3/Migrar-Axon-Servidor.zip',
+          size: null,
+          sha256: null,
+        },
+      },
+      releasePageUrl: 'https://github.com/skarL007/axon/releases/tag/v1.8.3',
+    });
+  });
+
+  it('returns null when version is missing or not a plain three-part semver', () => {
+    expect(buildGitHubReleaseFallback(null)).toBeNull();
+    expect(buildGitHubReleaseFallback(undefined)).toBeNull();
+    expect(buildGitHubReleaseFallback('')).toBeNull();
+    expect(buildGitHubReleaseFallback('v1.8.3')).toBeNull();
+    expect(buildGitHubReleaseFallback('1.8.3-dev')).toBeNull();
+    expect(buildGitHubReleaseFallback('../evil')).toBeNull();
   });
 });

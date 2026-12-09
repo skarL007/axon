@@ -11,6 +11,11 @@ const feeds = vi.hoisted(() => ({
   portable: false,
   portableSize: null as number | null,
   updater: false,
+  instanceVersion: null as string | null,
+}));
+
+vi.mock('../../hooks/useHomeInstanceInfo', () => ({
+  useHomeInstanceInfo: () => (feeds.instanceVersion ? { version: feeds.instanceVersion } : null),
 }));
 
 vi.mock('../../platform/desktopDownload', () => ({
@@ -52,6 +57,7 @@ afterEach(() => {
   feeds.portable = false;
   feeds.portableSize = null;
   feeds.updater = false;
+  feeds.instanceVersion = null;
 });
 
 describe('the download card', () => {
@@ -177,11 +183,34 @@ describe('the Axon Server section on the download card', () => {
     expect(screen.getByText(/Download the migration updater/)).toBeTruthy();
   });
 
-  it('offers the GitHub Releases card when no local /desktop/ files are hosted', async () => {
+  it('renders direct 1-click GitHub Releases links when no local /desktop/ feeds exist and instance version is semver', async () => {
     feeds.platform = { os: 'windows', arch: 'x64', archGuessed: true };
     feeds.windows = false;
     feeds.mac = null;
     feeds.server = null;
+    feeds.instanceVersion = '1.8.3';
+    render(<AppDownloadCard />);
+    await screen.findByText('Axon Server (Self-Host)');
+    expect(downloadLinks()).toEqual([
+      'https://github.com/skarL007/axon/releases/download/v1.8.3/Axon-1.8.3-win-x64.exe',
+      'https://github.com/skarL007/axon/releases/download/v1.8.3/Axon-1.8.3-win-x64-portable.exe',
+      'https://github.com/skarL007/axon/releases/download/v1.8.3/Atualizar-Axon-Portatil.zip',
+      'https://github.com/skarL007/axon/releases/download/v1.8.3/Axon-Servidor-1.8.3.zip',
+      'https://github.com/skarL007/axon/releases/download/v1.8.3/Migrar-Axon-Servidor.zip',
+      'https://github.com/skarL007/axon/releases/tag/v1.8.3',
+    ]);
+    for (const link of screen.getAllByRole('link')) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  it('offers the generic GitHub Releases latest card when no local /desktop/ files exist and version is unavailable or non-semver', async () => {
+    feeds.platform = { os: 'windows', arch: 'x64', archGuessed: true };
+    feeds.windows = false;
+    feeds.mac = null;
+    feeds.server = null;
+    feeds.instanceVersion = '1.8.3-dev';
     render(<AppDownloadCard />);
     const link = await screen.findByRole('link', { name: /Download on GitHub Releases/ });
     expect(link).toHaveAttribute('href', 'https://github.com/skarL007/axon/releases/latest');

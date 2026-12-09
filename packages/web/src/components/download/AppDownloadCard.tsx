@@ -2,6 +2,7 @@ import React, { useEffect, useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
 import {
+  buildGitHubReleaseFallback,
   fetchAxonMacRelease,
   fetchAxonRelease,
   fetchAxonServerRelease,
@@ -13,6 +14,13 @@ import {
   type AxonServerRelease,
 } from '../../platform/axonDownload';
 import { detectDesktopPlatform, type DetectedPlatform } from '../../platform/desktopDownload';
+import { useHomeInstanceInfo } from '../../hooks/useHomeInstanceInfo';
+
+function downloadLinkAttrs(url: string): { target?: '_blank'; rel?: 'noopener noreferrer'; download?: boolean } {
+  return /^https?:\/\//i.test(url)
+    ? { target: '_blank', rel: 'noopener noreferrer' }
+    : { download: true };
+}
 
 interface Feeds {
   windows: AxonRelease | null;
@@ -45,6 +53,7 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
   const { headingLevel = 'h2' } = props;
   const { t } = useTranslation('settings');
   const f = useFormatters();
+  const instanceInfo = useHomeInstanceInfo();
   const [state, setState] = useState<State>({ phase: 'loading' });
 
   useEffect(() => {
@@ -70,7 +79,7 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
         <p className="mb-2 label-caps text-txt-tertiary">{t('appDownload.windowsTitle')}</p>
         <a
           href={release.installerUrl}
-          download
+          {...downloadLinkAttrs(release.installerUrl)}
           className={primary
             ? 'btn-primary inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm rounded-lg'
             : 'inline-flex items-center gap-2 text-sm font-medium text-txt-link hover:text-txt-primary transition-colors'}
@@ -88,7 +97,7 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
           <div className="mt-3 border-t border-white/[0.06] pt-3">
             <a
               href={release.portableUrl}
-              download
+              {...downloadLinkAttrs(release.portableUrl)}
               className="inline-flex items-center gap-2 text-sm font-medium text-txt-link hover:text-txt-primary transition-colors"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -105,7 +114,7 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
               <p className="mt-2 text-xs text-txt-tertiary text-pretty">
                 <a
                   href={release.portableUpdaterUrl}
-                  download
+                  {...downloadLinkAttrs(release.portableUpdaterUrl)}
                   className="font-medium text-txt-link hover:text-txt-primary transition-colors"
                 >
                   {t('appDownload.portableUpdater')}
@@ -163,7 +172,13 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
   };
 
   let blocks: JSX.Element[] = [];
+  const hasAnyLocalFeed = state.phase === 'ready' && Boolean(state.windows || state.mac || state.server);
+  const githubFallback = state.phase === 'ready' && !hasAnyLocalFeed
+    ? buildGitHubReleaseFallback(instanceInfo?.version)
+    : null;
   const hasLocalDesktop = state.phase === 'ready' && Boolean(state.windows || state.mac);
+  const effectiveServer = state.phase === 'ready' ? (state.server ?? githubFallback?.server ?? null) : null;
+
   if (state.phase === 'ready' && hasLocalDesktop) {
     const onMac = state.platform.os === 'mac';
     const windows = state.windows ? windowsBlock(state.windows, !onMac) : null;
@@ -171,6 +186,8 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
     // the Apple silicon build, what nearly every Mac sold now runs, leads.
     const mac = macBlock(state.mac, onMac, onMac ? state.platform.arch : 'arm64');
     blocks = (onMac ? [mac, windows] : [windows, mac]).filter((block): block is JSX.Element => block !== null);
+  } else if (githubFallback) {
+    blocks = [windowsBlock(githubFallback.windows, true)];
   }
 
   return (
@@ -188,7 +205,7 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
 
       {blocks.length > 0 && <div className="space-y-3">{blocks}</div>}
 
-      {state.phase === 'ready' && !hasLocalDesktop && (
+      {state.phase === 'ready' && !hasLocalDesktop && !githubFallback && (
         <div className="rounded-2xl border border-accent-primary/30 bg-white/[0.05] p-4">
           <p className="mb-2 label-caps text-txt-tertiary">{t('appDownload.githubReleasesTitle')}</p>
           <a
@@ -204,47 +221,63 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
         </div>
       )}
 
-      {state.phase === 'ready' && state.server && (
+      {effectiveServer && (
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4">
           <p className="mb-2 label-caps text-txt-tertiary">
             {t('appDownload.serverTitle')}
           </p>
           <a
-            href={state.server.downloadUrl}
-            download
+            href={effectiveServer.downloadUrl}
+            {...downloadLinkAttrs(effectiveServer.downloadUrl)}
             className="inline-flex items-center gap-2 text-sm font-medium text-txt-link hover:text-txt-primary transition-colors"
           >
             {DOWNLOAD_ICON}
             {t('appDownload.serverDownload')}
           </a>
           <p className="mt-2 text-xs text-txt-tertiary">
-            {t('appDownload.version', { version: state.server.version })}
-            {state.server.size !== null && <>{' · '}{f.formatBytes(state.server.size)}</>}
+            {t('appDownload.version', { version: effectiveServer.version })}
+            {effectiveServer.size !== null && <>{' · '}{f.formatBytes(effectiveServer.size)}</>}
           </p>
           <p className="mt-2 text-xs text-txt-tertiary text-pretty">{t('appDownload.serverNote')}</p>
           <p className="mt-1.5 text-xs text-txt-tertiary text-pretty">{t('appDownload.serverAutoUpdateNote')}</p>
-          {state.server.changelog.length > 0 && (
+          {effectiveServer.changelog.length > 0 && (
             <ul className="mt-2 list-disc space-y-0.5 pl-4 text-xs text-txt-tertiary">
-              {state.server.changelog.slice(0, 3).map((item, idx) => (
+              {effectiveServer.changelog.slice(0, 3).map((item, idx) => (
                 <li key={idx} className="text-pretty">{item}</li>
               ))}
             </ul>
           )}
-          {state.server.migrationPackage && (
+          {effectiveServer.migrationPackage && (
             <p className="mt-3 border-t border-white/[0.06] pt-3 text-xs text-txt-tertiary text-pretty">
               {t('appDownload.serverMigrationLead')}{' '}
               <a
-                href={state.server.migrationPackage.downloadUrl}
-                download
+                href={effectiveServer.migrationPackage.downloadUrl}
+                {...downloadLinkAttrs(effectiveServer.migrationPackage.downloadUrl)}
                 className="font-medium text-txt-link hover:text-txt-primary transition-colors"
               >
                 {t('appDownload.serverMigrationLink')}
               </a>
-              {state.server.migrationPackage.size !== null && (
-                <>{' · '}{f.formatBytes(state.server.migrationPackage.size)}</>
+              {effectiveServer.migrationPackage.size !== null && (
+                <>{' · '}{f.formatBytes(effectiveServer.migrationPackage.size)}</>
               )}
             </p>
           )}
+        </div>
+      )}
+
+      {githubFallback && (
+        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4">
+          <p className="mb-2 label-caps text-txt-tertiary">{t('appDownload.githubReleasesTitle')}</p>
+          <a
+            href={githubFallback.releasePageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm font-medium text-txt-link hover:text-txt-primary transition-colors"
+          >
+            {DOWNLOAD_ICON}
+            {t('appDownload.githubReleasesAction')}
+          </a>
+          <p className="mt-2 text-xs text-txt-tertiary text-pretty">{t('appDownload.githubReleasesNote')}</p>
         </div>
       )}
 

@@ -25,7 +25,7 @@ export interface ProjectLinks {
   repository: string;
   /** Public insights page; null hides the Insights card. */
   insights: string | null;
-  /** README heading "Installation". */
+  /** README heading "Quick Start". */
   installGuide: string;
   releases: string;
   license: string;
@@ -42,7 +42,7 @@ const REPOSITORY = 'https://github.com/skarL007/axon';
 export const PROJECT_LINKS: ProjectLinks = {
   repository: REPOSITORY,
   insights: null,
-  installGuide: `${REPOSITORY}#installation`,
+  installGuide: `${REPOSITORY}#quick-start`,
   releases: `${REPOSITORY}/releases`,
   license: `${REPOSITORY}/blob/main/LICENSE`,
   security: `${REPOSITORY}/blob/main/SECURITY.md`,

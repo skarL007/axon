@@ -145,6 +145,7 @@ async function openSettings(): Promise<void> {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.ui.modalData = {};
 });
 
 afterEach(() => {
@@ -208,5 +209,22 @@ describe('UserSettingsModal Desktop tab', () => {
     expect(await screen.findByRole('heading', { name: 'Desktop' })).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Change Instance' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Download the installer' })).not.toBeInTheDocument();
+  });
+
+  it('deep-links directly to the Desktop tab when modalData.tab is "desktop"', async () => {
+    mocks.ui.modalData = { tab: 'desktop' };
+    stubDesktopFeed();
+    await openSettings();
+
+    expect(await screen.findByRole('link', { name: 'Download the installer' })).toHaveAttribute('href', '/desktop/Axon-1.7.2-win-x64.exe');
+    expect(screen.getByRole('button', { name: 'Desktop' })).toHaveClass('nav-row-active');
+    vi.unstubAllGlobals();
+  });
+
+  it('deep-links directly to the Appearance tab when modalData.tab is "appearance"', async () => {
+    mocks.ui.modalData = { tab: 'appearance' };
+    await openSettings();
+
+    expect(screen.getByRole('button', { name: 'Appearance' })).toHaveClass('nav-row-active');
   });
 });
