@@ -1,105 +1,219 @@
-# Axon
+<p align="center">
+  <img src="assets/social-preview.png" alt="Axon — Group chat that lives on your own hardware" width="680" />
+</p>
 
-**Self-hosted voice, video, watch parties, and chat — built for private groups and communities you own.**
+<p align="center">
+  <a href="https://github.com/skarL007/axon/releases/latest"><img src="https://img.shields.io/badge/version-v1.8.3-0284C7?style=for-the-badge" alt="Version v1.8.3" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GNU%20AGPL--3.0-7C3AED?style=for-the-badge" alt="License GNU AGPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Web%20PWA-1E293B?style=for-the-badge" alt="Platforms" />
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-Hardened%20%C2%B7%20Zero%20Telemetry-059669?style=for-the-badge" alt="Hardened Zero Telemetry" /></a>
+</p>
 
-Axon is a modern, open-source communication platform (Web PWA, Windows & macOS Desktop, and a turnkey **Portable Server** with a built-in Owner Admin Panel) licensed under **GNU AGPL-3.0-only**.
+<p align="center">
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#início-rápido-português">Início Rápido PT-BR</a> &nbsp;·&nbsp;
+  <a href="#downloads-v183">Downloads</a> &nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
+  <a href="#security--hardening">Security</a> &nbsp;·&nbsp;
+  <a href="docs/Axon-Guia-Completo-v1.8.3.pdf">Guia Completo PDF</a>
+</p>
 
 ---
 
-## Highlights
-
-- **Voice & Video up to 4K** — Powered by LiveKit WebRTC with configurable bitrate/resolution presets (720p, 1080p, 1440p/2K, 4K), spatial/low-latency audio, and automatic NAT traversal (or optional LiveKit Cloud fallback).
-- **Collaborative Multi-Link Watch Party** — Watch YouTube and compatible media streams together in sync with a shared collaborative playlist queue.
-- **Group Study Mode** — Dedicated focus/study room layout alongside voice and chat.
-- **Exclusive Picture-in-Picture Camera** — Keep a pinned video feed floating cleanly while chatting or switching channels.
-- **1-F5 PWA Auto-Update** — Network-first HTML navigation + prompt-mode service worker guarantees instant updates on refresh without ever dropping active voice calls, Watch Parties, recordings, or uploads.
-- **Axon Portable Server (`Axon-Servidor-<ver>.zip`)** — Host your own private Axon instance in minutes on Windows 10/11 (WSL2), Linux, or macOS with zero monthly fees:
-  - **Guided 3-Step Creation Wizard & System Tray (`Axon Servidor.exe`)** — Identity & invite-only privacy by default, access mode (automatic Cloudflare Quick Tunnel, fixed Cloudflare Tunnel domain, or local-only), hardware-recommended stream quality, disk selector, and automated preflight check.
-  - **Owner Admin Panel v2** — Local-only (`127.0.0.1:8095`) 5-tab console with strict SHA-256 CSP and zero external Python dependencies: Overview (live CPU/RAM sparklines & active call detector), People & Invites (with offline SVG QR Code), Network/Voice/Quality (with live Upload Bandwidth Calculator), 1-Click Verified SQLite Backups & Atomic Auto-Updates (SHA-256 + rollback), and Diagnostics & Live Logs.
-  - **Hardened Containers** — `no-new-privileges:true`, `cap_drop: [ALL]`, `pids_limit: 256`, and non-root `user: 1000:1000` execution.
-  - **Lightweight Legacy Migration Updater (`Migrar-Axon-Servidor.zip`)** — Upgrades older portable installations (~190 KB) while preserving 100% of accounts, messages, media, and `axon.conf`.
+**Axon** is an open-source, self-hosted communication platform for private groups and communities you own — delivering **voice & video up to 4K**, **collaborative multi-link Watch Parties**, **Group Study Mode**, **installable Web PWA**, **hardened Desktop apps**, and a turnkey **1-Click Portable Server** with a built-in **Owner Admin Panel v2**. Licensed under **GNU AGPL-3.0-only** with zero mandatory telemetry.
 
 ---
 
-## Downloads (GitHub Releases)
+## Highlights & Capabilities
 
-Grab the latest builds directly from **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)**:
+- **Voice, Video & Screen Sharing up to 4K / 120 fps** — Powered by LiveKit WebRTC SFU with per-stream codec, bitrate, and resolution presets (`720p`, `1080p`, `1440p/2K`, `4K`), RNNoise suppression, live connection telemetry, and NAT traversal (or optional LiveKit Cloud fallback).
+- **Collaborative Multi-Link Watch Party** — Watch YouTube and compatible media links in sync inside any voice channel, with a shared collaborative playlist queue and attribution showing who added each video.
+- **Group Study Mode** — Dedicated low-distraction focus/study room layout with synchronized timers, ambient audio controls, and clean presence alongside text and voice.
+- **Exclusive Picture-in-Picture (PiP) Camera** — Keep a pinned video feed floating cleanly over chat while browsing channels or switching spaces.
+- **1-F5 PWA Auto-Update** — Network-first HTML navigation combined with a prompt-mode Service Worker and Web Lock guard ensures fresh deploys apply cleanly on a single refresh without ever dropping an active voice call, Watch Party, recording, or file transfer.
+- **Opt-In Federation (`autoAcceptPeering = 0`)** — Connect independently hosted Axon instances when desired, with mutual HMAC-SHA256 peering, explicit admin approval by default, and per-remote isolated credentials.
+- **Axon Portable Server (`Axon-Servidor-1.8.3.zip`)** — Host a complete private server in minutes on Windows 10/11 (WSL2), Linux, or macOS with zero monthly fees:
+  - **Guided 3-Step Setup Wizard & System Tray (`Axon Servidor.exe`)** — Server name and invite-only privacy by default, access mode (automatic Cloudflare Quick Tunnel, fixed Cloudflare Tunnel domain, or local-only), hardware-matched stream quality presets, disk picker, and preflight checks.
+  - **Owner Admin Panel v2 (`http://127.0.0.1:8095`)** — Local-only 5-view console (**Visão Geral**, **Pessoas & Convites**, **Rede, Voz & Qualidade**, **Backups & Atualizações**, **Diagnóstico & Serviços**) with strict SHA-256 CSP, zero third-party Python dependencies, offline SVG QR Code invites, Upload Bandwidth Calculator, live CPU/RAM sparklines, active call detector, 1-click verified SQLite backups, and atomic auto-updates.
+- **Hardened Desktop App (Windows x64 NSIS & Portable)** — Built with Electron Fuses (`RunAsNode=off`, `EnableNodeCliInspectArguments=off`, `OnlyLoadAppFromAsar=on`), fail-closed IPC origin/frame checks, strict protocol handling (`axon://`), and automatic updates directly via GitHub Releases.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients["Clients (Web PWA & Desktop)"]
+    PWA["Web PWA (1-F5 Auto-Update)"]
+    Desktop["Axon Desktop (Electron + Fuses)"]
+  end
+
+  subgraph Edge["HTTPS Edge"]
+    Proxy["Cloudflare Tunnel / Caddy Reverse Proxy"]
+  end
+
+  subgraph Server["Axon Server Host (Portable WSL2 / Docker / VPS)"]
+    App["Axon App (Fastify API + WebSocket + SPA)"]
+    DB["SQLite WAL + Media Storage"]
+    LK["LiveKit WebRTC SFU (Voice / 4K Video)"]
+    Panel["Owner Admin Panel v2 (127.0.0.1:8095)"]
+  end
+
+  subgraph Releases["GitHub Releases (skarL007/axon)"]
+    Feed["latest-server.json · latest.yml · SHA256SUMS.txt"]
+  end
+
+  PWA -->|"HTTPS / WSS"| Proxy
+  Desktop -->|"HTTPS / WSS"| Proxy
+  Proxy -->|"HTTP / WS :3000"| App
+  Proxy -->|"WSS / WebRTC :7880"| LK
+  App <--> DB
+  App <-->|"SFU Tokens & Rooms"| LK
+  Panel <-->|"Local Admin & Health"| App
+  Panel -->|"1-Click SHA-256 Update"| Feed
+  Desktop -->|"Auto-Update Feed"| Feed
+```
+
+---
+
+## Downloads (`v1.8.3`)
+
+All official builds are published exclusively on **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** with verified SHA-256 checksums:
 
 | Package | Platform | Description |
 | --- | --- | --- |
-| **`Axon-Servidor-<ver>.zip`** | Windows 10/11 (x64), Linux (x64), macOS | Turnkey self-hosted portable server (`Axon Servidor.exe`, `axon.sh`, `.command`, Owner Admin Panel v2) |
-| **`Migrar-Axon-Servidor.zip`** | Windows 10/11 (x64) | Lightweight migration updater for older portable server installs (preserves all data) |
-| **`Axon-<ver>-win-x64.exe`** | Windows 10/11 (x64) | Desktop installer with auto-updates |
-| **`Axon-<ver>-win-x64-portable.exe`** | Windows 10/11 (x64) | Standalone portable desktop client |
-| **`Axon-<ver>-mac-<arch>.dmg` / `.zip`** | macOS (Apple Silicon & Intel) | Native macOS desktop client |
+| **[`Axon-Servidor-1.8.3.zip`](https://github.com/skarL007/axon/releases/latest/download/Axon-Servidor-1.8.3.zip)** | Windows 10/11 (x64), Linux (x64), macOS | Complete turnkey self-hosted Portable Server (`Axon Servidor.exe`, `axon.sh`, `Axon Servidor.command`, Owner Admin Panel v2, `LICENSE`, `NOTICE`) |
+| **[`Axon-Servidor.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-Servidor.exe)** | Windows 10/11 (x64) | Standalone Windows launcher & System Tray controller (`FileVersion 1.8.3.0`) |
+| **[`Migrar-Axon-Servidor.zip`](https://github.com/skarL007/axon/releases/latest/download/Migrar-Axon-Servidor.zip)** | Windows 10/11 (x64) | Lightweight legacy migration updater (~212 KB) for older Portable Server installs (preserves 100% of accounts, messages, media, and `axon.conf`) |
+| **[`Axon-1.8.3-win-x64.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-1.8.3-win-x64.exe)** | Windows 10/11 (x64) | Desktop NSIS installer with automatic updates via `latest.yml` |
+| **[`Axon-1.8.3-win-x64-portable.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-1.8.3-win-x64-portable.exe)** | Windows 10/11 (x64) | Standalone portable Desktop client with self-update via `latest-portable.yml` |
+| **[`Atualizar-Axon-Portatil.zip`](https://github.com/skarL007/axon/releases/latest/download/Atualizar-Axon-Portatil.zip)** | Windows 10/11 (x64) | One-off updater helper for legacy portable Desktop builds (`1.8.0` and earlier) |
+| **[`SHA256SUMS.txt`](https://github.com/skarL007/axon/releases/latest/download/SHA256SUMS.txt)** | All platforms | Canonical SHA-256 digest manifest covering every release artifact |
+
+### Verifying Checksums (`SHA256SUMS.txt`)
+
+**Windows (PowerShell):**
+
+```powershell
+# Compare any downloaded file against SHA256SUMS.txt
+Get-FileHash .\Axon-Servidor-1.8.3.zip -Algorithm SHA256
+Select-String -Path .\SHA256SUMS.txt -Pattern "Axon-Servidor-1.8.3.zip"
+```
+
+**Linux / macOS:**
+
+```bash
+sha256sum -c --ignore-missing SHA256SUMS.txt
+```
 
 ---
 
 <a id="installation"></a>
 ## Quick Start
 
-### Option 1 — Portable Server (Easiest, Windows / Linux / macOS)
+### Option 1 — Axon Portable Server (1-Click, Windows / Linux / macOS)
 
-1. Download **`Axon-Servidor-<ver>.zip`** from [GitHub Releases](https://github.com/skarL007/axon/releases/latest) and extract all files.
-2. **Windows:** Double-click **`Axon Servidor.exe`** and follow the 3-step setup wizard.
+1. Download **`Axon-Servidor-1.8.3.zip`** from **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** and extract all files.
+2. **Windows:** Double-click **`Axon Servidor.exe`** and complete the guided 3-step setup wizard.
    **Linux:** Run `bash axon.sh` (requires Docker Engine).
    **macOS:** Double-click **`Axon Servidor.command`** or run `bash axon.sh` (requires Docker Desktop or OrbStack).
-3. Your private server starts automatically, creates your admin credentials + first invite link in `ACESSOS.txt`, and opens the local **Owner Admin Panel** (`http://127.0.0.1:8095`).
+3. Your private server boots automatically, saves your initial admin credentials and invite link in `ACESSOS.txt` (`chmod 600`), and opens the local **Owner Admin Panel v2** at `http://127.0.0.1:8095`.
 
-### Option 2 — Self-Host with Docker Compose (VPS / Linux Server)
+### Option 2 — Production Docker Compose (VPS / Linux Server)
 
 ```bash
 git clone https://github.com/skarL007/axon.git
 cd axon
 cp .env.example .env
-# Edit .env (set JWT_SECRET, DOMAIN, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, etc.)
+# Edit .env (set JWT_SECRET, DOMAIN, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, BACKSPACE_UPDATE_CHECK=true)
 docker compose up -d --build
 ```
 
-For production deployments with HTTPS reverse proxy or Cloudflare Tunnel, see `docker-compose.proxy.yml` and `docker-compose.cloudflare.yml`.
+For production deployments behind an existing reverse proxy or Cloudflare Tunnel, use `docker-compose.proxy.yml` or `docker-compose.cloudflare.yml` and see [`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md#7-implantação-em-produção-vps--linux-e-docker-compose) and [`docs/systems/deployment.md`](docs/systems/deployment.md).
 
 ### Option 3 — Local Development
 
-Requirements: **Node.js 24+**, **pnpm 10+**.
+Requirements: **Node.js 24+** and **pnpm 10+**.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Run tests and typechecks:
+Verify types, i18n, and unit suites:
 
 ```bash
-pnpm test
+node scripts/check-i18n.mjs
 pnpm --filter @backspace/web exec tsc --noEmit
 pnpm --filter @backspace/server exec tsc --noEmit
+pnpm -r test
 ```
 
 ---
 
 ## Início Rápido (Português)
 
-Quer criar o seu próprio servidor privado do **Axon** em casa, sem mensalidade?
+Quer criar seu próprio servidor privado do **Axon** em casa, sem mensalidade e com controle total dos seus dados?
 
-1. Baixe o **`Axon-Servidor-<ver>.zip`** em **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** e clique com o botão direito → **Extrair tudo…**.
-2. Abra o **`Axon Servidor.exe`** (Windows), **`Axon Servidor.command`** (macOS) ou rode `bash axon.sh` (Linux).
-3. Siga o assistente guiado de 3 passos (nome do servidor, privacidade por convite, acesso via link público automático ou domínio fixo e pré-voo automático).
-4. Ao finalizar, o **Painel Admin v2** abre automaticamente com o link para os amigos, **QR Code offline**, convites, calculadora de upload, backups SQLite em 1 clique e atualizações automáticas com rollback!
+1. Baixe o **`Axon-Servidor-1.8.3.zip`** em **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** e clique com o botão direito → **Extrair tudo…**.
+2. Abra **`Axon Servidor.exe`** (Windows), **`Axon Servidor.command`** (macOS) ou rode `bash axon.sh` (Linux).
+3. Complete o **assistente guiado de 3 passos** (nome do servidor e privacidade por convite, acesso via link público automático ou domínio fixo, qualidade de stream recomendada e pré-voo automático).
+4. Ao finalizar, o **Painel do Dono v2** (`http://127.0.0.1:8095`) abre automaticamente com o link de convite, **QR Code offline**, calculadora de upload, backups SQLite em 1 clique e atualizações automáticas com rollback!
 
-Já tem uma instalação antiga do Axon Servidor no Windows? Baixe o **`Migrar-Axon-Servidor.zip`** (~190 KB) na página de Releases para atualizar mantendo 100% das contas, mensagens e configurações.
+Já usa uma instalação antiga do Axon Servidor no Windows? Baixe o **`Migrar-Axon-Servidor.zip`** (~212 KB) para atualizar mantendo **100%** das contas, mensagens, mídias e configurações.
+
+Para o manual ilustrado completo passo a passo em português, baixe o **[Guia Completo em PDF (`Axon-Guia-Completo-v1.8.3.pdf`)](docs/Axon-Guia-Completo-v1.8.3.pdf)** ou leia online em **[`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md)**.
 
 ---
 
-## Releases & Packaging
+## Auto-Updates, Backups & Rollback
 
-See [`docs/RELEASE-GITHUB.md`](docs/RELEASE-GITHUB.md) for the complete guide to building the Portable Server, generating `latest-server.json`, and publishing a GitHub Release with `SHA256SUMS.txt`.
+Axon distributes signed/checksummed release feeds directly from **GitHub Releases** — no private update server required:
 
-## Security
+- **Portable Server (`latest-server.json`):**
+  - **Web Delta (~9 MB):** When the running server commit matches `compatibleServerCommits`, `axon-update.sh` fetches only the web bundle (`axon-web-<ver>-<commit>.tar.gz`) and swaps it atomically in seconds.
+  - **Full App Image + Scripts:** When the backend changes, the updater creates a verified SQLite backup (`PRAGMA integrity_check`), verifies every artifact's SHA-256 digest before applying, restarts the container with a health check, and automatically rolls back to the previous image and database snapshot if health validation fails.
+  - **In-App Owner Panel & CLI:** Trigger updates in 1 click inside `http://127.0.0.1:8095` (**Backups & Atualizações**) or via `Axon.ps1 -Atualizar` (Windows) / `./axon.sh atualizar` (Linux/macOS).
+- **Desktop App (`latest.yml` & `latest-portable.yml`):**
+  - Both NSIS installer and Portable builds query GitHub Releases directly, verify SHA-512 digests and redirect allowlists (`github.com/skarL007/axon/releases/`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`), and apply updates seamlessly on restart.
+- **In-App Admin Panel (`⚙️ › Administração › Instância › Atualizações`):**
+  - When `BACKSPACE_UPDATE_CHECK=true`, instance admins see live update status straight from `skarL007/axon` GitHub Releases.
 
-Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/skarL007/axon/security/advisories/new). See [`SECURITY.md`](SECURITY.md) for details.
+---
+
+## Security & Hardening
+
+Axon `v1.8.3` underwent a comprehensive **10-domain security audit** and ships hardened out of the box:
+
+| Domain | Protections Implemented |
+| --- | --- |
+| **Auth & RBAC** | `homeUserId` write-protection (`403`), verified S2S `attachProof` for invite-gated federated registration, atomic role cleanup on kick/leave/ban, strict `VIEW_CHANNEL` & category override enforcement, DM call participant authorization |
+| **Federation & SSRF** | `autoAcceptPeering = 0` fail-closed default, mutual HMAC-SHA256 peering, anti-DNS-rebinding IP pinning (`pinnedHttpFetch`) with TLS SNI preservation and mid-body tarpit/gzip error handling, scoped profile sync, post-HMAC rate limiting |
+| **WebSocket, Uploads & DoS** | Per-socket token-bucket frame flood protection + 4 MiB backpressure cutoff, strict 32-hex `tus` upload ID validation (anti-path-traversal), HTTP `415` empty-body slowloris guard, concurrency-capped `sharp`/`ffmpeg` workers, SVG/XML attachment isolation |
+| **Web Client (XSS & Sessions)** | Strict `https:`/`http:` URL sanitization & allowlisted cross-origin embed iframes (`youtube-nocookie`, `vimeo`, `spotify`) with `sandbox` + `referrerPolicy="no-referrer"`, full wipe of home JWT, federated JWTs (`backspace_instances*`), drafts, pending queue, and IndexedDB handles on logout/deletion |
+| **Desktop (Electron)** | Electron Fuses (`RunAsNode=off`, `EnableNodeCliInspectArguments=off`, `OnlyLoadAppFromAsar=on`), fail-closed main-frame IPC guards, keybind schema caps (anti-keylogging), `will-redirect` policy enforcement, absolute `System32` binary resolution |
+| **Portable & Containers** | Non-executing `.env` parser (no `source` injection), `chmod 600` secret files, SHA-256 + hop-by-hop redirect allowlist with dot-segment rejection, symlink-safe `chown -h`, `no-new-privileges:true`, `cap_drop: [ALL]`, `pids_limit: 256`, non-root `uid 1000` |
+| **Owner Panel v2** | Loopback-only (`127.0.0.1:8095`), SHA-256 CSP, strict control/Unicode-newline sanitizer, bounded ReDoS-safe secret redaction, no password interpolation in `argv` |
+| **Repository & Supply Chain** | GitHub Secret Scanning, Push Protection, Dependabot alerts & security updates, branch protection on `main`, SHA-pinned Actions workflows |
+
+To report a vulnerability privately, use [GitHub Security Advisories](https://github.com/skarL007/axon/security/advisories/new) and read [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Documentation & Guides
+
+| Document | Language | Description |
+| --- | --- | --- |
+| **[`docs/Axon-Guia-Completo-v1.8.3.pdf`](docs/Axon-Guia-Completo-v1.8.3.pdf)** | Português (BR) | Complete 10-page editorial PDF manual with vector architecture & workflow diagrams |
+| **[`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md)** | Português (BR) | Complete 10-chapter browsable Markdown guide (installation, both admin panels, VPS, updates, security & FAQ) |
+| **[`docs/RELEASE-GITHUB.md`](docs/RELEASE-GITHUB.md)** | English | Step-by-step guide to building, signing/checksumming, and publishing GitHub Releases |
+| **[`docs/comparison.md`](docs/comparison.md)** | English | Honest technical comparison against Discord, Revolt, Spacebar, Matrix/Element, and Mumble |
+| **[`docs/systems/`](docs/systems/)** | English | Deep-dive architecture & subsystem specifications (voice, federation, desktop, web security, uploads, database) |
+
+---
 
 ## License & Attribution
 
 Axon is free software licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** — see [`LICENSE`](LICENSE).
 
-Derived from **Backspace** (Copyright © 2026 Jannis Braun, licensed under `AGPL-3.0-only`), substantially modified by Axon in 2026. All third-party notices and license attributions are documented in [`NOTICE`](NOTICE).
+Derived from **Backspace** (Copyright © 2026 Jannis Braun, licensed under `AGPL-3.0-only`), substantially modified and extended by Axon in 2026. All third-party notices and license attributions are documented in [`NOTICE`](NOTICE).
