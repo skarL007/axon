@@ -204,7 +204,7 @@ To report a vulnerability privately, use [GitHub Security Advisories](https://gi
 
 | Document | Language | Description |
 | --- | --- | --- |
-| **[`docs/Axon-Guia-Completo-v1.8.3.pdf`](docs/Axon-Guia-Completo-v1.8.3.pdf)** | Português (BR) | Complete 10-page editorial PDF manual with vector architecture & workflow diagrams |
+| **[`docs/Axon-Guia-Completo-v1.8.3.pdf`](docs/Axon-Guia-Completo-v1.8.3.pdf)** | Português (BR) | 8-page dark-theme beginner-friendly step-by-step guide in Portuguese for any skill level |
 | **[`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md)** | Português (BR) | Complete 10-chapter browsable Markdown guide (installation, both admin panels, VPS, updates, security & FAQ) |
 | **[`docs/RELEASE-GITHUB.md`](docs/RELEASE-GITHUB.md)** | English | Step-by-step guide to building, signing/checksumming, and publishing GitHub Releases |
 | **[`docs/comparison.md`](docs/comparison.md)** | English | Honest technical comparison against Discord, Revolt, Spacebar, Matrix/Element, and Mumble |
