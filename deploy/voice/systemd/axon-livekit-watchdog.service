@@ -1,0 +1,13 @@
+[Unit]
+Description=Axon LiveKit netwatch (rota, interface, ICE real, tunel)
+Documentation=https://github.com/skarL007/axon/blob/main/deploy/voice/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/axon-livekit-watchdog
+TimeoutStartSec=240
+Nice=5

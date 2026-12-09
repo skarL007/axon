@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1630"/><stop offset="1" stop-color="#07060e"/></linearGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" y1="60" x2="236" y2="196"><stop offset="0" stop-color="#c9f6ff"/><stop offset="0.5" stop-color="#7fe0ff"/><stop offset="1" stop-color="#c58cff"/></linearGradient>
+<radialGradient id="soma" cx="0.33" cy="0.5" r="0.42"><stop offset="0" stop-color="#5ee6ff" stop-opacity="0.20"/><stop offset="1" stop-color="#5ee6ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="term" cx="0.86" cy="0.5" r="0.36"><stop offset="0" stop-color="#c58cff" stop-opacity="0.22"/><stop offset="1" stop-color="#c58cff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1024" height="1024" rx="229" fill="url(#bg)"/>
+<rect width="1024" height="1024" rx="229" fill="url(#soma)"/>
+<rect width="1024" height="1024" rx="229" fill="url(#term)"/>
+<rect x="2" y="2" width="1020" height="1020" rx="227" fill="none" stroke="#9fe8ff" stroke-opacity="0.10" stroke-width="4"/>
+<g transform="translate(112 112) scale(3.125)">
+<path fill-rule="evenodd" d="M48 128a36 36 0 1 0 72 0a36 36 0 1 0 -72 0ZM73 128a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z" fill="url(#g)"/>
+<g stroke="url(#g)" stroke-width="18" stroke-linecap="round" fill="none">
+<path d="M62 100C52 88 44 76 38 58"/><path d="M50 128H20"/><path d="M62 156C52 168 44 180 38 198"/>
+<path d="M184 128C200 128 208 104 222 92"/><path d="M184 128H232"/><path d="M184 128C200 128 208 152 222 164"/>
+</g>
+<rect x="116" y="114" width="72" height="28" rx="14" fill="url(#g)"/>
+<circle cx="38" cy="58" r="13" fill="url(#g)"/><circle cx="18" cy="128" r="12" fill="url(#g)"/><circle cx="38" cy="198" r="13" fill="url(#g)"/>
+<circle cx="224" cy="90" r="14" fill="url(#g)"/><circle cx="236" cy="128" r="14" fill="url(#g)"/><circle cx="224" cy="166" r="14" fill="url(#g)"/>
+</g>
+</svg>

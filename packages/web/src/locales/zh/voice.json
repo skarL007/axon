@@ -1,0 +1,622 @@
+{
+  "chatPanel": {
+    "title": "聊天",
+    "close": "关闭聊天"
+  },
+  "badges": {
+    "mutedNoPermission": "已静音（无发言权限）",
+    "spaceMuted": "已被空间静音",
+    "mutedSpaceDeafened": "已静音（空间拒听）",
+    "spaceDeafened": "已被空间拒听",
+    "locallyMuted": "本地静音",
+    "live": "LIVE",
+    "you": "(您)"
+  },
+  "moderation": {
+    "spaceMute": "空间静音",
+    "spaceUnmute": "解除空间静音",
+    "spaceDeafen": "空间拒听",
+    "spaceUndeafen": "解除空间拒听",
+    "disconnect": "断开连接",
+    "moveTo": "移动至"
+  },
+  "participantMenu": {
+    "watchCamera": "观看摄像头",
+    "stopWatchingCamera": "停止观看摄像头",
+    "muteUser": "静音用户",
+    "userVolume": "用户音量"
+  },
+  "incomingCall": {
+    "status": "收到语音通话来电…",
+    "notificationTitle": "来电",
+    "notificationBody": "{{name}} 正在呼叫您"
+  },
+  "grid": {
+    "waitingForOthers": "正在等其他人入座…",
+    "returnToGridHint": "点击返回网格视图",
+    "backToGrid": "返回网格视图",
+    "gridButton": "网格",
+    "showMembers": "显示成员",
+    "hideMembers": "隐藏成员",
+    "waitingTitle": "放映厅已就绪",
+    "noVideoTitle": "没有开启的摄像头或屏幕",
+    "noVideoBody": "“仅视频”正在隐藏没有摄像头或共享屏幕的人。",
+    "showEveryone": "显示所有人",
+    "pinHint": "点击将此画面固定到舞台"
+  },
+  "connectionInfo": {
+    "title": "连接信息",
+    "notConnected": "未连接",
+    "gathering": "正在收集统计数据…",
+    "section": {
+      "network": "网络",
+      "audio": "音频",
+      "video": "视频"
+    },
+    "network": {
+      "ping": "延迟 (Ping)",
+      "packetLoss": "丢包率",
+      "jitter": "抖动 (Jitter)",
+      "server": "服务器",
+      "protocol": "协议"
+    },
+    "video": {
+      "requestedCodec": "请求的编解码器",
+      "negotiatedCodec": "协商的编解码器",
+      "encoderImplementation": "编码器实现",
+      "qpDelta": "QP 总和差值",
+      "nackDelta": "NACK 差值",
+      "pliDelta": "PLI 差值"
+    },
+    "source": {
+      "microphone": "麦克风",
+      "camera": "摄像头",
+      "screen": "屏幕",
+      "screenAudio": "屏幕音频",
+      "unknown": "未知"
+    },
+    "remoteParticipant": "远端参与者"
+  },
+  "screenPicker": {
+    "title": "共享屏幕",
+    "tabs": {
+      "screens": "屏幕",
+      "windows": "窗口"
+    },
+    "searchWindows": "搜索窗口…",
+    "noWindowsMatch": "没有匹配您搜索的窗口",
+    "noScreens": "无可用的屏幕",
+    "noWindows": "无可用的窗口",
+    "loadingSources": "正在查找屏幕与窗口…",
+    "chooseTitle": "选择要共享的内容",
+    "chooseHint": "您的浏览器将询问要共享哪个屏幕、窗口或标签页。",
+    "chooseHintSystem": "您的系统将询问要共享哪个屏幕或窗口。",
+    "choose": "选择",
+    "chooseAgain": "选择其他内容",
+    "preview": "预览",
+    "audioNeedsRepick": "系统音频设置将在您重新选择后生效。",
+    "audioIncluded": "包含系统音频",
+    "audioNotCaptured": "未捕获系统音频。点击“选择其他内容”，选择“整个屏幕”或标签页，并开启“共享系统音频”（默认关闭）。",
+    "cancelled": "未选择任何内容。",
+    "unsupported": "此浏览器无法共享屏幕。",
+    "captureFailed": "无法开始画面捕获。",
+    "startFailed": "无法启动推流。",
+    "audioCaptureFailed": "无法携带系统音频启动捕获。如果您的系统不支持，请关闭系统音频共享。",
+    "audioLoopbackFailed": "无法捕获系统音频——音频输出设备可能已关闭或被占用（例如无线耳机）。共享将继续进行但没有声音。",
+    "audioLoopbackNotReadable": "无法捕获系统音频：浏览器无法用当前的 Windows 输出录制系统音频（最常见的原因是 5.1 或 7.1 等环绕声输出）。选择窗口将按您在准备界面中的选择再次打开（带声音的标签页，或没有声音的屏幕或窗口）。如需带声音共享整个屏幕，请将输出切换为立体声，或使用桌面应用。",
+    "retrySystemAudio": "重新尝试系统音频",
+    "audioTabOnly": "没有声音：在这台电脑上，浏览器中只有标签页能共享音频。点击“选择其他内容”并选择一个标签页。",
+    "audioTabIncluded": "已包含标签页音频",
+    "audioChoiceLegend": "系统音频不可用时要共享的内容",
+    "audioChoiceScreen": "整个屏幕或窗口，没有声音",
+    "audioChoiceScreenHint": "选择窗口不会优先显示标签页，也不会请求系统音频。",
+    "audioChoiceTab": "一个标签页，带它的声音",
+    "audioChoiceTabHint": "选择窗口会打开“标签页”面板，标签页的音频会一并共享。",
+    "audioFullScreenWay": "如需带声音共享整个屏幕：请将 Windows 输出设为立体声（声音 → 播放），或使用桌面应用。",
+    "audioScreenNoSound": "没有声音：您选择了不带声音共享屏幕或窗口。若要连同声音共享标签页，请在上方选择“一个标签页，带它的声音”，然后重新选择。",
+    "audioUnsupportedBrowser": "此浏览器在共享屏幕时无法捕获音频。若要带声音直播，请使用基于 Chromium 的浏览器（如 Chrome 或 Edge），或使用桌面应用。",
+    "start": "开始推流",
+    "subtitle": "选择共享内容，调整画质，然后开始。",
+    "stageIdle": "尚未选择任何内容",
+    "stageReady": "已就绪，可以开始直播",
+    "permissionHintMac": "macOS 在授予录屏权限前会拦截屏幕录制。请在“系统设置”→“隐私与安全性”→“屏幕录制”中授予权限，然后重试。",
+    "retrySources": "重试",
+    "kind": {
+      "monitor": "屏幕",
+      "window": "窗口"
+    },
+    "intentTabAudio": "选择包含视频的标签页，并在浏览器提示中勾选“分享标签页音频”。在受保护的服务上，画面可能是黑的。",
+    "audioSupport": {
+      "title": "哪些方式带声音",
+      "tab": "标签页",
+      "screen": "整个屏幕",
+      "window": "窗口",
+      "yes": "有声音",
+      "no": "无声音",
+      "stereoOnly": "仅限立体声输出",
+      "stereoOnlySurround": "仅限立体声输出（你的输出为 {{channels}} 声道）",
+      "desktopOnly": "仅限桌面应用"
+    }
+  },
+  "streamSettings": {
+    "title": "推流设置",
+    "hostLimits": "限制由 {{host}} 设定",
+    "resolution": "分辨率",
+    "frameRate": "帧率",
+    "uhdHint": "4K {{fps}} 帧/秒的目标上传速度约为 {{bitrate}}。硬件编码取决于设备和编解码器。",
+    "uhdCapped": "此主机将直播限制为 {{cap}}，低于 4K 所调校的 {{bitrate}}。",
+    "contentMode": "内容模式",
+    "mode": {
+      "gaming": "游戏",
+      "text": "文字"
+    },
+    "codec": "编解码器",
+    "codecOption": {
+      "vp9": "VP9",
+      "h264": "H264",
+      "av1": "AV1"
+    },
+    "bitrate": "码率",
+    "custom": "自定义",
+    "auto": "自动",
+    "customBitrateDisabled": "管理员已禁用自定义码率",
+    "customBitrateDisabledByHost": "{{host}} 已禁用自定义码率",
+    "advanced": "高级网络",
+    "layers": "自适应分层（Simulcast）",
+    "layersHint": "同时发送一份半分辨率副本，让网络较慢的观众也能看到流畅画面。会占用更多上传带宽和 CPU。直播中更改会让视频短暂重启。",
+    "underLoad": "负载较高时保持",
+    "degradationOption": {
+      "auto": "自动",
+      "sharpness": "清晰度",
+      "fluidity": "流畅度",
+      "balanced": "均衡"
+    },
+    "networkPriority": "高网络优先级",
+    "networkPriorityHint": "将直播数据包标记为优先流量（DSCP），供支持该标记的路由器使用。",
+    "adaptiveNote": "Dynacast 和自适应流始终开启：无人观看的分层会暂停，每位观众获得与其窗口匹配的尺寸。",
+    "systemAudio": "系统音频",
+    "chromeEchoNote": "当捕获类型支持时，Chrome 可以排除 Axon 自身的音频",
+    "electronWindowsAudioNote": "当不支持 restrictOwnAudio 时，Windows 环回可能会捕获通话音频",
+    "electronMacAudioNote": "macOS 13+ 需要“屏幕与系统音频录制”权限",
+    "electronLinuxAudioNote": "Linux 需要 PulseAudio 兼容性；Axon 音频也可能会被捕获",
+    "systemAudioStartFailed": "无法携带系统音频启动推流。如果此平台不支持，请关闭共享系统音频。",
+    "systemAudioAddFailed": "无法将系统音频添加到直播中。",
+    "systemAudioAdding": "正在添加系统音频…",
+    "systemAudioLiveUnavailable": "系统音频只能在开始直播时添加。请重新开始直播以包含系统音频。",
+    "restartWithAudio": "重新选择屏幕并包含音频",
+    "softwareH264Fallback": "硬件 H264 编码不可用。正在使用软件 OpenH264；切换为 VP9 可能会获得更好的性能。",
+    "degradation": {
+      "maintainResolution": "保持分辨率",
+      "maintainFramerate": "保持帧率",
+      "balanced": "平衡"
+    },
+    "summary": "{{bitrate}} · {{degradation}}",
+    "signal": {
+      "capturing": "直播声音：检测中…",
+      "signal": "直播声音：正常传送",
+      "silentQuiet": "已有 {{seconds}} 秒没有声音信号。没有在播放内容，或标签页已静音。",
+      "silentSurround": "已有 {{seconds}} 秒没有声音信号。浏览器无法录制 {{channels}} 声道输出的系统声音。请分享带声音的标签页，或使用桌面应用。",
+      "shareTab": "分享带声音的标签页"
+    }
+  },
+  "stream": {
+    "quality": "推流画质",
+    "qualityValue": "{{height}}p {{fps}} 帧",
+    "volume": "直播音量",
+    "attenuation": "声音衰减",
+    "attenuationStrength": "衰减强度",
+    "stop": "停止推流",
+    "change": "更改推流",
+    "stopWatching": "停止观看",
+    "watch": "观看直播",
+    "watchShort": "观看",
+    "mute": "静音直播",
+    "isStreaming": "{{name}} 正在直播",
+    "ducking": "有人说话时降低音量",
+    "hasSound": "此直播有声音 — 点击观看",
+    "soundOffAction": "此直播的声音已关闭 — 点击开启"
+  },
+  "streamDiagnostics": {
+    "publisherNetwork": "推流端网络不稳定",
+    "publisherCpu": "推流端电脑视频编码速度不足",
+    "viewerNetwork": "您的网络连接不稳定",
+    "reconnecting": "连接断开 — 正在重新连接…",
+    "unknown": "网络连接不稳定；无法确定受影响的一方"
+  },
+  "voiceDiagnostics": {
+    "selfNetwork": "您的网络连接不稳定",
+    "participantNetwork": "{{name}} 的网络连接不稳定",
+    "reconnecting": "与语音服务器的连接中断 — 正在重新连接…"
+  },
+  "channelDuration": "频道已激活 {{duration}}",
+  "controls": {
+    "spaceMutedSelfMuted": "空间静音（自身已静音）",
+    "unmuteShortcut": "取消静音 (M)",
+    "muteShortcut": "静音 (M)",
+    "undeafenShortcut": "取消拒听 (D)",
+    "deafenShortcut": "拒听 (D)",
+    "unmute": "取消静音",
+    "mute": "静音",
+    "undeafen": "取消拒听",
+    "deafen": "拒听",
+    "cameraOff": "关闭摄像头",
+    "cameraOn": "开启摄像头",
+    "stopSharing": "停止共享",
+    "shareScreen": "共享屏幕",
+    "shareOptions": "屏幕共享选项",
+    "toggleChat": "切换聊天窗口",
+    "exitFullscreen": "退出全屏 (Esc)",
+    "fullscreen": "全屏",
+    "disconnect": "断开连接",
+    "connectionInfo": "连接信息",
+    "noiseSuppressionOff": "停用 AI 噪声抑制",
+    "noiseSuppressionOn": "启用 AI 噪声抑制"
+  },
+  "miniWindow": {
+    "open": "在小窗中显示通话",
+    "close": "关闭小窗",
+    "backToApp": "返回应用",
+    "openCamera": "以悬浮窗打开摄像头",
+    "closeCamera": "关闭摄像头悬浮窗",
+    "openCameraWindow": "在新窗口中打开摄像头",
+    "openStream": "以悬浮窗打开直播",
+    "closeStream": "关闭直播悬浮窗",
+    "openStreamWindow": "在新窗口中打开直播",
+    "showAllCall": "显示完整通话",
+    "cameraOffWaiting": "摄像头已关闭",
+    "streamEnded": "直播已结束"
+  },
+  "status": {
+    "dmCall": "私信通话",
+    "voiceChannel": "语音频道",
+    "voiceCall": "语音通话",
+    "connectionFailed": "连接失败",
+    "connected": "语音已连接",
+    "connecting": "正在连接…",
+    "reconnecting": "正在重新连接…",
+    "disconnected": "已断开连接",
+    "connectionLost": "连接已丢失。请重试。",
+    "retry": "重试"
+  },
+  "camera": {
+    "auto": "自动",
+    "autoSystemDefault": "自动（系统默认）",
+    "selected": "已选摄像头",
+    "fallbackName": "摄像头 {{index}}",
+    "select": "选择摄像头",
+    "switch": "切换摄像头",
+    "turnOn": "开启摄像头",
+    "turnOff": "关闭摄像头",
+    "error": {
+      "notFound": "未找到摄像头。请连接一个，或在语音和视频设置中选择其他摄像头。",
+      "permissionDeniedDesktop": "Axon 无权使用摄像头。请在系统隐私设置中允许 Axon 访问摄像头，然后重试。",
+      "permissionDeniedBrowser": "浏览器阻止了摄像头。请在地址栏中允许此网站访问摄像头，然后重试。",
+      "inUse": "摄像头正被其他应用使用。请关闭该应用后重试。",
+      "failed": "无法打开摄像头。"
+    }
+  },
+  "joinSheet": {
+    "peopleInVoice_other": "语音频道中有 {{count}} 人",
+    "switchNotice": "您将离开 <current>{{current}}</current> 并加入 <target>{{target}}</target>",
+    "checkingCamera": "正在检查摄像头…",
+    "tapToPreview": "轻触以预览摄像头",
+    "cameraDenied": "摄像头权限被拒绝。",
+    "stopPreview": "停止预览",
+    "enablePreview": "开启摄像头预览",
+    "previewError": {
+      "inUse": "摄像头正在被其他应用程序使用。",
+      "unavailable": "所选摄像头不可用。",
+      "notFound": "未检测到摄像头。",
+      "failed": "无法启动摄像头预览。"
+    },
+    "empty": {
+      "title": "还没有人来。",
+      "hint": "抢个最好的座位吧。"
+    },
+    "unmuteMicrophone": "取消麦克风静音",
+    "muteMicrophone": "静音麦克风",
+    "switchChannel": "切换频道",
+    "join": "加入语音"
+  },
+  "mobileCall": {
+    "collapse": "折叠通话",
+    "connectedCount_other": "{{count}} 人已连接",
+    "viewMembers": "查看成员",
+    "micDenied": {
+      "title": "麦克风访问被拒绝",
+      "description": "您当前处于仅收听模式 — 其他人听不到您的声音。",
+      "allow": "允许麦克风权限"
+    },
+    "shareScreen": "共享屏幕",
+    "stopSharingScreen": "停止共享屏幕",
+    "disconnect": "断开通话",
+    "more": {
+      "open": "更多通话选项",
+      "title": "更多",
+      "back": "返回更多选项",
+      "watchTogetherHint": "为频道里的每个人同步播放视频",
+      "watchTogetherActiveHint": "此频道正在播放视频",
+      "soundboardHint": "频道里所有人都能听到的短音效"
+    }
+  },
+  "soundboard": {
+    "open": "音效板",
+    "title": "音效板",
+    "searchPlaceholder": "搜索音效",
+    "noResults": "没有与“{{query}}”匹配的音效。",
+    "loading": "正在加载音效…",
+    "loadFailed": "无法加载此空间的音效。",
+    "retry": "重试",
+    "empty": {
+      "title": "音效间还是空的",
+      "body": "音效是最长 5 秒的短片段，你播放时语音频道里的所有人都能听到。拥有“管理音效板”权限的成员可以在“空间设置 → 音效板”中添加。",
+      "manage": "添加音效"
+    },
+    "playAria": "播放“{{name}}”",
+    "cooldown": "请等待 {{seconds}} 秒",
+    "restricted": "当你被管理员静音或不允许在此频道发言时，无法播放音效。",
+    "listenerMuted": "你已在语音设置中将音效板静音，因此听不到音效。其他人仍能听到你播放的音效。"
+  },
+  "cinema": {
+    "watchTogether": "一起看",
+    "watchTogetherActive": "一起看选项",
+    "returnToParty": "返回一起看",
+    "toast": {
+      "endedBy": "{{name}} 结束了一起看",
+      "ended": "一起看已结束"
+    },
+    "reactions": {
+      "label": "表情回应",
+      "open": "回应",
+      "send": "用 {{emoji}} 回应"
+    },
+    "darkRoom": {
+      "label": "暗厅模式",
+      "enable": "开启暗厅模式",
+      "disable": "关闭暗厅模式"
+    },
+    "dialog": {
+      "title": "一起看",
+      "description": "此语音频道中的每个人都在自己的播放器中同步观看视频，画质无损。",
+      "urlLabel": "视频链接",
+      "multiUrlLabel": "视频链接列表",
+      "urlPlaceholder": "粘贴 YouTube 视频/播放列表链接或视频链接",
+      "multiUrlPlaceholder": "粘贴一个或多个 YouTube 或视频链接（每行一个）…",
+      "addToSelection": "加入待选",
+      "clearSelection": "清空待选",
+      "removeFromSelection": "移除链接",
+      "selectedCount_other": "已选择 {{count}} 个视频",
+      "startQueue_other": "开始播放队列（{{count}} 个视频）",
+      "replaceQueue_other": "替换播放队列（{{count}} 个视频）",
+      "addBatchToQueue_other": "将 {{count}} 个视频加入队列",
+      "invalidLinksSkipped_other": "已忽略 {{count}} 个无效或受保护的链接。",
+      "batchLimitReached": "每次最多可添加 {{max}} 个视频。",
+      "youtubePlaylistBadge": "YouTube 播放列表",
+      "titleLabel": "标题（可选）",
+      "titlePlaceholder": "显示在播放器上方",
+      "sourcesHint": "支持 YouTube 视频和播放列表、mp4 或 webm 文件，以及来自你自己媒体服务器（如 Jellyfin）的串流链接。频道中的所有人都能看到该链接。",
+      "replaceOrQueueNote_other": "播放列表中共有 {{count}} 个视频。可将此链接添加到播放列表，或替换当前正在播放的视频。",
+      "addToPlaylist": "添加到播放列表",
+      "addedToPlaylist": "已添加到播放列表。",
+      "importPlaylistLabel": "同时导入此 YouTube 播放列表中的其余视频",
+      "playlistDetected": "已检测到 YouTube 播放列表——视频将按顺序自动播放。",
+      "start": "开始",
+      "starting": "正在开始…",
+      "replace": "替换视频",
+      "stop": "结束一起看",
+      "noResponse": "此频道所在的服务器没有响应，它运行的版本可能不支持一起看。",
+      "invalidUrl": "请输入以 http 或 https 开头的视频链接。",
+      "unsupportedYoutube": "仅支持 YouTube 视频或播放列表链接，不支持频道链接。",
+      "notInChannel": "请先加入语音频道。",
+      "protectedTitle": "该服务不允许在其自有网站之外播放",
+      "protectedBody": "Netflix、Max、Disney+、Prime Video 等服务会保护其视频，因此无法在此播放。每个人可以在自己的账号中打开该影片，或由正在观看的人分享带声音的浏览器标签页。",
+      "protectedBlackNote": "由于服务的保护，画面可能是黑的；声音仍会传送。",
+      "protectedShareTab": "分享带声音的标签页",
+      "protectedNoTabAudio": "此浏览器无法分享标签页的声音。请使用桌面应用，或让每个人在自己的账号中打开该影片。"
+    },
+    "player": {
+      "play": "播放",
+      "pause": "暂停",
+      "replay": "重新播放",
+      "previous": "上一个视频",
+      "next": "下一个视频",
+      "seek": "视频进度",
+      "volume": "视频音量",
+      "mute": "视频静音",
+      "unmute": "取消视频静音",
+      "rate": "播放速度",
+      "rateValue": "{{rate}} 倍",
+      "stop": "结束一起看",
+      "startedBy": "由 {{name}} 发起",
+      "watchingTogether": "正在一起看",
+      "loading": "正在加载视频…",
+      "clickToSync": "点击加入播放",
+      "clickToSyncHint": "浏览器在你点击之前阻止了自动播放和声音。",
+      "ended": "视频已结束",
+      "unsupported": "你的浏览器无法播放此视频格式。",
+      "loadFailed": "无法加载此视频。",
+      "youtubeUnavailable": "无法连接到 YouTube，可能有内容拦截器阻止了 youtube.com。",
+      "youtubeNotFound": "此 YouTube 视频为私享、已被删除或不存在。",
+      "youtubeEmbedBlocked": "视频所有者不允许在 YouTube 之外播放此视频。",
+      "fallbackTitle": "一起看",
+      "stageLabel": "一起看：{{title}}",
+      "lastAction": {
+        "play": "{{name}} 继续了播放",
+        "pause": "{{name}} 暂停了播放",
+        "seek": "{{name}} 跳转到 {{time}}",
+        "rate": "{{name}} 将速度设为 {{rate}} 倍",
+        "next": "{{name}} 切换到了下一个视频",
+        "prev": "{{name}} 返回到了上一个视频",
+        "select": "{{name}} 切换了视频",
+        "queueAdd": "{{name}} 添加到了播放列表",
+        "queueRemove": "{{name}} 从播放列表移除了视频",
+        "queueReorder": "{{name}} 调整了播放列表顺序",
+        "queueClear": "{{name}} 清空了播放列表"
+      },
+      "soundOffAction": "声音已关闭 — 点击开启",
+      "duckedNote": "有人说话时已降低音量"
+    },
+    "playlist": {
+      "title": "播放列表",
+      "open": "打开播放列表",
+      "upNext": "接下来：{{title}}",
+      "upNextBy": "接下来：{{title}} · 由 {{name}} 添加",
+      "nowPlaying": "正在播放",
+      "addedBy": "由 {{name}} 添加",
+      "addedByShort": "由 {{name}} 添加",
+      "youTag": "你",
+      "unknownContributor": "参与者",
+      "filterAll": "全部（{{total}}）",
+      "filterMine": "我的（{{total}}）",
+      "contributorsCount_other": "{{count}} 位参与者共同点播",
+      "emptyMine": "你还没有向队列添加视频。",
+      "collaborativeHint": "通话中的每个人都可以向队列添加链接。",
+      "youtubeVideo": "YouTube 视频",
+      "directVideo": "直链视频",
+      "addPlaceholder": "粘贴视频或 YouTube 播放列表链接…",
+      "addMultiPlaceholder": "粘贴 1 个或多个链接（每行一个）…",
+      "stageLink": "暂存链接",
+      "fullPlaceholder": "播放列表已满",
+      "add": "添加",
+      "addMany_other": "添加（{{count}}）",
+      "adding": "正在添加…",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "remove": "从播放列表移除",
+      "clear": "清空",
+      "skipToNext": "跳至下一个视频"
+    },
+    "audience": {
+      "label": "摄像头",
+      "you": "{{name}}（你）",
+      "show": "显示摄像头",
+      "hide": "隐藏摄像头",
+      "moveRight": "将摄像头移到侧边",
+      "moveBottom": "将摄像头移到下方",
+      "more_other": "另有 {{count}} 人",
+      "cameraOff_other": "{{count}} 人未开启摄像头"
+    }
+  },
+  "toasts": {
+    "micDeniedListener": "麦克风访问被拒绝。你以听众身份加入——点按“允许麦克风”以授予访问权限。",
+    "micNotFoundListener": "未检测到麦克风。你以听众身份加入。",
+    "micStillDenied": "麦克风仍被阻止。请在浏览器或系统设置中允许访问，然后重试。",
+    "micNotFound": "未检测到麦克风。",
+    "micFailed": "无法访问麦克风。",
+    "micRevoked": "麦克风权限已被撤销",
+    "micDisconnectedFallback": "麦克风已断开——已切换到系统默认设备",
+    "micDisconnected": "麦克风已断开",
+    "micNotRestored": "无法恢复麦克风",
+    "cameraSwitchFailed": "无法切换摄像头",
+    "cameraUnavailable": "摄像头不可用",
+    "cameraRevoked": "摄像头权限已被撤销",
+    "cameraDisconnected": "摄像头已断开",
+    "displaced": "语音已断开——你在另一个会话中加入了"
+  },
+  "callUndeliverable": {
+    "remoteInstance": "远程实例",
+    "hostInstance": "主机实例",
+    "acceptDropped": "无法向 {{label}} 确认你已接听——通话已中断。",
+    "rejectNotDelivered": "无法通知 {{labels}} 你已拒绝。呼叫方可能仍会短暂看到来电。",
+    "endNotDelivered": "无法通知 {{labels}} 你已挂断。其他参与者最多可能还会看到通话 60 秒。",
+    "hostUnreachableGeneric": "通话已结束——主机实例无法访问。",
+    "hostNoLongerPeered": "通话已结束——此实例已不再与 {{label}} 对等连接。",
+    "hostUnreachable": "通话已结束——{{label}} 无法访问。",
+    "someUnreachable": "无法联系到部分参与者：{{labels}}。",
+    "manyUnreachable_other": "无法联系到 {{count}} 个实例：{{labels}}。",
+    "notPlaced": "无法发起通话。",
+    "peerRejected": "无法联系到 {{label}}——该实例需要手动批准对等连接。",
+    "awaitingApproval": "正在等待 {{label}} 的管理员批准你的实例。批准后即可通话。",
+    "transient": "无法联系到 {{label}}。请稍后再试。",
+    "voiceUnavailable": "此实例未配置语音。",
+    "noRecipient": "{{label}} 未能呼叫任何人。",
+    "placeFailed": "无法呼叫 {{label}}。"
+  },
+  "view": {
+    "button": "通话布局",
+    "layoutTitle": "布局",
+    "layout": {
+      "grid": {
+        "label": "网格",
+        "description": "所有人同样大小，铺满区域。"
+      },
+      "speaker": {
+        "label": "舞台",
+        "description": "屏幕共享或正在说话的人占据舞台，其他人在下方。"
+      },
+      "sidebar": {
+        "label": "舞台 + 侧栏",
+        "description": "同样的舞台，其他人在旁边一列。"
+      }
+    },
+    "videoFit": {
+      "title": "画面裁切",
+      "auto": "智能",
+      "fill": "填满画面",
+      "fit": "显示完整画面",
+      "autoHint": "智能：摄像头比例相同时填满画面，不同时完整显示。"
+    },
+    "hideNoVideo": {
+      "label": "仅视频",
+      "description": "隐藏没有摄像头和屏幕的人。"
+    },
+    "focus": {
+      "enter": "专注模式（隐藏侧栏）",
+      "exit": "退出专注模式",
+      "autoLabel": "窄窗口自动专注",
+      "autoDescription": "分屏或窗口较窄时，通话期间侧栏会自动收起。"
+    }
+  },
+  "recording": {
+    "open": "录制屏幕",
+    "recordingTitle": "正在录制 · 点击停止",
+    "title": "录制屏幕",
+    "source": {
+      "label": "录制内容",
+      "screen": "选择屏幕",
+      "share": "我的屏幕共享",
+      "pickHint": "浏览器会询问要录制哪个屏幕、窗口或标签页。",
+      "shareHint": "按共享画质录制你正在共享的内容。",
+      "needShare": "先开始共享屏幕，才能在这里录制。"
+    },
+    "quality": {
+      "label": "画质",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "detail": "{{height}}p · {{fps}} fps · 约 {{size}}/分钟"
+    },
+    "audio": {
+      "label": "音频",
+      "system": "系统或标签页音频",
+      "microphone": "麦克风"
+    },
+    "privacy": "保存在你的设备上，不会上传。",
+    "start": "开始录制",
+    "starting": "正在启动…",
+    "saving": "正在保存…",
+    "stop": "停止并保存",
+    "live": "录制中",
+    "indicator": {
+      "rec": "REC",
+      "stop": "停止录制",
+      "size": "已录制 {{size}}"
+    },
+    "unsupported": "此浏览器无法录制屏幕。",
+    "toasts": {
+      "unsupported": "此浏览器无法录制屏幕。",
+      "needShare": "请先开始共享屏幕，再进行录制。",
+      "noFormat": "此浏览器没有可用于录制的视频格式。",
+      "startFailed": "无法开始录制。",
+      "noSystemAudio": "没有获取到系统音频。请在选择窗口中勾选“共享音频”。",
+      "noMicrophone": "麦克风不可用，将不带麦克风录制。",
+      "empty": "没有录到任何内容。",
+      "saved": "录制已保存（{{size}}）。",
+      "saveAgain": "再次下载",
+      "saveFailed": "无法保存录制。",
+      "gone": "该录制已不可用。",
+      "softLimit": "录制已超过 {{size}}。长时间录制会占用大量磁盘空间。",
+      "hardLimit": "已达到 {{size}}。录制已停止并保存。"
+    }
+  }
+}

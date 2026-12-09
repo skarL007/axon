@@ -1,0 +1,214 @@
+# Axon portatil: app + proxy + voz (LiveKit) + Komodo, tudo nesta distro.
+# Os arquivos .env, livekit.yaml e komodo.env sao gerados por axon-start.sh
+# a partir de axon.conf (na pasta do pacote) e de segredos.env (criado uma vez).
+# mem_limit: teto de RAM por container (o cache de arquivos que cada um le conta
+# no teto e e devolvido antes de passar dele), para a VM do WSL nao crescer sem fim.
+name: axon
+
+services:
+  axon:
+    image: axon:portatil
+    container_name: axon
+    restart: unless-stopped
+    user: "1000:1000"
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 1536m
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DB_PATH: /app/data/backspace.db
+      UPLOAD_DIR: /app/data/uploads
+    volumes:
+      # Mac: volume do Docker (SQLite em pasta compartilhada do Mac e arriscado).
+      - ${AXON_DADOS:-./data}:/app/data
+
+  caddy:
+    image: caddy:2.11-alpine
+    container_name: axon-caddy
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    pids_limit: 256
+    mem_limit: 256m
+    ports:
+      - "127.0.0.1:${AXON_PORTA:-8090}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      LIVEKIT_UPSTREAM: ${LIVEKIT_UPSTREAM:-host.docker.internal:7890}
+      AXON_PROXIES: ${AXON_PROXIES:-10.232.0.0/16}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./codigo-fonte:/srv/codigo-fonte:ro
+    depends_on:
+      axon:
+        condition: service_healthy
+
+  # Rede do host da distro: o LiveKit precisa ver a interface real para os
+  # candidatos ICE por STUN. Sinalizacao 7890 (via Caddy em /livekit),
+  # midia 7891/TCP e 7892/UDP.
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    container_name: axon-livekit
+    restart: unless-stopped
+    network_mode: host
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    # Folga larga: se passar do teto o LiveKit e morto e a chamada cai para
+    # todos. Medido: 2 telas + 2 audios para 8 pessoas usa uns 55 MB.
+    mem_limit: 2g
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    profiles: [voz-local]
+
+  # Mac (Docker Desktop nao tem rede do host): container comum com as portas
+  # de midia publicadas; o Caddy chega na sinalizacao pela rede do compose.
+  livekit-ponte:
+    image: livekit/livekit-server:v1.13.11
+    container_name: axon-livekit-ponte
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 2g
+    command: --config /etc/livekit.yaml
+    ports:
+      - "7891:7891/tcp"
+      - "7892:7892/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    profiles: [voz-ponte]
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: axon-tunnel
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 256m
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    profiles: [tunel]
+
+  # Link publico automatico (tunel rapido da Cloudflare, sem conta): gera um
+  # https://<aleatorio>.trycloudflare.com a cada inicio do container.
+  link:
+    image: cloudflare/cloudflared:latest
+    container_name: axon-link
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 256m
+    command: tunnel --no-autoupdate --url http://caddy:80
+    depends_on: [caddy]
+    profiles: [link]
+
+  komodo-postgres:
+    image: ghcr.io/ferretdb/postgres-documentdb:latest
+    container_name: axon-komodo-postgres
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+    pids_limit: 256
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${KOMODO_DB_SENHA}
+      POSTGRES_DB: postgres
+    volumes:
+      - komodo-postgres:/var/lib/postgresql/data
+    profiles: [komodo]
+
+  komodo-ferretdb:
+    image: ghcr.io/ferretdb/ferretdb:latest
+    container_name: axon-komodo-ferretdb
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 256m
+    depends_on: [komodo-postgres]
+    environment:
+      FERRETDB_POSTGRESQL_URL: postgres://admin:${KOMODO_DB_SENHA}@komodo-postgres:5432/postgres
+      FERRETDB_LISTEN_ADDR: ":27017"
+      FERRETDB_STATE_DIR: /state
+    volumes:
+      - komodo-ferretdb:/state
+    profiles: [komodo]
+
+  komodo-core:
+    image: ghcr.io/moghtech/komodo-core:2
+    container_name: axon-komodo
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 512m
+    depends_on:
+      komodo-ferretdb:
+        condition: service_healthy
+    env_file: komodo.env
+    ports:
+      - "127.0.0.1:${KOMODO_PORTA:-9121}:9120"
+    volumes:
+      - komodo-keys:/config/keys
+      - ./komodo/backups:/backups
+    profiles: [komodo]
+
+  komodo-periphery:
+    image: ghcr.io/moghtech/komodo-periphery:2
+    container_name: axon-komodo-periphery
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 256m
+    depends_on: [komodo-core]
+    env_file: komodo.env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/proc:ro
+      - /etc/komodo:/etc/komodo
+      - /opt/axon:/opt/axon
+      - komodo-keys:/config/keys
+    profiles: [komodo]
+
+volumes:
+  axon-dados:
+  komodo-postgres:
+  komodo-ferretdb:
+  komodo-keys:

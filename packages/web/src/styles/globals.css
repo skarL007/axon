@@ -1,0 +1,1893 @@
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/Figtree-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/Figtree-Variable-LatinExt.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/Figtree-Variable-Italic.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Axon display face: titles only, never running text. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/Fraunces-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/DMSans-Variable.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/DMSans-Variable-Italic.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0301, U+0304, U+0308, U+0329, U+0400-052F, U+1C80-1C8A, U+2000-206F, U+20AC, U+20B4, U+20BD, U+2116, U+2122, U+2191-2193, U+2212, U+2215, U+2713, U+2717, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/InterVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0301, U+0304, U+0308, U+0329, U+0400-052F, U+1C80-1C8A, U+2000-206F, U+20AC, U+20B4, U+20BD, U+2116, U+2122, U+2191-2193, U+2212, U+2215, U+2713, U+2717, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F, U+FEFF, U+FFFD;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --interface-scale: 1;
+    --titlebar-inset: 0px;
+    --safe-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--interface-scale));
+    --safe-top: calc(env(safe-area-inset-top, 0px) / var(--interface-scale));
+    --keyboard-inset: calc(env(keyboard-inset-height, 0px) / var(--interface-scale));
+    --app-vh: calc(1vh / var(--interface-scale));
+    --app-dvh: calc(1dvh / var(--interface-scale));
+    --app-vw: calc(1vw / var(--interface-scale));
+    /* ── Axon "Sessão de cinema": warm projection-room darks ── */
+    /* ── Matte Surfaces (RGB channels for Tailwind opacity support) ── */
+    --bg-base: 15 13 11;
+    --bg-channel: 29 25 21;
+    --bg-chat: 20 17 15;
+    --bg-members: 29 25 21;
+    --bg-elevated: 42 36 30;
+    --bg-input: 17 15 13;
+    --bg-overlay: rgba(8, 6, 5, 0.88);
+
+    /* ── Borders ── */
+    --border-hard: 42 36 30;
+    --border-soft: 54 47 39;
+
+    /* ── Accents, warmed toward the projector lamp ── */
+    --accent-mint: 150 201 140;
+    --accent-peach: 236 170 140;
+    --accent-lavender: 196 174 222;
+    --accent-sky: 146 192 210;
+    --accent-amber: 232 165 75;
+    --accent-rose: 214 122 118;
+    --accent-coral: 224 132 82;
+
+    /* ── Primary Action: copper, deep enough for white labels ──
+       White on primary 5.00:1, on hover 4.60:1, on active 5.81:1 (WCAG AA).
+       Copper is a fill, never a text colour: as text it reaches only ~3.5:1
+       on the sidebars, so links and accent text use --text-link. */
+    --accent-primary: 164 94 32;
+    --accent-primary-hover: 172 99 36;
+    --accent-primary-active: 150 85 28;
+
+    /* ── Text Hierarchy ──
+       Every tier clears 4.5:1 on every matte surface it sits on, down to
+       --bg-elevated (the lightest). Ratios on chat / channel / elevated:
+       secondary 8.40 / 7.81 / 6.85, tertiary 5.69 / 5.28 / 4.64,
+       category 6.05 / 5.62 / 4.93. Category is the warm brass of a
+       marquee's unlit bulbs: it separates by tint, caps and tracking,
+       not by being dimmer than tertiary. */
+    --text-primary: 239 232 222;
+    --text-secondary: 182 172 158;
+    --text-tertiary: 150 140 126;
+    --text-category: 160 144 120;
+    --text-message: 226 218 205;
+    --text-link: 236 180 104;
+    --text-positive: 150 201 140;
+    --text-warning: 232 165 75;
+    --text-danger: 226 124 112;
+
+    /* ── Interactive ── */
+    --interactive-hover: rgba(255, 236, 210, 0.05);
+    --interactive-active: rgba(255, 236, 210, 0.10);
+    --interactive-selected: rgba(255, 236, 210, 0.14);
+    --interactive-muted: 66 58 49;
+
+    /* ── Status ── */
+    --status-online: 150 201 140;
+    --status-idle: 232 165 75;
+    --status-dnd: 194 82 74;
+    --status-offline: 74 67 58;
+
+    /* ── Glass Material ── */
+    --glass-bg: rgba(26, 22, 18, 0.55);
+    --glass-modal-bg: rgba(26, 22, 18, 0.86);
+    --glass-border: rgba(255, 230, 200, 0.07);
+    --glass-highlight: rgba(255, 230, 200, 0.05);
+
+    /* ── Notification ── */
+    --notification: 194 82 74;
+
+    /* ── Sessão de cinema: light and focus ──
+       --focus-ring  keyboard focus (:focus-visible), the projector amber.
+       --marquee     a lit selection: the active channel, the current space,
+                     your own reaction. Same lamp as the focus ring, used as
+                     a thin bar and a low-alpha wash, never as a fill.
+       --beam        the projector's light, only ever at very low alpha for
+                     light falloff (auth backdrop, stage glow, the empty
+                     agenda). Warmer and paler than the amber so a wide
+                     gradient reads as light, not as colour. */
+    --focus-ring: 232 165 75;
+    --marquee: 232 165 75;
+    --beam: 255 214 160;
+  }
+
+  /* ── Theme: Cyberpunk (Neon Noir) ──
+     Night city seen through glass: ink-blue matte surfaces, ice cyan for
+     light and focus, a deep petrol blue for fills, a soft magenta for lit
+     selections. Neon is used as light, never as paint: accents are a step
+     desaturated from pure neon and glows stay at low alpha. Same token
+     contract as :root; only the values change. Contrast keeps the :root
+     guarantees: white on primary 7.84:1 (hover 6.31, active 9.91), white on
+     notification 5.23:1; text tiers on --bg-elevated (the lightest):
+     secondary 8.58, tertiary 6.37, category 9.77. */
+  :root[data-theme="cyberpunk"] {
+    --bg-base: 8 8 14;
+    --bg-channel: 14 21 32;
+    --bg-chat: 10 15 24;
+    --bg-members: 14 21 32;
+    --bg-elevated: 24 33 47;
+    --bg-input: 7 12 20;
+    --bg-overlay: rgba(4, 4, 10, 0.86);
+
+    --border-hard: 37 54 71;
+    --border-soft: 48 68 88;
+
+    --accent-mint: 94 234 180;
+    --accent-peach: 255 158 205;
+    --accent-lavender: 182 150 255;
+    --accent-sky: 120 224 250;
+    --accent-amber: 245 205 110;
+    --accent-rose: 255 102 150;
+    --accent-coral: 255 130 110;
+
+    --accent-primary: 23 88 115;
+    --accent-primary-hover: 29 103 132;
+    --accent-primary-active: 17 72 96;
+
+    --text-primary: 236 240 250;
+    --text-secondary: 182 188 212;
+    --text-tertiary: 151 163 186;
+    --text-category: 120 214 240;
+    --text-message: 216 221 236;
+    --text-link: 120 224 250;
+    --text-positive: 94 234 180;
+    --text-warning: 245 205 110;
+    --text-danger: 255 112 150;
+
+    --interactive-hover: rgba(160, 200, 255, 0.05);
+    --interactive-active: rgba(160, 200, 255, 0.09);
+    --interactive-selected: rgba(120, 224, 250, 0.13);
+    --interactive-muted: 46 44 72;
+
+    --status-online: 94 234 180;
+    --status-idle: 245 205 110;
+    --status-dnd: 255 102 150;
+    --status-offline: 72 70 98;
+
+    --glass-bg: rgba(12, 21, 33, 0.82);
+    --glass-modal-bg: rgba(12, 21, 33, 0.96);
+    --glass-border: rgba(120, 224, 250, 0.16);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+
+    --notification: 204 38 96;
+
+    --focus-ring: 120 224 250;
+    --marquee: 248 135 198;
+    --beam: 120 210 255;
+  }
+
+  /* ── Theme: Aurora ──
+     A polar night: deep spruce surfaces, mint-teal light and focus, a violet
+     glow for lit selections. Same token contract as :root. White on primary
+     7.42:1 (hover 6.11, active 9.31), white on notification 5.33:1; text
+     tiers on --bg-elevated: secondary 8.49, tertiary 6.13, category 9.63,
+     link 10.40. */
+  :root[data-theme="aurora"] {
+    --bg-base: 7 13 14;
+    --bg-channel: 12 24 26;
+    --bg-chat: 9 18 20;
+    --bg-members: 12 24 26;
+    --bg-elevated: 22 38 40;
+    --bg-input: 6 12 13;
+    --bg-overlay: rgba(3, 8, 9, 0.86);
+
+    --border-hard: 30 54 56;
+    --border-soft: 40 68 70;
+
+    --accent-mint: 110 236 190;
+    --accent-peach: 250 180 160;
+    --accent-lavender: 190 160 255;
+    --accent-sky: 130 214 240;
+    --accent-amber: 240 210 120;
+    --accent-rose: 250 120 160;
+    --accent-coral: 250 140 120;
+
+    --accent-primary: 22 96 82;
+    --accent-primary-hover: 27 110 94;
+    --accent-primary-active: 17 80 68;
+
+    --text-primary: 232 244 240;
+    --text-secondary: 172 196 190;
+    --text-tertiary: 140 168 160;
+    --text-category: 130 220 190;
+    --text-message: 214 230 225;
+    --text-link: 120 230 200;
+    --text-positive: 110 236 190;
+    --text-warning: 240 210 120;
+    --text-danger: 255 120 150;
+
+    --interactive-hover: rgba(160, 255, 220, 0.05);
+    --interactive-active: rgba(160, 255, 220, 0.09);
+    --interactive-selected: rgba(120, 230, 200, 0.13);
+    --interactive-muted: 40 60 62;
+
+    --status-online: 110 236 190;
+    --status-idle: 240 210 120;
+    --status-dnd: 250 110 150;
+    --status-offline: 64 84 86;
+
+    --glass-bg: rgba(10, 24, 26, 0.8);
+    --glass-modal-bg: rgba(10, 24, 26, 0.96);
+    --glass-border: rgba(120, 230, 200, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+
+    --notification: 198 44 98;
+
+    --focus-ring: 120 230 200;
+    --marquee: 190 150 255;
+    --beam: 120 240 200;
+  }
+
+  /* ── Theme: Sakura ──
+     Cherry blossom at dusk: plum-dark surfaces, a rose fill for actions, soft
+     pink light and a peach glow for lit selections. Same token contract as
+     :root. White on primary 7.31:1 (hover 6.29, active 8.87), white on
+     notification 5.48:1; text tiers on --bg-elevated: secondary 8.58,
+     tertiary 5.98, category 8.27, link 9.21. */
+  :root[data-theme="sakura"] {
+    --bg-base: 14 9 13;
+    --bg-channel: 27 17 25;
+    --bg-chat: 20 12 18;
+    --bg-members: 27 17 25;
+    --bg-elevated: 40 27 37;
+    --bg-input: 12 7 11;
+    --bg-overlay: rgba(9, 5, 8, 0.86);
+
+    --border-hard: 58 38 52;
+    --border-soft: 72 50 66;
+
+    --accent-mint: 150 225 190;
+    --accent-peach: 255 196 160;
+    --accent-lavender: 210 176 240;
+    --accent-sky: 160 200 240;
+    --accent-amber: 245 200 130;
+    --accent-rose: 255 130 170;
+    --accent-coral: 255 150 130;
+
+    --accent-primary: 150 48 92;
+    --accent-primary-hover: 164 56 102;
+    --accent-primary-active: 130 40 80;
+
+    --text-primary: 248 236 242;
+    --text-secondary: 206 180 194;
+    --text-tertiary: 176 148 164;
+    --text-category: 240 160 196;
+    --text-message: 238 222 230;
+    --text-link: 255 168 204;
+    --text-positive: 150 225 190;
+    --text-warning: 245 200 130;
+    --text-danger: 255 120 150;
+
+    --interactive-hover: rgba(255, 200, 225, 0.05);
+    --interactive-active: rgba(255, 200, 225, 0.09);
+    --interactive-selected: rgba(255, 168, 204, 0.13);
+    --interactive-muted: 66 46 60;
+
+    --status-online: 150 225 190;
+    --status-idle: 245 200 130;
+    --status-dnd: 240 90 130;
+    --status-offline: 88 68 82;
+
+    --glass-bg: rgba(28, 16, 25, 0.8);
+    --glass-modal-bg: rgba(28, 16, 25, 0.96);
+    --glass-border: rgba(255, 168, 204, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.05);
+
+    --notification: 196 42 92;
+
+    --focus-ring: 255 168 204;
+    --marquee: 255 196 160;
+    --beam: 255 190 215;
+  }
+
+  /* Titles drop the warm serif for the body face, set tight and quiet: the
+     elegance comes from spacing and light, not from a display face. Russian
+     and Chinese already use the body face. */
+  :root[data-theme="cyberpunk"]:not(:lang(ru)):not(:lang(zh)) :is(h1, h2, .font-display) {
+    font-family: inherit;
+    font-variation-settings: normal;
+    letter-spacing: -0.015em;
+  }
+
+  /* Study mode phase colours: focus and break. Every theme keeps rose and
+     mint except Cyberpunk, where focus is lit in ice cyan and the break in
+     the magenta marquee. --study-phase follows the phase of whatever sits
+     under .study-on-break. */
+  :root {
+    --study-focus: var(--accent-rose);
+    --study-break: var(--accent-mint);
+    --study-phase: var(--study-focus);
+  }
+  :root[data-theme="cyberpunk"] {
+    --study-focus: var(--accent-sky);
+    --study-break: var(--marquee);
+  }
+  .study-on-break {
+    --study-phase: var(--study-break);
+  }
+
+  * {
+    @apply border-0;
+  }
+
+  /* Focus: no outline for pointer focus, a visible amber ring for keyboard
+     focus everywhere. !important beats Tailwind's `outline-none` utilities.
+     Text fields carry their own focus treatment (the input tiers' ring),
+     and containers focused by script (tabindex -1) are not targets the user
+     moved to, so both opt out. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--focus-ring)) !important;
+    outline-offset: 2px;
+  }
+  :is(
+    .input-standard,
+    .input-search,
+    .input-embedded,
+    .input-danger,
+    .cinema-range,
+    [tabindex="-1"],
+    [contenteditable="true"],
+    [contenteditable="plaintext-only"]
+  ):focus-visible {
+    outline: none !important;
+  }
+
+  ::selection {
+    background: rgb(var(--accent-amber) / 0.28);
+    color: rgb(var(--text-primary));
+  }
+
+  html, body, #root {
+    @apply h-full w-full overflow-hidden bg-surface-base text-txt-message;
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Fraunces is the title face: h1/h2 and anything marked .font-display.
+     It has no Cyrillic or Han, so Russian and Chinese titles keep the body
+     face. SOFT 50 rounds the serifs toward the warmth of the palette; WONK
+     stays off so nothing leans in a running UI. */
+  :root:not(:lang(ru)):not(:lang(zh)) :is(h1, h2, .font-display) {
+    font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    font-variation-settings: 'SOFT' 50, 'WONK' 0;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+  :root:is(:lang(ru), :lang(zh)) .font-display {
+    font-family: inherit;
+  }
+
+  :root:lang(ru) body,
+  :root:lang(ru) #root {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  /* Simplified Chinese takes the platform stack outright. Neither DM Sans
+     nor the bundled Inter subset has Han glyphs, and a CJK face is several
+     megabytes, so the fix is to stop naming a Latin webfont at all: each OS
+     Latin face is listed directly ahead of the CJK companion it ships with,
+     so Latin, digits and Han come from one designed pair instead of a
+     webfont for the first two and a fallback for the third. */
+  :root:lang(zh) body,
+  :root:lang(zh) #root {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei', system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+  }
+
+  /* Suppress native text selection and callout on mobile interactive elements.
+     Our global useGlobalLongPress handler provides context menus instead.
+     Text can still be copied via context menu "Copy Text" option. */
+  html[data-viewport="mobile"] * {
+    -webkit-touch-callout: none;
+  }
+
+  html[data-viewport="mobile"] :is(button, [role="button"], [data-context-menu]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Thin scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--bg-input));
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--bg-channel));
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Dark theme auto-fill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgb(var(--text-primary));
+    -webkit-box-shadow: 0 0 0px 1000px rgb(var(--bg-input)) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@layer components {
+  /* ── Custom emoji ──
+   * .custom-emoji — a space's emoji drawn inline, sized to the text around it
+   * .emoji-jumbo  — a message of only emoji (see utils/customEmojiTokens.ts):
+   *                 Unicode emoji and custom emoji shown at 48px
+   */
+  .custom-emoji {
+    display: inline-block;
+    width: 1.375em;
+    height: 1.375em;
+    vertical-align: -0.3em;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  .emoji-jumbo {
+    font-size: 2.75rem;
+    line-height: 1.2;
+  }
+
+  .emoji-jumbo .custom-emoji {
+    width: 3rem;
+    height: 3rem;
+    vertical-align: -0.2em;
+  }
+
+  /* ── Glass Material Tiers ──
+   * .glass        — Popovers, context menus, autocomplete (small, no backdrop)
+   * .glass-modal  — Center-screen dialogs (large, with backdrop, higher opacity for legibility)
+   * .glass-strip  — Space sidebar edge (moved to @layer utilities to win over bg-surface-* utilities)
+   * .glass-bubble — Persistent floating controls (voice bar, input pill)
+   * .glass-pill   — Inline decorations (reactions, tags, lighter blur)
+   *
+   * RULE: Every floating surface uses a glass tier. Never use bg-surface-elevated for overlays.
+   * See CLAUDE.md "Surface Material Tiers" for the full decision guide.
+   */
+
+  /* Standard glass — popovers, floating elements */
+  .glass {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.25),
+      0 8px 24px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 var(--glass-highlight);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* Floating bubble glass — bottom bar, input pill */
+  .glass-bubble {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.20),
+      0 8px 24px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Cyberpunk: persistent floating controls carry a faint neon halo. */
+  :root[data-theme="cyberpunk"] .glass-bubble {
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.30),
+      0 8px 24px rgba(0, 0, 0, 0.20),
+      0 0 22px rgb(var(--accent-sky) / 0.05),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* A precise terminal-like hierarchy: cyan labels, lit edges and a single
+     magenta location marker. Content keeps the quieter matte surface. */
+  :root[data-theme="cyberpunk"] .label-caps {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: 0.12em;
+    color: rgb(var(--text-category));
+  }
+  :root[data-theme="cyberpunk"] :is(.glass, .glass-modal) {
+    box-shadow: inset 0 1px 0 rgb(var(--accent-sky) / 0.12), 0 16px 48px rgb(var(--bg-base) / 0.4);
+  }
+  :root[data-theme="cyberpunk"] .nav-row-active {
+    background: rgb(var(--accent-sky) / 0.09);
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-sky) / 0.12);
+  }
+  :root[data-theme="cyberpunk"] .btn-primary {
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-sky) / 0.4), inset 0 1px 0 rgb(var(--accent-sky) / 0.2);
+  }
+  :root[data-theme="cyberpunk"] .btn-primary:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-sky) / 0.65), 0 0 16px rgb(var(--accent-sky) / 0.1);
+  }
+  :root[data-theme="cyberpunk"] .control-btn-on {
+    color: rgb(var(--accent-sky));
+  }
+
+  /* Screen recorder. The choices take the lit edge of the other Cyberpunk
+     controls; the live pill reads as a terminal readout with a magenta
+     marker, and the stop action squares off to match. */
+  :root[data-theme="cyberpunk"] .rec-choice {
+    border-radius: 6px;
+  }
+  :root[data-theme="cyberpunk"] .rec-choice[aria-checked="true"] {
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-sky) / 0.4), inset 0 1px 0 rgb(var(--accent-sky) / 0.2);
+  }
+  :root[data-theme="cyberpunk"] .rec-stop {
+    border-radius: 6px;
+  }
+  :root[data-theme="cyberpunk"] .rec-dot {
+    box-shadow: 0 0 8px rgb(var(--accent-rose) / 0.85);
+  }
+  :root[data-theme="cyberpunk"] .rec-live {
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-rose) / 0.35), 0 0 18px rgb(var(--accent-rose) / 0.12);
+  }
+  :root[data-theme="cyberpunk"] .rec-live-time {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: 0.06em;
+  }
+
+  /* Study mode surfaces. .study-panel is a matte card, .study-hud the lit
+     edge and corner marks any study surface carries in Cyberpunk (the glass
+     dock and the always-on-top window too), .study-clock the big readout,
+     .study-tag the phase label, .study-dot a round marker, .study-ring-track
+     the ring's track (a 60-tick dial in Cyberpunk; the circle sets
+     pathLength=100). Other themes keep the quiet rounded look. */
+  .study-hud {
+    position: relative;
+    isolation: isolate;
+  }
+  .study-clock {
+    font-variant-numeric: tabular-nums;
+  }
+  :root[data-theme="cyberpunk"] .study-panel {
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgb(var(--bg-elevated) / 0.55), rgb(var(--bg-channel) / 0.92));
+    border-color: rgb(var(--accent-sky) / 0.1);
+    box-shadow: inset 0 1px 0 rgb(var(--accent-sky) / 0.08), 0 24px 60px -34px rgb(0 0 0 / 0.85);
+  }
+  :root[data-theme="cyberpunk"] .study-hud::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(90deg, transparent, rgb(var(--accent-sky) / 0.65), rgb(var(--marquee) / 0.65), transparent);
+  }
+  :root[data-theme="cyberpunk"] .study-hud::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.6;
+    background:
+      linear-gradient(rgb(var(--accent-sky)), rgb(var(--accent-sky))) left top / 10px 1px,
+      linear-gradient(rgb(var(--accent-sky)), rgb(var(--accent-sky))) left top / 1px 10px,
+      linear-gradient(rgb(var(--marquee)), rgb(var(--marquee))) right bottom / 10px 1px,
+      linear-gradient(rgb(var(--marquee)), rgb(var(--marquee))) right bottom / 1px 10px;
+    background-repeat: no-repeat;
+  }
+  :root[data-theme="cyberpunk"] .glass-bubble.study-hud {
+    border-radius: 12px;
+    box-shadow:
+      0 18px 48px -18px rgb(var(--study-phase) / 0.4),
+      0 0 0 1px rgb(var(--accent-sky) / 0.12),
+      inset 0 1px 0 rgb(var(--accent-sky) / 0.1);
+  }
+  /* The dial stays a circle in every theme. */
+  :root[data-theme="cyberpunk"] .glass-bubble.study-hud.study-hud-round {
+    border-radius: 9999px;
+  }
+  :root[data-theme="cyberpunk"] .study-clock {
+    text-shadow: 0 0 18px rgb(var(--study-phase) / 0.45), 0 0 2px rgb(var(--study-phase) / 0.35);
+  }
+  :root[data-theme="cyberpunk"] .study-tag {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: 0.18em;
+  }
+  :root[data-theme="cyberpunk"] .study-dot {
+    border-radius: 1px;
+  }
+  :root[data-theme="cyberpunk"] .study-ring-track {
+    stroke: rgb(var(--accent-sky));
+    opacity: 0.28;
+    stroke-dasharray: 0.45 1.2167;
+  }
+
+  /* The chat composer: a glass bubble that warms when you write in it.
+     A text field inside a glass container has no ring of its own
+     (.input-embedded), so the bubble carries the focus state. */
+  .composer-pill {
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .composer-pill:focus-within {
+    border-color: rgb(var(--marquee) / 0.30);
+    box-shadow:
+      0 2px 8px rgb(var(--bg-base) / 0.35),
+      0 8px 24px rgb(var(--bg-base) / 0.25),
+      0 0 0 3px rgb(var(--marquee) / 0.07),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Modal glass — center-screen dialogs with backdrop */
+  .glass-modal {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-modal-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.30),
+      0 12px 40px rgba(0, 0, 0, 0.20),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Reaction pill glass — lighter blur for small inline elements */
+  .glass-pill {
+    -webkit-backdrop-filter: blur(12px) saturate(110%);
+    backdrop-filter: blur(12px) saturate(110%);
+    background: rgb(var(--beam) / 0.06);
+    border: 1px solid rgb(var(--beam) / 0.09);
+    box-shadow: 0 1px 3px rgb(var(--bg-base) / 0.3), inset 0 1px 0 rgb(var(--beam) / 0.04);
+  }
+  .glass-pill:hover {
+    background: rgb(var(--beam) / 0.10);
+    border-color: rgb(var(--beam) / 0.16);
+  }
+  /* Your own reaction is lit: the marquee lamp as a wash and a hairline. */
+  .glass-pill-mine {
+    background: rgb(var(--marquee) / 0.12);
+    border-color: rgb(var(--marquee) / 0.38);
+    box-shadow: 0 1px 3px rgb(var(--bg-base) / 0.3), inset 0 1px 0 rgb(var(--marquee) / 0.10);
+  }
+  .glass-pill-mine:hover {
+    background: rgb(var(--marquee) / 0.18);
+  }
+  /* Super reaction: a soft gradient wash, an animated pink→lavender→sky ring
+     drawn as a masked border, and a sparkle. With reduced motion the ring
+     holds still; the pill still reads as distinct. */
+  .reaction-pill-super {
+    position: relative;
+    isolation: isolate;
+    border-color: transparent;
+    background:
+      linear-gradient(120deg,
+        rgb(var(--accent-rose) / 0.13),
+        rgb(var(--accent-lavender) / 0.15),
+        rgb(var(--accent-sky) / 0.13));
+  }
+  .reaction-pill-super:hover {
+    border-color: transparent;
+    background:
+      linear-gradient(120deg,
+        rgb(var(--accent-rose) / 0.20),
+        rgb(var(--accent-lavender) / 0.22),
+        rgb(var(--accent-sky) / 0.20));
+  }
+  .reaction-pill-super::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: linear-gradient(90deg,
+      rgb(var(--accent-rose)),
+      rgb(var(--accent-lavender)),
+      rgb(var(--accent-sky)),
+      rgb(var(--accent-lavender)),
+      rgb(var(--accent-rose)));
+    background-size: 200% 100%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: superReactionRing 5s linear infinite;
+    pointer-events: none;
+  }
+  .reaction-pill-super.glass-pill-mine::before {
+    padding: 2px;
+  }
+  .reaction-pill-sparkle {
+    color: rgb(var(--accent-lavender));
+    filter: drop-shadow(0 0 3px rgb(var(--accent-rose) / 0.55));
+  }
+  .reaction-super-label {
+    color: rgb(var(--accent-lavender));
+  }
+
+  /* ── Input Tiers ── */
+  .input-standard {
+    @apply bg-surface-input rounded px-3 py-2 text-sm text-txt-primary
+           placeholder:text-txt-tertiary outline-none
+           border border-white/[0.06] shadow-input
+           focus:ring-2 focus:ring-focus focus:border-focus/40
+           transition-colors;
+  }
+  .input-search {
+    @apply bg-surface-input rounded px-3 py-1.5 text-sm text-txt-primary
+           placeholder:text-txt-tertiary outline-none
+           border border-white/[0.06] shadow-input
+           focus:ring-1 focus:ring-focus focus:border-focus/40
+           transition-colors;
+  }
+  .input-embedded {
+    @apply bg-transparent text-txt-primary
+           placeholder:text-txt-tertiary outline-none;
+  }
+  .input-danger {
+    @apply bg-surface-input rounded px-3 py-2 text-sm text-txt-primary
+           placeholder:text-txt-tertiary outline-none
+           border border-white/[0.06] shadow-input
+           focus:ring-2 focus:ring-accent-rose focus:border-accent-rose/30
+           transition-colors;
+  }
+
+  /* iOS Safari auto-zooms on input focus when computed font-size is below
+     16px. Bumping every input tier (and bare <input>/<textarea>/<select>)
+     to 16px on mobile prevents the zoom without changing desktop sizing.
+     `!important` is required because Tailwind utilities (e.g. `text-[15px]`
+     on the chat composer textarea, `text-sm` on form fields) are emitted in
+     the @layer utilities block — which comes after @layer components in the
+     cascade — so they would otherwise override these rules.
+     There is no legitimate reason to use a <16px font-size on a mobile
+     input; the override is universally correct. */
+  html[data-viewport="mobile"] :is(
+    .input-standard,
+    .input-search,
+    .input-embedded,
+    .input-danger,
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="search"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="datetime-local"],
+    textarea,
+    select,
+    [contenteditable="true"],
+    [contenteditable="plaintext-only"]
+  ) {
+    font-size: 16px !important;
+  }
+
+  /* ── Card Grid ──
+   * The shared track for the card lists: Explore's Inner and Outer Space
+   * sections and the Friends page's discover list. One column below the
+   * desktop breakpoint, so a card is full width on a phone.
+   *
+   * `auto-fill`, not `auto-fit`: auto-fit collapses the empty tracks, so a
+   * list holding a single card stretches it over the whole row, where a
+   * banner and a Join button read as broken. auto-fill keeps the tracks, so
+   * a lone card is exactly as wide as a card in a full row. The `min(100%,
+   * 280px)` floor keeps the track from overflowing a container narrower than
+   * 280px, which the desktop layout reaches at small window widths.
+   */
+  .card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  html[data-viewport="desktop"] .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+
+  /* ── Type roles ──
+   * .label-caps  the small tracked capitals of a category header, an
+   *              eyebrow or a field label. Colour comes from the caller.
+   * .field-label a form field's label: caps in --text-secondary, set
+   *              above its input with a fixed 8px gap.
+   */
+  .label-caps {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .field-label {
+    @apply label-caps block mb-2 text-txt-secondary;
+  }
+
+  /* ── Buttons ──
+   * .btn-primary  the copper action. White label at 5.0:1 (4.6:1 hover).
+   *               A hairline of projector light along the top edge gives
+   *               it the feel of a lit ticket stub rather than a flat fill.
+   * .btn-quiet    the secondary action beside it: no fill until hover.
+   * Size comes from the caller (padding, width).
+   */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-semibold text-white
+           transition-[background-color,box-shadow,opacity] duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: rgb(var(--accent-primary));
+    box-shadow:
+      inset 0 1px 0 rgb(var(--beam) / 0.22),
+      0 1px 2px rgb(var(--bg-base) / 0.5);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: rgb(var(--accent-primary-hover));
+  }
+  .btn-primary:active:not(:disabled) {
+    background-color: rgb(var(--accent-primary-active));
+    box-shadow: inset 0 1px 2px rgb(var(--bg-base) / 0.4);
+  }
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-medium text-txt-secondary
+           transition-colors duration-150 hover:bg-interactive-hover hover:text-txt-primary
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* ── Marquee rows ──
+   * Navigation rows (channels, the home list, settings tabs). Resting rows
+   * are unlit; hover warms them; the current row is lit like a marquee: a
+   * lamp-coloured bar at the leading edge with a soft glow, and a wash of
+   * the same light that fades across the row. The row's icon takes the
+   * lamp colour (mark it .nav-row-icon). No fill, so the sidebar keeps its
+   * dark matte and the lit row reads as light falling on it.
+   */
+  .nav-row {
+    position: relative;
+    color: rgb(var(--text-tertiary));
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .nav-row:hover {
+    background-color: var(--interactive-hover);
+    color: rgb(var(--text-secondary));
+  }
+  .nav-row-active,
+  .nav-row-active:hover {
+    color: rgb(var(--text-primary));
+    background-color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      rgb(var(--marquee) / 0.15),
+      rgb(var(--marquee) / 0.06) 55%,
+      rgb(var(--marquee) / 0.03)
+    );
+  }
+  .nav-row-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 56%;
+    width: 3px;
+    transform: translateY(-50%);
+    border-radius: 0 3px 3px 0;
+    background: rgb(var(--marquee));
+    box-shadow: 0 0 10px 1px rgb(var(--marquee) / 0.45);
+  }
+  .nav-row-icon {
+    color: rgb(var(--text-tertiary));
+    transition: color 150ms ease;
+  }
+  .nav-row:hover .nav-row-icon {
+    color: rgb(var(--text-secondary));
+  }
+  .nav-row-active .nav-row-icon,
+  .nav-row-active:hover .nav-row-icon {
+    color: rgb(var(--marquee));
+  }
+
+  /* ── Stage controls ──
+   * One round control for everything that runs a call or a screening: the
+   * voice control bar, the watch party player bar, the stream cinema pill and
+   * the audience toggles. Size comes from the caller (w-9 h-9 on the stage
+   * bars, w-10 h-10 on the voice bar).
+   *   .control-btn         resting: quiet icon, warms on hover
+   *   .control-btn-solid   sits on a matte disc (the voice bar's buttons)
+   *   .control-btn-open    the panel it opens is open (chat, soundboard)
+   *   .control-btn-on      something is live because of it (camera, share,
+   *                        audience strip): the lamp is lit
+   *   .control-btn-alert   muted or deafened by you
+   *   .control-btn-held    held by the space (muted by a moderator)
+   *   .control-btn-leave   hang up
+   */
+  .control-btn {
+    @apply inline-flex flex-shrink-0 items-center justify-center rounded-full text-txt-secondary;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .control-btn:hover {
+    background-color: var(--interactive-hover);
+    color: rgb(var(--text-primary));
+  }
+  .control-btn-solid {
+    background-color: rgb(var(--bg-channel));
+  }
+  .control-btn-solid:hover {
+    background-color: rgb(var(--bg-elevated));
+  }
+  .control-btn-open,
+  .control-btn-open:hover {
+    background-color: rgb(var(--bg-elevated));
+    color: rgb(var(--text-primary));
+  }
+  .control-btn-on,
+  .control-btn-on:hover {
+    background-color: rgb(var(--marquee) / 0.16);
+    color: rgb(var(--focus-ring));
+    box-shadow: inset 0 0 0 1px rgb(var(--marquee) / 0.32), 0 0 12px rgb(var(--marquee) / 0.12);
+  }
+  .control-btn-alert {
+    background-color: rgb(var(--accent-rose) / 0.18);
+    color: rgb(var(--text-danger));
+  }
+  .control-btn-alert:hover {
+    background-color: rgb(var(--accent-rose) / 0.28);
+    color: rgb(var(--text-danger));
+  }
+  .control-btn-held,
+  .control-btn-held:hover {
+    background-color: rgb(var(--accent-amber) / 0.16);
+    color: rgb(var(--accent-amber));
+    cursor: not-allowed;
+  }
+  .control-btn-leave {
+    background-color: rgb(var(--notification));
+    color: white;
+  }
+  .control-btn-leave:hover {
+    background-color: rgb(var(--notification) / 0.85);
+    color: white;
+  }
+
+  /* ── Date rule ──
+   * The divider between days in a conversation: a hairline either side of
+   * the date set in small capitals, like the date card between reels.
+   */
+  .date-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    color: rgb(var(--text-tertiary));
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    font-variant-caps: all-small-caps;
+    font-variant-numeric: tabular-nums;
+  }
+  .date-rule::before,
+  .date-rule::after {
+    content: '';
+    flex: 1 1 0%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--beam) / 0.14) 35%, rgb(var(--beam) / 0.14) 65%, transparent);
+  }
+
+  /* ── Speaking ring ──
+   * One ring for every speaking face: tiles, audience seats, avatars in
+   * rows. Two pixels of --status-online and a short halo of the same.
+   */
+  .speaking-ring {
+    box-shadow:
+      0 0 0 2px rgb(var(--status-online)),
+      0 0 12px 1px rgb(var(--status-online) / 0.35);
+  }
+
+  /* ── Auth stage ──
+   * The pre-login screens. The room is dark; a projector beam falls from
+   * above the top edge and spreads toward the form, which sits in the light
+   * like the screen. Built from three gradients of --beam, no images:
+   * the lamp's hot spot at the top, the cone, and a vignette that closes
+   * the corners. The cone flickers very slowly; reduced motion holds it.
+   */
+  .auth-stage {
+    position: relative;
+    isolation: isolate;
+    background-color: rgb(var(--bg-base));
+  }
+  .cyberpunk-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .auth-stage > main {
+    position: relative;
+    z-index: 1;
+  }
+  .auth-orbit { display: none; }
+  :root[data-theme="cyberpunk"] .auth-orbit {
+    display: block;
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    left: 50%;
+    top: 48%;
+    width: min(calc(var(--app-vw) * 82), 920px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgb(var(--accent-sky) / 0.08);
+    border-radius: 50%;
+    box-shadow: 0 0 90px -45px rgb(var(--accent-sky) / 0.18), inset 0 0 80px -40px rgb(var(--accent-sky) / 0.12);
+    background: radial-gradient(ellipse at center, transparent 49%, rgb(var(--accent-sky) / 0.025) 69%, transparent 70%);
+  }
+  :root[data-theme="cyberpunk"] .auth-orbit::before,
+  :root[data-theme="cyberpunk"] .auth-orbit::after {
+    content: '';
+    position: absolute;
+    inset: 24px;
+    border-radius: inherit;
+    border: 1px dashed rgb(var(--accent-sky) / 0.1);
+    mask-image: linear-gradient(120deg, black, transparent 35%, transparent 65%, black);
+  }
+  :root[data-theme="cyberpunk"] .auth-orbit::after {
+    inset: -24px;
+    border-style: solid;
+    border-color: rgb(var(--marquee) / 0.12);
+    transform: rotate(90deg);
+  }
+  .auth-stage::before,
+  .auth-stage::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .auth-stage::before {
+    background-image:
+      radial-gradient(ellipse 34% 26% at 50% -6%, rgb(var(--beam) / 0.26), transparent 70%),
+      radial-gradient(ellipse 30% 22% at 50% 46%, rgb(var(--beam) / 0.05), transparent 75%),
+      conic-gradient(
+        from 180deg at 50% -16%,
+        transparent 0deg,
+        transparent 146deg,
+        rgb(var(--beam) / 0.045) 155deg,
+        rgb(var(--beam) / 0.095) 167deg,
+        rgb(var(--beam) / 0.12) 180deg,
+        rgb(var(--beam) / 0.095) 193deg,
+        rgb(var(--beam) / 0.045) 205deg,
+        transparent 214deg,
+        transparent 360deg
+      );
+    animation: projectorFlicker 9s ease-in-out infinite;
+  }
+  .auth-stage::after {
+    background: radial-gradient(ellipse 95% 85% at 50% 38%, transparent 50%, rgb(var(--bg-base) / 0.8) 100%);
+  }
+  .auth-card {
+    position: relative;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, rgb(var(--bg-elevated) / 0.94), rgb(var(--bg-channel) / 0.96));
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 rgb(var(--beam) / 0.07),
+      0 24px 64px -24px rgb(var(--bg-base) / 0.9),
+      0 0 0 1px rgb(var(--bg-base) / 0.4);
+  }
+  /* Where the beam lands: a bright hairline across the card's top edge. */
+  .auth-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 18%;
+    right: 18%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--beam) / 0.45), transparent);
+    pointer-events: none;
+  }
+  /* The lockup's mark: lit by the theme's lamp. */
+  .auth-mark {
+    color: rgb(var(--focus-ring));
+    filter: drop-shadow(0 0 14px rgb(var(--marquee) / 0.35));
+  }
+
+  /* Cyberpunk auth stage: no projector. Two slow auroras (ice cyan from the
+     top left, orchid from the bottom right) over a faint perspective grid
+     that fades into the dark, and a card edge lit cyan-to-orchid. */
+  :root[data-theme="cyberpunk"] .auth-stage::before {
+    background-image:
+      radial-gradient(ellipse 55% 45% at 18% 8%, rgb(var(--accent-sky) / 0.13), transparent 70%),
+      radial-gradient(ellipse 50% 42% at 86% 92%, rgb(var(--marquee) / 0.12), transparent 70%),
+      radial-gradient(ellipse 28% 20% at 50% 44%, rgb(var(--accent-primary) / 0.10), transparent 75%);
+    animation: auroraDrift 22s ease-in-out infinite alternate;
+  }
+  :root[data-theme="cyberpunk"] .auth-stage::after {
+    background:
+      radial-gradient(ellipse 95% 85% at 50% 40%, transparent 45%, rgb(var(--bg-base) / 0.92) 100%),
+      linear-gradient(rgb(var(--accent-sky) / 0.045) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, rgb(var(--accent-sky) / 0.045) 1px, transparent 1px) 0 0 / 64px 64px;
+  }
+  :root[data-theme="cyberpunk"] .auth-card {
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgb(var(--bg-elevated) / 0.82), rgb(var(--bg-channel) / 0.9));
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    backdrop-filter: blur(18px) saturate(130%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 30px 80px -30px rgb(0 0 0 / 0.85),
+      0 0 60px -20px rgb(var(--accent-primary) / 0.25);
+  }
+  :root[data-theme="cyberpunk"] .auth-card::before {
+    left: 10%;
+    right: 10%;
+    background: linear-gradient(90deg, transparent, rgb(var(--accent-sky) / 0.7), rgb(var(--marquee) / 0.7), transparent);
+  }
+  :root[data-theme="cyberpunk"] .auth-card::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+    opacity: 0.55;
+    background:
+      linear-gradient(rgb(var(--accent-sky)), rgb(var(--accent-sky))) left top / 16px 1px,
+      linear-gradient(rgb(var(--accent-sky)), rgb(var(--accent-sky))) left top / 1px 16px,
+      linear-gradient(rgb(var(--marquee)), rgb(var(--marquee))) right bottom / 16px 1px,
+      linear-gradient(rgb(var(--marquee)), rgb(var(--marquee))) right bottom / 1px 16px;
+    background-repeat: no-repeat;
+  }
+  :root[data-theme="cyberpunk"] .auth-card:focus-within {
+    border-color: rgb(var(--accent-sky) / 0.45);
+    box-shadow: inset 0 1px 0 rgb(var(--accent-sky) / 0.12), 0 30px 80px -30px rgb(0 0 0 / 0.85), 0 0 64px -24px rgb(var(--accent-sky) / 0.28);
+  }
+  @media (max-width: 600px) {
+    :root[data-theme="cyberpunk"] .auth-orbit { width: calc(var(--app-vw) * 135); opacity: 0.5; }
+  }
+  :root[data-theme="cyberpunk"] .auth-mark {
+    color: rgb(var(--accent-sky));
+    filter: drop-shadow(0 0 10px rgb(var(--accent-sky) / 0.45)) drop-shadow(0 0 26px rgb(var(--marquee) / 0.25));
+  }
+}
+
+/* Accessibility: fall back to solid surfaces when transparency is reduced */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-channel));
+  }
+  .glass-strip {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-channel));
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.20);
+  }
+  .glass-bubble {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated));
+  }
+  .glass-modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated));
+  }
+  .glass-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(var(--bg-elevated));
+  }
+  .glass-pill-mine {
+    background: rgb(var(--bg-elevated));
+    border-color: rgb(var(--marquee) / 0.6);
+  }
+  .auth-card {
+    background: rgb(var(--bg-elevated));
+  }
+}
+
+@layer utilities {
+  /* Space strip glass — in utilities layer so desktop:glass-strip wins over bg-surface-* */
+  .glass-strip {
+    -webkit-backdrop-filter: blur(20px) saturate(120%);
+    backdrop-filter: blur(20px) saturate(120%);
+    background: var(--glass-bg);
+    border-right: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      2px 0 12px rgb(var(--bg-base) / 0.4);
+  }
+
+  .rounded-inherit {
+    border-radius: inherit;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--text-primary) / 0.15);
+    border-radius: 100px;
+  }
+}
+
+/* ── Emoji Mart Overrides ── */
+.emoji-picker-wrapper em-emoji-picker {
+  /* emoji-mart reads comma-separated channels, so these mirror --bg-chat,
+     --bg-input, --text-message and --accent-amber in its syntax; change
+     them together with the tokens. */
+  --em-rgb-background: 20, 17, 15;
+  --em-rgb-input: 17, 15, 13;
+  --em-rgb-color: 226, 218, 205;
+  --em-color-border: var(--glass-border);
+  --em-color-border-over: rgb(var(--beam) / 0.12);
+  --rgb-accent: 232, 165, 75;
+  --font-family: 'Figtree', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  border: none !important;
+  background: transparent !important;
+  max-height: 400px;
+}
+
+:root[data-theme="cyberpunk"] .emoji-picker-wrapper em-emoji-picker {
+  --em-rgb-background: 10, 15, 24;
+  --em-rgb-input: 7, 12, 20;
+  --em-rgb-color: 216, 221, 236;
+  --rgb-accent: 120, 224, 250;
+}
+
+:root[data-theme="aurora"] .emoji-picker-wrapper em-emoji-picker {
+  --em-rgb-background: 9, 18, 20;
+  --em-rgb-input: 6, 12, 13;
+  --em-rgb-color: 214, 230, 225;
+  --rgb-accent: 120, 230, 200;
+}
+
+:root[data-theme="sakura"] .emoji-picker-wrapper em-emoji-picker {
+  --em-rgb-background: 20, 12, 18;
+  --em-rgb-input: 12, 7, 11;
+  --em-rgb-color: 238, 222, 230;
+  --rgb-accent: 255, 168, 204;
+}
+
+:root:lang(ru) .emoji-picker-wrapper em-emoji-picker {
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+:root:lang(zh) .emoji-picker-wrapper em-emoji-picker {
+  --font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei', system-ui, 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+}
+
+/* Mobile bottom-sheet variant: stretch the custom element to fill the
+   sheet's width (so `dynamicWidth: true` can recompute the grid against
+   the real container). Height is left to emoji-mart's own layout — the
+   picker manages its internal scroll region against its measured height
+   and forcing `height: 100%` here would collapse its category nav off-
+   screen because the custom element doesn't propagate flex sizing into
+   its shadow root. The 400px desktop cap is fine for mobile too; the
+   sheet's `max-height: min(60dvh, 60vh)` gives us ~440-500px to play
+   with on common phone viewports. */
+.emoji-picker-wrapper--mobile em-emoji-picker {
+  width: 100%;
+}
+
+/* Animations */
+/* Study dock: equalizer bars while the lofi radio plays. */
+@keyframes study-eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+/* Study room HUD: a soft entrance, and a ring that swells once when a phase begins. */
+@keyframes study-hud-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes study-flash {
+  0% { box-shadow: 0 0 0 0 rgb(var(--study-phase) / 0.55); }
+  100% { box-shadow: 0 0 0 16px rgb(var(--study-phase) / 0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.15s ease-out;
+}
+
+/* Slides into place from above — used for popovers that open upward */
+@keyframes slideDown {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-slide-down {
+  animation: slideDown 0.15s ease-out;
+}
+
+@keyframes typingFadeIn {
+  from { transform: translateY(4px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.animate-typing-in {
+  animation: typingFadeIn 0.15s ease-out;
+}
+
+/* The projector beam on the auth stage breathes like a lamp, not a strobe. */
+@keyframes auroraDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.9; }
+  100% { transform: translate3d(1.5%, -1%, 0) scale(1.06); opacity: 1; }
+}
+
+@keyframes projectorFlicker {
+  0%, 100% { opacity: 1; }
+  38% { opacity: 0.86; }
+  41% { opacity: 0.95; }
+  70% { opacity: 0.9; }
+}
+
+@keyframes gradientPulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.animate-gradient-pulse {
+  animation: gradientPulse 4s ease-in-out infinite;
+}
+
+/* ── Skeleton Loading ── */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+/* Loading placeholders: a slow warm sweep, like light crossing the screen
+   before the reel starts. */
+.skeleton {
+  background: linear-gradient(90deg,
+    rgb(var(--beam) / 0.035) 0%,
+    rgb(var(--beam) / 0.075) 40%,
+    rgb(var(--beam) / 0.035) 80%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-circle { border-radius: 50%; }
+.skeleton-bar    { height: 12px; border-radius: 6px; }
+.skeleton-block  { border-radius: 8px; }
+
+/* Jump-to-message flash: the row a search result or a reply preview jumped to.
+   MessageList adds the class and removes it on animationend. */
+@keyframes message-jump-flash {
+  0% { background-color: rgb(var(--accent-primary) / 0.2); }
+  100% { background-color: transparent; }
+}
+.message-jump-highlight { animation: message-jump-flash 2s ease-out; }
+
+@keyframes stepForward {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes stepBack {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.animate-step-forward {
+  animation: stepForward 0.25s ease-out;
+}
+.animate-step-back {
+  animation: stepBack 0.25s ease-out;
+}
+
+/* ── Incoming Call Animations ── */
+
+/* Liquid ripple: soft gradient orb that expands and dissolves */
+@keyframes callRippleLiquid {
+  0% {
+    scale: 0.3;
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.12;
+  }
+  100% {
+    scale: 2.8;
+    opacity: 0;
+  }
+}
+
+/* Soft multi-layered halo around avatar */
+@keyframes callGlowSoft {
+  0%, 100% {
+    box-shadow:
+      0 0 20px rgb(var(--accent-mint) / 0.06),
+      0 0 40px rgb(var(--accent-mint) / 0.04),
+      0 0 80px rgb(var(--accent-mint) / 0.02);
+  }
+  50% {
+    box-shadow:
+      0 0 24px rgb(var(--accent-mint) / 0.12),
+      0 0 48px rgb(var(--accent-mint) / 0.06),
+      0 0 96px rgb(var(--accent-mint) / 0.03);
+  }
+}
+
+/* Traveling light refraction across glass card surface */
+@keyframes callRefraction {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+/* Gentle breathing glow on accept button */
+@keyframes callButtonBreath {
+  0%, 100% {
+    box-shadow:
+      0 0 12px rgb(var(--accent-mint) / 0.08),
+      0 0 28px rgb(var(--accent-mint) / 0.04);
+  }
+  50% {
+    box-shadow:
+      0 0 18px rgb(var(--accent-mint) / 0.16),
+      0 0 36px rgb(var(--accent-mint) / 0.06);
+  }
+}
+
+.animate-call-ripple {
+  animation: callRippleLiquid 4s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.animate-call-glow {
+  animation: callGlowSoft 4s ease-in-out infinite;
+}
+
+.animate-call-button-glow {
+  animation: callButtonBreath 3s ease-in-out infinite;
+}
+
+/* Light refraction shimmer overlay on the call card */
+.call-refraction::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    transparent 35%,
+    rgb(var(--accent-mint) / 0.03) 42%,
+    rgb(var(--accent-mint) / 0.05) 50%,
+    rgb(var(--accent-mint) / 0.03) 58%,
+    transparent 65%,
+    transparent 100%
+  );
+  animation: callRefraction 6s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-call-ripple,
+  .animate-call-glow,
+  .animate-call-button-glow { animation: none !important; }
+  .call-refraction::after { animation: none !important; opacity: 0; }
+  .skeleton { animation: none; }
+  .auth-stage::before,
+  :root[data-theme="cyberpunk"] .auth-stage::before { animation: none; }
+  .nav-row,
+  .nav-row-icon,
+  .composer-pill,
+  .control-btn { transition: none; }
+  /* Entrances appear in place instead of sliding or stepping in. */
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-slide-down,
+  .animate-typing-in,
+  .animate-step-forward,
+  .animate-step-back,
+  .animate-gradient-pulse { animation: none; }
+}
+
+/* Profile presets are shared account data; every colour follows the active
+   theme. Decorative layers never intercept clicks or alter avatar geometry. */
+[data-avatar][data-profile-style="neon"]::after,
+[data-avatar][data-profile-style="orbit"]::after,
+[data-avatar][data-profile-style="hologram"]::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--accent-sky));
+  pointer-events: none;
+  box-shadow: 0 0 12px rgb(var(--accent-sky) / 0.3);
+}
+[data-avatar][data-profile-style="orbit"]::after {
+  border-color: rgb(var(--marquee)) transparent rgb(var(--accent-sky)) transparent;
+  animation: profileOrbit 8s linear infinite;
+}
+[data-avatar][data-profile-style="hologram"]::after {
+  border-color: rgb(var(--accent-lavender));
+  animation: profileHologram 4s ease-in-out infinite alternate;
+}
+.profile-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.profile-banner[data-profile-style="neon"]::after,
+.profile-banner[data-profile-style="orbit"]::after,
+.profile-banner[data-profile-style="hologram"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: repeating-linear-gradient(0deg, transparent 0 7px, rgb(var(--accent-sky) / 0.12) 7px 8px);
+  box-shadow: inset 0 -2px 0 rgb(var(--accent-sky) / 0.7);
+}
+.profile-banner[data-profile-style="orbit"]::after {
+  background: radial-gradient(ellipse at 80% 50%, rgb(var(--marquee) / 0.4), transparent 65%);
+}
+.profile-banner[data-profile-style="hologram"]::after {
+  background: linear-gradient(115deg, transparent 20%, rgb(var(--accent-sky) / 0.25) 45%, rgb(var(--accent-lavender) / 0.25) 55%, transparent 80%);
+  background-size: 200% 100%;
+  animation: profileHologram 4s ease-in-out infinite alternate;
+}
+@keyframes profileOrbit { to { transform: rotate(360deg); } }
+@keyframes profileHologram {
+  from { opacity: 0.55; background-position: 0% 50%; }
+  to { opacity: 1; background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-avatar][data-profile-style]::after,
+  .profile-banner[data-profile-style]::after { animation: none !important; }
+}
+
+/* ── AVATAR DECORATIONS ──
+ * See docs/systems/design-system.md "Avatar decorations". An overlay drawn at
+ * 1.2× the avatar, centred on it (AvatarDecoration.tsx sets the negative
+ * inset), so it overhangs the circle without changing layout. Ornament only:
+ * no pointer events. In lists (data-decoration-motion="hover") the art is
+ * paused until the avatar or its row (.group) is hovered; on the profile card
+ * and modal it plays. Reduced motion, system or app, stops it outright. */
+.avatar-decoration {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  display: block;
+}
+.avatar-decoration .deco-spin,
+.avatar-decoration .deco-pulse,
+.avatar-decoration .deco-twinkle,
+.avatar-decoration .deco-sway,
+.avatar-decoration .deco-flicker,
+.avatar-decoration .deco-twitch,
+.avatar-decoration .deco-blink {
+  animation-play-state: paused;
+}
+.avatar-decoration .deco-spin { transform-box: view-box; transform-origin: 60px 60px; animation: decoSpin 14s linear infinite; }
+.avatar-decoration .deco-spin.deco-slow { animation-duration: 24s; }
+.avatar-decoration .deco-pulse { transform-box: fill-box; transform-origin: center; animation: decoPulse 2.4s ease-in-out infinite; }
+.avatar-decoration .deco-twinkle { transform-box: fill-box; transform-origin: center; animation: decoTwinkle 1.8s ease-in-out infinite; }
+.avatar-decoration .deco-sway { transform-box: fill-box; transform-origin: center; animation: decoSway 3.2s ease-in-out infinite alternate; }
+.avatar-decoration .deco-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: decoFlicker 0.9s ease-in-out infinite alternate; }
+.avatar-decoration .deco-twitch { transform-box: fill-box; transform-origin: 30% 90%; animation: decoTwitch 4s ease-in-out infinite; }
+.avatar-decoration .deco-blink { animation: decoBlink 1.6s steps(2, jump-none) infinite; }
+.avatar-decoration .deco-delay { animation-delay: -0.6s; }
+.avatar-decoration[data-decoration-motion="always"] *,
+[data-avatar]:hover > .avatar-decoration[data-decoration-motion="hover"] *,
+.group:hover .avatar-decoration[data-decoration-motion="hover"] * {
+  animation-play-state: running;
+}
+@keyframes decoSpin { to { transform: rotate(360deg); } }
+@keyframes decoPulse { 0%, 100% { opacity: 0.65; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes decoTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.7); } }
+@keyframes decoSway { from { transform: translateY(-1.5px) rotate(-12deg); } to { transform: translateY(1.5px) rotate(12deg); } }
+@keyframes decoFlicker { from { transform: scale(0.94, 0.86); opacity: 0.85; } to { transform: scale(1.04, 1.08); opacity: 1; } }
+@keyframes decoTwitch { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-14deg); } 94% { transform: rotate(6deg); } }
+@keyframes decoBlink { from { opacity: 1; } to { opacity: 0.35; } }
+.avatar-decoration[data-decoration-motion="static"] * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .avatar-decoration * { animation: none !important; }
+}
+:root[data-motion="reduced"] .avatar-decoration * { animation: none !important; }
+
+/* ── PROFILE BADGES ── a row of small icons on the profile card and modal
+ * (ProfileBadges.tsx). Each icon takes its colour from a theme accent. */
+.profile-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+}
+.profile-badge {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  outline: none;
+}
+.profile-badge:hover { background: rgb(255 255 255 / 0.06); }
+.profile-badge:focus-visible { box-shadow: 0 0 0 2px rgb(var(--focus-ring)); }
+
+@keyframes superReactionRing {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction-pill-super::before { animation: none; }
+}
+:root[data-motion="reduced"] .reaction-pill-super::before { animation: none; }
+:root[data-motion="reduced"] .call-refraction::after { animation: none !important; opacity: 0; }
+:root[data-motion="reduced"] .cinema-frame::before { animation: none; opacity: 0.85; }
+
+/* A local opt-out in addition to the operating system's preference. A short
+   finite animation still emits animationend for components that clean up there. */
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* ── CINEMA MODE (watch party stage, "Sala escura" / dark room) ──
+ * See docs/systems/design-system.md "Cinema stage". Every colour comes from a
+ * token: the frame and the ambient glow are --accent-primary, so a re-theme
+ * re-tints them with everything else.
+ */
+
+/* What recedes when dark room is on: sidebars, member list, the voice chat
+   panel, the members strip. The pointer (or focus) brings any of them back. */
+.dark-room-recede {
+  transition: opacity 600ms ease, filter 600ms ease;
+}
+html[data-dark-room] .dark-room-recede {
+  opacity: 0.16;
+  filter: saturate(0.4) brightness(0.55);
+}
+html[data-dark-room] .dark-room-recede:hover,
+html[data-dark-room] .dark-room-recede:focus-within {
+  opacity: 1;
+  filter: none;
+}
+
+/* The audience strip (cameras beside the stage) dims with the room but stays
+   readable; hovering the strip, focusing into it, or a seat whose participant
+   is speaking brings it back to full opacity. Per seat, because a parent's
+   opacity would cap a speaking child. */
+.cinema-audience-seat {
+  transition: opacity 400ms ease, box-shadow 200ms ease;
+}
+html[data-dark-room] .cinema-audience-seat:not([data-speaking]) {
+  opacity: 0.45;
+}
+html[data-dark-room] .cinema-audience:hover .cinema-audience-seat,
+html[data-dark-room] .cinema-audience:focus-within .cinema-audience-seat {
+  opacity: 1;
+}
+
+/* The voice view darkens behind the stage. */
+.cinema-room {
+  transition: background-color 600ms ease;
+}
+html[data-dark-room] .cinema-room {
+  background-color: rgb(var(--bg-base) / 0.35);
+  background-image: radial-gradient(ellipse at 50% 45%, rgb(var(--accent-primary) / 0.06), rgb(var(--bg-base) / 0.85) 70%);
+}
+
+/* The cinematic frame and the ambient glow sampled from the accent token. */
+.cinema-frame {
+  /* Own stacking context, so the glow below (z-index -1) sits behind the
+     video but above the room's background instead of under it. */
+  isolation: isolate;
+  box-shadow:
+    0 0 0 1px rgb(var(--accent-primary) / 0.22),
+    0 0 56px 6px rgb(var(--accent-primary) / 0.18),
+    0 0 180px 36px rgb(var(--accent-primary) / 0.09);
+  transition: box-shadow 600ms ease;
+}
+/* The breathing part of the glow. A box-shadow on a pseudo-element the size
+   of the frame, never a larger box: shadows do not add scrollable overflow,
+   so the glow cannot make an overflow-hidden ancestor scrollable. */
+.cinema-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 120px 28px rgb(var(--accent-primary) / 0.16);
+  pointer-events: none;
+  animation: cinemaGlowBreath 7s ease-in-out infinite;
+}
+@keyframes cinemaGlowBreath {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* Floating reactions rise through the stage. The layer is a size container
+   so the rise is a share of the stage height whatever its size. */
+.cinema-reaction-layer {
+  container-type: size;
+}
+.cinema-reaction {
+  --cinema-drift: 0px;
+  filter: drop-shadow(0 2px 6px rgb(var(--bg-base) / 0.45));
+  animation: cinemaReactionFloat 3.2s cubic-bezier(0.22, 0.7, 0.35, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes cinemaReactionFloat {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  10% { transform: translate(calc(var(--cinema-drift) * 0.15), -4cqh) scale(1.15); opacity: 1; }
+  70% { opacity: 0.95; }
+  100% { transform: translate(var(--cinema-drift), -62cqh) scale(1); opacity: 0; }
+}
+@keyframes cinemaReactionFade {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* The watch party's seek and volume sliders. */
+.cinema-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgb(var(--text-primary) / 0.18);
+  accent-color: rgb(var(--accent-primary));
+  cursor: pointer;
+}
+.cinema-range:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.cinema-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: rgb(var(--accent-primary));
+  box-shadow: 0 0 0 3px rgb(var(--accent-primary) / 0.25);
+}
+.cinema-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(var(--accent-primary));
+}
+.cinema-range:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--focus-ring));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark-room-recede,
+  .cinema-room,
+  .cinema-frame,
+  .cinema-audience-seat { transition: none; }
+  .cinema-frame::before { animation: none; opacity: 0.85; }
+  /* No rise: each reaction fades in and out where it appears. */
+  .cinema-reaction { animation: cinemaReactionFade 3.2s ease forwards; }
+}
+
+/* ── MOBILE SCREEN TRANSITIONS ── */
+.mobile-screen-enter {
+  transform: translateX(100%);
+}
+.mobile-screen-enter-active {
+  transform: translateX(0);
+  transition: transform 200ms ease-out;
+}
+.mobile-screen-exit-active {
+  transform: translateX(100%);
+  transition: transform 200ms ease-out;
+}
+
+/* ── Electron window drag regions ── */
+.titlebar-drag { -webkit-app-region: drag; }
+.titlebar-no-drag { -webkit-app-region: no-drag; }

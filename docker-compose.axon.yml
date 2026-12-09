@@ -1,0 +1,32 @@
+# ============================================================
+# Axon — local naming overlay
+# ============================================================
+# Gives this deployment's containers consistent "axon" names in Docker Desktop
+# (project "axon" comes from COMPOSE_PROJECT_NAME in .env). The base file hardcodes
+# the upstream container names, so they are overridden here instead of editing a
+# tracked upstream file.
+#
+# The full file list is set by COMPOSE_FILE in .env, so a plain
+# `docker compose up -d` from this folder starts the whole stack.
+# ============================================================
+
+services:
+  backspace:
+    container_name: axon
+    labels:
+      projeto: axon
+      camada: app
+    deploy:
+      resources:
+        limits:
+          # Set from the desktop app's Server tab, which writes AXON_CPUS and
+          # AXON_MEMORY to .env. The defaults are the values used before that.
+          cpus: "${AXON_CPUS:-2}"
+          memory: ${AXON_MEMORY:-2g}
+    # The Server tab also writes AXON_MEMSWAP (equal to the memory limit, so no
+    # swap) next to the other two, matching what `docker update` applied live;
+    # without it the next `up` would restore the default swap.
+    memswap_limit: ${AXON_MEMSWAP:-2g}
+
+  livekit:
+    container_name: axon-livekit

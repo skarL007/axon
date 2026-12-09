@@ -1,0 +1,96 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+dist-electron/
+installers/
+packages/web/dist/
+packages/server/dist/
+packages/shared/dist/
+packages/desktop/dist/
+packages/desktop/dist-electron/
+# Compiled by packages/desktop/scripts/buildWinLoopback.js at build time.
+packages/desktop/resources/win/
+
+# Portable server builds & release assets
+server-portable/instalador/dist/
+release-assets/
+release-assets*/
+build-portatil/
+
+# Data & databases
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Environment — ignore every .env variant except the tracked example
+.env
+.env.*
+!.env.example
+segredos.env
+compose.env
+komodo.env
+
+# Credentials / private keys (defense-in-depth; none should ever be committed)
+ACESSOS.txt
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+
+# Generated deployment config & local backups
+livekit.yaml
+*.bak-*
+/.deploy.local
+/.deploy-local/
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+._*
+*.swp
+*.swo
+*~
+
+# IDE & agent scratch
+.idea/
+.vscode/
+*.code-workspace
+.claude/
+.codegraph/
+codegraph.json
+.worktrees/
+.superpowers/
+.playwright-mcp/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Python cache
+__pycache__/
+*.pyc
+
+# TypeScript
+*.tsbuildinfo
+# tsc emit artifacts — Vite handles compilation, tsc is type-check only
+packages/web/src/**/*.js
+# Hand-written AudioWorklet sources are real source, imported with ?url.
+!packages/web/src/audio/*Worklet.js
+
+# Test scratch & reports
+.cache/
+tmp/
+tests/.tmp/
+tests/reports/*
+!tests/reports/.gitkeep

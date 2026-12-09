@@ -1,0 +1,14 @@
+[Unit]
+Description=Painel do dono do Axon portatil (127.0.0.1:8095)
+After=docker.service
+Wants=docker.service
+
+[Service]
+Environment=PAINEL_PORTA=8095
+EnvironmentFile=-/opt/axon/compose.env
+ExecStart=/usr/bin/python3 /opt/axon/painel/painel.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

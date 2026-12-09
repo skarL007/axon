@@ -1,0 +1,155 @@
+AXON SERVIDOR
+=============
+
+Seu proprio servidor de chat com voz e video. Quem instala vira o SERVIDOR e
+o ADMINISTRADOR, e recebe um LINK PUBLICO para mandar aos amigos. Vem zerado
+(sem contas, mensagens nem arquivos).
+
+WINDOWS 10 / 11
+---------------
+1. Extraia o zip: botao direito no Axon-Servidor.zip > "Extrair tudo...".
+   (Nao abra os arquivos de dentro do zip sem extrair.)
+2. Duplo clique em "Axon Servidor.exe".
+   - Se aparecer "O Windows protegeu o computador": clique em
+     "Mais informacoes" > "Executar assim mesmo".
+   - Ele instala em C:\Users\<voce>\AppData\Local\Axon Servidor (ou no disco
+     com mais espaco) e cria os atalhos na area de trabalho e no menu Iniciar.
+   - Na primeira vez leva de 5 a 10 minutos.
+   - Se faltar o WSL, a janela mostra o botao "Instalar WSL". Depois de
+     instalar, reinicie o PC e abra o Axon Servidor de novo.
+3. No fim, o link para os amigos aparece na janela (ja copiado) e o PAINEL
+   ADMIN abre no navegador.
+   Depois de instalado, pode apagar o zip e a pasta extraida.
+
+ATALHOS
+  Axon Servidor            liga o servidor e mostra o link
+  Axon - Painel Admin      abre o painel admin (liga antes, se precisar)
+  Desligar Axon Servidor   desliga o servidor
+  Zerar Axon (menu Iniciar) apaga TUDO e volta ao estado de fabrica
+
+LINUX (Ubuntu, Debian, Fedora, Mint... em PC Intel/AMD de 64 bits)
+-----
+1. Instale o Docker, se nao tiver:
+     curl -fsSL https://get.docker.com | sudo sh
+     sudo usermod -aG docker $USER      (depois saia e entre de novo)
+2. Extraia o zip e, na pasta, rode no terminal:
+     bash axon.sh
+   Ele cria os atalhos "Axon Servidor", "Axon - Painel Admin" e
+   "Desligar Axon Servidor" no menu de aplicativos e na area de trabalho.
+   Pelo terminal: bash axon.sh painel | desligar | zerar
+
+MAC (Intel ou chip Apple)
+---
+1. Instale e abra o Docker Desktop (docker.com) ou o OrbStack (orbstack.dev).
+   Mac com chip Apple: no Docker Desktop, deixe ligado Settings > General >
+   "Use Rosetta for x86_64/amd64 emulation on Apple Silicon".
+2. Extraia o zip e de duplo clique em "Axon Servidor.command".
+   Se o Mac bloquear: botao direito > Abrir > Abrir. Ou, no Terminal:
+     bash axon.sh
+   Os atalhos .command (Painel Admin, Desligar) vao para a area de trabalho.
+
+O PAINEL ADMIN
+--------------
+Abre so no computador do servidor (http://127.0.0.1:8095); pelo link
+publico ninguem chega nele. Nele voce tem:
+  - o LINK PARA OS AMIGOS, com botao de copiar, QR Code offline e gerar link novo
+  - seu usuario e senha de administrador
+  - nome do servidor, cadastro aberto/fechado, limite de upload e link publico
+  - convites (com limite de usos e validade) e gestao de contas
+  - backups verificados do SQLite em 1 clique (baixar e restaurar)
+  - atualizacao automatica via GitHub Releases (SHA-256 + backup + rollback)
+  - diagnostico de saude, logs ao vivo e botoes de reiniciar/desligar
+Entre no link com o usuario e a senha de administrador do painel. Na configuracao
+padrao (privado), um primeiro link de convite ja e criado em ACESSOS.txt.
+
+IMPORTANTE SOBRE O LINK
+-----------------------
+O link automatico MUDA quando o servidor e religado (PC reiniciou, desligou e
+ligou). O painel sempre mostra o link atual: e so mandar o novo para os
+amigos. As contas e mensagens continuam. Para um link fixo, use um dominio
+proprio (veja axon.conf). Enquanto o computador estiver ligado e o Axon
+rodando, o servidor fica no ar.
+
+ARQUIVOS
+--------
+  axon.conf     nome do servidor, cadastro aberto/fechado, dominio fixo, portas
+  ACESSOS.txt   (criado na instalacao) link, usuario e senha do admin, painel
+  logs\         (Windows) registro da ultima inicializacao, para diagnostico
+
+RECURSOS DO COMPUTADOR
+----------------------
+Os limites nao reservam RAM: o Axon usa recursos conforme a carga.
+No Windows, com OTIMIZAR_WSL=sim, o launcher devolve cache quando o WSL fica
+ocioso. Se o Axon for a unica distro WSL, acrescenta um teto de RAM entre
+3 e 6 GB (conforme o PC) e ate metade dos processadores logicos, com minimo
+de 2 e maximo de 4. PCs com so 2 processadores mantem os 2. Em PCs com pouca
+RAM, mantem o padrao do WSL se o teto calculado nao for menor.
+Preserva limites que voce ja escreveu no .wslconfig. Se houver outra distro,
+nao acrescenta limites de RAM/CPU, pois o arquivo vale para todas.
+Guarda o arquivo anterior em %USERPROFILE%\.wslconfig.antes-axon.
+Os ajustes valem na proxima inicializacao do WSL. Reinicie o PC quando puder.
+Komodo vem desligado para poupar memoria; painel admin, voz e video continuam.
+Mais espectadores de tela exigem mais upload: o padrao e Full HD a 8 Mbit/s
+por espectador. Um teto de RAM ou CPU nao aumenta sua velocidade de internet.
+No Linux/Mac, mantem limites por container; nao muda limites globais do sistema.
+
+PRECISA TER
+-----------
+- Windows 10 (21H2 ou mais novo) ou 11, 64 bits, com virtualizacao ligada na
+  BIOS; ou Linux x86_64 com Docker; ou macOS com Docker Desktop/OrbStack.
+- Uns 15 GB livres no disco.
+- Internet para o link publico.
+
+VOZ E VIDEO
+-----------
+A voz roda no proprio computador do servidor e passa pelo roteador sozinha,
+sem abrir portas, na maioria das redes de casa. Se algum amigo nao conseguir
+entrar na voz (rede de empresa/escola muito fechada, ou no Mac), crie um
+projeto gratis em cloud.livekit.io e preencha LIVEKIT_CLOUD_URL, _KEY e
+_SECRET no axon.conf.
+
+DEU ERRO?
+---------
+Windows: na janela do Axon Servidor, clique em "Copiar diagnostico" e mande
+para quem te passou o Axon. Erros comuns:
+  - "aberto de dentro do .zip": extraia o zip antes.
+  - "WSL nao esta instalado": botao "Instalar WSL", reinicie e abra de novo.
+  - "virtualizacao desligada": ligue Intel VT-x / AMD SVM na BIOS/UEFI.
+  - Docker Desktop aberto ao mesmo tempo: a janela oferece desligar o outro.
+  - "O link publico nao saiu": o Axon funciona neste PC, mas nao alcancou a
+    Cloudflare (que cria o link). Confira a internet, desligue VPN e teste
+    outro DNS; o painel admin mostra o motivo e liga o link sozinho quando a
+    conexao voltar. Se demorar, use "Gerar link novo" no painel.
+
+MEMORIA (RAM)
+-------------
+Cada pessoa transmitindo tela custa memoria ao servidor, e mais ainda com
+muita gente assistindo. Por isso o Axon ja vem regulado:
+  - transmissao de tela ate Full HD (1080p) a 8 Mbit/s. Para 2K (1440p) escolha
+    "2K" no painel admin (ou STREAM_MAX_RES=1440 e STREAM_MAX_KBPS=14000 no
+    axon.conf). Cada amigo assistindo gasta esse bitrate no upload da sua
+    internet: 2K para 3 amigos = uns 42 Mbit/s de upload;
+  - cada parte do servidor tem um teto de RAM;
+  - Windows: o Axon acrescenta ao %USERPROFILE%\.wslconfig o que faltar para
+    o WSL devolver ao Windows a RAM que nao usa (e, se o Axon for a unica
+    distro WSL, um teto para a VM). Vale depois de reiniciar o PC. A copia do
+    arquivo antigo fica em .wslconfig.antes-axon. Para nao mexer:
+    OTIMIZAR_WSL=nao no axon.conf.
+
+CUIDADOS
+--------
+- Windows: nao rode junto com outra distro WSL que tenha Docker (ex.: Docker
+  Desktop): todas dividem a mesma rede. O Axon avisa e oferece desligar.
+- Windows: o Komodo (http://localhost:9121) e um painel avancado dos
+  containers, desligado por padrao (gasta uns 700 MB de RAM). Para ligar:
+  KOMODO=sim no axon.conf. "Destroy" na stack "axon" desliga tudo; para
+  voltar, abra o Axon Servidor.
+
+CODIGO-FONTE E ATUALIZACOES
+---------------------------
+O Axon e software livre sob licenca GNU AGPL-3.0 (derivado do Backspace).
+Codigo-fonte oficial e novas versoes:
+  https://github.com/skarL007/axon
+  https://github.com/skarL007/axon/releases
+O codigo-fonte desta versao tambem acompanha a pasta "codigo-fonte" e pode ser
+baixado diretamente pelo proprio servidor em /codigo-fonte/.

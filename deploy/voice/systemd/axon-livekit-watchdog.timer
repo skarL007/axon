@@ -1,0 +1,12 @@
+[Unit]
+Description=Roda o netwatch do LiveKit do Axon a cada 2 minutos
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=2min
+AccuracySec=15s
+Unit=axon-livekit-watchdog.service
+Persistent=false
+
+[Install]
+WantedBy=timers.target

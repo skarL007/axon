@@ -1,0 +1,46 @@
+{
+  "ask": {
+    "title": "Oi, aqui é o Axon.",
+    "p1": "O Axon não rastreia ninguém, e isso inclui a mim. Nada de números, nada de painéis. Eu consigo ver o contador de downloads e, depois disso, silêncio. Construir isto é como gritar no espaço sem nunca ouvir resposta.",
+    "p2": "Então estou pedindo. Uma vez por dia, a sua instância poderia me mandar um oizinho bem pequeno? Não diz quem você é, nem o que alguém falou. Só contagens arredondadas: quantas pessoas estão aqui, qual versão está rodando, se voz e federação estão ligadas e de qual país veio o oi. Sem nomes, sem mensagens, sem nenhum tipo de endereço.",
+    "previewLead": "Veja exatamente o que seria enviado hoje:",
+    "previewToggleShow": "Mostrar a mensagem",
+    "previewToggleHide": "Ocultar a mensagem",
+    "previewLoading": "Montando a mensagem",
+    "previewError": "Não foi possível montar a mensagem agora. Nada foi enviado, e você ainda pode decidir de qualquer forma.",
+    "p3": "Tudo o que chega é publicado como dado aberto na página de insights do projeto, e os gráficos aparecem quando pelo menos dez instâncias mandam um oi. Fica desligado até você dizer que sim, e você pode desligar de novo quando quiser.",
+    "yes": "Oiii 👋",
+    "no": "Silêncio total",
+    "later": "Decidir depois",
+    "footnote": "O receptor roda na Cloudflare, que vê a requisição como qualquer provedor de hospedagem e deduz o país a partir dela. Nenhuma outra informação sobre você é armazenada. Você pode mudar isso quando quiser nas configurações da instância.",
+    "saving": "Salvando sua escolha",
+    "error": "Não foi possível salvar sua escolha. Nada foi enviado. Tente novamente."
+  },
+  "yes": {
+    "title": "Sinal captado.",
+    "body": "O primeiro oi sai em um minuto aleatório, e depois todos os dias. Obrigado. Agora está bem menos silencioso por aqui.",
+    "close": "Fechar"
+  },
+  "no": {
+    "title": "Entendido.",
+    "body": "Nada será enviado. Sigo meu caminho e, se você mudar de ideia, estou a um botão de distância nas configurações da instância.",
+    "close": "Fechar"
+  },
+  "panel": {
+    "title": "Diga oi para o Axon",
+    "intro": "Um relatório de uso diário e opcional para o mantenedor: contagens arredondadas e a versão, nada sobre pessoas. Desligado até você ativar.",
+    "toggle": "Enviar um oi diário",
+    "status": {
+      "never": "Nunca perguntado",
+      "off": "Desligado",
+      "on": "Ligado",
+      "lastDay": "Último oi enviado em {{date}}",
+      "none": "Nenhum oi enviado ainda",
+      "error": "A última tentativa, em {{date}}, falhou com o status {{status}}. Uma nova tentativa será feita amanhã.",
+      "id": "ID da instância (aleatório, não é o seu domínio): {{id}}"
+    },
+    "previewTitle": "O que seria enviado hoje",
+    "learnMore": "O que é enviado e por quê",
+    "refreshPreview": "Atualizar"
+  }
+}

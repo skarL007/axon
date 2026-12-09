@@ -1,0 +1,2163 @@
+# Federation System (Server-to-Server)
+
+Profile styles: the optional `profileStyle` field travels with versioned
+`profile_update` events and profile snapshots/lookups. New peers normalize
+unknown values to `none`; a versioned update from an older peer that omits
+the field preserves the current preset. Stub hydration only fills an empty
+preset and never overwrites a newer home-authoritative value.
+
+Avatar decorations and badges: `profile_update` payloads, relay profile
+snapshots and user lookups carry `avatarDecoration` (string | null) and
+`badges` (string[] | null). The home sends the decoration and the user's
+complete badge list (derived plus granted, `profileBadgesForRow`). Receivers
+normalize: an unknown decoration reads as `none`, unknown badge ids are
+dropped, duplicates collapse. A versioned update from an older peer that omits
+a field leaves the stored value untouched (absent means "no change", and an
+account never seen with the field shows none). Stub hydration fills only an
+empty decoration / null badge list. A replicated account always shows the
+badges its home reports, never badges derived by the receiving instance.
+Badge grants and admin role changes bump `profileUpdatedAt` and queue a
+`profile_update` (`queueLocalProfileRelay` in `utils/profileRelay.ts`, shared
+with `PATCH /users/@me`), so peers apply them under the usual newer-wins rule.
+Re-attach (`fetchHomeProfileByHomeId`) takes both fields from the home.
+
+> **Companion spec:** This document covers **S2S (server-to-server)** federation — the relay protocol, HMAC auth, identity resolution, and background workers. For the **client-side** multi-instance architecture (how the web/desktop app connects to multiple instances, federated account creation, origin-aware routing), see [`client-federation.md`](client-federation.md). Both systems work together.
+
+Source files:
+- `packages/server/src/routes/federation.ts` -- **Barrel** for the federation route subsystem. Re-exports the public API (identity resolution, event processors, reconciliation, `validateOrigin`) so `from '.../routes/federation.js'` imports resolve unchanged, and composes the HTTP registrars into `federationRoutes()`. The implementation lives in `routes/federation/` (split out of the former single 7.6k-line file; see `docs/superpowers/specs/2026-07-10-federation-ts-split-design.md`):
+  - `routes/federation/rateLimits.ts` -- In-memory sliding-window rate limiters (accept/relay/lookup/ensure) + replay-nonce store + eviction timers
+  - `routes/federation/origin.ts` -- `validateOrigin`, `resolveLocalOrigin`, `sanitizePeer` (+ `SanitizedPeer` shape)
+  - `routes/federation/identity.ts` -- Federated identity resolution: `extractDomain`, `getOurIdentityDomain`, `attributionRefusal`, `localUserStandingOnPeer`, `resolveRelayActor`, `resolveLocalUser`, `findFederatedUser`, `resolveOrCreateReplicatedUser`, `backfillHomeUserId`
+  - `routes/federation/dmChannels.ts` -- DM message payload builder, `resolveLocalDmMessage`, `isUrlFromPeer` (1-on-1 find-or-create is `findOrCreateOneOnOne` in `utils/dmConversation.ts`)
+  - `routes/federation/profile.ts` -- Replicated-profile hydration + asset download, `processProfileUpdateEvent`, `backfillReplicatedProfileAssets`
+  - `routes/federation/reconciliation.ts` -- DM federated-id reconciliation + dead-incarnation artifact sweeps (worker-facing maintenance)
+  - `routes/federation/events/*.ts` -- Inbound relay event processors, grouped by domain: `dmMessages`, `membership`, `friends`, `calls`, `dmState` (presence/read-state/close/reopen/file-rejected), and `dispatch` (`processRelayEvents`, the fan-out entry point shared by the HTTP relay handler and the initial-sync worker)
+  - `routes/federation/handlers/*.ts` -- Fastify route registrars, grouped by endpoint concern: `peerHandshake` (initiate/accept/ensure/rotate/denied), `peerAdmin` (peer list/CRUD/reset/recheck/rotate), `approvals` (approval queue + peering subscriptions/notifications + approve/deny helpers), `relay` (identity delete, relay, epoch, sync), `lookup` (user lookups), `attach` (verify-attach-proof, `/api/users/@me/reattach`)
+    - `routes/federation/handlers/s2sAuth.ts` -- `authenticateS2SPeer(request, reply, opts?)`: the shared inbound S2S-HMAC auth preamble (parse headers → resolve active peer → optional per-peer rate limit **before** signature → verify HMAC signature → nonce replay). Adopted by the six endpoints whose preamble is byte-identical: `DELETE /identity`, `POST /relay`, `POST /sync` (`relay.ts`), `POST /users/lookup`, `POST /users/by-home-id` (`lookup.ts`), and `POST /verify-attach-proof` (`attach.ts`). Returns `{ ok: true, peer, nonce }` or, having already sent the rejection reply, `{ ok: false }` (caller must `return`). **Intentional non-adopters** (each keeps a load-bearing gate the helper would flatten, documented in its own docstring/comment): `POST /epoch` (revoked-only gate for peer recovery, 400 on missing headers, no nonce check), `POST /peer/rotate` (active-only, no nonce check), `POST /peer/denied` (`awaiting_approval` gate, synthetic no-grace secret verify).
+- `packages/server/src/utils/federationAuth.ts` -- HMAC signing, verification, header parsing, `getOurOrigin()`
+- `packages/server/src/utils/federationFetch.ts` -- The outbound path for peer-addressed requests: origin trust levels (`approved` / `asserted`), origin format checks, no redirect following. See §1b.
+- `packages/server/src/utils/federationOutbox.ts` -- Event queuing, coalescing, relay payload construction, mutation log, participant/target resolution
+- `packages/server/src/utils/federationLookup.ts` -- HMAC-signed remote-user lookups: `lookupRemoteUser` (by username) and `lookupRemoteUserByHomeId` (reverse lookup, used by the stub backfill and `resolveRemoteIdentityForClient`)
+- `packages/server/src/utils/federationPresence.ts` -- S2S presence relay: `queuePresenceRelay`, `snapshotPresenceForPeer` (relationship-scoped), `markPeerStubsOffline`
+- `packages/server/src/utils/federationStubBackfill.ts` -- Renames replicated stubs that still carry a placeholder name by reverse-looking-up the canonical username via the peer
+- `packages/server/src/utils/federationClientIdentity.ts` -- `resolveRemoteIdentityForClient`: resolves a `homeUserId` + `homeInstance` pair a local client names in a DM route, asking the home for the username on first contact
+- `packages/server/src/routes/federation/stubName.ts` -- `isPlaceholderNamedStub` / `renamePlaceholderNamedStub` / `applyPlaceholderRename` / `announceUserUpdated`: the one-time rename of a placeholder-named stub, used by identity resolution, hydration and the backfill; `firstFreeUsername`, the suffix rule creation and rename share
+- `packages/server/src/utils/federationWorker.ts` -- Background workers: outbox delivery, file download, health check, janitor, initial sync
+- `packages/server/src/utils/storageJanitor.ts` -- Federation GC: outbox expiry, mutation log retention, file queue cleanup, DM channel purge
+- `packages/server/src/routes/social.ts` -- Friend request/accept/cancel/remove endpoints that queue federation events
+- `packages/server/src/routes/dm.ts` -- DM REST endpoints that queue federation events (message relay, group lifecycle)
+- `packages/server/src/ws/events.ts` -- WebSocket event handlers that queue DM message/reaction relay events
+- `packages/web/src/utils/profileSync.ts` -- Client-side profile sync via LWW timestamps (not S2S relay)
+- `packages/web/src/utils/identity.ts` -- Client-side federated identity resolution helpers
+
+DB tables: `federation_peers`, `federation_outbox`, `federation_file_queue`, `federation_mutation_log`, plus `users` (identity), `dm_channels`/`dm_members`/`dm_messages` (DM federation), `friends`/`friend_requests` (friend federation), `attachments` (file replication).
+See `docs/systems/database.md` for full schemas.
+
+---
+
+## Architecture Overview
+
+Axon federation is peer-to-peer with no central authority. Each instance maintains its own copy of all data. Peers exchange real-time events for DMs and friendships via a signed relay protocol.
+
+**Canonical identity:** The `(homeUserId, homeInstance)` pair is globally unique. Local users have `homeInstance = NULL` and `homeUserId = NULL`. Federated users are represented as **replicated user stubs** -- minimal user records with `passwordHash = '!federation-replicated'` (bcrypt never produces this value, so login is impossible).
+
+**Trust model:** Symmetric shared-secret HMAC. Both peers share the same 256-bit secret. Events are attributed to users by `homeUserId + homeInstance` in the payload, with authority checks verifying the source instance matches the claimed origin of the acting user.
+
+---
+
+## 1. Peer Handshake & Discovery
+
+### 2-Phase Flow
+
+**Phase 1 -- Initiate** (`POST /api/federation/peer/initiate`)
+- Auth: JWT + admin role required
+- Validates `remoteOrigin` is a well-formed HTTP(S) URL via `validateOrigin()`
+- Prevents self-peering (`localOrigin === remoteOrigin`)
+- Handles existing peers: active -> return 200, pending -> return 409, revoked -> delete and re-initiate
+- Generates HMAC secret: `generateHmacSecret()` -> `randomBytes(32).toString('hex')` (256-bit)
+- Generates challenge: `randomBytes(16).toString('hex')` (128-bit, currently unused by acceptor)
+- Creates local peer record with `status='pending'`
+- POSTs to `{remoteOrigin}/api/federation/peer/accept` with `{ sourceOrigin, challenge, hmacSecret }`
+- Timeout: 10 seconds (`AbortSignal.timeout`)
+- On remote 200 (accepted): **verifies before activating** — performs a signed `fetchPeerEpoch` (`POST /api/federation/epoch`) round-trip with the just-negotiated secret to PROVE the responder actually adopted it (a responder that returns 200 without adopting the secret is otherwise indistinguishable from a healthy fresh peering — this is the split-brain the honest contract prevents). If `fetchPeerEpoch` succeeds, updates local peer to `status='active'`, stores the **cryptographically-verified** epoch as `peer_instance_id` (authoritative over the unverified handshake-response body), sets `lastSeenAt`, broadcasts `federation_peers_changed`, and returns 200 with `{ peer, verified: true }`. If it returns null (secret doesn't authenticate / `/epoch` absent / unreachable), parks the peer in `status='needs_attention'` with `needs_attention_reason='repeer_incomplete'` and returns 200 with `{ peer, verified: false }` — never a silent false-active. See "Trust re-establishment contract" below.
+- On remote 409 `PEER_EXISTS_RESET_REQUIRED` (responder already holds peering for us and honestly refuses to rekey): **deletes** its own pending row — keeping the local slot clean so the remote's own later Re-peer can land on a fresh responder slot — and returns 409 `{ code: 'PEER_EXISTS_RESET_REQUIRED', error }`. See "Trust re-establishment contract" below.
+- On remote 202 (queued for remote admin approval): transitions local peer to `status='awaiting_approval'` (does **not** activate), broadcasts `federation_peers_changed`, returns 202 with `{ peer }`. Without this branch `response.ok` would be true and the local peer would flip to `active` while the remote had us pending — a transient local-active / remote-pending split that only self-healed when the remote admin approved. Mirrors the auto-peer 202 branch in `federationPeering.ts:performHandshake`.
+- On remote 403 / other non-2xx: deletes pending peer, returns 502 with the remote's error message
+- On network error / timeout: deletes pending peer, returns 502 (network) or 504 (timeout)
+
+**Phase 2 -- Accept** (`POST /api/federation/peer/accept`)
+- Auth: **none** (first contact -- no JWT, no HMAC)
+- Rate-limited: 10 requests per minute per IP (in-memory sliding window, buckets cleaned every 60s)
+- Validates `sourceOrigin`, `challenge`, `hmacSecret`, and (optional) `instanceName` from body
+- Handles existing peers: **active or needs_attention -> return 409 `PEER_EXISTS_RESET_REQUIRED`** (honest refusal — the anti-hijack guard still does NOT adopt the caller's `hmac_secret`; only the reported status/body changed from the old false `200 {accepted:true}`), revoked -> return 403, pending -> update with new secret and activate
+- Epoch-mismatch reset detection (`markPeerReset`) still fires on the active/needs_attention path **before** the 409 is returned — detection is layered on top of the unchanged anti-hijack guard
+- New peer: creates record with provided `hmacSecret`, sets `status='active'`
+- Returns `{ accepted: true, instanceName: <ourName | null>, instanceId: <ourEpoch> }` on true activation; on the existing-active/needs_attention refusal returns 409 `{ accepted: false, code: 'PEER_EXISTS_RESET_REQUIRED', error, instanceName, instanceId }` — see "Instance name & epoch exchange" and "Trust re-establishment contract" below
+
+### Instance name & epoch exchange
+
+The handshake is bidirectional for two pieces of metadata: the `instance_name` label rendered in the federation panel and in DM-call toasts (`peerLabel`), and the **instance epoch** (`instance_id`, this instance's persistent incarnation UUID minted by `ensureDefaults`, accessed via `getInstanceId()`). The epoch is the authenticated baseline used by the instance-epoch self-healing feature to detect a wipe-and-reinstall on the same domain (design: `docs/superpowers/specs/2026-07-01-federation-instance-epoch-self-healing-design.md`).
+
+- **Initiator → responder:** the request body to `/peer/accept` carries `{ sourceOrigin, hmacSecret, instanceName, instanceId }`. The responder reads `instanceName` → `federation_peers.instance_name` and `instanceId` → `federation_peers.peer_instance_id` on every state-mutating activation path: `pending → active`, `awaiting_approval → active` (token-valid and autoAccept-fallback), `rejected → active` (override), and new-peer create. The existing-peer refusal path for already-`active` and `needs_attention` peers (now an honest `409 PEER_EXISTS_RESET_REQUIRED`, see "Trust re-establishment contract") does NOT overwrite — same security posture that already refuses to overwrite `hmac_secret` on these paths from an unauthenticated request. (The idempotent guard's *detection* of a changed epoch on that path is a later part of the self-healing feature; the handshake itself only writes the epoch on true activation.)
+
+- **Responder → initiator:** the `/peer/accept` response body is `{ accepted: true, instanceName: <ourName | null>, instanceId: <ourEpoch> }`. The initiator (`performHandshake` in `utils/federationPeering.ts`, `/peer/initiate`, and both `/approval-requests/:id/approve` handlers in `routes/federation.ts`) parses `instanceName` and `instanceId` and persists them alongside the `status='active'` write (`peer_instance_id`). Older peers that omit either field are tolerated — the respective column stays `null` (backstopped later by the deterministic epoch-refresh and relay-envelope population). Non-JSON bodies are tolerated defensively.
+
+All four outbound `/peer/accept` senders (`performHandshake`, `/peer/initiate`, and the inbound + outbound `/approve` handlers) include `instanceId: getInstanceId()` in the request body, so a peer learns our epoch regardless of which path activated the relationship.
+
+`instance_name` is cosmetic metadata, eventually-consistent. Anywhere `peerLabel` is rendered falls back to origin hostname when `instance_name IS NULL`. Instance renames do not currently re-broadcast — that's a separate, unimplemented feature. `peer_instance_id` is trust-consequential (only ever written from authenticated channels) — see the self-healing design spec for detection/heal semantics.
+
+### Secret Storage & Rotation
+
+Both instances store the **same** HMAC secret. The initiating instance generates it and sends it in the accept request.
+
+**Rotation protocol:** Either peer (or automatically on a configurable interval, default 90 days) can trigger rotation:
+
+1. Initiator generates a new secret, stores it as `pendingHmacSecret`, and POSTs to `{peer}/api/federation/peer/rotate` signed with the current secret
+2. Acceptor verifies the HMAC, stores `pendingHmacSecret`, and returns `{ accepted: true }`
+3. Both sides enter a 15-minute grace period where either secret is accepted for verification, while outbound requests are signed with the new secret
+4. After the grace period, the health check worker promotes `pendingHmacSecret` → `hmacSecret` and clears the pending fields
+
+**Conflict guard:** If `pendingHmacSecret` is already set, the rotate endpoint returns 409.
+
+**Schema columns:** `pending_hmac_secret` (TEXT NULL), `secret_rotation_at` (INTEGER NULL), `secret_rotated_at` (INTEGER NULL), `auto_rotate_interval_days` (INTEGER NOT NULL DEFAULT 90).
+
+### Peer Status Lifecycle
+
+```
+                     ensurePeered
+  (none) ──────────► pending ──────────► active ──────► needs_attention
+      ▲                │                   │ ▲              │
+      │                │  remote 202       │ │              │ admin Reset
+      │                ▼                   │ │              ▼
+      │          awaiting_approval         │ │           (deleted)
+      │                │                   │ │
+      │    ┌───────────┼──────────┐        │ │ N consecutive
+      │    │           │          │        │ │ auth failures (401/403)
+      │  accept     denied     expired     │ │
+      │  (fresh)    (admin)   (janitor)    │ │ delivery failures
+      │    │           │          │        ▼ │
+      │    ▼           ▼          ▼     unreachable
+      │  active    rejected   rejected     │
+      │                                    │ health check OK
+      │  auto-peer rejected                ▼
+      │  (403 approval-required/revoked) active
+      └──────────────────────────── rejected
+                                      │ admin revoke (active)
+                                      ▼
+                                   revoked
+```
+
+| Status | Outbox delivery | Health check | Relay accepts | Re-initiation | Admin clear |
+|--------|----------------|--------------|---------------|---------------|-------------|
+| `active` | Yes | No | Yes | No (returns existing) | N/A |
+| `pending` | No (handshake retried on the recovery backoff while entries are queued) | No | No | `'auto'` row: taken over by `/peer/initiate`; `'admin'`/`'remote'` row or a handshake in flight: 409 | `'auto'` row with nothing but presence queued: janitor removes it after 1h |
+| `awaiting_approval` | No | No | No | Returns pending; no re-handshake | Yes (admin deletes) |
+| `unreachable` | No (entries wait) | Yes — demand-driven probe (backoff while mail queued; 15-min backstop when silent) | Yes (resets to active) | No | N/A |
+| `needs_attention` | No (entries bounded by TTL) | No | Yes (200 no-update, same as active) | No (admin must Reset first) | Yes (admin Reset deletes record) |
+| `revoked` | No (entries purged) | No | No (returns 403) | Yes (old record deleted) | N/A |
+| `rejected` | No | No | No | Yes (admin deletes record, then re-initiates) | N/A |
+
+### PEER_UNREACHABLE_THRESHOLD
+
+Defined in `federationWorker.ts` as `10`. After 10 consecutive delivery failures for a peer, `handleOutboxDeliveryFailure` sets `status = 'unreachable'` and, on entry, resets the recovery pacing fields (`probe_attempts = 0`, `last_probe_at = NULL`) so the first probe fires immediately.
+
+**Demand-driven recovery (`processRecoveryTick`)** — A dedicated recovery loop runs on a 5-second tick (`RECOVERY_TICK_INTERVAL_MS`). On each tick it scans `unreachable` peers and, for each, decides whether a probe is due:
+
+- If the peer has ≥1 queued outbox row, the probe interval is `RECOVERY_BACKOFF_MS = [30s, 1m, 5m, 15m]` indexed (clamped) by `probe_attempts` — fast retries while mail is actually waiting.
+- If the peer has no queued mail, it falls back to the `HEALTH_CHECK_INTERVAL_MS` (15-minute) backstop — there is nothing to deliver, so there is no urgency.
+- A probe is due when `last_probe_at IS NULL` (immediate first probe on the unreachable transition) or `now - last_probe_at >= interval`.
+
+When due, it calls `probePeerReachable(origin)` (`utils/federationRecovery.ts`) — an unauthenticated `GET /api/instance/info` with a 10-second timeout (no HMAC; reachability is not trust). On success it calls `markPeerRecovered(peerId)`, which reverts the peer to `active`, zeroes `consecutive_failures`, refreshes `last_seen_at`, resets `probe_attempts`/`last_probe_at`, and broadcasts `federation_peers_changed` (via `onPeerActivated`). On failure it increments `probe_attempts` and stamps `last_probe_at = now` to advance the backoff.
+
+`processHealthCheckTick` (15-minute interval, matching `ROTATION_GRACE_PERIOD_MS`) no longer owns recovery — it now handles **secret-rotation grace-period finalization and auto-rotation only**.
+
+### Auto-Peering
+
+When the server needs to relay events to an instance it has not yet peered with, `ensurePeered()` in `federationPeering.ts` automatically initiates the handshake. This removes the requirement for an admin to manually initiate every peering relationship.
+
+**Integration points:**
+- **Outbox worker** (`federationWorker.ts:resolvePendingPeers`) — at the start of each outbox tick, starts an `ensurePeered()` handshake for every `pending` peer that has queued outbox entries and whose next attempt is due. The placeholders themselves are created by `createAutoPlaceholderPeer`, subject to the outbound gate — see [Peer-row provenance](#peer-row-provenance). See **Pending-peer handshake pacing** below.
+- **Connection flow** (`POST /api/federation/peer/ensure`) — called by the client when establishing a cross-instance connection, ensuring the two instances are peered before any relay traffic is sent.
+
+**Pending-peer handshake pacing.** The worker's handshake attempts for `pending` rows run detached from the outbox tick: the tick does not wait for them, so an origin that never answers (10-second handshake timeout) does not hold up delivery to active peers or the next tick. `pendingPeerHandshakes` (origin → attempt) keeps a second attempt for the same origin from starting while one is outstanding, and an origin whose handshake `ensurePeered` already has in flight for another caller (`isHandshakeInFlight`) is skipped without counting as an attempt. Attempts are paced by the same mechanism as [unreachable-peer recovery](#peer_unreachable_threshold): `isPeerAttemptDue` over `RECOVERY_BACKOFF_MS` and the row's `last_probe_at` / `probe_attempts`. The first attempt is immediate (`last_probe_at IS NULL`); a `failed` result sets `last_probe_at` to the attempt's start and increments `probe_attempts`, so with the shared indexing the retries follow 1m, 5m, then every 15m. `active`, `rejected`, `pending` (now `awaiting_approval`) and `admin_required` (row removed by the outbound gate) leave nothing to pace. Before this, every pending row with entries was retried on every tick with each handshake awaited in turn, so one unreachable origin cost every tick up to 10 seconds.
+
+**Transient handshake failure.** `performHandshake` inserts its `pending` row (`initiatedBy: 'auto'`) before the request goes out, so traffic queued while the request is in flight lands on that row. In the DM send path this is the usual order: the typing-stop relay's warm-up (`sendCallRelay` with `peeringTimeoutMs: 0`) starts the handshake, then `queueDmRelay` queues the message against the row it finds. On a network error, timeout or non-2xx answer other than the remote's two `403` refusals (see `rejected` below) the row is removed only when it is still `pending` and no `federation_outbox` entry references it (`discardCreatedPendingPeer`, one `DELETE ... WHERE status = 'pending' AND NOT EXISTS`). The status term matters because the remote's own `/peer/accept` can promote the same row to `active` while our request is in flight; a failure of our request afterwards must not delete that peering. A row with entries stays `pending`, the same shape `createAutoPlaceholderPeer` produces, and `resolvePendingPeers` retries it on the pending-peer handshake pacing above. Before this, the delete cascaded the queued messages away and nothing retried the peering until some later event.
+
+**`rejected` status** — Added to the peer lifecycle. Set when a remote instance refuses auto-peering with one of the two `403` answers a Axon `/peer/accept` sends: `code: 'PEERING_REQUIRES_APPROVAL'` (its admin denied us) or `error: 'Peering with this instance has been revoked'` with no code (its row for us is `revoked`; matched by the exact string, `REMOTE_REVOKED_ERROR` in `federationPeering.ts`). Both are permanent answers, so neither is retried. Any other `403` (HTML or foreign-shaped JSON from a WAF, an IP block, a proxy deny rule or a default vhost) is not the remote's answer and goes to the transient branch. A revoked remote recovers the peering by re-initiating, which our `/peer/accept` turns from `rejected` into `active`. If the remote instead deletes its revoked row without re-initiating, nothing reaches us: our admin must initiate to recover. The update is conditional on the row still being `pending`: if the remote's own `/peer/accept` promoted the row to `active` while our request was in flight, that row stands and `ensurePeered` answers `active`. This status is sticky: no automatic retry occurs. An admin can clear it by deleting the peer record (then re-initiating), or by manually initiating via `peer/initiate`. An incoming `peer/accept` from a remote admin can also override `rejected` → `active` (treated the same as a `pending` record).
+
+**`autoAcceptPeering` instance setting** — Controls whether `POST /api/federation/peer/accept` accepts unsolicited peering requests. Default: `true`. When `false`, a request with no matching **admin-initiated** local `pending`/`awaiting_approval` record is queued for review and answered `202` (see [Peer Approval Queue](#peer-approval-queue)); `403 PEERING_REQUIRES_APPROVAL` is reserved for an origin the admin previously denied (a `rejected` row). The determination is made from the local peer table — the row's status *and* its `initiated_by` provenance — never from a client-provided flag.
+
+### Peer Approval Queue
+
+When `autoAcceptPeering` is `false` and an instance calls `POST /api/federation/peer/accept` without a matching admin-initiated local `pending` record, the endpoint returns `202 Accepted` and creates a row in `peer_approval_requests` instead of immediately peering. The requesting instance receives `202` (not an error), so it enters `awaiting_approval` status rather than `rejected`.
+
+**`peer_approval_requests` table** — Holds incoming peering requests pending admin review:
+- `id` — Snowflake PK
+- `origin` — Requesting instance's origin URL (UNIQUE; only one pending request per origin)
+- `instance_name` — Instance name sent by requester
+- `hmac_secret` — Requester's HMAC secret; used to sign the denial notification
+- `requested_at` / `expires_at` — Epoch ms; expiry is `requested_at + 30 days`
+- `approval_token` — Single-use 64-hex-char random token issued in the 202 response and forwarded by `/approve`. See [Approval Token Verification](#approval-token-verification).
+
+**Approval flow** — Admin approves via `POST /api/federation/approval-requests/:id/approve`. The handler dispatches on `peer_approval_requests.direction`:
+
+*Inbound* (remote asked to peer with us):
+1. A fresh `federationPeer` record is created (or existing `rejected`/`awaiting_approval` record is upserted) with status `pending`
+2. A standard `peer/accept` handshake is sent to the requesting origin (forwarding the stored `approvalToken` per [Approval Token Verification](#approval-token-verification))
+3. On 200 the local peer becomes `active`; on 202 the peer transitions to `awaiting_approval` (mutual-gate); the `peer_approval_requests` row is deleted in both cases
+
+*Outbound* (local users asked us to peer with a remote — created by the gate in `ensurePeered`):
+1. A fresh `federationPeer` row is created with status `pending` (HMAC generated at this moment — outbound queue rows store `hmac_secret = NULL`)
+2. `peer/accept` is sent to the remote with no `approvalToken` (we are the initiator with no prior token from this remote)
+3. On 200 the peer is promoted to `active`. `onPeerActivated` then fires `fanoutOutboundSubscribers` (see [Outbound peering gate](#outbound-peering-gate)) which writes `kind='approved'` notifications for each subscriber and cascade-deletes the parent `peer_approval_requests` row. The handler does NOT duplicate this cleanup.
+4. On 202 the peer transitions to `awaiting_approval`, captures the returned `approvalToken`, and the queue row + subscribers are LEFT INTACT — they wait for the eventual remote-admin approval. `onPeerActivated` is NOT called on this path.
+5. On 4xx/5xx/network error the peer row is deleted; the queue row is left intact so the admin can retry. Response status is `502`/`503`/`504` accordingly.
+6. Response body shape: `{ success, peerStatus: 'active' | 'awaiting_approval', peer? }`. The `peerStatus` field is the outbound-only signal.
+
+**Denial flow** — Admin denies via `POST /api/federation/approval-requests/:id/deny`. The handler dispatches on direction:
+
+*Inbound*:
+1. Server sends `POST {origin}/api/federation/peer/denied` signed with the requester's `hmac_secret` (from the approval request row)
+2. Receiving instance transitions its local peer record from `awaiting_approval` → `rejected`
+3. A local `federationPeer` record is upserted with status `rejected` to block future unsolicited requests from the same origin
+4. The `peer_approval_requests` row is deleted
+
+*Outbound*:
+1. For each row in `peer_approval_subscribers`, a `kind='denied'` notification is inserted into `peer_approval_notifications` and a `peering_notification_received` WS event is sent to the user
+2. The parent `peer_approval_requests` row is deleted (cascade clears subscribers)
+3. No remote network call — the remote never knew we were considering this peer
+4. `federation_peers_changed` is broadcast to admins so the queue UI refreshes
+
+**Expiry** — The janitor (`federationJanitor.ts`) runs on its scheduled interval and deletes rows where `expires_at < now`. Expired requests do NOT create a `rejected` peer — the requesting instance can re-submit. Admin denial, by contrast, does create a `rejected` peer record, blocking re-requests until an admin clears it.
+
+**Pre-handshake guard (`ensurePeered`)** — Before any outbound handshake, `ensurePeered(origin)` in `federationPeering.ts` refuses with `{ status: 'rejected', error: 'Local admin must resolve…' }` if an **inbound** `peer_approval_requests` row exists for that origin. The guard query is narrowed to `direction='inbound'` (commit `0d3d087`) so the gate's own outbound queue rows do not falsely block their own approval path. This blocks the auto-reconnect trigger: without the guard, any code path calling `ensurePeered` (e.g., the silent reconnect in `stores/instanceStore.ts`) could initiate a fresh outbound handshake to a peer that has a pending inbound approval request. The legitimate approve flow (`POST /api/federation/approval-requests/:id/approve`) does NOT call `ensurePeered` — it deletes the approval-request row and does its own direct `fetch` to `/peer/accept` — so the guard does not block legitimate approvals.
+
+### Approval Token Verification
+
+The pre-handshake guard above closes the most reliable trigger but cannot prevent every adversarial code path on a remote side from sending an inbound `/peer/accept` against a row in `awaiting_approval`. To close that broader class, the protocol adds a cryptographic single-use **approval token** verified on the receiver before promoting `awaiting_approval → active`. Spec: `docs/superpowers/specs/2026-04-26-peer-approval-token.md`.
+
+**Issuance.** When `/peer/accept` returns 202 (queue-as-approval-request, `autoAcceptPeering=0`), the server generates a 32-byte random hex token via `crypto.randomBytes(32).toString('hex')`, stores it on the new `peer_approval_requests.approval_token` column, and returns it in the 202 body as `{ queued: true, message, approvalToken }`.
+
+**Storage on the initiator.** When the initiator's outbound `/peer/accept` (from `performHandshake`, `/peer/initiate`, or `/approve`) receives 202, it parses `approvalToken` from the response body and stores it on the local `federation_peers.approval_token` column alongside `status='awaiting_approval'`.
+
+**Forwarding from `/approve`.** When the local admin approves an inbound queued request, the `/approve` endpoint reads `approvalToken` from the queued `peer_approval_requests` row and includes it in its outbound `/peer/accept` body. No other code path forwards a token — the security property is "only `/approve` reads the stored token from the DB."
+
+**Verification on the initiator's `/peer/accept` handler.** When an inbound request matches an existing `awaiting_approval` peer row, the handler verifies `existing.approval_token === request.body.approvalToken` (length-checked, plain `===` — see spec §3.1 on why constant-time comparison isn't required). On match, the row is promoted to `active`, the stored token is cleared (`approval_token=NULL`), and any stale `peer_approval_requests` row for the origin is deleted. On mismatch (or missing token), behavior depends on the receiver's `autoAcceptPeering`:
+- `autoAcceptPeering=0` → `queueApprovalRequest()` is invoked: a new `peer_approval_requests` row is upserted with a fresh token, returns 202. The existing `awaiting_approval` row is left untouched. **No bypass.**
+- `autoAcceptPeering=1` → fallback promote to `active` (no security regression vs. prior behavior — `autoAccept=1` would accept any inbound `/peer/accept` regardless).
+
+**Single-use lifecycle.** The token is consumed on first successful match: cleared from `federation_peers.approval_token` at the receiver's promote step, cleared from the initiator's `federation_peers.approval_token` when its own outbound returns 200, and deleted along with the approval-request row when `/approve` completes. This bounds replay of a leaked token (DB snapshot, log capture) to the period before the legitimate `/approve` runs.
+
+**Backward compatibility.** Both schema columns are nullable. Older peers that don't include `approvalToken` in the request body or 202 response result in `null` storage; the receiver's verification then falls through the `autoAcceptPeering` gate. Existing `active` peers and existing `awaiting_approval` rows in production at upgrade time are unaffected — the verification only runs on the receiver's `awaiting_approval` branch. Stalled legacy `awaiting_approval` rows (no stored token) cannot complete via inbound `/peer/accept` from a legacy initiator unless the receiver is `autoAccept=1`; admins should re-initiate them through the standard flow if needed.
+
+**What this does NOT defend against** — a remote operator running custom code with full DB access can read their stored token and forge `/peer/accept`. That is the inherent trust radius of federation peering. The threat model is bug-prone code paths (auto-reconnect, voice-call peering races, future `ensurePeered` callers) on otherwise-honest peers, not adversarial operators. Sender-side outbound gating for `autoAcceptPeering=0` was tracked as the "Direction C" follow-up and is now closed by the [Outbound Peering Gate](#outbound-peering-gate) below (spec `docs/superpowers/specs/2026-04-26-outbound-peering-gate-design.md`, commits `ac2565f..c795d72`).
+
+### Outbound Peering Gate
+
+The receiver-side trust class is closed by the approval-token mechanism above. The sender-side trust class — *bug-prone or incidental code paths on the initiator that drag the local instance into peering relationships without local admin consent* — is closed by a centralized gate inside `ensurePeered`. After this change, `autoAcceptPeering=0` is symmetric: BOTH inbound and outbound new-peer establishment require local admin approval. Existing active peers keep working unchanged.
+
+Spec: `docs/superpowers/specs/2026-04-26-outbound-peering-gate-design.md`.
+
+**Gate location.** `ensurePeered` (`utils/federationPeering.ts`) is the single chokepoint every outbound new-peer attempt funnels through (friend-add, `/peer/ensure`, `sendCallRelay`'s no-active-peer branch, future callers). The gate runs when **no `federation_peers` row exists for the origin**, and also for a `pending` row that carries no admin provenance (`initiated_by != 'admin'` — see [Peer-row provenance](#peer-row-provenance)). Every settled status (`active`, `awaiting_approval`, `rejected`, `revoked`, `unreachable`, `needs_attention`) returns from the branch switch above the gate and never reaches it, so the gate can never retroactively break an established peering. `pending` is the one status meaning "no handshake has ever completed": there is nothing yet to preserve, and the gate's question is still unanswered. When the gate fires on such a row it **deletes it first** — the row can no longer become a peering (both peering gates refuse it) and leaving it would collide with the fresh row `handleOutboundApprove` inserts on approval. Its `federation_outbox` entries cascade away; the conversation itself survives in `federation_mutation_log` and replays on activation, exactly as for a rejected peer.
+
+**Required caller intent.** Every call site MUST pass an explicit `EnsurePeeredCallerIntent` (declared in `packages/shared/src/types.ts`). The argument is required at the type level so a future caller cannot silently fall through to system behavior:
+
+```ts
+export type PeeringTriggerReason = 'friend_add' | 'space_join' | 'direct_message' | 'instance_connect';
+
+export type EnsurePeeredCallerIntent =
+  | { kind: 'user_action'; userId: string; reason: PeeringTriggerReason; target: string }
+  | { kind: 'system' };
+
+export type EnsurePeeredResult =
+  | { status: 'active'; peerId: string }
+  | { status: 'rejected'; error: string }
+  | { status: 'failed'; error: string }
+  | { status: 'pending'; error: string }
+  | { status: 'admin_required'; error: string };  // ← new variant
+```
+
+(Type was originally drafted as `TriggerReason` and renamed to `PeeringTriggerReason` in commit `f6487a2` to disambiguate from unrelated outbox/voice trigger enums.)
+
+**Gate-but-don't-queue split.** When the gate fires (no peer row + `autoAcceptPeering=0`), behavior diverges on intent:
+
+- **`intent.kind === 'user_action'`** — upsert an outbound `peer_approval_requests` row keyed on `(origin, direction='outbound')`, upsert a `peer_approval_subscribers` row keyed on `(request_id, user_id, trigger_reason, trigger_target)`, broadcast `federation_approval_request_received` to admins, broadcast `peering_subscription_changed` to the requesting user, return `{ status: 'admin_required', error: 'Awaiting your admin\'s approval to initiate peering' }`. The user's request is admin-approvable but no traffic reaches the wire yet.
+- **`intent.kind === 'system'`** — no DB writes, no admin broadcast, no admin-visible queue clutter; return `{ status: 'admin_required', error: 'Outbound peering requires admin approval on this instance' }`. A stale outbox event or dead voice-call has no admin remedy worth surfacing.
+
+**`'admin_required'` result semantics.** Each user-action caller maps the new variant to its own surface (e.g. friend-add returns `409 peer_pending_local_admin`; `sendCallRelay` returns `peer_admin_required` and threads through the existing exhaustive `CallRelayFailureReason` switch). See `social.md` §6 outbound flow for the friend-add error mapping.
+
+**Lifecycle (centralized cleanup on `onPeerActivated`).** The most important correctness invariant: outbound subscriber cleanup hangs off **status transition to `active` (`onPeerActivated`)**, NOT off the local admin's approve-action handler. This holds across every activation path:
+
+- queue approval (`/api/federation/approval-requests/:id/approve` 200 branch)
+- admin-direct (`/peer/initiate`)
+- autoAccept=1 remote (`/peer/accept` 200 from a remote that auto-accepts)
+- mutual-token approval (the receiver's `/peer/accept` verifying `approvalToken` and promoting `awaiting_approval → active`)
+
+When `federation_peers.status` transitions to `active`, `onPeerActivated` (`utils/federationPeerActivation.ts`) calls `fanoutOutboundSubscribers(origin)`: it queries the outbound `peer_approval_requests` row for the activated origin, inserts a `kind='approved'` row in `peer_approval_notifications` for each subscriber, broadcasts `peering_notification_received` per subscriber, then deletes the parent `peer_approval_requests` row (cascade clears subscribers). No per-action code knows about subscribers; the queue-approval handler does NOT duplicate this cleanup — it just performs the handshake and lets the resulting status transition trigger fanout.
+
+The reason cleanup must NOT live in the approve-action handler: when the remote also has `autoAcceptPeering=0`, local admin approval transitions our peer row to `awaiting_approval`, not `active`. Subscribers must remain queued until full activation completes (which may be days later when the remote admin approves). Wiring cleanup to the approve-action handler instead would clear subscribers prematurely; users would retry against an `awaiting_approval` peer and hit `peer_pending_approval` 409, confused.
+
+The other lifecycle exits write notifications and cascade-delete the parent at the trigger site:
+
+- **Admin denies an outbound request** (`POST /api/federation/approval-requests/:id/deny`, `direction='outbound'` branch) — fans out `kind='denied'` notifications to subscribers, then deletes the parent (cascade clears subscribers). No remote network call — the remote never knew we were considering this peer. `federation_peers_changed` is broadcast to admins so the queue UI refreshes.
+- **Last-subscriber cancel** (`DELETE /api/federation/peering-subscriptions/:id`) — deletes the subscriber row; if it was the last subscriber for the parent, cascade-deletes the parent. No notification created (the user took the action; they know).
+- **Parent-row expiry** (`storageJanitor.ts` outbound branch) — fans out `kind='expired'` notifications to subscribers before deleting the parent. **Inbound expiry behavior is preserved unchanged** from pre-branch: the janitor still sends a signed `/peer/denied` to the inbound origin and only deletes the row on success (the Task 9 first-pass mistakenly removed this; commit `c4e7438` restored it).
+
+**No status column on subscribers.** Existence = waiting; deletion = resolved (with the resolution mode encoded in the notification row created at deletion time, except for the canceller path).
+
+**Gate composition with the trust-guard.** The pre-handshake trust-guard ("inbound `peer_approval_requests` exists → refuse outbound with `'rejected'`") is preserved unchanged and runs after the gate. The trust-guard query was narrowed to `direction='inbound'` so the gate's own outbound queue rows don't false-positive block their own approval path. The two layers compose cleanly: the gate fires earlier when there's no peer row at all; the trust-guard fires later when an inbound row exists.
+
+**Caller summary** (intent each call site declares):
+
+| Site | Intent | On `'admin_required'` |
+|---|---|---|
+| `routes/social.ts` (friend-add) | `user_action` reason `friend_add` target `name@domain` | 409 `peer_pending_local_admin` |
+| `handlers/peerHandshake.ts` (`/peer/ensure`) | `user_action` with the request's `reason` (one of `PEER_ENSURE_REASONS`, default `instance_connect`) and a target the server derives for it | response `peeringStatus: 'admin_required'` |
+| `utils/federationOutbox.ts` (`sendCallRelay` no-active-peer) | `system` | `CallRelayFailureReason.peer_admin_required` |
+| `utils/federationWorker.ts` (`resolvePendingPeers`) | `system` | operates on already-existing pending rows; reaches the gate only for a row with non-admin provenance, which it refuses |
+
+Admin-initiated paths (`/peer/initiate`, `/approve`) do NOT call `ensurePeered`. They issue their own `fetch` and run their own activation logic. The gate does not affect admin power; admins retain full ability to pre-peer or approve outbound regardless of the setting.
+
+**`/peer/initiate` and an existing `pending` row.** A row with `initiated_by = 'auto'` is taken over instead of refused: the route keeps the row, its `hmac_secret` and its queued outbox entries, sets `initiated_by = 'admin'` and runs its handshake with that secret. On `202` the row becomes the admin-initiated `awaiting_approval` row; on `200` it activates (or parks in `needs_attention` if `/epoch` does not verify) as a fresh row would. On a failure (network error, timeout, non-2xx, `409 PEER_EXISTS_RESET_REQUIRED`) the row is handed back unchanged apart from the attempt: `initiated_by = 'auto'`, `probe_attempts + 1`, `last_probe_at` = the attempt's start, so the outbox worker resumes its paced retries; a row the request created itself is still deleted. A `pending` row an admin or the remote created still answers `409`.
+
+**One handshake per origin.** `/peer/initiate` claims the origin with `claimAdminHandshake` (`utils/federationPeering.ts`) before it touches any row, and releases it when the request settles. The claim fails, and the route answers `409 "already in progress"`, while `ensurePeered` has a handshake with the origin in flight; while the claim is held, `ensurePeered` returns `failed` for the origin without sending anything, and the outbox worker and the janitor leave the row alone (`isHandshakeInFlight`). Without it, two `/peer/accept` requests for one origin raced on the remote, and the loser's `409 PEER_EXISTS_RESET_REQUIRED` made `/peer/initiate` delete the row the winner had just activated.
+
+### Peer-row provenance
+
+`federation_peers.initiated_by` records **who caused a peer row to exist**. It is the fact both peering gates consult when `autoAcceptPeering=0`, because a bare `pending` row is not evidence of anything on its own — several paths create one.
+
+| Value | Written by | Meaning |
+|-------|-----------|---------|
+| `'admin'` | `POST /peer/initiate` (a fresh row, or an `'auto'` pending row it takes over; a takeover whose handshake fails goes back to `'auto'`); the inbound, outbound, and deny handlers in `routes/federation/handlers/approvals.ts` | A local admin explicitly authorized (or refused) peering with this origin. |
+| `'auto'` | `createAutoPlaceholderPeer` (the outbox placeholder), `performHandshake` inside `ensurePeered` | Local traffic brought the origin up. No admin ruled on it. |
+| `'remote'` | the new-peer branch of `POST /peer/accept` | The remote instance introduced itself and we accepted (only reachable with `autoAcceptPeering=1`). |
+
+**Why it exists.** Relaying a DM to an unpeered origin used to insert a `pending` row directly from `queueOutboxEvent`. That row was indistinguishable from one `/peer/initiate` had created, so two separate gates read it as admin approval: the outbound worker resolved it into a real handshake (`ensurePeered` skips its gate once a row exists), and the remote's inbound `/peer/accept` matched it against the local-pending check below. Either way an origin a local user merely addressed could obtain the peering that `autoAcceptPeering=0` exists to withhold. Provenance separates "an admin decided" from "traffic happened".
+
+**Where it is enforced.** Both checks are positive tests for `'admin'`, never denylists of the other values, so adding a provenance value cannot silently reopen either gate:
+
+1. **Inbound** — the `autoAcceptPeering=0` branch of `POST /api/federation/peer/accept` matches a local `pending`/`awaiting_approval` row only when `initiated_by = 'admin'`. Anything else falls through to `queueApprovalRequest` (202) as if no row existed.
+2. **Outbound** — the [Outbound Peering Gate](#outbound-peering-gate) fires for a `pending` row with non-admin provenance and discards it.
+
+**Placeholder creation.** `queueOutboxEvent` no longer inserts peer rows itself; it calls `createAutoPlaceholderPeer` (`utils/federationPeering.ts`), which applies the same two guards `ensurePeered` applies — refuse while an inbound `peer_approval_requests` row for the origin is unresolved, and refuse when `autoAcceptPeering=0` — before inserting a `pending` row tagged `'auto'`. On refusal the origin is skipped and nothing is queued. That is not a lost message: `federation_mutation_log` is written independently of the outbox and replays through `onPeerActivated` if peering is approved later, the same mechanism that covers `awaiting_approval`, `needs_attention`, and `rejected` peers.
+
+**Upgrade behavior.** Migration `0012_absurd_shiver_man` adds the column with `DEFAULT 'auto'`, so every pre-existing row reads as non-admin — the gates fail closed. This is only observable on an `autoAcceptPeering=0` instance that had a handshake in flight at the moment of upgrade: the remote's callback re-queues as an approval request and the admin approves it once. `active` peers are untouched (they never reach either gate), and default-configuration instances (`autoAcceptPeering=1`) see no behavior change at all.
+
+### Admin Endpoints
+
+| Endpoint | Method | Auth | Purpose |
+|----------|--------|------|---------|
+| `/api/federation/peer/initiate` | POST | JWT + admin | Start peering handshake |
+| `/api/federation/peer/accept` | POST | None (rate-limited) | Accept incoming handshake |
+| `/api/federation/peer/ensure` | POST | JWT (any user), rate-limited 3/15min/user for calls that can start a handshake | Trigger auto-peering to a remote instance |
+| `/api/federation/peers` | GET | JWT + admin | List all peers (secret excluded) |
+| `/api/federation/peers/:id` | PATCH | JWT + admin | Update peer settings (auto-rotation interval) |
+| `/api/federation/peers/:id` | DELETE | JWT + admin | Revoke peer, purge outbox |
+| `/api/federation/peers/:id/permanent` | DELETE | JWT + admin | Hard-delete revoked peer record |
+| `/api/federation/peers/:id/reset` | POST | JWT + admin | Delete peer record (cascade-deletes outbox). Only admissible in `needs_attention` state. |
+| `/api/federation/peers/:id/rotate` | POST | JWT + admin | Trigger immediate secret rotation |
+| `/api/federation/peers/:id/recheck` | POST | JWT + admin | Run an immediate reachability probe on an unreachable peer; 400 unless status='unreachable'; 200 `{ recovered, status }` |
+| `/api/federation/approval-requests` | GET | JWT + admin | List pending peering approval requests (inbound + outbound). Outbound rows include `subscribers: ApprovalRequestSubscriberSummary[]` (possibly empty). Inbound rows omit `subscribers`. Each row carries `direction: 'inbound' \| 'outbound'`. |
+| `/api/federation/approval-requests/:id/approve` | POST | JWT + admin | Approve request — direction-branched (see Approval flow above) |
+| `/api/federation/approval-requests/:id/deny` | POST | JWT + admin | Deny request — direction-branched (see Denial flow above) |
+
+**`POST /api/federation/peer/ensure`** — Wraps `ensurePeered()`. Body is `PeerEnsureRequest`: `{ remoteOrigin: string; reason?: PeerEnsureReason }`.
+
+`reason` is what the local admin's approval queue and the user's pending list show when the [outbound gate](#outbound-peering-gate) fires. It is checked against `PEER_ENSURE_REASONS` (`packages/shared/src/types.ts`), today `['instance_connect']`; anything else, including `friend_add`, is `400 validation_failed`. `friend_add` is excluded on purpose: friend-add peers server-side (`routes/social.ts`) with a target it has checked, so a client stating it could only queue a friend request the admin cannot verify. A missing `reason` reads as `instance_connect`, because clients that predate the field only called the endpoint when opening a session on a remote. The target is never read from the request: `peerEnsureTarget` derives it per reason (for `instance_connect`, the normalized remote origin), so the queue only shows what this instance can vouch for. Before this the handler recorded every call as `friend_add` with the origin as target, and a Connections click reached the admin as a friend add. Rows written that way are relabelled by migration `0018_peering_reason_instance_connect` (see [database.md](database.md#peer_approval_notifications)).
+
+The response is `{ peeringStatus, peerId?, error? }` where `peeringStatus` is one of `active`, `pending`, `awaiting_approval`, `rejected`, `unreachable`, `revoked`, or `admin_required`.
+
+The client calls it on every remote session it opens (see [client-federation.md](client-federation.md#home-instance-peering-on-every-session-peerhomewithremote)). The rate limit exists to bound the handshakes a user can make this instance start, so it is only charged when the call can start one: `settledPeeringResult(origin)` (`utils/federationPeering.ts`, the same settled-row switch `ensurePeered` uses) answers an `active`, `unreachable`, `awaiting_approval`, `rejected`, `revoked` or `needs_attention` row from the row alone, with no network and no writes, and such a call is not counted. A missing or `pending` row is counted.
+
+### S2S Endpoints
+
+| Endpoint | Method | Auth | Purpose |
+|----------|--------|------|---------|
+| `/api/federation/peer/rotate` | POST | HMAC | Accept secret rotation from peer |
+| `/api/federation/peer/denied` | POST | HMAC | Receive denial notification for awaiting_approval peer |
+| `/api/federation/identity` | DELETE | HMAC | Delete federated user identity (soft/full mode) |
+| `/api/federation/users/lookup` | POST | HMAC, rate-limited 60/min/peer | Resolve a username on this instance to (homeUserId, profile snapshot) for cross-instance friend-request originators |
+| `/api/federation/epoch` | POST | HMAC (signed request **and** signed response) | Return this instance's persistent epoch `{ instanceId }`; populates a peer's trusted epoch baseline (`peer_instance_id`) |
+| `/api/federation/verify-attach-proof` | POST | HMAC (signed request **and** signed response), rate-limited 60/min/peer | Verify a one-time detached-account re-attach proof token; single-use, bound to the calling peer's domain (re-attach spec §3.1) |
+
+### S2S Detached-Account Re-Attach Proof (`POST /api/federation/verify-attach-proof`)
+
+The home-instance verifier for the detached-account re-attach flow (re-attach spec §3.1). A user who was detached on peer R (its home domain was reset; see the Detached-account guards above) proves control of the still-native home account H, mints a one-time proof token on H via `POST /api/auth/attach-proof` (`randomBytes(32).toString('hex')`, stored in `federation_attach_proofs`, bound to R's domain), and hands it to R. R then calls this endpoint on H to redeem it.
+
+- **Request:** HMAC-signed (same boilerplate as `/users/by-home-id`: missing headers → 401, unknown/inactive peer → 403, rate-limited 60/min/peer → 429, bad signature → 401, nonce replay → 409/401). Body `{ token: string }`.
+- **Peer-domain binding is server-side (anti-replay):** the token's `target_domain` must equal the domain of the **authenticated calling peer** (`extractDomain(peer.origin)`), never a value from the request body. A compromised peer cannot redeem a token minted for a different peer.
+- **Single-use is atomic:** the claim is a raw `UPDATE federation_attach_proofs SET used_at=? WHERE token=? AND used_at IS NULL AND expires_at>? AND lower(target_domain)=? RETURNING home_user_id`. Only the first concurrent verification can flip `used_at` from NULL, so a token can never be redeemed twice.
+- **Re-confirms native identity:** after the claim, the home user must still be native and live (`isDeleted=0 AND home_instance IS NULL`) — a user tombstoned or turned into a replicated stub after mint fails closed.
+- **Signed response (epoch pattern):** the body is HMAC-signed with the peer's shared secret (`X-Federation-Signature/Timestamp/Nonce` response headers) so the caller can trust the identity it carries. `{ valid: true, homeUserId, username }` on success; every failure mode (unknown/expired/used/wrong-domain/malformed token, deleted/non-native home user) fails closed to a **still-signed** `{ valid: false }`.
+
+### Peer-Side Re-Attach (`POST /api/users/@me/reattach`)
+
+The owner-initiated exception to the detach invariant (re-attach spec §3.2), on peer R. **JWT-authenticated as the detached account, not S2S** — but registered in `routes/federation.ts` (not `users.ts`) because it consumes federation-internal machinery (`verifyAttachProofWithPeer`, `fetchHomeProfileByHomeId`, `downloadProfileAsset`, the peer HMAC channel). It re-binds the sovereign detached row back to the owner's new home identity, restoring live sync while keeping history. It links **only** when BOTH proofs hold: the session IS the detached account (local password authority, via `authenticate`) AND the one-time token verifies with the home peer over signed S2S (`verifyAttachProofWithPeer`). Identity is never guessed and never username-matched — the latter is exactly the tier-2 hijack the detach branch closed.
+
+**This is the only path that merges a `'!federation-replicated'` stub into a credentialed account.** Public registration never does: `POST /api/auth/register` carries no proof of control over the `homeInstance`/`homeUserId` it is handed, so it only ever INSERTs a new row (`auth.md` "Federated Registration Never Claims an Existing Row"). Any future flow that wants to hand a stub's history to a real account must go through this proof pair, not through a lookup.
+
+- **Body:** `{ token: string }` (64-char hex; else 400). **Response:** `{ success: true, user: User }` (sanitized self-view; `ReattachResponse`).
+- **Guards, in order:** (1) session user is a **live detached** federated account (`home_instance` set, `federation_home_orphaned = 1`, `is_deleted = 0`) → else 403; a missing/tombstoned row → 404 (a tombstoned session is already 401'd at `authenticate`, so the handler's 404 is defense-in-depth for a concurrent-delete race — detached tombstones are not re-attachable). (2) The home domain is an **active peer** → else 409 (the proof is only as trustworthy as the S2S channel it verifies over). (3) `verifyAttachProofWithPeer` returns `valid:true` → else 401 (fails closed). (4) If the verified new identity already has a live local row for that domain, it MUST be a replicated stub (`password_hash = '!federation-replicated'`) → a real account holding it is state corruption, aborted with **409 + a `console.error`** (impossible while the detached row holds the username).
+- **Effect (one `rawDb.transaction`):** merges any pre-existing stub for the new identity into the detached row (below), sets `home_user_id = <new homeUserId>`, `federation_home_orphaned = 0`, adopts the new home username base if it differs (existing collision-suffix `<base>_<n>@<domain>` scheme; base match keeps the current handle), and **nulls `profile_updated_at`** so the home's next `profile_update` (any version) tier-1 matches and applies. Group-DM authority the old identity held is migrated by `owner_home_user_id` (the S2S authority key, home-domain-normalized). After the transaction, a best-effort `fetchHomeProfileByHomeId` pull applies the current home profile (avatar/banner via `downloadProfileAsset`, fail-open); then `user_updated` is broadcast to friends/DM/space co-members + all self connections (`collectProfileBroadcastTargetIds`).
+- **Guard re-enablement:** clearing `federation_home_orphaned` automatically re-enables normal federated-account semantics — login self-heal resumes, and the S2S `profile_update`/`presence_update`/tier-2/identity-delete guards correctly stop firing for this account (they only fire on `federation_home_orphaned = 1`). This is intended, not a guard regression.
+
+**Stub merge (spec §3.3).** By the time the owner re-attaches, R may already hold a replicated stub for the new home identity (from ordinary DM/friend relay, e.g. `youruser_1@<domain>`). Two rows must not share `(homeUserId, homeInstance)`, so the stub is merged into the detached row inside the transaction: every `users.id` FK a replicated stub **can** populate is repointed, with collision rows deduped **before** repoint. Tables (audited against `schema.ts`): `dm_members` (dedupe on `dm_channel_id`), `dm_messages`, `messages`, `dm_reactions` (dedupe on `dm_message_id+emoji`), `reactions` (dedupe on `message_id+emoji`), `friends` (both columns + drop self-rows), `friend_requests` (both columns + drop self-rows), `read_states` (dedupe on `channel_id`), `dm_channels.owner_id` (plain-text column, no FK). Space-scoped FKs (`space_members`, `member_roles`, `*_overrides`, `bans`, `join_requests`, `voice_restrictions`, layouts/folders) and moderator/owner RESTRICT columns are **not** repointed — a DM/friend replica can never hold them. The stub row is then deleted. Only a `'!federation-replicated'` row is ever a merge source (guard 4).
+
+**1-on-1 DM `federatedId` reconciliation (reattach-dm-reconcile spec §3.1–§3.2).** A 1-on-1 DM's identity is `oneOnOneKey(a, b)` (`utils/dmConversation.ts`) — a deterministic SHA-256 of the two sorted home user IDs. The re-bind changes the account's `home_user_id`, so **every** 1-on-1 DM it participates in now derives a different `federatedId`: pre-reattach history stays under the OLD-identity channel while post-reattach messages compute the NEW id and land in a parallel channel — one conversation surfaced twice. So, still inside the re-attach transaction (after the re-bind UPDATE), the endpoint enumerates the account's 1-on-1 channels (exactly 2 members, 1-on-1-shaped `federated_id`) and calls `reconcileDmChannelFederatedId(rawDb, channelId)` on each. That helper recomputes the expected id from the members' **current** home identities and, when it differs from the stored id, either **re-keys in place** (no channel already carries the new id) or **merges the drifted channel INTO the existing new-identity channel and deletes it** (`idx_dm_federated` is UNIQUE, so two rows can never share a `federated_id`). Merge moves `dm_messages` (globally-unique snowflake ids; `attachments`/`dm_reactions` follow by `dm_message_id`), keeps one `dm_members` row per home identity (a member the target already holds, under any local id, is dropped from the source, reopening the target's row when the source's was open), dedupes `read_states` on their composite PK, re-points the source's `federation_mutation_log` and `federation_outbox` rows (`context_id` is the local channel id) to the target, then drops the source row. Re-attach enumerates its channels by 1-on-1-shaped `federated_id`; the helper itself also treats an ownerless row with a UUID key as a group and skips it. Group DMs (random-UUID `federatedId`) are **skipped** — their id is member-independent, so re-attach never drifts them. After commit, affected local members receive `dm_channel_closed` (merged source) + `dm_channel_created` (full surviving-channel payload) so the split collapses live without a reload.
+
+**Why R-local reconciliation is complete, not partial (spec §2).** A 1-on-1 DM is stored on an instance only if that instance is the home of at least one participant. The detached account is homed at the reset domain, i.e. **not native to R** (the peer where it now lives) — so the *other* participant of every 1-on-1 DM it holds on R is necessarily R-native, and R is that channel's authoritative home. Re-keying locally therefore produces the globally-correct id (the same value the R-native counterpart and the new home-identity compute); the reset home instance holds no old-identity channel. There is no cross-instance residual to relay: R-local reconciliation covers 100% of the account's 1-on-1 DMs.
+
+### S2S Epoch Refresh (`POST /api/federation/epoch`)
+
+HMAC-authenticated in **both directions**: the request is signed (only a peer holding the shared secret may call it — unknown/revoked peers → 403, bad signature → 401, missing headers → 400) **and the response body `{ instanceId }` is HMAC-signed** with the same secret (`X-Federation-Signature/Timestamp/Nonce` response headers). The caller (`fetchPeerEpoch(peer)` in `utils/federationEpoch.ts`) verifies that response signature with the same secret before trusting the value, then writes it to `federation_peers.peer_instance_id`. Response-signing (not TLS-only) is deliberate: a poisoned baseline could drive a spurious data-heal on a live peer, so the newly-trusted epoch is authenticated (design §9). `fetchPeerEpoch` **fails safe** — a `404` from a not-yet-upgraded peer, an absent/invalid response signature, or a network/timeout error all return `null` (10s timeout via `AbortSignal.timeout`); the caller treats `null` as "retry on the next tick," never as an error to surface. This is the deterministic populator of the epoch baseline (the bounded periodic epoch-refresh, design §3.2), independent of organic relay traffic.
+
+**Deterministic epoch-refresh driver (`refreshPeerEpochs()` in `utils/federationEpoch.ts`).** Selects every `active` peer whose `peer_instance_id IS NULL`, calls `fetchPeerEpoch(peer)` once each, and on a non-null result writes the epoch via `UPDATE ... SET peer_instance_id WHERE id = ? AND peer_instance_id IS NULL`. The trailing `IS NULL` guard makes it **populate-if-null only** — it can never overwrite a baseline another path (relay envelope, handshake) already established — and makes it **self-terminating**: once a peer's `peer_instance_id` is set, the `IS NULL` filter excludes it, so it is never fetched again. A `null` from `fetchPeerEpoch` (404 / bad-sig / network) is a benign `continue` with no error log-spam, retried next tick. Wired into the federation worker in two places: once at `startFederationWorkers()` startup and once at the end of `processHealthCheckTick()` (the existing 15-minute health-check tick), both as `refreshPeerEpochs().catch(() => {})`. This guarantees the trusted baseline is populated within one refresh cycle of an upgrade, independent of user/relay activity — the load-bearing populator that relay-only population cannot cover for idle peers.
+
+### Reset Detection (`markPeerReset` — `utils/federationReset.ts`)
+
+The epoch is a **detection signal only, never an authorization signal.** When a peer behind a known origin advertises an epoch that differs from the trusted baseline (`peer_instance_id`), the instance was wiped and a new incarnation stood up on the same domain. `markPeerReset(peerId, origin, deadEpoch, observedEpoch)` routes the peer for admin attention and snapshots the dead incarnation — but performs **NO rekey, NO tombstone, NO handle change, NO content deletion.** The actual data heal fires only later, from `onPeerActivated` after an admin-authenticated re-peer (design §6). Because detection grants no capability and destroys nothing, it is safe to fire on an unauthenticated signal: the worst a spoofed detection can do is flag a peer for admin review (admin-reversible nuisance).
+
+In a single transaction, `markPeerReset`:
+1. Sets the peer `status='needs_attention'`, `needs_attention_reason='peer_reset_detected'`, and `observed_peer_instance_id=observedEpoch`. **`peer_instance_id` (the trusted baseline) and `hmac_secret` are left untouched** — an unauthenticated observation never rekeys trust; the observed-but-untrusted epoch lives only in `observed_peer_instance_id`.
+2. **Snapshots the dead incarnation:** sets `users.federation_heal_pending = 1` for every non-deleted user whose `home_instance` matches the origin. The match keys on `extractDomain(origin)` (bare domain, the canonical `home_instance` form) and defensively also matches the `https://`/`http://`-prefixed forms so any legacy full-URL straggler is caught (`homeInstanceMatch()`). Any stub created *after* detection (e.g. a friend-add reaching the new incarnation directly) is un-flagged and survives the heal.
+3. **Journals the dead incarnation durably** by upserting a `federation_reset_events` row keyed by origin: `{ dead_epoch=deadEpoch, new_epoch=NULL, detected_at, resolved_at=NULL, stub_count, orphaned_account_count }`. `stub_count` counts flagged pure S2S stubs (`password_hash = '!federation-replicated'`); `orphaned_account_count` counts flagged real accounts. This row survives the peer-row deletion that Re-peer performs, preserving `dead_epoch` for the false-positive guard (design §6.1) and the admin surface.
+4. After the transaction, broadcasts `federation_peers_changed` and `federation_peer_reset_detected {origin}` to admins.
+
+**Idempotent / double-reset:** if an *unresolved* `federation_reset_events` row already exists for the origin (the peer reset again before an admin resolved the first), the original `dead_epoch` and `detected_at` are **preserved** (that is the incarnation whose users are already snapshotted) — only the summary counts are refreshed. `dead_epoch` is never overwritten on an unresolved row. A prior *resolved* reset starts a fresh journal entry.
+
+**Detection sources (all three wired in this feature):**
+- **Inbound handshake** — `/peer/accept` landing on an `active`/`needs_attention` row (`routes/federation.ts`): before the idempotent-200 return, `if (reqInstanceId && existing.peerInstanceId && reqInstanceId !== existing.peerInstanceId) markPeerReset(...)`. The guard still returns 200 and **still does not rekey** — the anti-hijack property is preserved verbatim; detection is layered on top.
+- **Reachability probe (`unreachable` peers)** — `probePeerReachable()` (`utils/federationRecovery.ts`) now parses `instanceId` from the `/api/instance/info` response (returning `{ reachable, instanceId }`; a missing/unparseable epoch is `null`, never an error). The shared decision helper `recoverOrDetectReset(peer, result)` — used by both the background recovery tick (`processRecoveryTick`) and the manual recheck endpoint — routes to `markPeerReset` (returning `'reset_detected'`) when the peer has a non-null `peer_instance_id` and the probed epoch differs, and **does NOT call `markPeerRecovered`**. Rationale: a genuinely reset peer's HMAC secret is desynced, so flipping it back to `active` via a reachability probe would resume relay against a dead secret. Only when the probed epoch matches the baseline (or the baseline is null / epoch unknown) does the normal recovery-to-active path run. The manual recheck endpoint returns `{ recovered: false, status: 'needs_attention' }` on `'reset_detected'`.
+- **`needs_attention`-peer reset probe** — closes design §4.1's remaining sub-case. A reset peer can reach `needs_attention` via the **auth-failure path** — its HTTP is up but returns 401/403 because the new incarnation has no peer row for us, so `consecutive_auth_failures` crosses `AUTH_FAILURE_THRESHOLD` — **without ever transitioning through `unreachable`**. The `unreachable`-only 5-second recovery probe therefore never observes its epoch change, so no journal is created; a later manual Re-peer would then run `healResetIncarnation` with no journal row → no heal → the split-brain persists. The shared per-peer unit is **`detectResetForPeer(peer)`** (`utils/federationRecovery.ts`): for a peer with a non-null baseline it runs one `probePeerReachable` (`/instance/info` GET) and calls `markPeerReset` on an observed epoch mismatch. It is invoked from **three** places, so detection latency is near-zero rather than up to a full health-check cycle:
+  1. **Event-driven, at the transition** — the instant the outbox worker moves a peer to `needs_attention` on the auth-failure threshold (`federationWorker.ts`), it fires `detectResetForPeer` for that peer (fire-and-forget). This is the common live case: the moment the connection is declared broken, the epoch is checked and "Re-peer & heal" surfaces immediately.
+  2. **Worker-startup sweep** — `startFederationWorkers()` runs `detectResetOnNeedsAttentionPeers()` once on boot, catching any peer already parked in `needs_attention` (reset while this instance was down, or transitioned before this probe shipped).
+  3. **15-minute health-tick backstop** — `detectResetOnNeedsAttentionPeers()` also still runs at the end of `processHealthCheckTick` as the periodic safety net. It selects peers with `status='needs_attention'` AND `peer_instance_id IS NOT NULL` AND `needs_attention_reason` not already `peer_reset_detected` (those already carry a journal) and calls `detectResetForPeer` on each.
+  **Detection only:** unlike `recoverOrDetectReset`, none of these ever flips a `needs_attention` peer to `active` (a match / unknown / unreachable result is a pure no-op) — that peer's secret is desynced and only an admin-authenticated re-peer restores trust. Neither `peer_instance_id` nor `hmac_secret` is touched.
+
+Legacy peers advertise no epoch (`instanceId` null), so detection requires a non-null observed epoch differing from a non-null stored baseline — legacy peers never trigger it, and the existing `auth_failures → needs_attention → manual Reset` path continues unchanged for them.
+
+### Limbo-window user error (`peer_reset_pending`)
+
+Between reset detection (`markPeerReset`) and the admin's one-click Re-peer, the stale identity graph still exists and no heal has run (design §5.3). During this window a user re-adding a same-name friend, or creating a DM to that origin, would otherwise hit a confusing `already_friends` (stale friendship bound to the dead incarnation) or `peer_rejected` (the peer now sits in `needs_attention`, tripping `ensurePeered`). Both user-facing hot paths short-circuit with a clearer **409 `{ error: 'peer_reset_pending' }`**:
+
+- **Friend-add** (`social.ts` `POST /api/social/requests`, federated branch): after `resolveOriginFromHostname` yields `peerOrigin` and **before** the peering/lookup/`already_friends` checks.
+- **DM-create** (`dm.ts` `POST /api/dm`, `homeUserId + homeInstance` branch): before stub creation, so no un-flagged stub is left behind. The target origin is resolved with `resolveOriginFromHostname(new URL(canonicalizeHomeInstance(homeInstance)).host)`.
+
+Both perform an **O(1) point lookup** on the `federation_reset_events` origin PRIMARY KEY (`origin = peerOrigin AND resolved_at IS NULL`). `peerOrigin` (from `resolveOriginFromHostname`, which returns the stored `federation_peers.origin` verbatim) is exactly the string `markPeerReset` journals, so the query is a single indexed hit/miss. The guard **only** short-circuits when an unresolved row exists; the common case — no reset in progress — is one indexed miss and the normal path proceeds byte-for-byte unchanged. Once the admin re-peers and `healResetIncarnation` resolves the journal (`resolved_at` set), the guard stops firing and the freshly-clean graph accepts the re-add.
+
+### Data Self-Heal (`healResetIncarnation` — `utils/federationReset.ts`)
+
+Detection (`markPeerReset`) only snapshots + journals + notifies; it destroys nothing. The actual heal is `healResetIncarnation(origin, newEpoch, reason)`, fired from `onPeerActivated` (`utils/federationPeerActivation.ts`) **after an admin-authenticated re-peer**, keyed to the confirmed epoch change (design §6). It runs **before** the mutation-log re-sync in `onPeerActivated` so re-sync repopulates onto a clean slate, and it runs **outside any transaction** (`tombstoneUser` opens its own; better-sqlite3 throws on a nested `BEGIN`).
+
+**Two mandatory guards, in order:**
+
+1. **Reason gate.** `onPeerActivated` fires on non-handshake paths too. Only genuine re-handshake reasons carry a freshly-exchanged, trustworthy epoch. `healResetIncarnation` returns immediately unless `reason` is in the allow-list `HANDSHAKE_ACTIVATION_REASONS` (typed `ReadonlySet<PeerActivationReason>`): `initiate_accepted`, `accept_new`, `accept_pending`, `accept_rejected_override`, `accept_awaiting_approval`, `accept_awaiting_approval_fallback`, `approval_handshake`, `ensure_peered`. The two EXCLUDED reasons — `health_check_recovery` (reachability flip in `markPeerRecovered`) and `startup_bootstrap` (boot re-scan) — flip a peer to `active` **without** a handshake, so their baseline is stale (still equals the journaled `dead_epoch`). Without the gate they would hit the `deadEpoch === newEpoch` false-alarm branch and silently resolve the journal + clear the flags WITHOUT healing, permanently burying the bug. Gated out, they leave the journal fully intact for a later genuine re-handshake to heal.
+
+2. **Epoch comparison (false-positive guard).** For a gated-in reason, look up the UNRESOLVED `federation_reset_events` row for the origin (none → return):
+   - **`journal.dead_epoch === newEpoch`** — the re-peer confirmed the SAME incarnation (spurious/spoofed detection, or an admin re-peer to a never-reset live peer). **NO tombstone** — the user-level snapshot flags alone must never authorize destruction; only a confirmed epoch change does. Clears `federation_heal_pending` for the origin and resolves the journal (`new_epoch`, `resolved_at`).
+   - **`journal.dead_epoch !== newEpoch`** — a GENUINE new incarnation. Soft-tombstones the flagged **pure stubs** only, then clears their flags and resolves the journal.
+
+**Soft-tombstone (pure stubs only).** For every user that is `federation_heal_pending = 1` AND `password_hash = '!federation-replicated'` (pure S2S stub sentinel) AND matches the origin (`homeInstanceMatch`), calls `tombstoneUser(uid, { purgeContent: false })`. The `purgeContent: false` is **non-negotiable** — the default (`true`) irreversibly deletes this box's reactions and authored space messages, violating the invariant that a remote's reset never destroys our non-re-syncable content. The soft tombstone clears exactly the relationship rows that cause the bug (`friends`, `friend_requests`, group `dm_members`, …) so stale friendships/DMs clear and re-adds work. A **1-on-1** `dm_members` row is now KEPT and anonymized so the survivor retains a read-only "Deleted User" thread — see `dm-system.md` § "DM Tombstone Semantics". Flags are then cleared **keyed by the stub id list** (not by re-querying the sentinel — `tombstoneUser` has already randomized `password_hash`).
+
+**Live co-member update.** Around each stub, the heal loop now broadcasts a sanitized `user_updated` so survivors' clients flip the partner to "Deleted User" without a reload — aligning this path with the other three deletion callers (admin/self/identity-delete). For each stub it captures `collectDeletionBroadcastTargets(stub.id).targetUserIds` **before** `tombstoneUser` (which deletes the DM/friend/space rows that set is derived from), then re-reads the tombstoned row and calls `connectionManager.sendToUser(targetId, { type: 'user_updated', user: sanitizeUser(deletedRow) })` for each target.
+
+**Real federated accounts — detach (design §6.3b, revised by the 2026-07-02 orphaned-account-detach spec).** A flagged user that is NOT a stub (`password_hash != '!federation-replicated'`) carries real, non-re-syncable local content and is **never** auto-tombstoned. In the genuine-reset branch, after the stub soft-tombstone loop, `healResetIncarnation` calls `quarantineOrphanedAccounts(origin)`:
+
+- For every flagged real account (`federation_heal_pending = 1`, non-stub, `isDeleted = 0`, `homeInstanceMatch`): set `federation_home_orphaned = 1` and clear `federation_heal_pending`. **That is all** — this is a flag-only **detach**, not a freeze.
+- **`federation_home_orphaned = 1` means "DETACHED / sovereign local account,"** not "frozen." The account was cut loose from its (now-reset) home instance and operates as a purely local account from here on: it logs in with its **local password** (`auth.ts` no longer blocks a detached account before password verify — only the self-heal branch is permanently disabled for it, see `auth.md` §4), and it gains local profile edit + local change-password (`users.ts`). There is **no login freeze**.
+- **No rename.** The username is preserved — first-come-first-served on this instance. There is **no `!orphaned:{uid}@{domain}` handle-freeing** and **no space-owner special case**: all real accounts are treated uniformly and owners simply keep managing their spaces.
+- **What closes the post-re-peer hijack** is NOT a login freeze. It is the combination of (a) the login self-heal being **permanently disabled** for detached accounts (`auth.ts` returns 401 in the failed-local-password branch without contacting the home domain — a new incarnation can never re-hash its way in) and (b) the S2S identity-binding guards, which **exclude detached rows** on every domain-keyed surface: `findFederatedUser` tier-2 (`federation_home_orphaned = 0` predicate, ~line 3522), the S2S `profile_update` handler (accept-and-skip, ~line 6162), the S2S `presence_update` handler (accept-and-skip, after the domain-collision check), the `hydrateReplicatedUserProfile` fill-empty path (no-op early return alongside the native-user skip), and the S2S `DELETE /api/federation/identity` guard (idempotent 200, no deletion, ~line 2357). Every domain-keyed **mutation** that a tier-1 (`homeUserId`) hit can reach is guarded at its own site — a tier-1 hit on a detached row is a legitimate historical read, but no write is applied. See "S2S Identity Deletion" above and design §4.3.
+- Content (space messages, memberships, reactions) and usernames are preserved in all cases. No `user_updated` broadcast is emitted (nothing visible changes). The returned count refreshes the journal's `orphaned_account_count`.
+
+**Login self-heal epoch guard (design §6.3a).** The federated password self-heal (`auth.ts` §4) gates re-hashing on the home instance's current epoch, read via the authenticated `fetchPeerEpoch(peer)` (HMAC-signed both ways): no baseline on record → allow (legacy); baseline differs from the fetched epoch → refuse; epoch can't be determined (`fetchPeerEpoch` null — 404/unreachable/bad-sig/desynced secret) → **fail closed/refuse**; match → allow. This closes the *pre*-re-peer hijack (a reset home accepting a new same-name user's password during the undetected-reset window). The *post*-re-peer window is closed by detach: once an account is detached, its self-heal path is permanently disabled and the S2S binding guards exclude it (above), so the new incarnation has zero influence over it. Full three-way in `auth.md` §4.
+
+**Reset-events admin surface (`GET /api/federation/reset-events`).** Admin-only. Returns the durable `federation_reset_events` journal (each event carrying a nullable `acknowledgedAt`) joined with each origin's current detached real accounts (`federation_home_orphaned = 1`, `homeInstanceMatch`), each with `ownedSpaces`, `spaceMemberCount`, and authored-`messageCount` for disposition. Response type `FederationResetEventsResponse` (`{ events: FederationResetEvent[] }`, each event carrying `orphanedAccounts: FederationOrphanedAccount[]`). The endpoint returns **all** events (including acknowledged ones, for audit); the client filters to `acknowledgedAt === null`. Disposition actions — one-click Re-peer (`/peers/:id/reset` → `/peer/initiate`), full-purge Remove (`DELETE /api/admin/users/:id`, owns-spaces → transfer first) for genuinely-abandoned detached accounts, and a non-destructive **Dismiss** (`POST /api/federation/reset-events/acknowledge` with `{ origin }`, idempotent — sets `acknowledged_at`) that hides the card without touching the accounts (detached accounts keep working locally). See `admin.md` "FederationPanel" and `client-federation.md` §8.
+
+**`needsAttentionReason` on the peer API.** `GET /api/federation/peers` returns `needsAttentionReason: 'auth_failures' | 'peer_reset_detected' | 'repeer_incomplete' | null` per peer, so the admin UI distinguishes a reset-detected peer (persistent Reset-cleanup banner + one-click Re-peer) from a generic auth-failure peer (plain "Reset Peering") and from a peer whose Re-peer could not be cryptographically verified (`repeer_incomplete` — see "Trust re-establishment contract"). `repeer_incomplete` is a nullable-TEXT value only; no schema migration.
+
+### Trust re-establishment contract
+
+The peering handshake must never report success when trust was not actually re-established — a false success re-creates the permanent HMAC desync ("split-brain") the epoch feature exists to prevent. Two changes make the recovery handshake honest end-to-end, and the **anti-hijack guard is unchanged** (an unauthenticated `/peer/accept` never adopts a caller's secret over an existing `active`/`needs_attention` row; no path auto-rekeys).
+
+**1. Responder honest refusal (`POST /api/federation/peer/accept`).** When a peer row already exists in `active` OR `needs_attention`, the endpoint returns `409 { accepted: false, code: 'PEER_EXISTS_RESET_REQUIRED', error, instanceName, instanceId }` instead of the old false `200 { accepted: true }`. It still does not adopt the caller's `hmac_secret` (identical guard behavior — only the reported status/body changed), and the epoch-mismatch `markPeerReset` detection still fires before the return. Legacy initiators that only read `response.ok` now fail loudly instead of silently desyncing; new initiators special-case the code.
+
+**2. Initiator verify-before-activate (`POST /api/federation/peer/initiate`).**
+- On remote `409 PEER_EXISTS_RESET_REQUIRED`: the initiator DELETES its own pending row (keeping its slot clean so the remote's own Re-peer can later land on a fresh responder slot) and returns `409 { code: 'PEER_EXISTS_RESET_REQUIRED', error }`.
+- On remote 200: the initiator performs a signed `fetchPeerEpoch` (`POST /api/federation/epoch`) round-trip **before** activating. Null (secret doesn't authenticate / `/epoch` absent / unreachable) → the peer is parked in `needs_attention` with `needs_attention_reason='repeer_incomplete'` and the response is `200 { peer, verified: false }`. Success → the peer activates (storing the cryptographically-**verified** epoch as `peer_instance_id`) and the response is `200 { peer, verified: true }`.
+
+**Recovery flows.**
+- **Common reset case (one click from the survivor).** When the reset box makes contact, the survivor's detection (`markPeerReset`) moves the survivor's row to `needs_attention`. The survivor's **Re-peer** (reset local row → `/peer/initiate`) then lands on the reset box's clean responder slot → both sides re-key and the initiator verifies via `fetchPeerEpoch` → both active with a matching secret. If the reset box initiated first, the responder's new 409 refusal (change 1) means the reset box deletes its pending row rather than false-activating, so the survivor's subsequent Re-peer still finds a clean slot.
+- **Bidirectional-stale case.** If both sides still hold a conflicting row, each side that holds one must reset once — the honest `409` / `verified:false` reporting tells the admin exactly that ("the remote still holds stale peering for you; its admin must reset their side, then Re-peer again"), instead of falsely reporting success on a dead peering.
+
+**Backward-compat honesty (limitation, stated explicitly).** A genuinely pre-Phase-1 peer whose `/api/federation/epoch` returns 404 cannot be cryptographically verified, so `/peer/initiate` parks it in `needs_attention` (`repeer_incomplete`) rather than activating. This is intentional fail-safe: a legacy responder that returns 200 without adopting the secret is indistinguishable from a healthy fresh peering, so we refuse to trust it blind. All current Axon instances ship `/epoch` (Phase 1), so this only affects truly pre-Phase-1 peers — it is an honest limitation, not a silent behavior change for healthy peers.
+
+**Handshake `sourceOrigin` honors `PUBLIC_ORIGIN`.** `resolveLocalOrigin()` (`routes/federation.ts`) now delegates to `getOurOrigin()`, so the origin advertised in the handshake `sourceOrigin` is byte-identical to the `X-Federation-Origin` used for all authenticated S2S requests. Previously it used `https://${DOMAIN}` and ignored `PUBLIC_ORIGIN`, which silently desynced the responder's peer-row key from the auth origin on any instance where `PUBLIC_ORIGIN != https://DOMAIN` — producing permanent `403 Not peered`. See "Public Origin Override" below.
+
+**Verification harness.** The self-contained two-instance integration harness (`packages/server/test/helpers/realHandshake.ts` + `packages/server/test/federation-handshake-desync.test.ts`) exercises the REAL cross-instance handshake — actual `/peer/initiate`→`/peer/accept`, the signed `/epoch` health probe (`s2sHealthy`), and `simulateReset`. Each instance is a real server **spawned as a child process** (`tsx src/index.ts`) on an ephemeral loopback port with its own temp DB and generated secrets — not an in-process Fastify app: `config`, `getDb()`, the snowflake worker id, `connectionManager` and the replay-nonce store are all process-global singletons, so two instances cannot share one process. Here every instance also sets `PUBLIC_ORIGIN` to its `http://127.0.0.1:<port>` transport URL. Case #1 is the clean-handshake control; #2 gates the responder-refusal fix (BUG-1); #4 gates one-click Re-peer recovery (BUG-2).
+
+**Two-instance e2e suites (`packages/server/test/federation-e2e-*.test.ts`).** Built on the same spawned-process harness plus `test/helpers/federationE2E.ts`, these gate the relay security fixes end to end — two peered instances, real HMAC-signed HTTP, no Docker/Caddy/LiveKit. They peer exclusively through the real handshake; no suite seeds a `federation_peers` row.
+
+Two harness profiles exist because production collapses three origins into one string (`https://${DOMAIN}`: federated identity, transport URL, and `federation_peers.origin`) and loopback cannot:
+
+| Profile | `PUBLIC_ORIGIN` | What it makes real | Suites |
+|---------|-----------------|--------------------|--------|
+| `bootIdentityPeered` | unset → `https://<DOMAIN>` | Distinct identity domains, so `extractDomain` can tell three instances apart. The handshake leaves the initiator a transport-keyed peer row and the responder an identity-keyed one, so **inbound** relay is fully real. | attribution, stub-claiming, reply-confinement |
+| `bootTransportPeered` | `http://127.0.0.1:<port>` | Identity == transport == peer key, so **outbound** routing (`getGroupDmTargetOrigins`, `sendCallRelay`) resolves to a live peer and the outbox worker really delivers. Federation workers and synthetic LiveKit credentials are enabled. | relay-scoping, call-addressing, outbox-delivery |
+
+`test/helpers/relayTap.ts` is a transparent recording reverse proxy placed in front of a peer: it records every S2S request and forwards it verbatim (same bytes, so the HMAC still verifies), so peering and delivery behave normally while the wire stays readable. It exists because two claims are only observable in transit — which instances a `dm_call_start` was addressed to and which room tokens each payload carried, and whether an all-local DM's create *and* its delete were both broadcast (a leaked pair leaves the receiver's DB looking exactly like a conversation that was never relayed).
+
+Two more tap controls exist for delivery tests: `holdRelayResponses()` forwards relay POSTs but holds the receiver's answers until released (the receiver has applied the batch, the sender has not heard back: the on-the-wire window), and `failNextRelays(n)` answers the next `n` relay POSTs 503 without forwarding them.
+
+**Relay waits and their failure report.** A suite waits for a worker-delivered relay with `waitForRelay(check, { sender, receiver, peerOrigin?, what, timeoutMs? })` from `federationE2E.ts`, not a bare `waitUntil`. On timeout it throws with `describeRelayState`: the sender's peer rows (status, failure counters, last seen/failed, probe pacing), the sender's outbox entries for the receiver's peer row (event type, entity, attempts, next retry, age; the outbox has no delivered flag, so no entry means nothing is waiting), and the last 40 lines of both instances' logs, where the worker writes every failed attempt and rejection. The logs are quoted because `cleanup()` deletes the run directory. `waitForOutboxDrained` waits until the sender has nothing queued or on the wire for a peer.
+
+`packages/server/tsconfig.e2e.json` type-checks these suites and the shared helpers; the main server `tsconfig.json` includes only `src/**/*`, so nothing under `test/` is otherwise compiled. CI runs both (`typecheck:e2e`, then `pnpm -r test`) inside the required "Build & test" job.
+
+### S2S Identity Deletion (`DELETE /api/federation/identity`)
+
+Allows a home instance to remove a user's replicated identity from a remote instance.
+
+**Request body:**
+```json
+{ "homeUserId": "<string>", "homeInstance": "<string>", "mode": "soft" | "full" }
+```
+
+**Behavior:**
+
+- **Attribution guard:** Rejects with `403` if the user's `homeInstance` doesn't match the `X-Federation-Origin` of the signing peer. Prevents one instance from deleting another instance's users.
+- **Detached-account guard:** After the attribution guard, if the resolved user has `federation_home_orphaned = 1` (detached — its home domain was reset and it is now a sovereign local account, see §4.2/§4.3 of the orphaned-account-detach design), returns an idempotent `200 { success: true }` **without deleting**. A new incarnation on the reset domain must never delete an established account by replaying its old `homeUserId`.
+- **Idempotent:** Returns `{ success: true }` for already-deleted or nonexistent users (no error).
+- **Owned spaces check:** Returns `409` with `{ ownedSpaces: string[] }` if the user owns any spaces on the remote. The user must transfer or delete those spaces before identity removal proceeds.
+- **Mode `"soft"`:** Calls `tombstoneUser(uid, { purgeContent: false })` — anonymizes the user row and removes the user from spaces, friends, DM membership (`dm_members`), and read-states. The `purgeContent: false` flag skips only `reactions`, `dm_reactions`, and the user's space `messages` (with attachments + embeds); DM membership cleanup and orphaned-DM purge always run in both modes (per `userDeletion.ts:121-126, 169-202`) because zero-member DM channels are unreachable garbage regardless of authorship retention.
+- **Mode `"full"`:** Calls `tombstoneUser(uid, { purgeContent: true })` — full tombstone including reactions and orphaned DM cleanup.
+- **Post-deletion:** Broadcasts `member_left` WS events for all spaces the user belonged to before removal.
+
+### S2S User Lookup (`POST /api/federation/users/lookup`)
+
+HMAC-authenticated. Rate-limited to 60 requests/minute per peer. Used by the cross-instance friend-add flow to resolve a username on this instance before the sender's home server queues a `friend_request_create` event (see `social.md` §6 outbound flow).
+
+**Request body:** `{ username: string }` — server trims and lowercases before lookup.
+
+**Response 200:** `{ found: true, user: { homeUserId, username, profile: { displayName, avatar, avatarColor, banner, bio } } }` — returned for native, non-deleted users regardless of their `discoverable` setting.
+
+**Response 404:** `{ found: false, code: 'user_not_found' }` — returned for tombstoned users (`isDeleted=1`), replicated stubs (`homeInstance IS NOT NULL`), or unknown usernames.
+
+**Response 400:** Malformed input (missing, non-string, or empty-after-trim `username`).
+
+**Response 429:** Per-peer rate limit (60/min) exceeded; `Retry-After` header set.
+
+**Filter invariant:** `discoverable` is NOT consulted — exact-handle resolution must work for opted-out users. This mirrors the Direct-Add invariant from social.md commits 69d430b/c60ecc5/189cac4: discovery surfaces only opted-in users, but once you have a handle you can always send a request.
+
+### WebSocket Events (Peering)
+
+These S→C events are pushed to the acting user's connected clients by the federation subsystem.
+
+| Event | Pushed when | Payload |
+|-------|-------------|---------|
+| `federation_peer_rejected` | Outbox worker's auto-peering gets one of the remote's two refusals: `403 PEERING_REQUIRES_APPROVAL`, or the codeless `403` revoked answer. Any other `403` is transient | `{ peerId: string, origin: string }` |
+| `federation_peer_active` | A previously `rejected` peer transitions to `active` (e.g., via manual `peer/initiate` or incoming `peer/accept`) | `{ peerId: string, origin: string }` |
+| `federation_peer_reset_detected` | A peer's advertised instance epoch differs from the trusted baseline (wipe-and-reinstall on the same domain) — emitted by `markPeerReset` after routing the peer to `needs_attention` | `{ origin: string }` (admin-only, via `sendToAdmins`) |
+
+---
+
+## 1b. Outbound Requests
+
+Requests this instance addresses to a peer's federation endpoints go through
+`federationFetch` (`utils/federationFetch.ts`). It takes the peer origin, the
+federation path, the fetch init, and one more argument: how this instance came
+to know the origin.
+
+```ts
+export type OriginTrust = 'approved' | 'asserted';
+export async function assertPeerOriginAllowed(origin: string, trust: OriginTrust): Promise<void>;
+export async function federationFetch(origin: string, path: string, init: RequestInit, trust: OriginTrust): Promise<Response>;
+```
+
+### Origin trust
+
+| Trust | Where the origin came from | Address rule |
+|-------|---------------------------|--------------|
+| `approved` | a `federation_peers` row, or the body of an admin-authenticated request | any address |
+| `asserted` | a party with no settled peering relationship: a peering-request row a remote wrote, a handle a local user typed, a callback to a request that was never accepted | must resolve to a publicly routable address |
+
+Both levels run the same format checks first. The origin must parse, must be
+`http:` or `https:`, and must carry no path, query or fragment, because an
+origin is scheme plus host plus port and nothing else. A value that fails those
+checks is a bug in whatever wrote it, wherever it came from, so it is refused at
+both levels rather than joined to a federation path.
+
+`approved` allows a private address deliberately. Peering across a LAN is a
+supported deployment shape, and the two-instance test harness peers on
+loopback. A rule of the form "peer origins must be public" would break both.
+What makes this level safe is not the address, it is that an admin named the
+origin or that the origin is already a row in the peer table.
+
+`asserted` is the level for an origin nobody on this instance has ruled on. It
+must resolve to a public address, so the party that supplied it does not get to
+choose which hosts this instance opens a connection to. The gate resolves the
+hostname once and classifies the result with `classifyAddress`
+(`utils/ipClass.ts`); anything the classifier does not read as `public` is
+refused, and an origin that does not resolve at all is refused too.
+
+The two levels do not circle back on each other. A `federation_peers` row only
+exists because the outbound path that created it was itself gated: either an
+admin typed the origin into `/peer/initiate`, or the handshake that created the
+row ran as `asserted`.
+
+### Call sites
+
+18 outbound sites carry a peer origin: 13 `approved`, 5 `asserted`.
+
+| Trust | Sites |
+|-------|-------|
+| `approved` | `federationEpoch` (`/epoch`), `federationLookup` (`/users/lookup`, `/users/by-home-id`), `federationAttach` (`/verify-attach-proof`, `/users/by-home-id`), `federationOutbox` (`/relay`), `federationWorker` (`/relay`, `/peer/rotate`), `federationPeerActivation` (`/sync`), `federationRecovery` (`/api/instance/info` reachability probe), `routes/users.ts` (`/identity`), `handlers/peerAdmin.ts` (`/peer/rotate`), `handlers/peerHandshake.ts` (`/peer/accept`) |
+| `asserted` | `handlers/approvals.ts` (`/peer/accept` from the inbound and outbound approve branches, `/peer/denied` from the deny branch), `federationPeering.ts:performHandshake` (`/peer/accept`), `storageJanitor.ts` (`/peer/denied` on request expiry) |
+
+**Trust is a property of the caller, not of the function.** `performHandshake`
+is the clearest case: it runs only when no settled peer row exists, and its
+origin reaches it from a handle a user typed (friend-add) or from
+`POST /api/federation/peer/ensure`, which carries `authenticate` and nothing
+more, so any logged-in user can call it. It is `asserted` wherever it runs.
+
+Two sites read as asserted from the outside and are not:
+
+- `handlers/peerHandshake.ts` issues `/peer/accept` from `/peer/initiate`,
+  which carries `preHandler: [authenticate, requireAdmin]`. The origin is the
+  admin's own request body, already through `validateOrigin`. Classifying it
+  `asserted` would break admin-initiated LAN peering, which `validateOrigin`
+  deliberately supports.
+- `federationRecovery.ts:probePeerReachable` has two callers and both iterate
+  `federation_peers` rows with `status='unreachable'`: the recovery tick in
+  `federationWorker.ts` and the admin-only recheck route in `peerAdmin.ts`. No
+  unapproved origin reaches it, and a private peer stays probeable.
+
+### `FEDERATION_ALLOW_PRIVATE_PEERS`
+
+Default `false`, read as `config.federation.allowPrivatePeers`. While it is off,
+the `asserted` address rule above applies. Turning it on skips that rule, so an
+asserted origin may resolve to a private address. `approved` is unaffected
+either way, which is why admin-driven peering with a peer on a private address
+works the same in both settings.
+
+Two situations call for it:
+
+1. **A LAN-only deployment**, where every instance sits on a private address and
+   users add each other by handle. The asserted path has to be allowed to reach
+   a private address there, or handle-driven peering cannot work at all.
+2. **The two-instance test harness** (`test/helpers/twoInstanceHarness.ts`),
+   which spawns every instance on `127.0.0.1` and sets the flag for exactly the
+   same reason. It is set there and only there.
+
+Off is the shipped default so that an instance reachable from the public
+internet gets the narrower behaviour without configuring anything, and the
+operator opts in knowingly. Documented in `.env.example`.
+
+### Redirects
+
+`federationFetch` sends with `redirect: 'manual'` and does not follow. Every
+federation endpoint answers directly, so a 3xx from a peer means the peer is
+misconfigured or the response is pointing the request somewhere else. Callers
+see the 3xx and handle it through the non-2xx branch they already have.
+
+### Other outbound paths
+
+Not every outbound request is addressed to a federation endpoint. The rest of
+the map, so the inventory stays complete:
+
+| Path | Helper | Notes |
+|------|--------|-------|
+| Replicated profile assets (`routes/federation/profile.ts`) | `safeFetch` (`utils/ssrf.ts`) | Fetches a file URL rather than a federation endpoint. Redirects are followed, with every hop's destination re-validated first, and the body is capped at `MAX_PROFILE_ASSET_BYTES` (8 MiB). See [Profile Image File Replication](#profile-image-file-replication). |
+| Federated file replication (`federationWorker.ts`) | `safeFetch` | Same helper, same per-hop re-validation. See [File Download Worker](#file-download-worker-federationworkertsprocessfilequeueentry). |
+| Link embeds, metadata scraping, invite snapshots | `safeFetch` | Not federation traffic at all. See `docs/systems/embeds.md` §3. |
+| Federated login self-heal (`routes/auth.ts`) | its own request | Posts to `https://${user.homeInstance}`, a value stored on the user row, over a fixed path. Scheme is forced to `https`. See `docs/systems/auth.md` §4. |
+| GIF search proxy (`routes/gif.ts`) | its own request | A fixed provider host, no caller-supplied origin. |
+
+---
+
+## 2. HMAC Request Authentication
+
+### Signing Format
+
+```
+HMAC-SHA256(secret, "${timestamp}.${requestBody}")
+```
+
+Where `timestamp` is `Date.now()` (Unix milliseconds) and `requestBody` is the JSON string.
+
+### HTTP Headers
+
+| Header | Format | Example |
+|--------|--------|---------|
+| `X-Federation-Signature` | `sha256=<hex>` | `sha256=a1b2c3...` |
+| `X-Federation-Origin` | Full URL | `https://nova.ddns.net` |
+| `X-Federation-Timestamp` | Unix ms string | `1711619400000` |
+| `Content-Type` | `application/json` | -- |
+
+### Verification (`federationAuth.ts:verifySignature`)
+
+1. Validate inputs: reject empty/missing body, signature, or secret
+2. **Timestamp window:** `Math.abs(Date.now() - timestamp) <= maxAgeMs` (default 15 minutes)
+3. Recompute: `HMAC-SHA256(secret, "${timestamp}.${body}")`
+4. **Constant-time comparison:** `crypto.timingSafeEqual` on hex-decoded buffers
+5. Length check: mismatched buffer lengths are rejected before `timingSafeEqual`
+
+### Replay Attack Prevention
+
+Two layers of replay protection:
+
+1. **Timestamp window:** Requests older than 15 minutes are rejected (`DEFAULT_MAX_AGE_MS`).
+2. **Nonce:** Each request includes a `X-Federation-Nonce` header (UUID v4). The nonce is included in the HMAC payload (`${timestamp}.${nonce}.${body}`) so it cannot be stripped. The receiver stores seen nonces in memory (keyed by peer origin, evicted after 15 min) and rejects duplicates with `409 Conflict`.
+
+**Auto-ratchet:** The `nonceSupported` column on `federation_peers` tracks whether a peer has ever sent a nonce. Once set to `1`, nonce-less requests from that peer are permanently rejected (`401`). This allows graceful rollout — new peers get nonce enforcement automatically, legacy peers are warned in logs until they upgrade.
+
+### Inbound Verification Flow (`POST /api/federation/relay`)
+
+1. `parseFederationHeaders()` extracts origin, timestamp, signature, and nonce from headers
+2. Look up peer by `origin` in `federation_peers` -- must exist and be `status = 'active'`
+3. Re-serialize request body to JSON: `JSON.stringify(request.body)`
+4. `verifySignature(bodyString, signature, peer.hmacSecret, timestamp, nonce)` -- reject if false
+5. Nonce enforcement: duplicate nonce → 409, missing nonce from ratcheted peer → 401, legacy peer → warn
+6. **Source-to-peer binding:** `normalizeOriginForCompare(body.sourceInstance)` must equal `normalizeOriginForCompare(peer.origin)` -- otherwise `403`
+
+**Source-to-peer binding.** The HMAC proves *who sent* the request; `body.sourceInstance` is only what the body *claims*, and every per-event attribution check downstream reads it. Step 6 collapses the two: a batch is only processed when its claimed origin is the peer that actually signed it. An honest sender always stamps its own `getOurOrigin()` there (`federationWorker.ts`), so a mismatch is never a legitimate configuration -- it is one peer speaking as another. `processRelayEvents` re-asserts the same equality as a structural invariant and rejects every event in the batch with `source_peer_mismatch` if it does not hold, so no caller -- HTTP or in-process (`federationPeerActivation.ts` initial sync) -- can feed the pipeline a source the peer did not prove.
+
+**Important:** The body is re-serialized server-side. This means Fastify's JSON parsing and re-stringification must produce identical output to the sender's `JSON.stringify`. In practice this works because both sides use standard `JSON.stringify` with no custom replacers.
+
+**Relay-envelope epoch (fast-path baseline population, design §3.2).** `FederationRelayRequest` carries `sourceInstanceId?: string` — the sender stamps its current epoch (`getInstanceId()`) when building the request in `federationWorker.ts`. Because the whole body is HMAC-verified above (step 4), a valid relay authentically carries the sender's current incarnation id. Immediately after the signature check passes (and only there — the authenticated boundary), the receiver runs **populate-if-null**: `if (sourceInstanceId && peer.peerInstanceId IS NULL) UPDATE federation_peers SET peer_instance_id = <claimed> WHERE id = ? AND peer_instance_id IS NULL`. This is the *fast-path* baseline populator — it fills the trusted epoch the instant organic traffic flows, usually before the deterministic 15-minute `refreshPeerEpochs` backstop fires. It **never overwrites** a non-null baseline: a differing incarnation implies a different HMAC secret that would have failed verification, so a valid relay can never carry an epoch differing from an established baseline. Runs independent of per-event processing and does not affect relay accept/reject. Backward-compatible: older peers omit `sourceInstanceId` → the update is skipped (no-op).
+
+---
+
+## 3. Identity Resolution
+
+### Functions
+
+**`extractDomain(homeInstance)`** -- `federation.ts`
+- Extracts bare domain from a homeInstance value (full URL or bare domain)
+- `"https://nova.ddns.net"` → `"nova.ddns.net"`, `"nova.ddns.net"` → `"nova.ddns.net"`
+- **Use when:** Normalizing homeInstance for comparison or storage
+
+**`findFederatedUser(homeUserId, homeInstance, db, hints?)`** -- `federation.ts`
+- Three-tier lookup: homeUserId match → domain + username hint match → not found
+- Tier 1: the identity itself, via `resolveRelayActor(homeUserId + homeInstance)`. When it reports `mismatch` (the `homeUserId` belongs only to local rows of another identity) the lookup stops: nothing is returned and tier 2 is not tried, so the id can neither reach those rows nor bind a stub by username
+- Tier 2: uses `extractDomain(homeInstance)` + `hints.username` to match rows created by the auth registration path without a home id. **A username match binds only a row that has no `homeUserId` yet** (`home_user_id IS NULL`); `backfillHomeUserId` then records the id on it. A row that carries a home id is already one identity: tier 1 finds it by that id, and a name must never make it stand for a different one
+- **Tier 2 excludes detached accounts** (`federation_home_orphaned = 1`): a detached account is sovereign and must never be re-bound to the reset domain's new incarnation via username heuristics — that is exactly how a new same-name user would capture the established account. **Tier 1 (`homeUserId` match) is deliberately NOT excluded:** the new incarnation mints fresh `homeUserId`s, so a tier-1 hit on a detached row is a legitimate historical reference (e.g. an old group-DM attribution relayed by a third instance), not the new incarnation. Mutations are blocked at their own sites (profile_update handler, presence_update handler, `hydrateReplicatedUserProfile` fill-empty, S2S identity delete), and `attributionRefusal` never accepts a detached identity as the actor of a relayed event from its old home domain (see "Attribution verification", case 1).
+- Side-effect-free — does not modify any records
+- When multiple candidates match in tier 2, prefers real accounts over stubs, then most profile data
+- **S2S-only.** Neither tier is proof of control over the named identity: tier 1 matches the `homeUserId` + `homeInstance` pair a caller names, and tier 2 matches a domain plus a username hint. Both are safe behind the HMAC-authenticated S2S channel, where the caller is an admin-approved peer and attribution is separately verified. **Never call this from an unauthenticated route.** In particular `POST /api/auth/register` does not — see `auth.md` "Federated Registration Never Claims an Existing Row".
+- **Use when:** Read-only lookup, on an authenticated S2S path, that needs to find users created by either auth or relay path
+
+**`resolveLocalUser(homeUserId, db)`** -- `federation.ts`
+- Read-only lookup. Returns `undefined` if not found.
+- Matches: `(users.homeUserId = homeUserId)` OR `(users.id = homeUserId AND homeInstance IS NULL)`
+- Excludes deleted users (`isDeleted = 0`)
+- When multiple candidates exist: prefers the one with `homeUserId` set (replicated stub) over a local ID match
+- Ignores `homeInstance`, so it is **not** an identity lookup: never use it to resolve the acting identity of an inbound relay event (use `resolveRelayActor`)
+- **Use when:** Optional lookups where null is acceptable and the id is not a relayed actor or party to one (a relayed `friend_request_update` resolves its requester by pair, with `resolveRelayActor`)
+
+**`resolveRelayActor(actor, db)`** -- `routes/federation/identity.ts`
+- Read-only. Resolves a federated identity (`RelayActor`, a `homeUserId` + `homeInstance` pair) to the local user that IS that identity: same candidate rows as `resolveLocalUser`; a native row is kept when its own id is the `homeUserId` and the `homeInstance` is one of this instance's own names (the host of `getOurOrigin()` or `DOMAIN`, which differ only under `PUBLIC_ORIGIN`); any other row when `sameRelayActor(relayActorOfUser(row), actor)` holds (equal home user id, same home domain)
+- Returns `{ kind: 'found', user }`, `{ kind: 'unknown' }` (no live row carries the `homeUserId`; each handler keeps its own not-found answer), or `{ kind: 'mismatch' }` (the `homeUserId` belongs to local rows of a different identity). A detached row (`federation_home_orphaned = 1`) is returned as `found`: a participant or a historical reference may name one
+- Also tier 1 of `findFederatedUser`, so every `resolveOrCreateReplicatedUser` caller (relay handlers and the client routes that take a `homeUserId` + `homeInstance` pair) resolves by the same rule
+- Called after `attributionRefusal` accepted the same pair. `attributionRefusal` refuses a `mismatch`, and a detached identity, as `attribution_mismatch` (terminal) before any handler runs, so a handler resolving its attributed actor only ever meets `found` or `unknown`; the `mismatch` checks some handlers keep on that actor are a backstop that cannot fire. Together they hold the invariant: the user an inbound event is applied as is a live, attached user homed on the signing peer, or is one of our users with proven standing on it (homeward)
+- **Use when:** Any inbound relay handler that acts as the event's actor without creating a stub: `reaction_add`/`reaction_remove` (reactor), `dm_typing_start`/`dm_typing_stop`, `read_state_update`, `dm_close`/`dm_reopen`, `friend_request_create` (the local recipient), `friend_request_cancel` (sender; recipient also resolved by pair), `friend_remove` (both sides), `friend_request_update` and `friend_add` (both sides; a pair that does not resolve holds no pending request, so nothing is created), `member_remove` (leaving or kicked user), `ownership_transfer` (previous owner, resolved before anything changes), `create` (the author is the resolved participant that IS `message`'s pair), `profile_update`/`presence_update` (the replicated row updated; anything but a `found` row homed elsewhere is acked without effect)
+
+**`resolveOrCreateReplicatedUser(homeUserId, homeInstance, db, hints?)`** -- `federation.ts`
+- Calls `findFederatedUser` first. If found, backfills `homeUserId` for future fast-path lookups and returns. On a tier-1 `mismatch` it returns `null` and creates nothing: a stub would give one id two identities here.
+- Accepts optional `hints: { username?: string | null }` for tier-2 matching
+- If found and `hints.username` is set, renames a row that still carries a placeholder name (`renamePlaceholderNamedStub`, see "Stub Username Backfill")
+- If not found, creates a stub with `homeInstance` normalized to bare domain via `extractDomain`
+- Collision-safe (`firstFreeUsername`): appends `~1`, `~2`, ..., `~10` if the username exists; after 10 attempts, uses `~<random hex>`. `~` is not a handle character, so a suffixed name never takes a handle a real user of that instance can have (see "Stub Username Backfill")
+- **Self-homed guard:** an instance never creates a replicated stub homed at its own identity domain (`getOurIdentityDomain()`, DOMAIN-derived). A live self-reference resolves at tier 1; a self-domain identity reaching the create path is a dead incarnation and resolves to `null`. Wire snapshots may carry `deleted: true` — such identities also resolve to `null` at the create path (existing rows still resolve for historical attribution).
+- **Use when:** You MUST have a valid user ID. Always pass `{ username: profile?.username }` when profile data is available.
+
+**`hydrateReplicatedUserProfile(user, profile, db)`** -- `federation.ts:2041`
+- Updates replicated stubs only (`homeInstance` must be set)
+- Only fills null/empty fields and never rewrites a stored one, `avatarColor` included (see "S2S Profile Hydration")
+- Resolves bare filenames to `{homeInstance}/api/uploads/{filename}` absolute URLs
+- Sets `displayName` from `profile.displayName || profile.username` -- ensures federated users show a human-readable name instead of `user@instance`
+- Renames a row that still carries a placeholder name to `<profile.username>@<domain>` (`applyPlaceholderRename`, see "Stub Username Backfill")
+- When it changed the row (renamed, or a field filled), sends one `user_updated` with the final row to `collectProfileBroadcastTargetIds` after every field is written (`announceUserUpdated`). A rename by `resolveOrCreateReplicatedUser` just before announced the row without the display name hydration fills; this is the event that carries it. A snapshot that fills nothing announces nothing
+
+### Critical Rule
+
+Any code path that sets `ownerId`, creates a `dm_members` row, or inserts a message MUST use `resolveOrCreateReplicatedUser`. Using `resolveLocalUser` with a `?? null` fallback can cause data corruption (e.g., `ownerId` set to null for group DMs).
+
+### Credentials are per-instance, not per-identity
+
+A federated identity spans instances; its **credentials do not**. Since 2026-09-02 a client-created federated account authenticates with a per-remote secret issued by the identity's home instance (`user_federation_credentials`, `POST /api/users/@me/federation-credential`), not with the account's home password — so `password_hash` on a peer is a credential for that peer alone and carries no authority anywhere else. Nothing in the S2S protocol transports it: peering is HMAC-secret based, relay attribution is `(homeUserId, homeInstance)` bound to the authenticated peer, and re-attach proves identity with a one-time home-minted token (§"S2S Detached-Account Re-Attach Proof"). Full contract in `auth.md` §5b and `client-federation.md` §1.
+
+One coupling remains, and it predates this: the login self-heal in `auth.ts` §4 forwards a password submitted to a peer to the identity's home instance, so a password typed directly into a peer's login form is still meaningful on the home. That is the human login path, not an S2S one — see the residual-exposure note in `auth.md` §5b.
+
+### Origin Normalization
+
+**Two formats exist in the database:**
+
+| Location | Format | Example |
+|----------|--------|---------|
+| `users.home_instance` | Bare domain (normalized) | `nova.ddns.net` |
+| `federation_peers.origin` | Full URL | `https://nova.ddns.net` |
+| `getOurOrigin()` return | Full URL | `https://orbit.ddns.net` |
+| `resolveOrCreateReplicatedUser` stores | Bare domain (normalized via `extractDomain`) | `nova.ddns.net` |
+| Auth registration stores | Bare domain | `nova.ddns.net` |
+
+Both user creation paths now store bare domain. A self-healing migration in `migrate.ts` normalizes any existing full-URL `homeInstance` values to bare domain on startup.
+
+**Normalization pattern used in code:**
+```typescript
+const normalized = homeInstance.startsWith('http') ? homeInstance : `https://${homeInstance}`;
+```
+
+Locations where normalization is applied:
+- `getGroupDmTargetOrigins()` (`federationOutbox.ts`) -- normalizes before comparing to `ourOrigin`
+- `dm.ts:655` -- `isLocalMember` broadcast filter checks both formats
+- `dm.ts:743` -- normalizes target homeInstance before peer origin comparison
+
+**Attribution verification (`attributionRefusal`):**
+
+```typescript
+attributionRefusal(actor: RelayActor | null | undefined, sourceInstance: string, db): AttributionRefusal | null
+// RelayActor = { homeUserId: string; homeInstance: string }
+// AttributionRefusal = 'attribution_mismatch' | 'attribution_unproven'
+```
+
+Returns `null` when the signing peer may speak for the actor, otherwise the reason the handler pushes into `rejected`. Handlers never write a reason of their own for this check.
+
+The actor is passed as a **pair**. A `homeUserId` on its own is not an identity — the column is only unique within one instance — so the signature makes it impossible to attribute an event from an id alone. `sourceInstance` is the HMAC-authenticated peer (bound at the relay boundary, §2), so this is a check against *who actually signed the batch*, never against a self-declared origin.
+
+Two valid cases:
+
+1. **Direct**: `authorDomain === sourceDomain`. A peer is the identity authority for its own users, but not for an id that is already a different identity here: when `resolveRelayActor` reports `mismatch` for the pair, the result is `attribution_mismatch`, before any handler resolves or creates a user. The same holds when the pair resolves to a detached account (`federation_home_orphaned = 1`): its home domain was reset and no longer speaks for it.
+2. **Homeward relay**: `authorDomain === extractDomain(getOurOrigin())` — a client-federation user (e.g. `erin@nova` logged into `orbit`) acted on the remote and the relay carries the event back to their home instance. Accepted **only** when `localUserStandingOnPeer(homeUserId, sourceInstance, db)` returns `proven`.
+
+An actor homed on a third instance is always rejected: the signing peer is neither that instance's identity authority nor delegated by it.
+
+**The two refusal reasons.**
+
+| Reason | When | Sender |
+|---|---|---|
+| `attribution_mismatch` | Malformed actor; actor homed on a third instance; homeward claim for a user id with no live native row (`no_such_user`: never existed, deleted, or only a replicated stub); direct claim whose `homeUserId` belongs only to local rows of a different identity (`resolveRelayActor` reports `mismatch`) or that names a detached account | Terminal. Nothing that arrives later can make the claim true. |
+| `attribution_unproven` | Homeward claim for a live native user with no registry row and no `replicated_instances` entry for the signing peer yet (`unproven`) | Retryable on the normal backoff, until the outbox TTL |
+
+`unproven` exists because the proof is written by the user's own client, after the remote session is open (`syncRegistry` in `instanceStore.ts` runs at the end of the connect flow, and not at all until `autoConnectAll` has read the server registry once). A DM the user writes on the remote in that window reaches home before the proof does. From the receiver's side that is indistinguishable from a peer forging a claim for one of its users, so the event is refused either way and nothing is written; the reason only tells the sender whether a retry can succeed. A peer that really is forging gains nothing from the retry: its own outbox carries the cost (about 36 attempts over the 30-day TTL), and a retry is only accepted once the user has connected to that peer, which is exactly the standing that would let it speak for the user anyway.
+
+`attribution_unproven` is a wire addition and is negotiated per request, see [Relay capabilities](#relay-capabilities). A sender that does not list it receives `attribution_mismatch` for the unproven case too.
+
+**`localUserStandingOnPeer(homeUserId, peerOrigin, db)`** returns `'proven' | 'unproven' | 'no_such_user'`: does the natively-homed local user hold a federated account on the signing peer? This is the whole content of a legitimate homeward relay: such an event can only genuinely exist if the user connected to that peer and acted there. Two records are consulted, both written *exclusively by the user themselves* over an authenticated session on this instance:
+
+| Record | Written by | Notes |
+|---|---|---|
+| `user_federation_registry` row `(user_id, origin)` | `PUT /api/users/@me/federation-registry`, scoped to `request.userId` | Any lifecycle status counts — a connection that is `disconnected` / `auth_expired` today was still real |
+| `users.replicated_instances` JSON entry | `PATCH /api/users/@me`, same scoping | Client-federation topology list |
+
+The actor must resolve to a **native** row (`home_instance IS NULL`, `is_deleted = 0`). A replicated stub that merely carries the same `home_user_id` never satisfies a homeward claim. Origins are compared with `normalizeOriginForCompare` (port-preserving), and malformed `replicated_instances` JSON fails closed.
+
+A peer cannot forge either record, so it cannot manufacture standing to speak for a user who never connected to it. Without this binding, any admin-approved peer could relay events attributed to any local user — including auto-creating a 1-on-1 DM channel between two local users from a forged author pair.
+
+**Residual, in-model exposure:** an instance the user *has* connected to can act as them there — that is what holding an account on it means. Connecting to a remote is therefore a trust decision about that operator, and disconnecting does not revoke it (registry rows persist by design, so history keeps resolving). This is a property of the federation model, not a gap in the check.
+
+**Coverage.** Applied as the FIRST check in every relay event processor, before user resolution or any DB write:
+
+| Handler file | Events guarded | Actor field |
+|---|---|---|
+| `events/dmMessages.ts` | `create`, `update`, `delete`, `reaction_add`, `reaction_remove` | `message`, `target.actor` (`update`/`delete` with a target; an old-shape `delete` has no actor and is scoped by its lookup instead, see `dm-system.md` "Relayed edits and deletes"), `reaction` |
+| `events/membership.ts` | `member_add` (bootstrap + add), `member_remove` (self-leave), `ownership_transfer` | `group.owner`, `membership.addedBy`, `membership.user`, `ownership.previousOwner` |
+| `events/friends.ts` | `friend_request_create/update/cancel`, `friend_add`, `friend_remove` | `friendship.from` / `.to` (`friend_remove` accepts either side; when both are refused, the reason is `attribution_unproven` if either side was unproven) |
+| `events/calls.ts` | `dm_call_start/accept/reject/end`, `dm_typing_start/stop` | `call.caller` / `.acceptor` / `.rejector` / `.endedBy`, `typing` |
+| `events/dmState.ts` | `read_state_update`, `dm_close`, `dm_reopen` | `readState.user`, `dmCloseReopen` |
+
+`read_state_update`, `dm_close`, `dm_reopen` and the two typing events were previously unguarded — they resolved an actor from a bare `home_user_id` with no verification at all, which let any peer ack, close or reopen a DM as any user. They now run the same check as the rest.
+
+**Transitive relays are not accepted.** An event whose actor is homed on neither the signing peer nor this instance is rejected, even when all three are peered. In a 3-instance group DM where a client-federation user acts on a remote, the remote's relay reaches the user's home instance (homeward) but not the *third* instance. This limitation is not new — it has always applied to `create`, `member_add`, reactions and the friend events — and the newly-guarded events now share it rather than diverging from it. Making that case work needs a signed origin-attestation the relaying peer can forward, which is a protocol change, not an attribution relaxation.
+
+`profile_update` and `presence_update` (`profile.ts`, `events/dmState.ts`) use a **stricter** rule that predates this and is deliberately kept: the payload's `homeInstance` must equal the source domain outright, with no homeward branch — only a user's own home instance may mutate their profile or presence here. `group_metadata_update` gates on `dm_channels.owner_home_instance` instead. `file_rejected` carries no user attribution (it is a system event from the rejecting peer).
+
+All origin comparisons use `extractDomain()` or `getOurOrigin()` with normalization, handling both bare domains and full URLs consistently.
+- `federation.ts:2447` -- same pattern in `processFriendRemoveEvent`
+
+---
+
+## 4. DM Message Relay
+
+### 1-on-1 DMs
+
+**Outbound (origin instance):**
+1. Message created via REST (`POST /api/dm/:id/messages`) or WS (`dm_message_create`)
+2. `queueDmRelay(message, channelId, 'create')` called from `dm.ts` / `events.ts`
+3. `buildRelayPayload()` constructs the message portion with `homeUserId`, `homeInstance`, `content`, `replyToId` (sender-local, never adopted by a receiver), `replyTo` (the replied-to message as a `FederationMessageRef`, replies only), `mentions` (the federated identities behind the content's `<@id>` tokens, only when it has any; see "Optional `message.mentions` field"), `editedAt`, `createdAt`
+4. `getDmParticipants(channelId)` resolves all members to `(homeUserId, homeInstance)` pairs with profile snapshots
+5. `getGroupDmTargetOrigins(channelId)` returns the participants' instances minus our own -- `[]` when both participants are local
+6. `queueOutboxEvent(messageId, channelId, 'create', payload, targetOrigins)` -> queued only to those peers; a `[]` target list matches no peer, so a conversation between two local users is never relayed
+
+**Channel creation (1-on-1):**
+- `POST /api/dm` finds or creates the row with `findOrCreateOneOnOne` (`utils/dmConversation.ts`), which stores `oneOnOneKey(a, b) = SHA256(sorted([homeIdentityA, homeIdentityB]).join(':')).slice(0, 32)` on every 1-on-1 from insert, relay on or off and native pairs included; rows from before that get it from the startup backfill (`backfillOneOnOneKeys`, run by `initDatabase`)
+- The receiving instance computes the same key from the relayed participants, so its `findOrCreateOneOnOne` finds the existing copy when the S2S reply arrives, preventing duplicate channels
+- Nothing is relayed at creation. The recipient's membership on the creating instance is inserted closed and opened by the first message (dm-system.md "1-on-1 DM Creation")
+
+**Inbound (receiving instance -- `processCreateEvent`):**
+1. Validate: `event.message` and `event.participants` (>= 2) required
+2. Dedup: check `(sourceInstance, sourceMessageId)` -- reject if exists
+3. Resolve ALL participants via `resolveOrCreateReplicatedUser`, hydrate profiles
+4. No `event.federatedId` -> 1-on-1 path. The author must be one of the first two participants and the signing peer one of their home origins, else `invalid_target` (see `dm-system.md` "Relayed message creates")
+5. `findOrCreateOneOnOne(db, localUserA, localUserB, { open: 'both' })` (`utils/dmConversation.ts`), keyed `oneOnOneKey` over the two local rows' home identities:
+   - The row holding the key, its members made the pair (missing ones added, a same-identity row under another local id re-pointed; never a third member)
+   - Else an unkeyed row whose members are exactly the pair, keyed
+   - Else a new row with the key, both members open
+6. `lateBindFederatedCall(key, channelId)` binds a call that rang before this copy existed
+7. Insert `dm_messages` with `sourceInstance` and `sourceMessageId`; `replyToId` is `resolveRelayedReplyTarget(message.replyTo)`, which resolves the reference with `resolveLocalDmMessage` and keeps it only when the target is in the same local channel (else `null`); `content` is `rewriteRelayedMentions(message.content, message.mentions)` for a user message, the stored content naming this instance's rows in its mention tokens
+8. Process attachments (see File Replication)
+9. Broadcast `dm_message_created` to every local member, members homed on the source instance included; a closed member is reopened and gets `dm_channel_created` (built by `loadDmChannelWire` with this message) first
+
+### Group DMs
+
+**Outbound (origin instance):**
+Same as 1-on-1 except:
+- Normalizes `homeInstance` to full URL before comparison
+- `queueOutboxEvent` receives `targetPeerOrigins` and only queues to those peers
+- Payload includes `federatedId` (random UUID assigned at channel creation)
+
+**Inbound (receiving instance -- `processCreateEvent`):**
+1. `event.federatedId` present -> group DM path
+2. Find channel by `federatedId` -- must already exist (bootstrapped by prior `member_add`)
+3. If not found -> reject with `channel_not_found`
+4. The author must be a member of the channel and the signing peer one of its relay target origins, else `unauthorized_source` (retried; `invalid_target` if the channel is a 1-on-1). See `dm-system.md` "Relayed message creates"
+5. Insert message, broadcast to local members
+
+### Federated ID Generation (`utils/dmConversation.ts`)
+
+```typescript
+// 1-on-1: oneOnOneKey(a, b), deterministic 32-char hex hash over homeUserId || id
+const sorted = [homeIdentityOf(a), homeIdentityOf(b)].sort();
+return sha256(sorted.join(':')).slice(0, 32);
+
+// Group: mintGroupKey(), random 36-char UUID with dashes, minted once
+return crypto.randomUUID();
+```
+
+No other code computes or mints a key (ADR 0002). See dm-system.md "Federated ID Algorithm" for when each is stored.
+
+The format difference (32-char hash vs 36-char UUID) is used by the self-healing migration to detect channel type independently of `owner_id`.
+
+### Message Deduplication
+
+Every relayed message is stored with:
+- `source_instance`: the relay request's `sourceInstance` header value
+- `source_message_id`: the `event.messageId` (original message ID on source instance)
+
+The `(source_instance, source_message_id)` pair is checked before insertion. Duplicates are rejected with reason `'duplicate'`. A unique partial index enforces this at the DB level: `idx_dm_messages_source_unique ON dm_messages(source_instance, source_message_id) WHERE source_instance IS NOT NULL`.
+
+### Optional `message.type` field (added 2026-04-29)
+
+`FederationRelayEvent.message.type?: 'user' | 'system'` is optional. When present and set to `'system'`, `processCreateEvent` writes the inserted `dm_messages.type` column accordingly; when absent, the receiving instance defaults to `'user'`.
+
+This is a **forward- and backward-compatible** addition because the inbound relay endpoint (`/api/federation/relay`) validates only structural fields (`version`, `events` array shape, `sourceInstance`); unknown fields are passed through. Old peers that don't emit `type` produce relay events that get inserted as user messages on receiving peers (the existing default), and old peers receiving relay events from new peers ignore the field entirely. No protocol-version bump is required.
+
+This permissiveness is **intentional** — the relay envelope is designed for additive evolution. Future optional fields should follow this same pattern (no schema bump, document the field here, defaults preserve old-peer behavior).
+
+### Optional `message.mentions` field (#347)
+
+`FederationRelayEvent.message.mentions?: FederationMentionRef[]`, each `{ id, homeUserId, homeInstance }`: an id as it appears in a `<@id>` token of the relayed `content`, and the federated identity of the user it names on the sender. It rides every path that carries content: live `create` and `update` and the sync endpoint's replay of both, which all build the message part with `buildRelayPayload` (the replay on the current content). The receiver (`processCreateEvent`, `processUpdateEvent`) rewrites each listed token to its own row for that identity before storing the content. Sender and receiver rules, validation and limits are in `dm-system.md` "Mentions in relayed messages"; the code is `utils/federationMentions.ts`.
+
+Additive like `message.type`: an older sender omits the list and its content is stored as sent, which leaves foreign ids in the tokens as before; an older receiver ignores the field and does the same.
+
+### Typing Indicator Relay
+
+**Event types:** `dm_typing_start`, `dm_typing_stop`
+
+**Model:** Fire-and-forget, same as call signaling. No outbox, no retry, no mutation log. Typing is ephemeral — lost packets are acceptable.
+
+**Channel identification:** Uses `federatedId` (not instance-local `dmChannelId`) for cross-instance channel lookup, plus `participants` for resolution context.
+
+**Outbound (`events.ts` / `dm.ts`):**
+- `handleDmTypingStart()` → after local broadcast, calls `sendTypingRelay(dmChannelId, 'dm_typing_start', userId)`
+- `broadcastDmMessage()` → after local `dm_typing_stop` broadcast, calls `sendTypingRelay(dmChannelId, 'dm_typing_stop', message.userId)`
+
+**`sendTypingRelay()` (`federationOutbox.ts`):**
+- Fetches channel's `federatedId` and `getDmParticipants()` for target resolution
+- Builds `FederationRelayEvent` with `typing: { homeUserId, homeInstance, username }`
+- Calls `sendCallRelay(origin, [event], { peeringTimeoutMs: 0 })` for each remote peer origin — non-active peers are skipped and a background `ensurePeered` warm-up is kicked off instead
+
+**Inbound (`federation.ts`):**
+- `processDmTypingStartEvent` → look up channel by `federatedId`, resolve user via `resolveRelayActor()` (no stub creation for ephemeral events; unknown → accept silently), broadcast `dm_typing` to local members
+- `processDmTypingStopEvent` → same, broadcast `dm_typing_stop` to local members
+- **Implicit clear:** `processCreateEvent()` also emits `dm_typing_stop` for the message author after processing an inbound relay — primary typing clear mechanism for relayed messages
+
+---
+
+## 5. Outbox & Relay Pipeline
+
+### Event Queuing (`federationOutbox.ts:queueOutboxEvent`)
+
+```
+Trigger (API/WS handler)
+  -> isFederationRelayEnabled()? No -> return silently
+  -> contextType 'dm' with no targetPeerOrigins? -> refuse, log, return
+       (DM traffic is participant-scoped and must never fan out to every peer;
+        an omitted list means broadcast, which only profile/presence may use)
+  -> Fetch active peers from federation_peers
+  -> Filter to targetPeerOrigins (if specified) -- EXACT string match against peer.origin
+       (an empty array is a target list, not an absence of one: it matches
+        nothing, which is how a local-only DM is suppressed)
+  -> If zero peers match -> logs warning and returns
+  -> For each peer, in a transaction:
+      -> Check for existing outbox entry by (peerId, entityId)
+      -> COALESCE:
+          - delete + existing create -> delete both (net: never relayed)
+          - update + existing create -> update payload, keep 'create' eventType
+          - update + existing update -> update payload and eventType
+          - no existing -> insert new entry
+      -> TTL: now + (relayTtlDays * 86400000)
+```
+
+### Coalescing Rules (per-peer, per-entity)
+
+| Incoming | Existing | Result |
+|----------|----------|--------|
+| `delete` | `create` | Entry removed (message was never relayed) |
+| `update` | `create` | Payload updated, keeps `create` type (peer gets full message) |
+| `update` | `update` | Payload updated, type becomes latest |
+| `delete` | `update` | Payload updated, type becomes `delete` |
+| any | none | New entry inserted |
+| any | on the wire | Payload and type become the incoming event's; the merge waits for the peer's answer |
+
+The table (`mergeUndeliveredEvent` in `federationOutbox.ts`) assumes the peer has not received the existing entry. That is not known while the worker has the entry **on the wire**: read for a POST whose answer has not come back. `federationOutbox.ts` keeps those outbox ids in memory (`rowsOnTheWire`, set by `beginOutboxDelivery`, cleared by `finishOutboxDelivery`), and an event queued for one of them is stored as itself and marks the entry superseded. When the answer comes:
+
+- **Taken** (accepted, or rejected as `duplicate`): a superseded entry is kept (not deleted with the batch) and goes out on the next tick as the newer event. An edit or delete of a message whose create was on the wire is therefore sent as an `update` / `delete`, and a status change made while the previous one was on the wire is not lost.
+- **Not taken** (any other terminal rejection, a retryable rejection, not mentioned, auth failure, HTTP error, network error or timeout, worker stopping): a superseded entry is merged now by the table with the sent event as the existing one (`requeueAfterUndeliveredSend`): a create and delete cancel out, a create with a later edit stays a create (and is refused again if the refusal was terminal). It stays due and is not backed off; only entries nobody touched move to their next backoff step.
+
+Superseding an entry also gives it `createdAt = now` (at least one more than before), because the worker stamps each event's `timestamp` with its entry's `createdAt` and receivers that order by it (read state applies only a strictly greater timestamp) must see the newer event as newer. The original `createdAt` is kept in `rowsOnTheWire` and restored when the entry is merged as not taken, so it keeps its place ahead of entries queued after it.
+
+Before #367 the worker settled entries by id whatever had been merged into them meanwhile, so an accepted batch deleted the newer event with it, and the create-then-delete rule dropped a delete whose create had already reached the peer.
+
+### Outbox Delivery Worker (`federationWorker.ts:processOutboxTick`)
+
+**Interval:** 10 seconds (`OUTBOX_INTERVAL_MS`)
+**Batch size:** 50 (`OUTBOX_BATCH_LIMIT`)
+**Timeout:** 30 seconds per request (`OUTBOX_FETCH_TIMEOUT_MS`)
+
+1. Query entries where `nextRetryAt <= now` joined with active peers, ordered by `createdAt ASC`, limit 50
+2. Group by peer
+3. For each peer, read its entries again (an earlier peer's POST in the same tick may have taken up to the timeout, and entries merged into or removed meanwhile go out as they are now), mark them on the wire (`beginOutboxDelivery`, see [Coalescing Rules](#coalescing-rules-per-peer-per-entity)), and reconstruct `FederationRelayEvent[]` from stored payloads:
+   - Parse JSON payload
+   - Copy fields: `federatedId`, `participants`, `message`, `reactions`, `reaction`, `target`, `membership`, `ownership`, `group`, `friendship`, file_rejected fields
+   - Set `eventType`, `contextType`, `messageId`, `dmChannelId`, `encryptionVersion`, `timestamp`
+4. Build `FederationRelayRequest` with `version: 1`, `sourceInstance: ourOrigin`
+5. Sign with `buildFederationHeaders(body, peerHmacSecret, ourOrigin)`
+6. POST to `{peerOrigin}/api/federation/relay`
+7. On success (200):
+   - Compute the **terminal entity set** = accepted entries ∪ duplicate-rejected entries
+   - Delete all terminal entries from outbox (matched by `entityId` -> `outboxId`), except entries superseded while on the wire
+   - Every other entry in the batch (non-terminal rejections, and any entry the response does not mention) stays in the outbox and moves to its next backoff step (`attempts + 1`, `nextRetryAt = now + backoff`). Before this, such entries kept their `nextRetryAt` and were resent on every 10-second tick; a run of them at the head of the `createdAt`-ordered batch could crowd newer events out of it
+   - Log non-terminal rejected entries at `console.warn`
+   - Store `result.maxUploadSize` on peer record
+   - Update peer: `lastSeenAt = now`, `consecutiveFailures = 0`
+8. On failure (non-200 or network error):
+   - `handleOutboxDeliveryFailure()`:
+     - Increment `attempts` per entry, compute `nextRetryAt = now + backoff`
+     - Increment peer `consecutiveFailures`, set `lastFailureAt`
+     - If `consecutiveFailures >= PEER_UNREACHABLE_THRESHOLD (10)` -> mark peer `unreachable`
+
+#### Terminal rejection reasons
+
+`processOutboxTick` recognizes a configurable set of receiver-acknowledged **terminal rejection reasons** (constant `TERMINAL_REJECTION_REASONS` in `federationWorker.ts`): `duplicate`, `recipient_not_found`, `attribution_mismatch`, `unknown_event_type`, `self_target_invalid`, `not_message_author`, `invalid_target`, `invalid_emoji`. Outbox entries with these reasons are deleted with no retry. Every other reason is retryable and follows the [retry backoff schedule](#retry-backoff-schedule) until the entry's `expiresAt` (relay TTL, 30 days by default), when the storage janitor deletes it. No rollback callback runs at TTL expiry.
+
+- `duplicate` — the receiving instance already has the row (same `(sourceInstance, sourceMessageId)`); retrying will fail identically until TTL.
+- `recipient_not_found`, `attribution_mismatch`, `unknown_event_type` — structural mismatches that cannot be resolved by retrying.
+- `not_message_author`, `invalid_target` — a relayed `update`/`delete` whose `target` names a message the actor did not write, is malformed, or comes from a peer that is neither a relay target of the message's conversation nor the instance the message came from. See `dm-system.md` "Relayed edits and deletes" for the rule. `invalid_target` is also a relayed 1-on-1 `create` whose author is not one of the pair or whose sender is not a relay target of it (`dm-system.md` "Relayed message creates"; the group case is the retried `unauthorized_source`), a `member_add` into a 1-on-1 or a bootstrap without an owner, with the owner outside the roster, or from a sender none of the roster lives on (`dm-system.md` "Relayed member adds"), a kick or `ownership_transfer` aimed at a 1-on-1, a `reaction_add`/`reaction_remove` on a message in a conversation the sender is not a peer of, or by a reactor outside a 1-on-1 (`dm-system.md` "Inbound: Reaction Add/Remove"), and a `friend_add` refused by the rule in `social.md` "End-to-End Relay Flow: Friend Add".
+- `attribution_unproven` is **not** terminal: the receiver lacks the proof that one of its users holds an account here, and that proof arrives from the user's client. See [the two refusal reasons](#3-identity-resolution).
+- `invalid_emoji` — a relayed `reaction_add` whose emoji is neither one Unicode emoji nor one custom emoji token (`isValidReactionEmoji`); the same payload is refused every time.
+- `self_target_invalid` — emitted by `processFriendRequestCreateEvent` when an inbound `friend_request_create`'s `from`-identity equals its `to`-identity (after origin normalization). Defense-in-depth: the sender's local `cannot_friend_self` check should catch this, but the receiver does not trust upstream validation. Retrying will not change the payload. The friend-create rollback callback maps this to client-facing `peer_rejected`.
+
+For non-`duplicate` terminals, the worker invokes a registered permanent-failure callback via `invokePermanentFailureCallback(eventType, messageId, reason)` from `utils/federationRollback.ts`. Currently registered: `friend_request_create` → `rollbackFriendRequestCreate` (deletes the local `friend_requests` row by `relay_message_id` and emits WS `friend_request_relay_failed` to the sender). Other event types may register their own callbacks. See `social.md` §6 "Failure Handling" for the friend-specific rollback contract.
+
+**Ghost-row failure mode.** Rollback callbacks are best-effort: the registry catches and logs callback errors but does NOT re-throw. A botched rollback (e.g., DB write fails mid-rollback due to disk full or FK violation) can leave a ghost row that no longer corresponds to any in-flight relay. Acceptable vs. retry-forever blocking the outbox, but worth knowing when debugging stuck pending states.
+
+**5xx and network failures are NOT terminal** — those use the existing exponential-backoff retry path. Pending operations stay pending indefinitely under sustained connectivity loss, matching the pre-existing DM relay behavior.
+
+Logged at `console.log` ("outbox entry removed (terminal)") to distinguish from retained-for-retry `console.warn` messages.
+
+### Retry Backoff Schedule
+
+| Attempt | Delay |
+|---------|-------|
+| 1 | 30 seconds |
+| 2 | 1 minute |
+| 3 | 5 minutes |
+| 4 | 15 minutes |
+| 5 | 1 hour |
+| 6 | 6 hours |
+| 7+ | 24 hours (cap) |
+
+Test instances divide these waits, see [Retry backoff divisor (test only)](#retry-backoff-divisor-test-only).
+
+The schedule above (`BACKOFF_SCHEDULE_MS`) paces per-entry retries. Peer-level recovery from `unreachable` is separate and demand-driven: `processRecoveryTick` probes unreachable peers on `RECOVERY_BACKOFF_MS = [30s, 1m, 5m, 15m]` while they have queued mail (15-min backstop when silent), paced by the per-peer `last_probe_at` / `probe_attempts` columns and the `probePeerReachable` helper in `utils/federationRecovery.ts`. See [PEER_UNREACHABLE_THRESHOLD](#peer_unreachable_threshold).
+
+### Authentication-failure handling (401 / 403)
+
+When a relay response is 401 (HMAC rejected) or 403 (remote's peer row is non-active or missing), the worker increments `consecutive_auth_failures` on the peer row, applies backoff to the queued outbox entries via the existing `BACKOFF_SCHEDULE_MS`, and preserves `hmac_secret`. After `AUTH_FAILURE_THRESHOLD = 5` consecutive auth failures (~21.5 min with the existing schedule), the peer transitions to `needs_attention`:
+
+- Outbox delivery halts (the existing `status = 'active'` filter on the delivery query excludes `needs_attention`).
+- `hmac_secret` is preserved (admin can inspect; no silent rotation).
+- Affected local users receive `federation_peer_rejected` WS events with reason "Federation trust broken — admin must reset peering".
+- Admins receive `federation_peers_changed`.
+
+The worker NEVER re-handshakes via unauthenticated `/peer/accept` in response to a 401/403. The safeguard at `/peer/accept` (idempotent-200-no-update on `active` OR `needs_attention` peers) is what prevents silent HMAC rotation; the worker's job is to respect that signal and surface it to admins rather than loop. Recovery is via the admin "Reset peering" action, which deletes the local peer row and requires out-of-band re-peering.
+
+Network failures (timeouts, non-401/403 non-2xx responses) are tracked separately via `consecutive_failures` and lead to `unreachable` at `PEER_UNREACHABLE_THRESHOLD = 10`. A successful delivery resets both counters.
+
+### Relay Request/Response Format
+
+**Request:**
+```typescript
+interface FederationRelayRequest {
+  version: 1;
+  sourceInstance: string;          // Full URL, e.g., "https://nova.ddns.net"
+  sourceInstanceId?: string;       // Sender's epoch, see reset detection
+  capabilities?: FederationRelayCapability[];  // Optional, see below
+  events: FederationRelayEvent[];  // Max 50 per batch
+}
+```
+
+#### Relay capabilities
+
+`capabilities` lists relay behaviours the sender implements beyond plain v1. Each capability gates something the receiver would otherwise not send, so an instance that predates it is never handed an answer it was not built for. The receiver reads the field from an untrusted body: anything other than an array counts as empty.
+
+| Capability | Receiver behaviour when listed | When not listed |
+|---|---|---|
+| `attribution_unproven` | May reject a homeward claim whose proof it does not hold yet with `attribution_unproven` | Answers the same case with `attribution_mismatch` |
+
+The outbox worker (`RELAY_CAPABILITIES` in `federationWorker.ts`) sends `['attribution_unproven']`. `sendCallRelay` sends none: call signalling is not retried from the outbox, so it keeps the v1 answer. The mapping happens once, at the HTTP boundary (`rejectionsForSender` in `handlers/relay.ts`); `processRelayEvents` always reports the precise reason, which the sync-pull path discards anyway.
+
+Mixed versions:
+
+| Sender | Receiver | Unproven homeward claim |
+|---|---|---|
+| new | new | `attribution_unproven`, retried on backoff, accepted once the proof lands |
+| new | old | `attribution_mismatch`, terminal (unchanged from before) |
+| old | new | `attribution_mismatch`, terminal (unchanged: the old sender does not list the capability) |
+| old | old | `attribution_mismatch`, terminal |
+
+The capability is needed for the old-sender case: an older worker keeps a rejection it does not recognise in the outbox without backoff, so an unsolicited `attribution_unproven` would be resent every tick until the TTL.
+
+**Response:**
+```typescript
+interface FederationRelayResponse {
+  accepted: string[];              // messageIds successfully processed
+  rejected: Array<{
+    messageId: string;
+    reason: string;                // e.g., 'duplicate', 'unknown_message', 'missing_participants'
+  }>;
+  undeliverable?: Array<{          // optional — omitted when empty; call-signaling only
+    messageId: string;
+    reason: string;                // e.g., 'no_recipient'
+  }>;
+  maxUploadSize: number;           // This instance's max upload size in bytes
+}
+```
+
+#### `undeliverable` bucket (call-signaling only)
+
+In addition to `accepted` and `rejected`, the relay response may include an
+optional `undeliverable: Array<{messageId, reason}>`. Three-way classification,
+non-overlapping: each messageId appears in exactly one of the three arrays.
+
+| Bucket | Meaning | Retry? |
+|---|---|---|
+| `accepted` | Processed cleanly, ≥1 recipient reached. | No |
+| `rejected` | Refused at data/protocol layer (schema, attribution, channel-not-found, etc.). | Per reason: terminal reasons are dropped, the rest retried on backoff (see [Terminal rejection reasons](#terminal-rejection-reasons)). |
+| `undeliverable` | Processed cleanly, zero recipients reachable. | No — call-signaling specific. |
+
+Currently used only for `dm_call_start`:
+- **Path A** (local DM exists): if no local non-caller member has an active WS
+  connection, the event is pushed to `undeliverable` with reason `no_recipient`
+  instead of being silently accepted. No `FederatedCallEntry` is created.
+- **Path B** (no local DM): the zero-participant-match early return pushes to
+  `undeliverable` rather than `accepted`.
+
+Other event types (messages, reactions, friend events, profile updates, etc.)
+keep existing semantics — a message to an offline user is still `accepted`, since
+messages persist and re-deliver on reconnect.
+
+The field is optional on the wire. Old peers omit it; new peers include it only
+when non-empty. Caller-side `sendCallRelay` parses the field (defaulting to an
+empty array when missing), so upgrade skew is a no-op until both sides are on
+new code.
+
+### Inbound Relay Dispatch (`POST /api/federation/relay`)
+
+Body limit: 10 MB. Max 50 events per batch. Rate-limited to 90 requests/min per peer (sliding window, keyed by `peer.origin`). Returns 429 when exceeded. Raised from 30 after FED-009 reduced the outbox worker interval from 10s to 1s — a busy sender can now hit 60 req/min during sustained traffic.
+
+| eventType | Processor | contextType |
+|-----------|-----------|-------------|
+| `create` | `processCreateEvent` | dm |
+| `update` | `processUpdateEvent` (message resolution and authorship: `dm-system.md` "Relayed edits and deletes") | dm |
+| `delete` | `processDeleteEvent` (same) | dm |
+| `reaction_add` | `processReactionAddEvent` | dm |
+| `reaction_remove` | `processReactionRemoveEvent` | dm |
+| `member_add` | `processMemberAddEvent` | dm |
+| `member_remove` | `processMemberRemoveEvent` | dm |
+| `ownership_transfer` | `processOwnershipTransferEvent` | dm |
+| `read_state_update` | `processReadStateUpdateEvent` | dm |
+| `friend_request_create` | `processFriendRequestCreateEvent` | friend |
+| `friend_request_update` | `processFriendRequestUpdateEvent` | friend |
+| `friend_request_cancel` | `processFriendRequestCancelEvent` | friend |
+| `friend_add` | `processFriendAddEvent` | friend |
+| `friend_remove` | `processFriendRemoveEvent` | friend |
+| `file_rejected` | `processFileRejectedEvent` | dm |
+| `dm_typing_start` | `processDmTypingStartEvent` | dm (fire-and-forget, no outbox) |
+| `dm_typing_stop` | `processDmTypingStopEvent` | dm (fire-and-forget, no outbox) |
+| `dm_close` | `processDmCloseEvent` | dm |
+| `dm_reopen` | `processDmReopenEvent` | dm |
+| `group_metadata_update` | `processGroupMetadataUpdateEvent` | dm |
+
+After processing all events, the relay endpoint updates the peer's `lastSeenAt` and resets `consecutiveFailures`, then returns accepted/rejected arrays plus `maxUploadSize`.
+
+---
+
+## 6. Group DM Lifecycle over Federation
+
+### member_add (`processMemberAddEvent` -- `federation.ts:1618`)
+
+**Required fields:** `event.federatedId`, `event.membership.user`
+
+**Two paths:**
+
+**Bootstrap path** (channel does not exist locally by `federatedId`):
+1. Requires `event.group` metadata (owner + full member roster + group metadata snapshot). The owner is required, must pass `attributionRefusal`, must be in the resolved roster, and the signing peer must be one of the roster's instances (`mayRelayInto`); else `invalid_target` and nothing is created. See `dm-system.md` "Relayed member adds"
+2. Creates `dm_channels` row with `federatedId`, `ownerId` (resolved via `resolveOrCreateReplicatedUser`), `ownerHomeUserId`, `ownerHomeInstance`, plus the bootstrap `name`, `icon`, and `metadataUpdatedAt` from `event.group`
+3. When `event.group.icon` is non-null, mirrors `processGroupMetadataUpdateEvent` and calls `downloadProfileAsset(icon, sourceInstance)` — stores the local bare filename on success or the absolute URL on failure
+4. Adds ALL roster members from `event.group.members` (each resolved via `resolveOrCreateReplicatedUser`)
+5. Sends `dm_channel_created` to **local-only members** (home instance matches `getOurOrigin()`, with normalization for bare domain)
+6. Sets `bootstrapped = true` to skip redundant system messages and member_add broadcasts below
+
+#### `FederationGroupPayload` (extended)
+
+The `event.group` payload that bootstraps a brand-new replica carries the current metadata snapshot, so a peer that has never seen the channel materializes it with the right name and icon — no separate `group_metadata_update` round-trip needed:
+
+```typescript
+interface FederationGroupPayload {
+  owner: FederationRelayParticipant;
+  members: FederationRelayParticipant[];
+  // Extended for the polish pass:
+  name: string | null;            // explicit null = no custom name
+  icon: string | null;            // absolute URL on the wire; null = no custom icon
+  metadataUpdatedAt: number;      // 0 for legacy/unset rows
+}
+```
+
+Older peers that omit these fields fall back to safe defaults (null name/icon, `metadataUpdatedAt = 0`). Receivers never re-relay these fields — only the owner's home instance authors `group_metadata_update` events.
+
+**Incremental path** (channel already exists):
+1. Validates authority: `attributionRefusal` on `membership.addedBy`, then the channel must be a group (`ownerId` set; else `invalid_target`), and the adder must be a current member of this instance's copy with the signing peer one of its relay target origins before the add (`mayRelayInto`); else `unauthorized_source`. Any member may add, from any instance the group is relayed to; the owner's instance is not required. See `dm-system.md` "Relayed member adds".
+2. Cancels soft-delete if channel was pending GC
+3. Resolves added user via `resolveOrCreateReplicatedUser`
+4. Enforces max 10 members
+5. Inserts `dm_members` row (idempotent -- skip if exists)
+6. Inserts system message, broadcasts `dm_member_added` to local WebSocket clients
+
+### member_remove (`processMemberRemoveEvent` -- `federation.ts:1825`)
+
+1. Find channel by `federatedId` -- if not found, accept idempotently. A kick (`reason !== 'leave'`) on a 1-on-1 (no `ownerId`) is refused `invalid_target`
+2. Validate authority: owner's instance for kicks (`reason !== 'leave'`), any instance for self-leave
+3. Resolve user via `resolveRelayActor` -- if not found, accept idempotently
+4. Insert system message (before deletion, so broadcast includes the leaving user)
+5. Delete `dm_members` row, clean up `read_states`
+6. Broadcast `dm_member_removed` to remaining local members
+7. If zero members remain -> soft-delete channel (`deletedAt = now`)
+
+### ownership_transfer (`processOwnershipTransferEvent` -- `federation.ts:1938`)
+
+1. Find channel by `federatedId` -- if not found, accept idempotently. A 1-on-1 (no `ownerId`) is refused `invalid_target`: it has no owner to transfer
+2. Validate authority: `normalizeOriginForCompare(sourceInstance) === normalizeOriginForCompare(channel.ownerHomeInstance)`. Both sides are normalized to handle the bare-vs-full storage convention (see `dm-system.md` historical bugs for why this matters).
+3. Resolve the previous owner (the attributed actor) via `resolveRelayActor` before any change: unknown → the system message falls back to the channel's recorded owner
+4. Resolve new owner via `resolveOrCreateReplicatedUser` (**never** `resolveLocalUser` -- must guarantee valid ID)
+5. Update `dm_channels`: `ownerId`, `ownerHomeUserId`, `ownerHomeInstance` (canonicalized to full URL on storage via `canonicalizeHomeInstance` so future authority checks stay stable)
+6. Broadcast `dm_owner_updated` WebSocket event with `newOwnerHomeUserId` + `newOwnerHomeInstance` so local clients can refresh their owner-routing cache without reconnecting
+7. Insert system message with previous owner as actor
+
+Triggered by both auto-transfer-on-leave and the manual `POST /api/dm/:id/transfer` endpoint — the receiver path is the same.
+
+### group_metadata_update (`processGroupMetadataUpdateEvent`)
+
+Owner-authored update of a group DM's `name` and/or `icon`. Mirrors the `profile_update` shape — every payload carries both fields (`null` is unambiguously "cleared"), and a server-side version vector handles dedup; there is no partial-update wire form.
+
+**Payload:** `FederationGroupMetadataPayload`:
+- `name: string | null` — trimmed, length-checked at the owner instance and re-checked by the receiver
+- `icon: string | null` — absolute http(s) URL on the wire (the owner instance normalizes its bare-filename storage via `normalizeIconForWire`); receivers download and store a bare filename, or fall back to the absolute URL on download failure
+- `metadataUpdatedAt: number` — captured at the moment of the owner-instance DB write
+- `actor: FederationRelayParticipant` — owner by authority invariant; used only for system-message rendering
+
+**Authority:** `extractDomain(sourceInstance) === extractDomain(channel.ownerHomeInstance)`. Otherwise rejected as `attribution_mismatch`. Receivers never re-relay this event — the owner instance is the only emitter.
+
+**Targeting:** `getGroupDmTargetOrigins(channelId)` — every peer that hosts a member of the channel.
+
+**Coalescing:** queued via `queueGroupMetadataRelay`; rapid edits coalesce per peer with `entityId = channelId`.
+
+**Receiver flow (`processGroupMetadataUpdateEvent`):**
+1. Lookup channel by `event.federatedId`. If missing → accepted (idempotent — no replica to update).
+2. Authority: domain match against `channel.ownerHomeInstance`. Mismatch → rejected as `attribution_mismatch`.
+3. Receiver hardening (don't trust remote peers):
+   - missing `event.metadata` → rejected as `missing_metadata_payload`
+   - `payload.name` non-null with trimmed length outside `[GROUP_DM_NAME_MIN_LENGTH, GROUP_DM_NAME_MAX_LENGTH]` → rejected as `invalid_payload`
+   - `payload.icon` non-null without `http://` or `https://` prefix → rejected as `invalid_payload`
+4. Version check: `payload.metadataUpdatedAt > channel.metadataUpdatedAt`. Stale or duplicate → accepted silently (no side effects).
+5. Diff against the stored row. If neither `name` nor `icon` actually changed → accepted; no system message; no broadcast.
+6. Idempotency dedup pre-check on `(sourceInstance, sourceMessageId)` for both suffixes (see below). If every changed field already has its corresponding system row → accepted silently (outbox retry / initial-sync replay path).
+7. Resolve icon: when `iconChanged` and `payload.icon !== null`, `downloadProfileAsset(payload.icon, sourceInstance)`. Local filename on success; absolute URL fallback on failure (mirrors `processProfileUpdateEvent`).
+8. Resolve actor → local user id via `resolveOrCreateReplicatedUser`. On failure (e.g. tombstoned identity), fall back to `channel.ownerId`. If both are null → rejected as `actor_not_found`.
+9. Single transaction: update `dm_channels.{name, icon, metadataUpdatedAt}`; insert one or two system messages tagged with `(sourceInstance, sourceMessageId)` using the suffix scheme `${event.messageId}:name` / `${event.messageId}:icon` so two changes in a single event yield two distinct dedup keys.
+10. Broadcast `dm_channel_updated` to local members via `sendToDmMembers`.
+11. Broadcast each new system message via `dm_message_created`.
+12. Cleanup old local icon file when the icon changed away from a bare filename (matches the avatar precedent at `users.ts:463-466`).
+
+**Wire dump (illustrative):**
+
+```json
+{
+  "messageId": "1840000000000000123",
+  "eventType": "group_metadata_update",
+  "federatedId": "9b8c2f4e-1a2b-4c3d-9e8f-0a1b2c3d4e5f",
+  "metadata": {
+    "name": "weekend plans",
+    "icon": "https://nova.ddns.net/api/uploads/abc123.png",
+    "metadataUpdatedAt": 1746864000000,
+    "actor": {
+      "userId": "...",
+      "homeUserId": "...",
+      "homeInstance": "https://nova.ddns.net",
+      "profile": { "username": "heidi" }
+    }
+  }
+}
+```
+
+### Local-Only Broadcast Principle
+
+Users connected to multiple instances must see each DM channel exactly once (from their home instance). All structural broadcasts (`dm_channel_created`, system messages) filter to **local members only**:
+
+```typescript
+const isLocalMember = (u: { homeInstance?: string | null }) =>
+  !u.homeInstance || !domainOrigin ||
+  u.homeInstance === domainOrigin ||
+  `https://${u.homeInstance}` === domainOrigin;
+```
+
+**Does NOT apply to:** Regular DM messages (`dm_message_created` for user messages). These broadcast to all local `dm_members` regardless of home instance.
+
+### System Messages
+
+System messages (`type = 'system'` in `dm_messages`) are **instance-local** -- they are NOT relayed via federation. Each instance creates its own when processing events.
+
+| Event | Content JSON | Actor (`userId`) |
+|-------|-------------|-----------------|
+| `member_added` | `{event, targetUserId, targetDisplayName}` | User who added them |
+| `member_removed` | `{event, targetUserId, targetDisplayName, reason}` | User who left/was removed |
+| `owner_changed` | `{event, newOwnerId, newOwnerDisplayName}` | Previous owner |
+| `name_changed` | `{event, oldName, newName}` | Owner who renamed |
+| `icon_changed` | `{event}` | Owner who set/cleared the icon |
+
+The `name_changed` and `icon_changed` rows are created by both `PATCH /api/dm/:id` (origin instance) and `processGroupMetadataUpdateEvent` (receivers). On receivers they are dedup-tagged with `(sourceInstance, ${event.messageId}:name)` and `(sourceInstance, ${event.messageId}:icon)` so retries and initial-sync replay don't double-insert.
+
+### Outbound Queuing (Origin Instance -- `dm.ts`)
+
+When a group DM is created or modified locally, the origin instance queues federation events:
+
+**Group DM creation** (`POST /api/dm/group`):
+- Iterates each remote target user (those with `homeInstance !== domainOrigin`)
+- Builds a `member_add` event per remote user, carrying the full roster in `event.group`
+- Computes `finalTargets` by starting from `getGroupDmTargetOrigins()` and adding the new member's normalized homeInstance
+- Calls `appendMutationLog` + `queueOutboxEvent` per event
+
+**Add member to existing group** (`POST /api/dm/:id/members`):
+- Same structure as creation -- builds `member_add` with full group metadata
+- Normalizes new member's homeInstance to full URL before including in targets
+
+**Leave group** (`DELETE /api/dm/:id/members`):
+- Computes `fedTargetOrigins` **before** deleting the member (so the leaving user's peer is still included)
+- Queues `member_remove` event with `reason: 'leave'`
+
+**Ownership transfer** (auto-on-leave; manual via `POST /api/dm/:id/transfer`):
+- Queues `ownership_transfer` event with `previousOwner` and `newOwner`
+
+**Group metadata update** (`PATCH /api/dm/:id`):
+- Owner-only. Queues `group_metadata_update` via `queueGroupMetadataRelay(channelId, { name, icon, metadataUpdatedAt, actor })` after the local DB write
+- `targetOrigins = getGroupDmTargetOrigins(channelId)` — every peer hosting a member
+- Receivers re-validate name length / icon URL scheme on inbound (see `processGroupMetadataUpdateEvent` above)
+
+---
+
+## 7. File Replication
+
+### Outbound (origin instance)
+
+When `queueDmRelay` constructs the relay payload, each attachment gets a `sourceUrl`:
+```
+sourceUrl: `${getOurOrigin()}/api/uploads/${attachment.filename}`
+```
+The payload also carries `playable` (video web-playability, computed by the origin from the probed codec — see uploads.md §3) so the receiving instance need not re-probe the file's codec.
+
+### Inbound (receiving instance -- `processCreateEvent`)
+
+1. For each attachment in `event.message.attachments`:
+   - SSRF check: `isUrlFromPeer(sourceUrl, peerOrigin)` -- hostname of sourceUrl must match peer origin hostname
+   - Create `attachments` row with `filename = sourceUrl` (remote URL as interim filename), carrying through `playable` from the relay payload
+   - Queue `federation_file_queue` entry with `status = 'pending'`, `expiresAt = now + 30 days`
+2. Initial WebSocket broadcast uses sourceUrl directly (frontend's `AttachmentRenderer` detects `http` prefix)
+
+### File Download Worker (`federationWorker.ts:processFileQueueEntry`)
+
+**Interval:** 30 seconds. **Batch:** 5 files. **Timeout:** 60 seconds per download.
+
+1. SSRF protection: validate sourceUrl hostname matches peerOrigin hostname
+2. Pre-download size check against `maxUploadSizeBytes` from instance settings
+3. Download via `fetch` with streaming pipeline to disk (`Readable.fromWeb` -> `fs.createWriteStream`)
+4. Post-download size verification (defense in depth)
+5. Generate thumbnail via `sharp` (same as local upload flow)
+6. Update `attachments` row: `filename = localFilename`, `size`, `thumbnailFilename`
+7. Fallback: if no existing attachment row was found (legacy queue entry), insert a new one
+8. Mark file queue entry as `completed` with `targetFilename`
+9. Broadcast `dm_message_updated` to refresh client-side attachment display
+
+### Size Rejection Flow (`handleSizeRejection`)
+
+When a file exceeds the local instance's size limit:
+
+1. Mark file queue entry as `rejected` with `reason = 'size_limit_exceeded'`
+2. Update local attachment: `federationStatus = 'remote'`, `federationMeta` = source info JSON
+3. Determine affected local users (native to this instance -- `!user.homeInstance || user.homeInstance === ourOrigin`)
+4. Queue `file_rejected` reverse relay event to the sender's instance (`sourceInstance`)
+5. Broadcast `dm_message_updated` locally so clients see the 'remote' badge
+
+### Inbound file_rejected (`processFileRejectedEvent` -- `federation.ts:2458`)
+
+When the origin instance receives a `file_rejected` event:
+
+1. Find local message by `event.messageId` (the original local message ID)
+2. Match attachment by `sourceFilename` or fallback to single attachment
+3. Resolve `affectedUserIds` (homeUserIds) to local replicated user stubs
+4. Merge rejection info into `federationMeta` (accumulates from multiple peers)
+5. Set `federationStatus = 'remote_partial'`
+6. Broadcast `dm_message_updated` + targeted `federation_file_rejected` toast to message author
+
+### Federation Status on Attachments
+
+| Status | Meaning |
+|--------|---------|
+| `null` | Local upload, no federation involvement |
+| `'local'` | Successfully downloaded from peer |
+| `'remote'` | Rejected (size limit), `federationMeta` has source instance info |
+| `'remote_partial'` | Rejected by some peers, `federationMeta` has per-user rejection array |
+
+### File Download Retry
+
+Uses the same backoff schedule as outbox delivery. Max attempts: 10 (`MAX_FILE_ATTEMPTS`). After exceeding max attempts: `status = 'failed'`, `rejectionReason = 'max_attempts_exceeded'`.
+
+### Boundary vs. tus Upload Migration (2026-04)
+
+The `federation_file_queue` worker downloads files from peer instances via plain `fetch` + `Readable.fromWeb` to disk, post-completion. It consumes finished files at `${uploadDir}/${filename}`. Whether a file got there via the legacy multipart endpoint, the current tus endpoint at `/api/files/*`, or any future protocol is invisible to this worker -- its contract is purely with the on-disk filename. No changes were required when the upload protocol changed.
+
+---
+
+## 8. Read State Relay
+
+### `read_state_update` Event
+
+When a user marks a DM channel as read (`channel_ack`) or marks it unread (`mark_unread`), the read state is relayed to all peer instances so cross-instance sessions stay in sync.
+
+**Outbound (`events.ts:handleChannelAck` / `handleMarkUnread`):**
+- Fires after writing `read_states` locally
+- Only triggers for DM channels with a `federatedId` (cross-instance DMs)
+- Calls `queueReadStateRelay(channelId, messageId, userId)` in `federationOutbox.ts`
+- Queued via the standard outbox pipeline — durable, retried by the background worker
+- Entity key `read_state:{federatedId}:{userId}` enables coalescing (rapid acks collapse to latest)
+- `mark_unread` with the `'0'` sentinel (delete read state entirely) is NOT relayed — it cannot be mapped to a message
+
+**Event payload:**
+```typescript
+{
+  eventType: 'read_state_update',
+  dmChannelId: string,
+  messageId: string,            // unique event ID: 'read_state:{userId}:{timestamp}'
+  federatedId: string,          // DM channel's federatedId (cross-instance channel lookup)
+  encryptionVersion: 0,
+  timestamp: number,            // LWW tiebreaker
+  readState: {
+    user: { homeUserId: string; homeInstance: string },
+    messageRef: { sourceInstance: string; sourceMessageId: string }
+  }
+}
+```
+
+`messageRef` identifies the acked message in federation coordinates. If the message originated on this instance, `sourceInstance` is our own origin and `sourceMessageId` is the local message ID. If the message was relayed here, `sourceInstance` and `sourceMessageId` come from the `dm_messages` row's `source_instance`/`source_message_id` columns.
+
+**Inbound (`processReadStateUpdateEvent`):**
+1. Resolve channel by `federatedId` — reject if not found
+2. Resolve user via `resolveRelayActor`: reject `user_not_found` if unknown
+3. Translate `messageRef` to local message ID:
+   - If `sourceInstance` matches our origin: `sourceMessageId` IS our local ID
+   - Otherwise: look up `dm_messages` by `source_instance + source_message_id`
+4. If no local message found (relay hasn't arrived yet): silently accept (no-op)
+5. Upsert `read_states` using timestamp-only LWW (`event.timestamp > existing.updatedAt`)
+6. Echo `channel_ack` to the user's local WebSocket connections (multi-tab sync)
+
+---
+
+## 8b. DM Close/Reopen Relay
+
+### Overview
+
+When a user closes or reopens a DM on their home instance, the action is relayed to all peer instances that hold a copy of the channel. This keeps the visibility state of a DM consistent across all instances that participate in it.
+
+Only DMs with a `federatedId` are eligible. Legacy local-only DMs (created before federation was added, with no `federatedId`) are silently skipped.
+
+### Event Types
+
+| Event | Trigger |
+|-------|---------|
+| `dm_close` | User calls `DELETE /api/dm/:id` (soft-close) |
+| `dm_reopen` | User calls `POST /api/dm` and reopens a closed 1-on-1 DM |
+
+### Payload
+
+```typescript
+{
+  eventType: 'dm_close' | 'dm_reopen',
+  dmChannelId: string,          // local channel ID (context only)
+  federatedId: string,          // cross-instance channel lookup key
+  messageId: string,            // unique event ID: 'dm_close:{federatedId}:{userId}:{ts}'
+  encryptionVersion: 0,
+  timestamp: number,
+  dmCloseReopen: {
+    homeUserId: string,         // acting user's home user ID
+    homeInstance: string,       // acting user's home instance (full URL)
+  }
+}
+```
+
+### Outbound (`federationOutbox.ts:queueDmCloseRelay`)
+
+Called from `dm.ts` after the local close or reopen is committed.
+
+1. Fetch the channel's `federatedId` — if null (local-only DM), return silently
+2. Fetch the acting user's `(homeUserId, homeInstance)` federation identity
+3. Build `FederationRelayEvent` with `eventType` and `dmCloseReopen` payload
+4. `getGroupDmTargetOrigins(dmChannelId)` resolves the delivery targets — the set of
+   peer origins that host at least one participant, for both 1-on-1 and group DMs
+5. Enqueue via `appendMutationLog` + `queueOutboxEvent`
+
+### Inbound
+
+**`processDmCloseEvent` (`federation.ts`):**
+1. Look up channel by `federatedId` — if not found, accept silently (idempotent)
+2. Resolve acting user via `resolveRelayActor` (lookup-only; no stub creation for close/reopen): if unknown, accept silently
+3. If the user has no `dm_members` row in this channel, accept silently
+4. Set `dm_members.closed = 1` for the resolved local user
+5. Broadcast `dm_channel_closed` to the user's local WebSocket connections
+
+**`processDmReopenEvent` (`federation.ts`):**
+1. Look up channel by `federatedId` — if not found, accept silently
+2. Resolve acting user via `resolveRelayActor`: if unknown, accept silently
+3. If the user has no `dm_members` row, accept silently
+4. Set `dm_members.closed = 0`
+5. Build full `DmChannel` payload and broadcast `dm_channel_created` to the user's local WebSocket connections (mirrors the automatic reopen path in `broadcastDmMessage`)
+
+### Closed-State Reopen on Message Relay (Bug Fix)
+
+`processCreateEvent` (inbound message relay) now mirrors the local `broadcastDmMessage` logic: before broadcasting `dm_message_created`, it checks each recipient's `dm_members.closed` flag. For any recipient with `closed = 1`:
+
+1. Set `closed = 0`
+2. Broadcast `dm_channel_created` (with the new message as `lastMessage`) to resurface the DM in the recipient's sidebar
+3. Then broadcast `dm_message_created`
+
+This fixes a gap where relayed messages bypassed the closed-state reopen logic, leaving the DM hidden for recipients whose `closed` flag was set on the receiving instance.
+
+---
+
+## 9. Friend Relay
+
+### Event Flow (social.ts)
+
+| User Action | Federation Event | Authority Check |
+|-------------|-----------------|-----------------|
+| Send friend request | `friend_request_create` | `from.homeInstance === sourceInstance` |
+| Accept/decline request | `friend_request_update` | `to.homeInstance === sourceInstance` |
+| Cancel outgoing request | `friend_request_cancel` | `from.homeInstance === sourceInstance` |
+| Accept creates friendship | `friend_add` | `to.homeInstance === sourceInstance` |
+| Remove friend | `friend_remove` | Either side's instance |
+
+When a relayed friendship forms on the requester's instance, and when a `friend_add` is refused: see `social.md` §6, "End-to-End Relay Flow: Friend Add".
+
+### Target Resolution (`getFriendEventTargets`)
+
+Computes which peer origins need the event. Compares `fromHomeInstance` and `toHomeInstance` against `getOurOrigin()` with normalization applied, correctly handling both bare domain and full URL formats.
+
+### Context ID
+
+Friend events use a deterministic context ID: `friend:${sorted[homeUserIdA, homeUserIdB].join(':')}`.
+
+### Outbound Payload Construction
+
+Each friend endpoint builds a `FederationRelayEvent` with:
+- `contextType: 'friend'`
+- `friendship` payload containing `from` and `to` as `FederationRelayParticipant` objects
+- `fromProfile` and/or `toProfile` snapshots (`FederationRelayProfileSnapshot`)
+- `entityId` formatted as `friend_req:${sorted_ids}:${timestamp}` (for requests) or `friend_remove:${sorted_ids}:${timestamp}`
+
+The full event payload is stored in both `appendMutationLog` (for sync) and `queueOutboxEvent` (for delivery).
+
+### Inbound Processing
+
+**`processFriendRequestCreateEvent` (`federation.ts:2082`):**
+- Authority check: `from.homeInstance !== sourceInstance` -> reject
+- Resolve sender via `resolveOrCreateReplicatedUser` + hydrate profile
+- Resolve recipient via `resolveLocalUser` (must be native to this instance)
+- Idempotency: if already friends or pending request exists, accept as no-op
+- Create `friend_requests` row, broadcast `friend_request_received` to recipient
+
+**`processFriendRequestUpdateEvent` (`federation.ts:2178`):**
+- Authority check: `to.homeInstance !== sourceInstance` -> reject
+- Resolve sender (original requester) via `resolveLocalUser` (must exist locally)
+- Resolve recipient (acceptor/decliner) via `resolveOrCreateReplicatedUser`
+- Find pending request, update status
+- Broadcast `friend_request_accepted` or `friend_request_declined` to the original sender
+
+**`processFriendRequestCancelEvent` (`federation.ts:2254`):**
+- Authority check: `from.homeInstance !== sourceInstance` -> reject
+- Both users resolved via `resolveRelayActor`: both must exist locally, else accept idempotently.
+- Delete the pending friend request. Broadcast `friend_request_cancelled` to recipient.
+
+**`processFriendAddEvent` (`federation.ts:2318`):**
+- Authority check: `to.homeInstance !== sourceInstance` -> reject
+- Resolve both users via `resolveOrCreateReplicatedUser` + hydrate profiles
+- Insert `friends` row (idempotent)
+- Auto-resolve any pending `friend_requests` to `'accepted'` (handles out-of-order delivery)
+- Determine which user is local (`isOwnDomain` on `from`'s home domain, so a bare domain and a full origin both match) and broadcast `friend_request_accepted`
+
+**`processFriendRemoveEvent` (`federation.ts:2404`):**
+- Authority check: either `from.homeInstance` or `to.homeInstance` must be `sourceInstance`
+- Both users resolved via `resolveRelayActor`. If either is not found, accept idempotently.
+- Delete `friends` row in both directions
+- Determine local user (the side whose home domain is ours, `isOwnDomain`) and broadcast `friend_removed`
+
+---
+
+## 10. Profile Sync
+
+Profile sync uses **two mechanisms** that operate independently:
+
+### S2S Profile Hydration (Server-side)
+
+When relay events carry `FederationRelayProfileSnapshot` data:
+- `processCreateEvent`: hydrates participant profiles on message relay
+- `processFriendRequestCreateEvent` / `processFriendAddEvent`: hydrates friend profiles
+- `social.ts` federated friend-request handler: hydrates the looked-up stub
+
+Snapshots for tombstoned users carry `deleted: true` and no profile fields — the internal `!deleted:<id>` username marker never leaves the instance (`getDmParticipants`, `buildProfileSnapshot`).
+
+`hydrateReplicatedUserProfile` is **best-effort fill-empty only**: it never overwrites an existing displayName/avatar/avatarColor/banner/bio. A relayed snapshot carries no version, and a DM relayed by one instance carries snapshots of participants homed on other instances, built from its own replicas, which can be stale. Taking such a snapshot over a stored value let a stale third-party replica flip a field (it did so for `avatarColor`) and announce each flip. Fill-empty also protects locally-downloaded bare filenames produced by `processProfileUpdateEvent` (which carries the monotonic `profileUpdatedAt` version) from being clobbered back to absolute URLs on the next DM/friend relay. Authoritative updates flow exclusively through the version-checked `profile_update` event.
+
+**Detached-account guard:** Alongside the native-user skip (`!user.homeInstance → return`), the function also **no-ops on detached rows** (`federation_home_orphaned = 1 → return user`). A detached account retains its `homeInstance` for provenance (design §7), so the native-user skip alone would not catch it; without this guard a DM/friend relay from the reset domain's new incarnation, resolved via an old `homeUserId` tier-1 hit, could fill the sovereign account's empty fields. This is the same domain-keyed mutation class as `profile_update`/`presence_update`, guarded at its own site (design §4.3).
+
+When the function does fill an empty avatar/banner, it calls `downloadProfileAsset` against the user's home instance and stores the resulting **local bare filename**. Only on download failure does it fall back to the absolute URL — matching the behavior of `processProfileUpdateEvent`.
+
+#### Profile Sync (S2S)
+
+Profile data is synced server-to-server. The home instance is authoritative — when a user updates their profile, the home server queues a `profile_update` relay event to all active peers via the outbox.
+
+**Event:** `profile_update` (contextType: `profile`)
+
+**Payload:** `FederationProfileUpdatePayload`:
+- `homeUserId`, `homeInstance`, `profileUpdatedAt` (monotonic version)
+- `username` — the home user's canonical handle (without `@domain`). Receivers apply `displayName ?? username` when writing the stub's displayName, so stubs whose home user has no displayName show the real handle instead of getting clobbered to null. Username itself is immutable on the home instance, so the receiver does NOT rewrite the stub's username column on profile_update.
+- `displayName`, `avatar` (absolute URL or null), `banner` (absolute URL or null)
+- `accentColor`, `avatarColor`, `bio`
+
+**Targeting:** Broadcast to all active peers. Peers silently accept if they have no replica.
+
+**Coalescing:** `entityId = homeUserId`. Rapid successive edits coalesce to one delivery per peer.
+
+**Processing:** The row updated is the one that IS the payload's `homeUserId` + `homeInstance` (`resolveRelayActor`) and is homed elsewhere; a native user of this instance is never one, and anything else is acked without effect (no replica here). Remote overwrites all 6 mutable fields unconditionally; `displayName` falls back to `payload.displayName ?? payload.username`. Rejects if incoming `profileUpdatedAt ≤ stored`. Broadcasts `user_updated` to local WS clients.
+
+**Detached-account guard:** After the identity lookup and before the version check, if the resolved `localUser` has `federation_home_orphaned = 1` (detached — home domain was reset, now a sovereign local account), the event is **acked (messageId pushed to `accepted`) and skipped without applying**. The reset domain's new incarnation must never overwrite an established account's profile by replaying its old `homeUserId`. Ack rather than reject because the sender legitimately considers the identity theirs to update; from this side the update simply no-ops.
+
+#### Profile Image File Replication
+
+When a `profile_update` relay carries avatar or banner absolute URLs, the receiving instance downloads the image files locally rather than storing remote URLs. This eliminates cross-origin dependencies — avatars render from the local `/api/uploads/` endpoint.
+
+**Flow:** `processProfileUpdateEvent` calls `downloadProfileAsset(url, sourceInstance)` for each of avatar/banner:
+1. Origin check (URL hostname must match authenticated source instance). This constrains the first request only, which is why step 2 does not use bare `fetch`.
+2. `safeFetch` with 10s timeout. It validates the target and re-validates the destination of every redirect hop before following it, so the origin check cannot be sidestepped by a peer answering with a 30x.
+3. Content-type validation (`image/*` only)
+4. Size cap (`MAX_PROFILE_ASSET_BYTES`, 8 MiB). A declared `content-length` over the cap is refused before the file is opened; the body is then counted as it streams and the transfer is aborted the moment it exceeds the cap, so a peer cannot answer with an unbounded body.
+5. Stream to temp file (`temp_{snowflake}{ext}`), atomic rename to `{snowflake}{ext}`
+6. Store local bare filename in user row
+
+**Fallback:** On any download failure (timeout, HTTP error, non-image content, origin mismatch, refused redirect target, over-cap body), the absolute URL is stored instead. The temp file is unlinked on every failure path. This degrades to the pre-replication behavior — the avatar loads cross-origin from the home instance.
+
+**File cleanup:** When avatar/banner changes, the old local file is deleted via `deleteUploadFile()`. The check `!oldValue.startsWith('http')` ensures only locally-downloaded files are deleted, not absolute URL strings.
+
+**Migration / backfill:** `backfillReplicatedProfileAssets` runs on server start (kicked off by `startFederationWorkers`, non-blocking). It scans `users` rows where `home_instance` is set and `avatar`/`banner` start with `http`, calls `downloadProfileAsset` against the home instance for each, and rewrites successful downloads to local filenames. Idempotent: rows whose home is unreachable are left as URLs (they still render while the peer is up) and retried on the next start. This handles both legacy data from before file replication shipped and any rows whose home was offline during a previous attempt.
+
+**Write protection:** Remote instances reject PATCH /users/@me profile field updates for replicated users (homeInstance set). Profile data is read-only on remote — only updated via S2S relay.
+
+**Bootstrap:** When a new origin appears in a user's `replicatedInstances`, the home server queues a targeted `profile_update` to that peer.
+
+**File handling:** Profile images are downloaded locally on relay receipt (see "Profile Image File Replication" above).
+
+**Replaces:** Client-driven `profileSync.ts` (deleted). `hydrateReplicatedUserProfile` still bootstraps null fields during DM/friend relay — it now also runs the same local-download path so newly-created stubs end up with bare filenames, not URLs.
+
+#### Presence Sync (S2S)
+
+Native users' status (and optional rich activities) is projected to peers via the `presence_update` relay event. Closes the doc/code gap previously documented in `activity-presence.md` — replicated stubs now have their status maintained by the home instance over S2S, not derived from absent local WS state.
+
+**Event:** `presence_update` (contextType: `profile`)
+
+**Payload:** `FederationPresenceUpdatePayload`:
+- `homeUserId`, `homeInstance`
+- `status: 'online' | 'idle' | 'dnd' | 'offline'`
+- `activities?: Activity[]`. Current senders always include it (`[]` for none). The receiver reads a list as the full set and an absent field as "unchanged": peers that predate this send status-only relays on every connect and in their activation snapshot, also while the user is playing.
+- `ts: number` — emitter clock (last-write-wins per stub if needed)
+
+**Outbox-only — never written to mutation log.** Presence is ephemeral. Replaying old presence on peer activation would be wrong (stale state). The outbox queues directly without `appendMutationLog`. Stale entries that fail delivery beyond retry budget are dropped.
+
+**Sender call sites** (all in `utils/federationPresence.ts:queuePresenceRelay`):
+- `ws/handler.ts` (auth path) — the user's chosen status (`users.chosen_status`)
+- `ws/handler.ts` (`finalizeDisconnect`) — `offline`
+- `ws/presence.ts` (`applyChosenStatus`) — manual `online`/`idle`/`dnd`, from REST `PATCH /api/users/@me` and the WS `presence_update` client event
+- `ws/events.ts` (`handleActivityUpdate`) — when activities change
+- `routes/users.ts` (showActivity-toggle clear) — cleared activities
+
+The auth-path relay carries the activities another session of the user already reported (none on a first connection), so a second device connecting does not clear the user's activity on peers.
+
+No-op for replicated users (we don't own their presence).
+
+**Friendship snapshot** (`snapshotPresenceForFriend`, called by `exchangeFriendPresence` in `ws/presence.ts` once, at the step that created the friendship row: local accept, or whichever of the relayed `friend_request_update` (accepted) and `friend_add` formed it): for a native side whose new friend is a replicated row, one `presence_update` with the native's current status and activities, targeted at the friend's home (`getFriendEventTargets`). Skipped when the native is offline. The friend's home usually had no row for the native when the native's current activity began, so it dropped that relay; without this, the friend saw no activity until it changed (#340).
+
+**Detached accounts have no status on other instances.** `queuePresenceRelay` and `snapshotPresenceForPeer` skip every row with `home_instance` set, detached ones included, although a detached account owns its chosen status locally (`ownsChosenStatus`). This is deliberate: a detached account's outbound identity is still its old home identity (`relayActorOfUser`, the DM message builder and client registration on other instances all send `homeUserId` + the reset `homeInstance`), and the receiver below only accepts a `presence_update` from the identity's home instance. A relay under the old identity would be rejected by every peer as `attribution_mismatch`; one under this instance's own id would match no row anywhere. Changing that means giving detached accounts a new outbound identity or a new attribution rule (#310).
+
+**Targeting:** broadcast to all active peers (mirrors `profile_update`). Peers without a stub silently no-op. Privacy: status is already public to anyone authorized to see the user via friend/DM/space relationships, so broadcast-fanout adds no new disclosure surface.
+
+**Coalescing:** `entityId = userId`, `contextId = userId`. Rapid status flaps coalesce to the latest queued event per peer.
+
+**Receiver:** `processPresenceUpdateEvent` (`routes/federation.ts`). Strict attribution — `payload.homeInstance` domain MUST equal source peer's domain. Resolves the local stub that IS the payload's `homeUserId` + `homeInstance` (`resolveRelayActor`; a native user of this instance is never one, and anything but a `found` row homed elsewhere is acked without effect), updates the stub's `status`, keeps the activities for the stub in `ConnectionManager.userActivities` (a list replaces them after `validateActivities`, the local `activity_update` limits; `[]` or `offline` clears them; an absent field or a list that fails validation leaves them unchanged), and broadcasts a WS `presence_update` to local users via `collectProfileBroadcastTargetIds(stub.id)` — friends, DM members, and space co-members — with `activities` when they changed (empty clears on clients), without it otherwise, and with the stub's `homeUserId`/`homeInstance`. The kept activities are what the ready payload and the friendship snapshot report for the remote user.
+
+**Detached-account guard:** After the identity lookup and before the status write, if the resolved stub has `federation_home_orphaned = 1` (detached — home domain was reset, now a sovereign local account), the event is **acked (messageId pushed to `accepted`) and skipped without applying**. The reset domain's new incarnation must never flip an established account's presence by replaying its old `homeUserId`. Ack (not reject) mirrors the `profile_update` guard rationale — the sender considers the identity theirs, so we no-op rather than trigger a retry loop.
+
+**Peer lifecycle hooks** (`utils/federationPresence.ts`):
+- **`onPeerActivated`** awaits `snapshotPresenceForPeer(origin)` — emits a `presence_update` (status and current activities) only for online natives that have an S2S relationship with the peer (friend/DM with a peer-stub, or `replicatedInstances` opt-in for the peer origin). Snapshot work scales with relationship count, not native count.
+- **`onPeerDeactivated`** invokes `markPeerStubsOffline(origin)` — flips every stub from that peer to `offline`, drops the activities kept for it, and broadcasts a local `presence_update` so users see them go offline immediately.
+- **Flap recovery semantics:** `onPeerActivated` re-runs on every transition into `active`, including the 15-minute health-check `unreachable → active` recovery. This is load-bearing for correctness: `markPeerStubsOffline` ran on the prior deactivation, presence is not in the mutation log, so a fresh snapshot is the only signal that re-establishes truth. The relationship-scoped query bounds the cost.
+
+#### Stub Username Backfill
+
+A replicated stub is named `<realname>@<domain>` when a username for the identity is known at creation (`hints.username` in `resolveOrCreateReplicatedUser`), and `<homeUserId>@<domain>` when it is not. Creation and the rename below read the hint through one function, `handleFromHint` (`stubName.ts`): only a handle-shaped hint (`[a-z0-9_]` after trimming and lowercasing) is a username, so a hint such as a display name leaves the row id-named. The id name is still minted today, not only by rows from before the realname scheme: a client route whose home lookup got no answer, a `dm_call_start` caller (the call payload carries only a display name, which is never used as a username), and any relay whose snapshot lacks a username. Before the call relay stopped passing it, an incoming call from an unknown caller named the row after the caller's display name (`<display name>@<domain>`). Both are placeholder names, and such a row is renamed once, the first time a username for it arrives. Home usernames never change, so the rename is one-way.
+
+**Placeholder names:** `isPlaceholderNamedStub(user)` in `routes/federation/stubName.ts` holds for a replicated row (`password_hash = '!federation-replicated'`, so a federated account's login name is never touched), with a `homeUserId`, not detached (`federation_home_orphaned = 0`), whose username ends with `@<homeInstance>` and whose local part is either the `homeUserId` or not shaped like a handle (`[a-z0-9_]+`; registration has accepted only `[a-zA-Z0-9_]` since the first release, so a space, dot, dash, non-ASCII letter or `@` proves it is not the home username). A display-name placeholder that happens to be handle-shaped (display name "kai" for the user `kai_dev`) cannot be told apart from a real handle and is not renamed. A suffixed name (`<handle>~<n>`) is not a placeholder either: the row's handle is known, so the client DM routes and the backfill do not ask its home about it (see "Suffixed names").
+
+**The rename:** `applyPlaceholderRename(user, username, db, seed?)` writes it; `renamePlaceholderNamedStub` (same arguments) writes it and then announces it. Only a handle-shaped `username` renames a row, so a display name never does. When another row already holds `<username>@<domain>` (a stale replica of an account deleted on its home whose username was registered again, while the deletion never reached this instance), the stub takes the first free `<username>~<n>@<domain>` (`firstFreeUsername`, the rule creation uses), and is then no longer a placeholder. With a `seed` (the backfill passes the lookup answer) an empty `displayName` is filled with `displayName ?? username` and a differing `status` is taken over. The announcement is `announceUserUpdated`: `user_updated` to `collectProfileBroadcastTargetIds(user.id)`, as `processProfileUpdateEvent` does. Hydration renames with `applyPlaceholderRename` and announces once, after it has filled the profile.
+
+**Suffixed names.** The suffix separator `~` is outside the handle alphabet (`[a-z0-9_]`), so a suffixed name can never be the real handle of another user of that instance. Earlier versions used `_`: `kai_1` given to a second `kai` shadowed a later real `kai_1`, who became `kai_1_1`, and the first kept `kai_1` for good. A row named `<handle>~<n>@<domain>` is re-checked by every hint that reports that same handle (identity resolution and hydration, `applyPlaceholderRename`): it moves to the first free name for the handle when that is earlier than its own (`<handle>@<domain>` once the stale holder is tombstoned or renamed), announces the move, and otherwise keeps its name without a write. A random suffix is kept, not redrawn. A hint with another handle, and a hint that is not handle-shaped, leaves it alone. A row only ever moves to an earlier name for its own handle and never renames another row, so two rows cannot trade names. Rows suffixed with `_<n>` by earlier versions look like handles and are not re-checked.
+
+**Where it runs:**
+- **Identity resolution.** `resolveOrCreateReplicatedUser` renames the row it finds whenever the caller passes `hints.username`. That covers every relay handler that passes the snapshot's username (DM `create`, membership, friend events), the friend-add route (the hint is the home's lookup answer) and the client DM routes below, without a rename call at each site. The hint carries the same trust as at creation: a stub minted from the same event would have taken that name.
+- **Hydration.** `hydrateReplicatedUserProfile` renames the row when the snapshot carries `username`, after its native-row and detached-row guards, and announces the row once its fields are filled.
+- **Client DM routes.** `resolveRemoteIdentityForClient` (`utils/federationClientIdentity.ts`), used by every `routes/dm.ts` route that takes a `homeUserId` + `homeInstance` pair, asks the home (`lookupRemoteUserByHomeId`) for an unknown identity or a placeholder-named row, then resolves with the answer's username and hydrates the answer's profile. A row with its real name costs no network call. The client never supplies a username. A new row is created only for a snowflake-shaped `homeUserId`, and not when the home answers that the user does not exist. The lookup is made only when the domain is an active peer (the identity's bare host maps to the peer's stored origin through `resolveOriginFromHostname`, including a peer whose origin carries a port) and waits at most `CLIENT_HOME_LOOKUP_TIMEOUT_MS` (2 s), since the client's request is open meanwhile. Without an answer (no active peer yet, unreachable, rate limited, timeout) the row gets the id name, as before, and the same home is not asked about the same id again for 60 s (in-memory, per process); the peer-activation backfill or the first relayed username renames it. See api.md "Naming a remote user".
+- **Backfill worker.** `utils/federationStubBackfill.ts:backfillStubUsernamesForPeer(peerOrigin)` enumerates placeholder-named stubs whose `home_instance` matches the peer's domain, asks the peer via `lookupRemoteUserByHomeId`, and renames with the answer as seed. An answer about a different id is ignored, and a failed answer for one stub leaves it for the next pass without stopping the others. Idempotent. Hook points:
+  - `onPeerActivated` — runs per-peer on every transition to `active` (catches stubs whose home was unreachable on a prior pass).
+  - `startupBootstrapSync` — one-shot pass at boot for ALL currently-active peers (not just `lastSyncedAt = 0` first-time peers).
+
+### Per-space profiles (no S2S relay)
+
+A member's per-space nickname, avatar and bio (`space_members.nickname/avatar/bio`, spaces.md "Per-space profiles") are not part of the profile sync above and are never relayed between instances. A space and every one of its member rows live on the space's own instance, and each member's client talks to that instance directly (client-federation.md), so the host is the only writer and the only source: a remote member edits their space profile with `PATCH/PUT/DELETE /api/spaces/:id/members/@me/...` on the host, and every member's client receives it from the host in member payloads and `member_updated`. The per-space avatar is an upload on the host, stored as a bare filename and served by the host's `/api/uploads`; clients resolve it against the space origin (`resolveAssetUrl`), the way they already resolve remote space icons and member avatars, so no instance hotlinks or replicates it. The global profile (`users.*`, decorations, badges, profile style) keeps flowing through `profile_update` as before. A host that predates the feature omits `avatar` and `bio` from its member payloads (and never sets `nickname`); clients read missing fields as "no override" and show the global profile.
+
+**New endpoint: `POST /api/federation/users/by-home-id`** (HMAC-authenticated, rate-limited 60/min/peer). Body: `{ homeUserId: string }`. Response: `{ found: false }` or `{ found: true, user: { homeUserId, username, profile: { displayName, avatar, avatarColor, banner, bio } } }`. Native non-deleted users only. `lookupRemoteUserByHomeId` reads only an explicit `{ found: false }` as `not_found`; 429 is `rate_limited`, and every other answer (network error, timeout, any other status such as 404 from a peer without the route, a body that is not JSON or not either shape) is `unreachable`. It throws only when the peer row is missing.
+
+---
+
+## 11. Reaction Relay
+
+### Outbound
+
+Reactions are queued by WS event handlers in `events.ts`:
+- `dm_reaction_add` -> `queueOutboxEvent(reactionId, channelId, 'reaction_add', payload, targetOrigins)`
+- `dm_reaction_remove` -> `queueOutboxEvent(messageId, channelId, 'reaction_remove', payload, targetOrigins)`
+
+Payload includes `userId`, `homeUserId`, `emoji`, `createdAt`, plus `messageId` and `messageHomeInstance` for cross-instance message resolution: the reacted-to message as a `FederationMessageRef`, built by `dmMessageFederationRef` (see `dm-system.md` "Naming a message across instances").
+
+**Super reactions.** `FederationRelayReaction.burst` is set to `true` only for a super reaction; a normal reaction omits the key, so its payload is unchanged for older peers. A receiver treats a missing or non-`true` flag as normal, so an older sender's reactions land as normal ones and an older receiver ignores the flag (it stores the reaction as normal). An upgrade (normal to super) is relayed as a fresh `reaction_add` with `burst: true` for the same emoji; because the outbox keeps one row per `(peerId, entityId)` and the normal add may still be queued under the reaction id, the upgrade is queued under a new snowflake as its entity id. A normal add over a super one changes nothing and relays nothing. The mutation log entry carries `burst: true` for a super add, and the sync replay copies it onto the replayed reaction. Space reactions are not federated (spaces are home-hosted), so only the DM relay carries the flag. The super reaction rate limit applies to local users only; relayed reactions are not gated.
+
+The WS reaction handlers accept a federated account (a user whose `homeInstance` is another instance) like any DM member. Until #295 they silently dropped its DM reactions: a leftover of the `isFederated` gate that `662143bf` lifted for every other DM operation, so a client whose DM was pinned to a remote origin could not react at all.
+
+The mutation log entry for reactions stores a simpler payload (no `messageId`/`messageHomeInstance`), while the outbox entry carries the full reaction payload including those fields. The sync endpoint (`POST /api/federation/sync`) fills them when it replays a reaction: it reads the reacted-to row (the log's `entity_id`) and names it with the same `dmMessageFederationRef`, so a replayed reaction resolves on the receiver exactly like a live one. A reaction whose message row is gone by the time of the sync is not replayed.
+
+### Inbound
+
+**`processReactionAddEvent` (`federation.ts:1480`):**
+0. The emoji must pass `isValidReactionEmoji` (one Unicode emoji, or one well-formed custom emoji token `<:name:id>` / `<a:name:id>`, which need not exist on this instance; see emoji.md): anything else → terminal `invalid_emoji`, before any lookup
+1. Resolve message via `resolveLocalDmMessage(canonicalMessageId, messageHomeInstance, sourceInstance, db)`:
+   - If `messageHomeInstance === getOurOrigin()` -> find by local ID (the message originated here)
+   - Otherwise -> find by `(messageHomeInstance || sourceInstance, canonicalMessageId)` tracking -- uses `messageHomeInstance` when available (correct origin in 3-instance relay), falls back to `sourceInstance`
+2. Resolve reacting user via `resolveRelayActor` (must already exist): unknown → `user_not_found`
+3. `addDmReaction` (`utils/reactions.ts`) with `burst: event.reaction.burst === true`: inserts, upgrades a normal row to super in place (same id), or leaves the row unchanged (a duplicate, or normal over super). The unique `(dm_message_id, user_id, emoji)` index backs the dedupe
+4. Broadcast `reaction_added` (with `burst`) to local clients unless the outcome was unchanged; the event is accepted either way
+
+**`processReactionRemoveEvent` (`federation.ts:1561`):**
+- Same resolution logic
+- Delete matching reaction, broadcast `reaction_removed` if changes > 0
+
+---
+
+## 12. Initial Sync
+
+### `startupBootstrapSync()` (`federationWorker.ts`)
+
+Triggered once at server startup (async, non-blocking). Finds peers with `status = 'active'` and `lastSyncedAt = 0` and calls `onPeerActivated(peerId, 'startup_bootstrap')` for each. This preserves the original startup-sync semantics while unifying the code path with all other activation sites (see "Peer Activation Recovery" below).
+
+### Peer Activation Recovery
+
+Every transition of `federation_peers.status` to `active` invokes `onPeerActivated(peerId, reason)` — one handler wired at all transition sites. Two independent invariants, both unconditional:
+
+1. **`resetOutboxBackoff`** — sets `nextRetryAt = now` and `attempts = 0` for every outbox entry belonging to the peer. Entries that accumulated exponential backoff before the peer went unreachable are immediately eligible again. Attempts counter is also reset so a freshly-healthy peer's next failure starts at `BACKOFF_SCHEDULE_MS[0]` (30s), not wherever the counter left off.
+2. **`syncPeerMutationLog`** — pulls missed events from the peer's `/api/federation/sync` endpoint since `peer.lastSyncedAt`. Three passes: DM, friend, profile (in that order, each paginated). `lastSyncedAt` advances to `Date.now()` on full success; stays put on transient failure so the next activation retries the same window.
+
+#### Call sites (must remain exhaustive)
+
+| File | Context | Reason |
+|---|---|---|
+| `routes/federation.ts` | `/peer/initiate` 200 activation | `initiate_accepted` |
+| `routes/federation.ts` | `/peer/accept` existing-rejected override | `accept_rejected_override` |
+| `routes/federation.ts` | `/peer/accept` existing-awaiting_approval | `accept_awaiting_approval` |
+| `routes/federation.ts` | `/peer/accept` existing-pending | `accept_pending` |
+| `routes/federation.ts` | `/peer/accept` new-peer | `accept_new` |
+| `routes/federation.ts` | `/approval-requests/:id/approve` success | `approval_handshake` |
+| `utils/federationWorker.ts` | Health check unreachable → active | `health_check_recovery` |
+| `utils/federationPeering.ts` | `ensurePeered/performHandshake` 200 | `ensure_peered` |
+| `utils/federationWorker.ts` | Startup scan (status=active, lastSyncedAt=0) | `startup_bootstrap` |
+
+HTTP handler sites dispatch fire-and-forget (`.catch(log)`) so the response is not blocked by sync-pull pagination. Worker-internal sites `await` since the worker tick is already async.
+
+Concurrent activations for the same peer are deduplicated via an in-flight promise map keyed by `peerId`.
+
+### onPeerDeactivated
+
+Mirror of `onPeerActivated` for the transition *out* of `active`. Invoked wherever `federation_peers.status` is written to `unreachable`, `needs_attention`, `rejected`, or `revoked`. Responsibility: sweep `ConnectionManager.federatedCalls` for entries whose `federatedCallHost` matches the deactivated peer and evict them — emitting `dm_call_undeliverable { phase: 'host_unreachable', terminal: true }` to each entry's `ringedUserIds`. See `docs/systems/voice.md` for the client teardown contract.
+
+**Call sites (exhaustive — grep `onPeerDeactivated(` to audit):**
+- `utils/federationWorker.ts` handleOutboxDeliveryFailure when status flips to `unreachable`
+- `utils/federationWorker.ts` auth-failure path when status flips to `needs_attention`
+- `utils/federationWorker.ts` resolvePendingPeers case `'rejected'`
+- `routes/federation.ts` admin revoke endpoint
+- `utils/federationPeering.ts` performHandshake 403 path (`settleRejectedHandshake`, only when the row was still `pending`)
+
+Deduplicated by peerId using a **separate** `inFlightDeactivation` map (not shared with activation) so flapping peers retain clean activate-then-deactivate ordering.
+
+A 30s periodic sentinel in `federationWorker.ts` (`runFederatedCallSentinelTick`) is the backstop — it scans active FederatedCallEntries, compares each host's current peer status against reality, and catches transitions missed by the hook sites.
+
+#### Peer-state × outbox-enqueue × recovery matrix
+
+| Status | `queueOutboxEvent` enqueue | Mutation log captures | Recovery on transition to `active` |
+|---|---|---|---|
+| `active` | Queue | Yes (for covered event types — see below) | N/A |
+| `pending` | Queue | Yes | `onPeerActivated` |
+| `unreachable` | Queue | Yes | `onPeerActivated` |
+| `awaiting_approval` | **Drop, debug-log** | Yes | `onPeerActivated` |
+| `needs_attention` | **Drop, debug-log** | Yes | `onPeerActivated` (fires when the row is re-created via admin Reset + re-peer) |
+| `rejected` | Drop, debug-log | Yes | `onPeerActivated` |
+| `revoked` | Drop, debug-log | Yes | `onPeerActivated` (fires when the row is re-created via hard-delete + re-initiate) |
+
+`queueOutboxEvent` uses an exhaustive TypeScript `switch` on the narrowed peer-status union — adding a new status value without handling it fails compile-time typecheck (`const _exhaustive: never = status;`).
+
+**Mid-call race catch:** when the initial peers SELECT filters out a peer because its status is non-deliverable, but the fallback loop observes the status has since flipped to `active`/`pending`/`unreachable`, the code re-fetches the peer row and appends it to `matchedPeers` so the outer enqueue loop includes it. Silent drops would lose real-time delivery under asymmetric failure (e.g., `/peer/accept` 200 response lost on the wire, health-check transition firing on only one side).
+
+#### Mutation log coverage
+
+Event types covered by `appendMutationLog` (replayed on sync-pull):
+
+| Event type | `contextType` | Source |
+|---|---|---|
+| DM `create` / `update` / `delete` | `dm` | `federationOutbox.queueDmRelay`, `federationOutbox.queueDmMessageDeleteRelay` |
+| `reaction_add` / `reaction_remove` | `dm` | `ws/events.ts` |
+| `member_add` / `member_remove` / `ownership_transfer` | `dm` | `dm.ts` |
+| `dm_close` / `dm_reopen` | `dm` | `federationOutbox.queueDmCloseRelay` |
+| `read_state_update` | `dm` | `federationOutbox.queueReadStateRelay` |
+| `file_rejected` | `dm` | `federationWorker.handleSizeRejection` |
+| `friend_request_*` / `friend_add` / `friend_remove` | `friend` | `social.ts` |
+| `profile_update` | `profile` | `routes/users.ts` (PATCH `/api/users/@me`) |
+
+Ephemeral events (`dm_typing_*`, `dm_call_*`) are fire-and-forget by design and are NOT captured — missed typing/call-signaling packets are acceptable and carry no durable state.
+
+#### `/api/federation/sync` contextType filter values
+
+| Filter | Returns |
+|---|---|
+| (none) / omitted | DM events (including `dm_close`, `dm_reopen`, `read_state_update`, `file_rejected`) |
+| `'friend'` | Friend events |
+| `'profile'` | Profile update events |
+
+#### Poison-Pill Event Handling
+
+`syncPeerMutationLog` replays incoming events one at a time. If an event's inbound processor throws (e.g., UNIQUE conflict from a malformed payload, unexpected schema drift, a processor bug), the error is caught per-event, logged via `console.error` with the event's `eventType`, `messageId`, `timestamp`, peer origin, and error message, and the loop continues with the next event. `lastSyncedAt` is advanced past the failed event (using the event's own `timestamp`), so subsequent activations do not retry the poison pill.
+
+The final `Sync-pull from <origin> replayed <N> events` log line is suffixed with `(<K> skipped due to errors)` when `K > 0`, surfacing the count to operators watching logs. Individual event failures are in the same logs under `Skipping poison-pill event` — grep `console.error` / `stderr` to recover them.
+
+Trade-off: this policy prioritizes forward progress of the sync pipeline over strict at-least-once delivery of every mutation. An event that fails to process is silently lost to the receiving instance unless operators manually replay it (e.g., by resetting `lastSyncedAt` on the peer row or by reissuing the originating mutation on the sender). The alternative — refusing to advance on any error — caused the "stuck forever" state described in the pre-fix version of this section.
+
+### Sync Endpoint (`POST /api/federation/sync`)
+
+HMAC-authenticated. Returns events from the `federation_mutation_log`.
+
+**Request:**
+```typescript
+{ sinceTimestamp: number, dmChannelId?: string, federatedId?: string, contextType?: 'dm'|'friend'|'profile', limit?: 1-500 }
+```
+
+**Response:**
+```typescript
+{ events: FederationRelayEvent[], hasMore: boolean, checkpoint: number }
+```
+
+**DM sync:**
+- Queries `dm_channels` with non-null `federated_id` (not soft-deleted) that have ≥1 relevant member for the requesting peer (see relevance scoping below)
+- Joins `federation_mutation_log` with `dm_messages` to reconstruct events
+- Only returns locally-created messages (`source_instance IS NULL` via the LEFT JOIN)
+- Handles delete mutations separately (message rows don't exist for deletes)
+- For create/update: fetches current message state from DB and builds the message part with `buildRelayPayload`, the live relay's builder, so a replayed message carries the same `type`, author identity (`getOurOrigin()` for a native author), `replyTo` and `mentions` as a live one; adds attachments (`sourceUrl` on `getOurOrigin()`) and participants
+- Membership/friend mutations store the full event payload in the mutation log, so they are returned directly
+
+**Friend sync:**
+- Queries `federation_mutation_log WHERE context_type = 'friend'`
+- Returns stored payloads directly (friend events carry their complete data)
+
+**Relevance scoping (dead-incarnation filtering):** the DM branch only offers channels having ≥1 member whose local row is homed at the requesting peer's domain with `is_deleted = 0` AND `federation_home_orphaned = 0`. A freshly reset peer therefore receives an empty DM sync — its pre-reset history stays with the detached accounts on this side. The friend branch filters analogously in JS (an event qualifies iff one side is homed at the requester and does not resolve to a detached/tombstoned local row); `checkpoint`/`hasMore` are computed from pre-filter rows so filtered events still advance the cursor.
+
+### Relay Event Processing
+
+The event processing logic is extracted into `processRelayEvents()` (exported from `federation.ts`), shared by both the HTTP relay endpoint and the initial sync worker. This avoids a DNS hairpin issue where the server would HTTP-request itself through public DNS, which fails on networks without hairpin NAT.
+
+---
+
+## 13. DM Calls over Federation
+
+DM calls work across federated instances. The caller's instance hosts the LiveKit room. Remote clients connect directly to the caller's LiveKit server using a token passed through S2S relay — no media is routed through the federation layer.
+
+```
+User A's client <--WS--> Instance 1 (hosts LiveKit) <--S2S HTTP--> Instance 2 <--WS--> User B's client
+                              |                                                            |
+                              +------------- LiveKit (direct client connection) -----------+
+```
+
+### S2S Event Types
+
+Four relay event types are processed in `processRelayEvents()`:
+
+| Event Type | Direction | Key Payload Fields |
+|---|---|---|
+| `dm_call_start` | Host → each participant-homing peer | `federatedId`, `livekitUrl`, `tokens: Record<string, string>` (keyed by `homeUserId`, **scoped to the recipient's own members**), `caller: { homeUserId, homeInstance, displayName }`, `participants` (full roster) |
+| `dm_call_accept` | Participant → Host, then Host → All Peers | `federatedId`, `acceptor: { homeUserId, homeInstance }` |
+| `dm_call_reject` | Participant → Host, then Host → All Peers | `federatedId`, `rejector: { homeUserId, homeInstance }` |
+| `dm_call_end` | Any → Host (if not host), then Host → All Peers | `federatedId`, `endedBy: { homeUserId, homeInstance }` |
+
+All events carry standard relay fields: `eventType`, `messageId`, `encryptionVersion: 0`, `timestamp`. All events pass through `attributionRefusal()` before any DB or state mutations.
+
+### Direct Delivery (No Outbox)
+
+**`sendCallRelay(targetPeerOrigin, events, opts?)`** (`federationOutbox.ts`):
+
+- Latency-sensitive: returns `CallRelayResult = { ok: true } | { ok: false; reason: CallRelayFailureReason; error: string }`.
+- Peering resolution:
+  1. If the peer row is `active` or `unreachable`, POST directly (the health check restores `unreachable` peers; re-handshaking is wasteful).
+  2. Otherwise race `ensurePeered` against `opts.peeringTimeoutMs` (default `CALL_PEERING_TIMEOUT_MS = 3_000` ms). The background handshake is **not** aborted on race loss — a warn-logged catch is attached so a late-rejecting background promise does not emit `unhandledRejection`.
+- Peer-state → reason mapping is exhaustive over the `EnsurePeeredResult` union (`active` / `rejected` / `pending` / `failed`) plus the external `timeout` branch. TypeScript `never` check in the switch default catches future additions. Note: the `livekit_unavailable` reason in `DmCallUndeliverableReason` is emitted separately from `sendFederatedCallStart`'s LiveKit pre-flight in `ws/events.ts`, not from this switch — `sendCallRelay` only produces `CallRelayFailureReason` values (`peer_rejected` / `peer_awaiting_approval` / `peer_transient_failure` / `post_failed`).
+- Non-blocking mode: `peeringTimeoutMs: 0` (used by typing) skips the POST for non-active peers, kicks off `ensurePeered` as a background warm-up, returns `peer_transient_failure` silently.
+
+**`sendTypingRelay(dmChannelId, eventType, userId)`**:
+
+- Fire-and-forget to each remote DM participant's home instance via `sendCallRelay(origin, [event], { peeringTimeoutMs: 0 })`. Typing is an ephemeral hint — lost packets are acceptable and there is no user-facing failure surface.
+
+**Call-start failure surfacing.** `sendFederatedCallStart` aggregates targeted-peer results and emits `dm_call_undeliverable { phase: 'start' }` to the caller for failed targeted peers. See `docs/systems/voice.md` and `docs/systems/websocket.md` for the event contract.
+
+**Accept / reject / end relay discipline.** Every `handleDmCall{Accept,Reject,End}` Path-2 branch awaits `sendCallRelay` and emits `dm_call_undeliverable { phase, terminal, failures }` to the originator on failure. Accept is pessimistic-rollback (terminal: true — local `FederatedCallEntry` cleared, optimistic `dm_call_accepted` walked back via `sendToFederatedCallUsers`); reject and end are optimistic (terminal: false — state already cleared, informational toast only). Path-1 fan-outs via `sendFederatedCallAccept` / `sendFederatedCallEnd` / `fanOutCallEvent` return `CallFanoutFailure[]` and the host-side caller receives `dm_call_undeliverable { terminal: false }` listing peers that were not reached.
+
+**Ring-timeout fan-out.** `ConnectionManager.createDmRoom`'s 60 s ringing auto-clean now invokes a registered hook (`setRingTimeoutFanoutHook`, registered from `ws/events.ts:registerCallRelayHooks`) that fans `dm_call_end` out to remote peers, so stranded Path-A/B ringees on other instances exit their ring state instead of lingering until their own 60 s cleanup fires.
+
+### Call Flows
+
+**Start:** Host validates membership, broadcasts `dm_call_incoming` to local WS clients, then sends `dm_call_start` S2S to each instance that homes a remote DM member. The relay is built per recipient: the host mints tokens only for the members that recipient homes. A DM with no remote member is not relayed at all, and peers that home no DM member are not contacted. See "Token Scoping" below.
+
+**Accept:** Remote instance sends `dm_call_accept` S2S to host. Host transitions `ringing → active`, broadcasts `dm_call_accepted` locally, fans out `dm_call_accept` to all other remote instances.
+
+**Reject:** Remote sends `dm_call_reject` to host. Host destroys room, sends `dm_call_end` to all peers. (For 1-on-1 DMs, reject = end.)
+
+**End:** Initiating instance (host or not) routes through the host. Host destroys room, fans out `dm_call_end` to all remote instances.
+
+**Timeout:** Both host and remote instances auto-clean stale ringing calls after 60 seconds.
+
+### LiveKit Room Naming
+
+Room name = `federatedId` (the cross-instance stable UUID), never the local `dmChannelId` (which differs per instance).
+
+- 1-on-1 DMs: `federatedId` is a deterministic SHA-256 hash of the sorted `homeUserId` pair
+- Group DMs: `federatedId` is a UUID assigned at creation
+
+### LiveKit Token Generation
+
+`generateFederatedCallToken(roomName, homeUserId, displayName)` generates tokens with:
+- **TTL:** 5 minutes (short join window; local calls use 1 hour)
+- **Room:** scoped to exact `federatedId`
+- **Identity:** `${homeUserId}:${displayName}`
+- **Permissions:** full DM grants (mic, camera, screen share, subscribe, data channel)
+
+### Token Scoping
+
+A federated call token is a bearer credential: whoever holds it can join the room and publish under the identity it was minted for. Peers are admin-approved but not trusted, so `sendFederatedCallStart` (`ws/events.ts`) treats the token map as a per-recipient secret:
+
+- Remote members are bucketed by their home instance (`canonicalizeHomeInstance`; comparisons use `normalizeOriginForCompare`, since `homeInstance` is stored both bare and scheme-prefixed). Each bucket is exactly the set of identities that peer is entitled to act for.
+- `buildRelayEvent(recipients)` mints tokens for that bucket only. No peer receives the caller's token, a local member's token, or a token for a member homed on another peer.
+- With no remote members the function returns before minting anything — a purely local call produces zero relays, so no peer learns it happened.
+- Only bucketed origins are contacted; there is no all-peers broadcast. `affectedUserIds` on a `dm_call_undeliverable` failure is derived from the failing peer's bucket.
+- Per-recipient keying also removes the ambiguity of one global `homeUserId → token` map, where the same `homeUserId` on two instances would collide.
+
+`participants` is the non-secret roster and is still sent in full, because Path B recipients need it to match a participant to a local identity.
+
+Recipient side (`routes/federation/events/calls.ts`): both Path A and Path B skip a local member with no token in the payload rather than dispatching a `dm_call_incoming` the client cannot use. This is reachable for a member homed on a third instance who holds a client-federation connection here; their own home instance receives their token and rings them.
+
+### Public LiveKit URL
+
+The URL sent in S2S payloads is always `https://${DOMAIN}/livekit` (the Caddy-proxied public address). The internal `LIVEKIT_URL` env var (`http://livekit:7880`) is never sent to peers.
+
+Instances without LiveKit configured can still receive federated calls — they pass the host's URL and token to the client, which does all the heavy lifting.
+
+### In-Memory Call Registry
+
+When a remote instance receives `dm_call_start`, it creates a `FederatedCallEntry` in memory:
+
+```typescript
+interface FederatedCallEntry {
+  dmChannelId: string;          // local dmChannelId for this DM
+  federatedId: string;          // cross-instance room identifier
+  callerId: string;             // local userId of caller's stub
+  callerHomeUserId: string;
+  federatedCallHost: string;    // peer origin of the host instance
+  livekitUrl: string;
+  tokens: Map<string, string>;  // homeUserId → LiveKit token (only members this instance homes)
+  state: 'ringing' | 'active';
+  startedAt: number;
+}
+```
+
+This registry ensures tokens and `livekitUrl` survive browser refreshes via the `activeCalls` array in the `ready` WS payload. The server filters to the per-user token at payload assembly time.
+
+---
+
+## 14. Background Workers
+
+All workers are started by `startFederationWorkers()` on server boot and stopped by `stopFederationWorkers()` on shutdown. Each worker uses `setTimeout` chains (not `setInterval`) with abort controllers for graceful shutdown.
+
+| Worker | Interval | Batch | Timeout | Source |
+|--------|----------|-------|---------|--------|
+| Outbox delivery | 10s | 50 | 30s | `processOutboxTick` |
+| File download | 30s | 5 | 60s | `processFileQueueTick` |
+| Health check | 15min | all unreachable | 10s | `processHealthCheckTick` |
+| Epoch-refresh baseline | Startup + 15min (end of health tick) | active peers w/ `peer_instance_id IS NULL` | 10s per peer | `refreshPeerEpochs` (populate-if-null, self-terminating) |
+| Janitor | 1h | -- | -- | `runFederationJanitor` (sync) |
+| Startup bootstrap sync | Once at startup | -- | 30s per page | `startupBootstrapSync` → `onPeerActivated` |
+| Dead-incarnation sweep | Once at startup | -- | -- | `sweepDeadIncarnationArtifacts` (sync, idempotent) |
+
+`sweepDeadIncarnationArtifacts` — startup, idempotent: deletes DM channels with no native member (with explicit child-row cleanup) and unreferenced replicated stubs homed at this instance's own domain; still-referenced stubs are skipped and logged. It does not rely on FK cascade (must not assume `PRAGMA foreign_keys` is ON): the channel delete explicitly clears its `dm_reactions`/`attachments`/`dm_messages`/`dm_members`/`read_states` rows, and the stub delete explicitly clears its `dm_reactions`/`reactions`/`read_states` rows — and the stub's deletable guard mirrors the non-cascading FKs to `users.id` by hand (a future non-cascading FK to `users.id` needs a matching NOT-EXISTS clause).
+
+The 1-on-1 key sweep that used to run here (`reconcileDriftedDmFederatedIds`) is `backfillOneOnOneKeys`, run by `initDatabase` on every boot whether or not the workers start, and widened to unkeyed rows: every 1-on-1 (no owner, exactly 2 members, not soft-deleted) whose key is NULL or differs from its members' current home identities goes through `reconcileDmChannelFederatedId`. It still **heals accounts re-attached before inline reconciliation shipped** (§3.2). See dm-system.md "Federated ID Algorithm".
+
+### Janitor Cleanup (`storageJanitor.ts:runFederationJanitor`)
+
+| Target | Condition | Retention |
+|--------|-----------|-----------|
+| `federation_outbox` | `expiresAt < now` | Configurable via `federationRelayTtlDays` (default 30) |
+| `federation_mutation_log` | `mutatedAt < (now - 90 days)` | 90 days |
+| `federation_file_queue` (completed) | `createdAt < (now - 7 days)` | 7 days |
+| `federation_file_queue` (any) | `expiresAt < now` | 30 days (set at queue time) |
+| `dm_channels` (soft-deleted) | `deletedAt < (now - 24h)` | 24-hour grace period |
+| `federation_peers` (unused auto rows) | `status = 'pending'`, `initiated_by = 'auto'`, `created_at < (now - 1h)`, no outbox entry other than `presence_update`, no handshake with the origin in flight | 1-hour grace (`AUTO_PENDING_PEER_GRACE_MS`) |
+
+DM channel hard-delete cascades: reactions, embeds, attachments (DB rows + disk files), messages, members, outbox entries, mutation log entries, file queue entries.
+
+**Unused auto pending peer rows (`cleanupUnusedAutoPendingPeers`).** A `pending` row that local traffic created is kept for the entries waiting on its handshake. Once those are gone (typically expired at the relay TTL while the origin never answered) nothing removed the row, because untargeted broadcasts (`queueOutboxEvent` with no targets reaches `pending` peers) keep queueing `presence_update` onto it, and while it existed `/peer/initiate` for the origin answered `409`. The sweep runs after the outbox expiry in the same janitor pass and deletes such a row together with its presence entries (explicitly, not via the foreign-key cascade), then sends `federation_peers_changed` to admins. Only `presence_update` entries are disposable: presence never enters the mutation log, a presence event for a user the receiver has no copy of is a no-op there, and every activation sends a fresh snapshot (`snapshotPresenceForPeer` in `onPeerActivated`), so a later peering loses nothing. Any other entry, including a `profile_update` broadcast, keeps the row until that entry's own TTL. The one-hour grace equals `UNLINKED_AGE_MS` and the janitor interval, so a row is never removed by the sweep that first sees it and the worker has made several paced attempts on it first. Rows an admin or the remote created, and auto rows that left `pending`, are never touched.
+
+### Worker Startup Gate
+
+`startFederationWorkers()` in `utils/federationWorker.ts:1211` starts: outbox-delivery tick, federated-call sentinel, file-replication ticks, health-check ticks, and the storage janitor. The whole bundle is gated by `process.env.DISABLE_FEDERATION_WORKERS` matching `'1'` or `'true'` at `index.ts:171-176` (envBool semantics). Tests set `DISABLE_FEDERATION_WORKERS=1` to silence cross-instance background traffic during setup.
+
+### Public Origin Override
+
+`PUBLIC_ORIGIN` env (read via `config.publicOrigin`, consumed by `getOurOrigin()` in `utils/federationAuth.ts`) overrides the federation transport URL verbatim, taking precedence over the default `https://${DOMAIN}`. When unset, behaviour is unchanged. Intended for reverse-proxy / dev-without-TLS deployments where the public origin must be advertised explicitly (typically `http://...`) and differs from the bare `DOMAIN` value used for federated identity. The seed-peer integration harness (`seedPeer.ts`) does NOT use this override — see it for why localhost-port instances cannot collapse to a single peer row. The **real-handshake** harness (`realHandshake.ts`) does the opposite: it sets `PUBLIC_ORIGIN` to each instance's ephemeral `http://127.0.0.1:<port>` so the advertised `sourceOrigin` matches the transport, exercising the same path as production.
+
+**A `PUBLIC_ORIGIN` on another hostname than `DOMAIN` is not supported for federation.** A peer keys this instance by the transport origin and cannot map an identity naming the `DOMAIN` host to that row (`resolveOriginFromHostname` matches only the host, or the one active peer on a port-less hostname), so first contact with this instance's users keeps the `<homeUserId>@<domain>` name until a username arrives by relay, and friend-add by that domain dials `https://DOMAIN` instead of the existing peering. A different scheme or a port on the same hostname is supported.
+
+**Handshake `sourceOrigin` honors this override.** `resolveLocalOrigin()` (`routes/federation.ts`) delegates to `getOurOrigin()`, so the origin advertised in the `/peer/accept` handshake body is identical to the `X-Federation-Origin` used for authenticated S2S requests. Using `https://${DOMAIN}` directly (the prior behavior) desynced the responder's peer-row key from the auth origin whenever `PUBLIC_ORIGIN != https://DOMAIN`, causing permanent `403 Not peered`. See "Trust re-establishment contract" (§1).
+
+### Test-Only Routes
+
+`POST /api/admin/test/seed-peer` directly inserts a `federation_peers` row, skipping the multi-step peer handshake. Strictly gated: `NODE_ENV='test'` AND `ENABLE_TEST_ROUTES='1'` together; returns 404 in any other configuration. Used exclusively by the two-instance integration harness in `packages/server/test/`. Validates `origin` (must be http(s) URL), `hmacSecret` (≥32 chars), and `status` (must be one of `'active'`, `'pending'`, `'awaiting_approval'`, `'rejected'`, `'revoked'`, `'needs_attention'`, `'unreachable'`, `'accepted'`).
+
+### Retry backoff divisor (test only)
+
+`FEDERATION_BACKOFF_DIVISOR` (`config.federation.backoffDivisor`, read once in `config.ts`) divides every federation retry wait: `BACKOFF_SCHEDULE_MS` for outbox entries and file downloads, and `RECOVERY_BACKOFF_MS` for unreachable-peer probes and pending-peer handshakes (`retryWait` in `federationWorker.ts`). Unset or 1 is the production schedule. It must be a whole number ≥ 1, so it can only shorten waits; 0 and fractions refuse to boot. The health-check interval and the 15-minute silent-peer backstop are not retry waits and are not divided.
+
+The two-instance harness sets 30 in every spawned instance (`HARNESS_BACKOFF_DIVISOR` in `twoInstanceHarness.ts`), so the retries come after 1 s, 2 s, 10 s. Production's first retry is 30 s, longer than any relay wait in the e2e suites, so without it a relay whose first attempt failed on a loaded runner (a busy peer, a timed-out request) would fail its test while the instance behaved as designed. Not an operator setting: a larger divisor only makes an instance retry a struggling peer harder.
+
+### Rate-limit bypass (test only)
+
+`DISABLE_RATE_LIMITS=1` bypasses all `@fastify/rate-limit` enforcement at boot (envBool semantics: `'1'` or `'true'`). Used by integration test harnesses where many tests share the loopback IP and would otherwise exhaust per-IP buckets across unrelated tests. Defaults to enforced rate limits in production. The two-instance harness sets this in every spawned instance's env; tests that need to assert rate-limit behaviour (e.g. Test #15) use `bootTwoInstancesWithRateLimits()` which omits the env var.
+
+---
+
+## 15. Settings Cache
+
+`federationOutbox.ts` caches `federationRelayEnabled` and `federationRelayTtlDays` from `instance_settings` for 30 seconds (`CACHE_TTL_MS`). This prevents repeated DB reads on every message send. The cache is invalidated by TTL only -- there is no explicit cache bust on settings change.
+
+Relevant settings in `instance_settings`:
+
+| Column | Default | Purpose |
+|--------|---------|---------|
+| `federation_relay_enabled` | 1 | Master toggle for all federation relay |
+| `federation_relay_ttl_days` | 30 | Outbox entry TTL |
+| `max_upload_size_bytes` | `null` (uses `config.maxUploadSize`) | File download size limit |
+
+---
+
+## 16. Client-Side Identity Helpers (`identity.ts`)
+
+The frontend needs to resolve federated identities for display purposes:
+
+**`parseFederatedUsername(username)`** -- splits `"erin@nova.ddns.net"` into `{baseName: "erin", domain: "nova.ddns.net"}`.
+
+**`isSelf(user, homeUser)`** -- determines if a user object is the logged-in user or their replicated stub. Uses cascading checks: same ID, known self-ID set, homeInstance + baseName match.
+
+**`canonicalUserMatch(a, b)`** -- federation-safe check for whether two user objects represent the same person. Cascades through: same local ID, `homeUserId` cross-match, username + homeInstance fallback.
+
+**`resolveDisplayIdentity(user, homeUser)`** -- returns `homeUser` for display if `user` is a replicated stub of `homeUser`, enabling consistent avatars and display names across instances.
+
+**Cross-instance self-ID registry:** `registerSelfId(id)` / `clearSelfIds()` track all Snowflake IDs belonging to the current user across connected instances, populated from WS `ready` events.
+
+---
+
+## 17. Self-Healing Migrations (`migrate.ts`)
+
+The migration system includes several data integrity checks that run on every server startup:
+
+**Group DM ownerId repair:**
+Detects group DMs with UUID-format `federated_id` (length 36, matches `________-____-____-____-____________`) but `NULL owner_id`. Restores the owner from the first remaining member or from `owner_home_user_id`/`owner_home_instance`. Root cause: a bug in `processOwnershipTransferEvent` (fixed in cd7aff0) could set `ownerId = NULL` via `resolveLocalUser` fallback.
+
+**Federated ID backfill:**
+Finds 1-on-1 DM channels without `federated_id`, computes deterministic SHA-256 hash from home user IDs, and sets it. Also detects relay-created duplicate channels with the same `federated_id` and merges messages into the oldest channel.
+
+**Duplicate channel merge:**
+Finds `federated_id` values appearing on multiple channels and merges them into the oldest, moving messages, members, and cleaning up the duplicates.
+
+**Mutation log backfill:**
+If the `federation_mutation_log` table exists but is empty, populates it with `create` entries for all existing DM messages where `source_instance IS NULL` (locally-created messages).
+
+---
+
+## Known Issues
+
+See `docs/federation-production-roadmap.md` for open items (FED-001 through FED-013).
+
+- **Accept/reject/end relay failures now surfaced.** All three federated call-state transitions emit `dm_call_undeliverable { phase, terminal, failures }` to the originator on relay failure — accept rolls back optimistic state (terminal: true), reject/end keep the optimistic clear and emit an informational toast (terminal: false). See `docs/systems/voice.md` "Call relay failure surface" for the full contract. The host-side ring timeout also fans `dm_call_end` out to peers so stranded Path-A/B ringees exit the ring. One remaining edge documented in voice.md: non-host end-relay failure leaves the host's local `activeDmCall` marker until manual cleanup.

@@ -1,0 +1,24 @@
+{
+  "update": {
+    "laterHint": "You can install this later from Settings, Desktop",
+    "dismiss": "Dismiss this update",
+    "failed": {
+      "title": "Update could not be installed",
+      "body": "Axon {{version}} downloaded, but installing it failed. You can install it by hand instead."
+    },
+    "ready": {
+      "title": "Update ready",
+      "body": "Axon {{version}} is downloaded and ready to install."
+    },
+    "available": {
+      "title": "Axon {{version}} is available",
+      "body": "This build cannot update itself, so download the new version to move up.",
+      "bodyWithCurrent": "You are on {{currentVersion}}. This build cannot update itself, so download the new version to move up."
+    },
+    "restartNow": "Restart now",
+    "confirmRestartInSession": "You have an active call, recording, or transfer. Restarting now will interrupt it.",
+    "confirmRestartButton": "Restart anyway",
+    "download": "Download",
+    "later": "Later"
+  }
+}

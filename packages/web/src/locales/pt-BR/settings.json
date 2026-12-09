@@ -1,0 +1,692 @@
+{
+  "cameraEffects": {
+    "label": "Fundos da câmera",
+    "description": "Desfoque ou substitua o fundo enviado às outras pessoas. O processamento fica neste dispositivo; os arquivos do efeito são baixados no primeiro uso. Aplica-se ao ligar a câmera na chamada.",
+    "cameraOn": "Desligue a câmera antes de trocar o fundo.",
+    "failed": "O efeito da câmera não iniciou. Escolha sem efeito ou tente outro navegador.",
+    "options": {
+      "none": "Sem efeito",
+      "blur": "Desfocar fundo",
+      "city": "Cidade neon",
+      "studio": "Estúdio tranquilo"
+    }
+  },
+  "profileStyle": {
+    "label": "Efeitos do perfil",
+    "description": "Molduras e efeitos de banner visíveis para outras pessoas. Fotos e banners GIF mantêm a animação; GIFs são enviados sem recorte.",
+    "options": {
+      "none": "Clássico",
+      "neon": "Moldura neon",
+      "orbit": "Órbita",
+      "hologram": "Holograma"
+    }
+  },
+  "avatarDecoration": {
+    "label": "Decoração de avatar",
+    "description": "Uma moldura animada em volta do seu avatar, visível para todos. Ela se anima no seu perfil e quando alguém passa o mouse sobre seu avatar numa lista.",
+    "options": {
+      "none": "Nenhuma",
+      "hearts": "Corações",
+      "neon_ring": "Anel neon",
+      "sakura": "Sakura",
+      "stars": "Estrelas",
+      "aurora": "Aurora",
+      "snowflakes": "Flocos de neve",
+      "flames": "Chamas",
+      "crown": "Coroa",
+      "cat_ears": "Orelhas de gato",
+      "pixel_frame": "Moldura pixel"
+    }
+  },
+  "motion": {
+    "label": "Reduzir animações",
+    "description": "Deixe efeitos e transições parados neste dispositivo. A preferência de movimento reduzido do sistema é sempre respeitada."
+  },
+  "theme": {
+    "label": "Tema",
+    "description": "As cores do app inteiro. Fica salvo neste navegador ou app, neste dispositivo.",
+    "options": {
+      "cinema": {
+        "name": "Cinema",
+        "description": "Escuros quentes de sala de projeção e luz cor de cobre."
+      },
+      "cyberpunk": {
+        "name": "Cyberpunk",
+        "description": "Pretos de cidade à noite, neon ciano e magenta."
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "Noite polar, luz verde-menta e brilho violeta."
+      },
+      "sakura": {
+        "name": "Sakura",
+        "description": "Crepúsculo ameixa, rosa de cerejeira e pêssego."
+      }
+    }
+  },
+  "interfaceScale": {
+    "label": "Escala da interface",
+    "description": "Redimensiona textos, botões e painéis. Fica salvo neste navegador ou app, neste dispositivo.",
+    "reset": "Redefinir para 100%"
+  },
+  "darkRoom": {
+    "label": "Sala escura",
+    "description": "Escurece tudo ao redor de um assistir junto ou de um compartilhamento de tela em foco, emoldura o vídeo com um brilho suave e esconde os controles enquanto você assiste. Fica salvo neste navegador ou app, neste dispositivo.",
+    "toggle": "Sala escura no assistir junto e no compartilhamento de tela"
+  },
+  "voice": {
+    "input": {
+      "title": "Dispositivo de entrada",
+      "checkingAccess": "Verificando acesso ao microfone…",
+      "accessDenied": {
+        "title": "Acesso ao microfone negado",
+        "description": "Conceda a permissão do microfone para escolher um dispositivo de entrada.",
+        "retry": "Tentar de novo"
+      },
+      "permissionPrompt": {
+        "description": "É preciso ter permissão do microfone para listar e escolher um dispositivo de entrada.",
+        "enable": "Ativar acesso ao microfone"
+      },
+      "device": {
+        "systemDefault": "Padrão do sistema",
+        "currentlyUsing": "Em uso agora: {{label}}",
+        "none": "Nenhum microfone detectado."
+      },
+      "volume": {
+        "label": "Volume de entrada"
+      },
+      "meter": {
+        "hint": "O medidor de nível é ativado quando você entra em um canal de voz."
+      }
+    },
+    "output": {
+      "title": "Dispositivo de saída",
+      "checkingAccess": "Verificando acesso ao áudio…",
+      "device": {
+        "systemDefault": "Padrão do sistema",
+        "unsupported": "Este navegador não permite escolher o dispositivo de saída. O áudio é reproduzido no padrão do sistema."
+      },
+      "permissionPrompt": {
+        "description": "Conceda a permissão do microfone para listar os dispositivos de saída (os navegadores só mostram os nomes dos dispositivos de saída com acesso ao microfone).",
+        "enable": "Ativar acesso ao áudio"
+      },
+      "volume": {
+        "label": "Volume de saída"
+      },
+      "testSound": "Reproduzir som de teste"
+    },
+    "video": {
+      "title": "Vídeo",
+      "checkingAccess": "Verificando acesso à câmera…",
+      "accessDenied": {
+        "title": "Acesso à câmera negado",
+        "description": "Conceda a permissão da câmera para escolher uma câmera.",
+        "retry": "Tentar de novo"
+      },
+      "blocked": {
+        "browser": "Câmera bloqueada no navegador. Clique no ícone da câmera na barra de endereços, redefina a permissão e clique em Tentar de novo.",
+        "mac": "Conceda o acesso à câmera em Ajustes do Sistema → Privacidade e Segurança → Câmera e reinicie o app.",
+        "windows": "Conceda o acesso à câmera em Configurações → Privacidade e segurança → Câmera e reinicie o app.",
+        "other": "A permissão da câmera foi negada. Redefina-a no aviso do navegador/Chromium e tente de novo."
+      },
+      "permissionPrompt": {
+        "description": "É preciso ter permissão da câmera para escolher uma câmera e ver a pré-visualização.",
+        "enable": "Ativar pré-visualização da câmera"
+      },
+      "camera": {
+        "label": "Câmera",
+        "auto": "Automática (padrão do sistema)",
+        "fallbackName": "Câmera {{number}}",
+        "detectedFallback": "câmera detectada",
+        "currentlyUsing": "Em uso agora: {{label}}",
+        "none": "Nenhuma câmera detectada."
+      },
+      "preview": {
+        "testAria": "Testar câmera",
+        "testHint": "Clique para testar a câmera",
+        "stop": "Parar pré-visualização",
+        "retry": "Tentar de novo"
+      },
+      "previewError": {
+        "inUse": "A câmera está em uso por outro aplicativo.",
+        "unavailable": "A câmera selecionada não está disponível.",
+        "notFound": "Nenhuma câmera detectada.",
+        "generic": "Não foi possível iniciar a pré-visualização da câmera."
+      }
+    },
+    "title": "Voz e vídeo",
+    "volume": {
+      "sectionTitle": "Volume",
+      "soundEffects": {
+        "label": "Volume dos efeitos sonoros"
+      },
+      "messageSound": {
+        "label": "Tocar um som a cada mensagem",
+        "description": "Desligado (padrão): só MDs e mensagens que mencionam você. Ligado: todos os canais."
+      }
+    },
+    "pip": {
+      "sectionTitle": "Janela flutuante",
+      "showOnSwitch": {
+        "label": "Mostrar janela flutuante durante as chamadas",
+        "description": "Enquanto você está em um canal de voz ou em uma chamada e olha para outra coisa, uma janelinha mantém a chamada à vista."
+      },
+      "miniWindowOnLeave": {
+        "label": "Abrir a chamada em mini janela ao sair",
+        "description": "Quando você troca de aba ou minimiza o app durante uma chamada, uma janelinha sempre visível mantém a chamada e os controles à vista. Ela fecha sozinha quando você volta."
+      }
+    },
+    "processing": {
+      "sectionTitle": "Processamento de voz",
+      "noiseSuppression": {
+        "label": "Supressão de ruído com IA",
+        "description": "Remoção de ruído baseada em aprendizado de máquina (RNNoise). Filtra teclado, ventiladores e ruído de fundo."
+      },
+      "echoCancellation": {
+        "label": "Cancelamento de eco",
+        "description": "Cancela o eco dos seus alto-falantes voltando para o microfone. Sempre ativo em canais de voz e chamadas."
+      },
+      "autoGain": {
+        "label": "Controle automático de ganho",
+        "description": "Ajusta o volume do microfone automaticamente. Pode reduzir o volume da voz durante transmissões."
+      }
+    },
+    "soundboard": {
+      "sectionTitle": "Soundboard",
+      "volume": {
+        "label": "Volume do soundboard",
+        "description": "O volume, para você, dos sons tocados no seu canal de voz. Cada som também tem um volume próprio, definido pelo espaço."
+      },
+      "mute": {
+        "label": "Silenciar soundboard",
+        "description": "Não toca os sons do soundboard para você. Os outros continuam ouvindo os sons que você tocar."
+      }
+    },
+    "streamDucking": {
+      "sectionTitle": "Mídia da chamada durante a conversa",
+      "enabled": {
+        "label": "Abaixar a mídia quando alguém falar",
+        "description": "O microfone detecta a fala e o áudio das telas compartilhadas e do filme da sessão de cinema abaixa suavemente, voltando quando a conversa para."
+      },
+      "strength": {
+        "label": "Quanto abaixar",
+        "description": "100% reduz a mídia a um mínimo baixo (8%) enquanto alguém fala. Ela nunca fica totalmente muda; só o silenciar faz isso."
+      },
+      "onSelf": {
+        "label": "Também quando eu falar",
+        "description": "Sua própria voz também abaixa a mídia para você."
+      }
+    }
+  },
+  "nav": {
+    "userSettings": "Configurações do usuário",
+    "appSettings": "Configurações do app",
+    "administration": "Administração",
+    "tabs": {
+      "account": "Conta",
+      "appearance": "Aparência",
+      "voice": "Voz e vídeo",
+      "privacy": "Privacidade",
+      "connections": "Conexões",
+      "keybinds": "Atalhos",
+      "desktop": "Desktop",
+      "instance": "Instância"
+    },
+    "logOut": "Sair da conta",
+    "backToMenu": "Voltar ao menu de configurações"
+  },
+  "appearance": {
+    "title": "Aparência"
+  },
+  "account": {
+    "title": "Minha conta",
+    "detached": {
+      "notice": "Esta conta está desvinculada da instância de origem.",
+      "explanation": "{{homeInstance}} foi redefinida ou não está mais disponível, então esta conta agora funciona localmente nesta instância. Seu perfil e sua senha são gerenciados aqui.",
+      "reattachHint": "Como {{username}} em {{homeInstance}}, você pode vincular esta conta de novo. O perfil e a presença voltarão a ser sincronizados a partir de lá.",
+      "reattachButton": "Vincular de novo a {{homeInstance}}",
+      "reattachConfirm": "Confirmar novo vínculo como {{username}}",
+      "reattaching": "Vinculando de novo…",
+      "reattachFailed": "Falha ao vincular de novo",
+      "reattached": "Conta vinculada de novo a {{username}}"
+    },
+    "profile": {
+      "sectionTitle": "Personalização do perfil",
+      "avatar": {
+        "label": "Avatar",
+        "alt": "Seu avatar",
+        "change": "Alterar avatar",
+        "uploadFailed": "Falha ao enviar o avatar",
+        "cropTitle": "Recortar avatar"
+      },
+      "banner": {
+        "label": "Banner",
+        "change": "Alterar banner",
+        "uploadFailed": "Falha ao enviar o banner",
+        "cropTitle": "Recortar banner"
+      },
+      "avatarColor": {
+        "label": "Cor do avatar"
+      },
+      "bannerColor": {
+        "label": "Cor do banner",
+        "hexPlaceholder": "#hex"
+      },
+      "bio": {
+        "label": "Sobre mim",
+        "placeholder": "Conte ao mundo um pouco sobre você…",
+        "counter": "{{used}}/{{max}}"
+      }
+    },
+    "details": {
+      "sectionTitle": "Conta",
+      "status": {
+        "label": "Status",
+        "homeUnavailable": "Seu status fica guardado em {{host}}. Conecte-se a {{host}} para alterá-lo."
+      },
+      "customStatus": {
+        "label": "Status personalizado",
+        "placeholder": "O que você está fazendo?"
+      }
+    },
+    "password": {
+      "current": {
+        "label": "Senha atual",
+        "placeholder": "Digite a senha atual"
+      },
+      "new": {
+        "label": "Nova senha",
+        "placeholder": "Mínimo de {{min}} caracteres"
+      },
+      "confirm": {
+        "label": "Confirmar nova senha",
+        "placeholder": "Confirme a nova senha"
+      },
+      "show": "Mostrar senha",
+      "hide": "Ocultar senha",
+      "tooShort": "A nova senha deve ter pelo menos {{min}} caracteres",
+      "mismatch": "As senhas não coincidem",
+      "changed": "Senha alterada",
+      "changeFailed": "Falha ao alterar a senha",
+      "submit": "Alterar senha",
+      "submitting": "Alterando…"
+    },
+    "danger": {
+      "description": "Depois que você excluir sua conta, não há volta. Suas mensagens permanecem, mas passam a ser atribuídas a “Usuário excluído”.",
+      "deleteButton": "Excluir conta"
+    },
+    "save": {
+      "updated": "Perfil atualizado",
+      "failed": "Falha ao atualizar o perfil"
+    },
+    "deletion": {
+      "title": "Excluir conta",
+      "warning": {
+        "headline": "Isso vai excluir sua conta permanentemente.",
+        "spaces": "Todas as participações em espaços serão removidas",
+        "friends": "Todas as conexões de amizade serão removidas",
+        "dms": "Todas as participações em MDs serão removidas",
+        "messages": "Suas mensagens permanecem, mas passam a ser atribuídas a “Usuário excluído”"
+      },
+      "ownedSpaces": {
+        "prompt_one": "Você é dono de {{count}} espaço. Resolva cada um antes de continuar:",
+        "prompt_many": "Você é dono de {{count}} de espaços. Resolva cada um antes de continuar:",
+        "prompt_other": "Você é dono de {{count}} espaços. Resolva cada um antes de continuar:",
+        "transfer": "Transferir",
+        "delete": "Excluir espaço",
+        "selectOwner": "Selecione o novo dono…"
+      },
+      "processing": "Processando…",
+      "confirm": {
+        "permanent": "Esta ação é permanente e não pode ser desfeita.",
+        "usernamePrompt": "Digite seu nome de usuário <username>{{username}}</username> para confirmar",
+        "passwordPlaceholder": "Digite sua senha",
+        "submit": "Excluir minha conta",
+        "deleting": "Excluindo…"
+      },
+      "federation": {
+        "removing": "Removendo sua conta das instâncias conectadas…",
+        "deleteAnyway": "Excluir conta agora"
+      },
+      "complete": {
+        "title": "Conta excluída",
+        "redirecting": "Redirecionando para o login…"
+      },
+      "errors": {
+        "usernameMismatch": "O nome de usuário não confere",
+        "spacesFailed": "Falha ao processar os espaços",
+        "deleteFailed": "Falha ao excluir a conta"
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacidade",
+    "discovery": {
+      "sectionTitle": "Descoberta",
+      "label": "Permitir que outras pessoas encontrem meu perfil",
+      "description": "Quando ativado, seu perfil aparece em Descobrir pessoas. Outras pessoas sempre podem adicionar você pelo nome de usuário exato."
+    },
+    "activity": {
+      "sectionTitle": "Status de atividade",
+      "label": "Compartilhar status de atividade",
+      "description": "Permite que outras pessoas vejam o que você está fazendo, como os jogos que está jogando ou a música que está ouvindo."
+    }
+  },
+  "connections": {
+    "title": "Conexões"
+  },
+  "instance": {
+    "tabs": {
+      "general": "Geral",
+      "registration": "Cadastro",
+      "federation": "Federação",
+      "streaming": "Streaming",
+      "storage": "Armazenamento",
+      "users": "Usuários",
+      "updates": "Atualizações",
+      "telemetry": "Diga oi",
+      "server": "Servidor"
+    },
+    "server": {
+      "title": "Servidor local",
+      "intro": "Este servidor roda neste computador. Daqui você pode ligar, desligar e dimensionar, mesmo com ele desligado.",
+      "unavailable": "Os controles do servidor só existem no app para desktop.",
+      "loading": "Verificando o servidor...",
+      "retry": "Tentar de novo",
+      "errors": {
+        "not_configured": "Nenhum servidor local está configurado neste app.",
+        "wsl_unavailable": "O WSL não está disponível ou está desligado. Ligue o servidor primeiro.",
+        "timeout": "O servidor demorou demais para responder. Tente de novo em instantes.",
+        "invalid_limits": "Esses limites não cabem neste computador.",
+        "command_failed": "A operação falhou. Confira se o Docker está rodando dentro do WSL."
+      },
+      "state": {
+        "title": "Estado",
+        "running": "Ligado",
+        "partial": "Parcialmente ligado",
+        "stopped": "Desligado (o WSL está ligado)",
+        "wslOff": "Desligado (o WSL está desligado)",
+        "empty": "Nenhum contêiner configurado.",
+        "containerOff": "Desligado",
+        "memory": "RAM {{used}} de {{limit}}",
+        "hostFree": "RAM livre vista pelo WSL: {{free}} de {{total}}"
+      },
+      "health": {
+        "healthy": "Saudável",
+        "unhealthy": "Com problemas",
+        "starting": "Iniciando",
+        "none": "Em execução",
+        "unknown": "Desconhecido"
+      },
+      "progress": {
+        "composeUp": "Iniciando os contêineres...",
+        "waiting": "Esperando o servidor ficar pronto ({{health}})..."
+      },
+      "actions": {
+        "start": "Ligar",
+        "starting": "Ligando...",
+        "stopStack": "Desligar o Axon",
+        "stopWsl": "Desligar tudo (WSL)"
+      },
+      "dialog": {
+        "freed": "Isso deve liberar cerca de {{amount}} de RAM.",
+        "freedUnknown": "Não foi possível medir quanta RAM isso libera.",
+        "stack": {
+          "title": "Desligar o Axon?",
+          "body": "Isso para {{names}}. Todos são desconectados e o servidor não responde até você ligá-lo de novo. O WSL e seus outros projetos continuam rodando.",
+          "confirm": "Desligar o Axon"
+        },
+        "wsl": {
+          "title": "Desligar todo o WSL?",
+          "body": "Isso para o WSL por completo, incluindo {{names}}. Libera toda a RAM e a memória de vídeo que o WSL reservou.",
+          "warning": "Também para todas as outras distribuições do WSL e todos os outros contêineres deste PC, inclusive projetos que não têm nada a ver com o Axon. O trabalho não salvo neles se perde.",
+          "prompt": "Digite {{phrase}} para confirmar",
+          "confirm": "Desligar tudo"
+        }
+      },
+      "limits": {
+        "title": "Limites",
+        "memory": "RAM para o Axon (GB)",
+        "cpu": "Núcleos de CPU para o Axon",
+        "range": "De {{min}} a {{max}}",
+        "hint": "Aplicado na hora e mantido na próxima inicialização. O máximo é o que o WSL enxerga neste PC, um pouco abaixo da memória definida no .wslconfig.",
+        "save": "Aplicar",
+        "saving": "Aplicando...",
+        "saved": "Limites aplicados.",
+        "unavailable": "Ligue o servidor para mudar os limites."
+      },
+      "capacity": {
+        "title": "O que ele aguenta",
+        "uplink": "Upload da sua internet (Mbps)",
+        "uplinkPlaceholder": "Opcional",
+        "uplinkHint": "Faça um teste de velocidade e informe o upload. Se ficar vazio, a sua conexão não entra na conta.",
+        "noLimits": "Ligue o servidor uma vez para ver uma estimativa.",
+        "users": "Pessoas online ao mesmo tempo",
+        "voice": "Pessoas em chamadas de voz",
+        "screenShares": "Transmissões de tela ao mesmo tempo",
+        "viewers": "Espectadores por transmissão",
+        "uploads": "Uploads ao mesmo tempo",
+        "limiting": "Limitado por: {{factor}}",
+        "factors": {
+          "cpu": "a CPU do servidor",
+          "memory": "a memória RAM",
+          "uplink": "o upload da sua internet",
+          "disk": "o espaço livre em disco"
+        },
+        "basis": "Com base em {{memory}} GB de RAM, {{cores}} núcleos de CPU, transmissões de tela a {{bitrate}} Mbps e uploads de até {{upload}} MB.",
+        "notes": {
+          "estimate": "É uma estimativa feita com regras práticas conservadoras, não uma medição. A capacidade real depende de como as pessoas usam o servidor e do que mais este PC está fazendo.",
+          "uplink_unknown": "O upload da sua internet não foi informado e não entra na conta. Voz e transmissões de tela podem ser limitadas por ele.",
+          "disk_unknown": "O espaço livre em disco não entra na conta.",
+          "memory_below_baseline": "O limite de RAM está abaixo do que o servidor precisa só para funcionar.",
+          "no_screen_share_room": "As chamadas de voz cabem, mas não sobra espaço para transmissões de tela."
+        }
+      },
+      "monitoring": {
+        "title": "Monitoramento",
+        "loading": "Lendo o uso...",
+        "noContainers": "Nenhum contêiner configurado.",
+        "ram": "RAM",
+        "cpu": "CPU",
+        "collecting": "Coletando leituras...",
+        "chartAria": "{{metric}} de {{name}}: agora {{current}}, pico {{peak}} em {{samples}} leituras",
+        "uptime": "No ar há {{duration}}",
+        "restarts": "Reinícios: {{value}}",
+        "events": {
+          "title": "Eventos do vigia de voz",
+          "empty": "Nenhum evento",
+          "kinds": {
+            "restart": "Reinício",
+            "ice_ok": "ICE ok",
+            "ice_fail": "ICE falhou",
+            "hairpin": "Hairpin",
+            "http": "HTTP",
+            "tunnel": "Túnel",
+            "other": "Outro"
+          }
+        },
+        "backup": {
+          "none": "Nenhum backup do banco foi encontrado.",
+          "age": "Backup mais recente: há {{hours}} h ({{files}} guardados).",
+          "overdue": "Passou de {{max}} h: verifique a rotina de backup."
+        }
+      }
+    }
+  },
+  "keybinds": {
+    "portal": {
+      "description": "No Wayland, a área de trabalho gerencia todos os atalhos do Axon. Atribua, altere ou remova teclas nas configurações de atalhos de teclado do sistema, em Axon. Os atalhos locais do navegador/X11 não são usados aqui.",
+      "idle": "Preparando o primeiro registro de todas as ações disponíveis.",
+      "pending": "Conectando ao portal da área de trabalho. Se aparecer uma janela do sistema, escolha os atalhos das ações que você quer usar.",
+      "ready": "O Axon está registrado. Abra as configurações de atalhos de teclado do sistema para alterar ou remover atribuições. A lista abaixo é somente leitura e é atualizada quando você volta ao Axon.",
+      "unavailable": "O portal não está disponível, a permissão foi negada ou a sessão terminou. É necessário um backend do portal de Atalhos Globais. Os atalhos locais ficam desativados no Wayland.",
+      "retry": "Registrar ou reconectar atalhos",
+      "assigned": "Atalho do sistema: {{shortcut}}",
+      "notAssigned": "Nenhuma atribuição ativa no sistema"
+    },
+    "title": "Atalhos",
+    "note": {
+      "webOnly": "Os atalhos funcionam enquanto esta aba estiver em foco. Para atalhos globais que funcionam em outros apps, use o app para desktop."
+    },
+    "section": {
+      "voice": "Atalhos de voz"
+    },
+    "action": {
+      "toggleMute": "Silenciar/reativar som",
+      "toggleDeafen": "Desativar/reativar áudio",
+      "pushToTalk": "Push-to-talk",
+      "toggleCamera": "Ligar/desligar câmera",
+      "toggleScreenShare": "Iniciar/parar compartilhamento de tela",
+      "disconnect": "Desconectar"
+    },
+    "row": {
+      "recordingPrompt": "Pressione uma combinação de teclas…",
+      "notBound": "Sem atalho",
+      "record": "Gravar",
+      "escToCancel": "ESC para cancelar"
+    },
+    "key": {
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "option": "Option",
+      "cmd": "Cmd",
+      "win": "Win",
+      "space": "Espaço",
+      "middleClick": "Clique do meio",
+      "mouse4": "Botão 4 do mouse",
+      "mouse5": "Botão 5 do mouse",
+      "mouseGeneric": "Botão {{button}} do mouse"
+    },
+    "accessibility": {
+      "title": "Permissão de acessibilidade necessária",
+      "description": "O Axon precisa da permissão de acessibilidade para que os atalhos globais funcionem fora do app.",
+      "grant": "Conceder permissão"
+    },
+    "hookError": {
+      "title": "Atalhos globais indisponíveis",
+      "description": "Falha ao iniciar o monitor de entrada. No Linux, talvez seja preciso que seu usuário esteja no grupo <code>input</code>."
+    },
+    "conflict": {
+      "message": "<strong>{{combo}}</strong> já está atribuído a <strong>{{action}}</strong>. Substituir?",
+      "overwrite": "Substituir"
+    }
+  },
+  "desktop": {
+    "title": "Desktop",
+    "autoLaunch": {
+      "openAtLogin": {
+        "label": "Iniciar com o sistema",
+        "description": "Abre o Axon automaticamente quando você entra no computador"
+      },
+      "startMinimized": {
+        "label": "Iniciar minimizado",
+        "description": "Inicia oculto na bandeja do sistema em vez de mostrar a janela"
+      }
+    },
+    "updates": {
+      "appName": "Axon Desktop",
+      "versionLabel": "Versão {{version}}",
+      "checking": "Verificando atualizações…",
+      "checkingShort": "Verificando…",
+      "checkNow": "Verificar atualizações",
+      "downloading": "Baixando a {{version}}, {{percent}}%",
+      "downloadingWithRate": "Baixando a {{version}}, {{percent}}% a {{rate}}",
+      "rateMegabytes": "{{value}} MB/s",
+      "rateKilobytes": "{{value}} KB/s",
+      "upToDate": "Você está na versão mais recente",
+      "available": "A versão {{version}} está disponível",
+      "readyToInstall": "A versão {{version}} está pronta para instalar",
+      "installFailed": "Não foi possível instalar a versão {{version}}",
+      "checkFailed": "A última verificação de atualização falhou",
+      "idle": "Verificar se há novas versões do app para desktop",
+      "external": "As atualizações são instaladas pelo gerenciador de software do Flatpak",
+      "download": "Baixar",
+      "restart": "Reiniciar",
+      "manualNote": "Esta versão não consegue instalar atualizações sozinha, então as novas versões são baixadas do GitHub e substituem o app manualmente. Veja nas notas de versão os passos para a sua plataforma.",
+      "externalNote": "O Flatpak aplica as atualizações de forma atômica, fora do app. Use o gerenciador de software ou o comando <code>flatpak update</code> para atualizar o Axon."
+    },
+    "instance": {
+      "current": "Instância conectada no momento",
+      "change": "Trocar de instância"
+    }
+  },
+  "desktopDownload": {
+    "title": "Desktop",
+    "intro": "Atalhos globais, início com o sistema e um ícone na bandeja do sistema.",
+    "unsupported": "O app para desktop funciona no Windows, Linux e macOS.",
+    "name": {
+      "windows": "Windows",
+      "mac": "macOS",
+      "linux": "Linux"
+    },
+    "tag": {
+      "windows": "Este PC",
+      "mac": "Este Mac",
+      "linux": "Esta máquina"
+    },
+    "covers": {
+      "windows": "x64 ou arm64",
+      "mac": "Funciona em Macs com Apple Silicon e Intel",
+      "linux": "Pacote AppImage ou deb, x64 ou arm64"
+    },
+    "download": {
+      "windows": "Baixar para Windows",
+      "mac": "Baixar para macOS",
+      "linux": "Baixar para Linux"
+    },
+    "picker": {
+      "architecture": "Arquitetura",
+      "format": "Formato do pacote"
+    },
+    "arch": {
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "arm64"
+    },
+    "kind": {
+      "appimage": "AppImage",
+      "deb": "deb"
+    },
+    "archGuessed": {
+      "windows": "Seu navegador não informou qual processador este PC tem, então x64 já vem selecionado.",
+      "mac": "Seu navegador não informou qual chip este Mac tem, então Apple Silicon já vem selecionado.",
+      "linux": "Seu navegador não informou qual processador esta máquina tem, então x64 já vem selecionado."
+    },
+    "version": "Versão {{version}}",
+    "allReleases": "Todas as versões no GitHub"
+  },
+  "appDownload": {
+    "title": "Baixar o Axon",
+    "lead": "O app para Windows e Mac: atalhos globais, ícone na bandeja e áudio do sistema ao compartilhar a tela. Ou use o Axon direto no navegador.",
+    "installer": "Baixar o instalador",
+    "installerNote": "Instala o Axon e se atualiza sozinho.",
+    "portable": "Versão portátil",
+    "portableNote": "Um arquivo só, sem instalar: abra de qualquer pasta ou de um pendrive. Ele se atualiza sozinho quando sai versão nova.",
+    "portableUpdater": "Atualizar um portátil antigo",
+    "portableUpdaterNote": "Versões até a 1.8.0 não se atualizam sozinhas. Baixe isto uma vez e rode: ele troca o arquivo pelo novo e suas conversas e configurações ficam como estão.",
+    "version": "Versão {{version}}",
+    "loading": "Procurando a versão mais recente…",
+    "unavailable": "O download não está disponível agora. Tente de novo em alguns minutos.",
+    "openWeb": "Abrir o Axon no navegador",
+    "windowsTitle": "Windows",
+    "macTitle": "macOS",
+    "macArm": "Baixar para Mac com chip Apple",
+    "macIntel": "Mac com chip Intel",
+    "macUniversal": "Baixar para Mac",
+    "macNote": "Arraste o Axon para Aplicativos. Na primeira vez o macOS pede confirmação: abra Ajustes do Sistema › Privacidade e Segurança e clique em Abrir Mesmo Assim. O app avisa quando sai versão nova.",
+    "macPending": "O app para Mac está chegando. Enquanto isso, use o Axon no navegador: é o mesmo Axon, sempre na versão mais recente.",
+    "browserTitle": "Navegador",
+    "browserNote": "Funciona em qualquer computador ou celular e está sempre na versão mais recente. No Chrome ou no Edge dá para instalar como app pela barra de endereço; no Safari, use Arquivo › Adicionar ao Dock.",
+    "serverTitle": "Axon Servidor (Auto-hospedado)",
+    "serverDownload": "Baixar Axon Servidor",
+    "serverNote": "Rode sua própria instância privada do Axon no Windows, Linux ou macOS sem mensalidade.",
+    "serverAutoUpdateNote": "Inclui atualização em 1 clique pelo Painel do Dono local ou CLI, com verificação SHA-256, backup do SQLite e rollback automático.",
+    "serverMigrationLead": "Já tem o Axon Servidor antigo?",
+    "serverMigrationLink": "Baixe o atualizador de migração",
+    "githubReleasesTitle": "Downloads oficiais",
+    "githubReleasesAction": "Baixar no GitHub Releases",
+    "githubReleasesNote": "Baixe o Axon Servidor Portátil (Axon-Servidor.zip / Axon Servidor.exe) e os instaladores do Axon Desktop para Windows e macOS diretamente no GitHub Releases."
+  }
+}

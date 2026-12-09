@@ -1,0 +1,350 @@
+{
+  "connections": {
+    "title": "Instâncias conectadas",
+    "description": "Vincule contas entre instâncias federadas do Axon.",
+    "empty": "Nenhuma instância remota conectada. Adicione uma para começar a federar.",
+    "addButton": "+ Adicionar instância",
+    "home": {
+      "title": "Instância de origem",
+      "asUser": "como {{username}}",
+      "local": "Local"
+    },
+    "status": {
+      "connected": "Conectada",
+      "disconnected": "Desconectada",
+      "unreachable": "Inacessível",
+      "authExpired": "Autenticação expirada"
+    },
+    "add": {
+      "title": "Adicionar instância remota",
+      "urlPlaceholder": "https://instance.example.com",
+      "probing": "Verificando…",
+      "connect": "Conectar",
+      "connecting": "Conectando…",
+      "registrationClosed": "Esta instância desativou novos cadastros federados. Contas existentes ainda podem entrar.",
+      "passwordLabel": "Digite sua senha para se conectar a {{host}}",
+      "passwordPlaceholder": "A mesma que você usa para entrar",
+      "passwordHint": "Sua senha é verificada pela sua instância de origem e nunca é enviada para {{host}}. Essa instância recebe uma credencial única, gerada só para ela.",
+      "fallbackNotice": {
+        "credentialRefused": "Já existe uma conta em {{host}} e ela não aceita a credencial emitida pela sua instância de origem. Entre com a senha que você definiu naquela instância. Depois, ela será trocada pela credencial emitida.",
+        "registrationClosed": "{{host}} não está aceitando novas contas de outras instâncias, então não foi possível criar uma para você lá. Se você já tem uma conta em {{host}}, entre com ela abaixo."
+      },
+      "usernamePlaceholder": "Seu nome de usuário nesta instância",
+      "remotePasswordLabel": "Senha desta instância",
+      "remotePasswordPlaceholder": "Senha na instância remota",
+      "loggingIn": "Entrando…",
+      "loginAndConnect": "Entrar e conectar"
+    },
+    "filter": {
+      "all": "Todas",
+      "connected": "Conectadas",
+      "disconnected": "Desconectadas",
+      "issues": "Com problemas",
+      "noMatch": "Nenhuma instância corresponde ao filtro atual."
+    },
+    "sort": {
+      "dateAdded": "Data de adição",
+      "lastConnected": "Última conexão"
+    },
+    "row": {
+      "asUser": "como {{username}}",
+      "added": "Adicionada em {{date}}",
+      "connectedAgo": "Conectada {{time}}",
+      "disconnectedAgo": "Desconectada {{time}}",
+      "lastConnectedAgo": "Última conexão {{time}}",
+      "remoteUserId": "ID do usuário remoto",
+      "addedLabel": "Adicionada",
+      "disconnectedLabel": "Desconectada",
+      "lastConnectedLabel": "Última conexão",
+      "homePasswordLabel": "Senha da sua conta de origem",
+      "disconnect": "Desconectar",
+      "reconnect": "Reconectar",
+      "reauthenticate": "Autenticar de novo",
+      "forceRemove": "Forçar remoção",
+      "deleteIdentity": "Excluir identidade",
+      "deleteIdentityDisabled": "Desconecte primeiro para excluir a identidade",
+      "reason": {
+        "unreachable": "Não foi possível acessar esta instância.",
+        "sessionExpired": "A sessão salva expirou. Autentique-se de novo para reconectar.",
+        "reauthenticate": "Autentique-se de novo para conectar.",
+        "authenticateHome": "Autentique-se para se conectar à sua instância de origem."
+      }
+    },
+    "forceRemove": {
+      "title": "Forçar remoção da entrada",
+      "description": "Isso removerá a entrada de {{name}} do registro. A instância remota não será avisada. Use apenas se a instância estiver inacessível de forma permanente.",
+      "confirm": "Forçar remoção"
+    },
+    "deleteIdentity": {
+      "title": "Excluir identidade",
+      "description": "Remova sua identidade federada em <name>{{name}}</name>. Escolha o que fazer com os seus dados.",
+      "leave": {
+        "title": "Sair discretamente",
+        "description": "Desconecta desta instância. Sua conta e todos os dados permanecem."
+      },
+      "soft": {
+        "title": "Excluir usuário",
+        "description": "Exclui sua conta, mas mantém suas mensagens. Você aparece como ‘Usuário excluído’."
+      },
+      "full": {
+        "title": "Apagar tudo",
+        "description": "Exclui sua conta e todas as suas mensagens, MDs, reações e arquivos. Não sobra nada."
+      },
+      "scope": {
+        "heading": "Alcance",
+        "this": "Somente esta instância",
+        "select": "Selecionar instâncias…",
+        "all": "Todas as instâncias remotas"
+      },
+      "deleting": "Excluindo…",
+      "disconnect": "Desconectar",
+      "confirm": "Excluir identidade",
+      "toast": {
+        "disconnected": "Desconectado com sucesso",
+        "deleted_one": "Identidade excluída com sucesso",
+        "deleted_many": "Identidade excluída em {{count}} de instâncias",
+        "deleted_other": "Identidade excluída em {{count}} instâncias",
+        "ownsSpaces": "{{host}}: transfira primeiro a propriedade dos espaços",
+        "failed": "{{host}}: {{error}}",
+        "failedGeneric": "Falhou"
+      }
+    },
+    "action": {
+      "friendRequest": "solicitação de amizade",
+      "spaceJoin": "entrada em espaço",
+      "directMessage": "mensagem direta",
+      "friendRequestTo": "Solicitação de amizade para {{target}}",
+      "joinSpace": "Entrar em {{target}}",
+      "directMessageTo": "Mensagem direta para {{target}}",
+      "instanceConnect": "conexão",
+      "connectTo": "Conectar a {{target}}"
+    },
+    "pending": {
+      "title": "Aprovações de pareamento pendentes",
+      "description": "O administrador precisa aprovar antes que estas solicitações possam prosseguir.",
+      "onPeer": "em <peer>{{peer}}</peer>",
+      "cancelling": "Cancelando…",
+      "cancelled": "Solicitação de pareamento cancelada",
+      "cancelFailed": "Falha ao cancelar: {{error}}"
+    },
+    "outcomes": {
+      "title": "Resultados recentes de pareamento",
+      "approved": "Sua solicitação de pareamento com {{host}} foi aprovada pelo administrador.",
+      "denied": "Sua solicitação de pareamento com {{host}} foi negada pelo administrador.",
+      "expired": "Sua solicitação de pareamento com {{host}} expirou sem nenhuma ação do administrador.",
+      "originalAction": "Ação original: {{action}}",
+      "retry": "Tentar de novo: {{action}}",
+      "dismissing": "Dispensando…",
+      "dismissFailed": "Falha ao dispensar: {{error}}",
+      "dismissAllFailed": "Falha ao dispensar tudo: {{error}}"
+    },
+    "peering": {
+      "unavailable": "As mensagens com pessoas de {{name}} não podem ser retransmitidas até que um administrador aprove o pareamento com ela.",
+      "inProgress": "Configurando o pareamento com {{name}}. As mensagens com as pessoas de lá serão retransmitidas em breve."
+    }
+  },
+  "admin": {
+    "title": "Federação",
+    "description": "Configure a retransmissão da federação, a rotação de segredos e gerencie as instâncias pareadas.",
+    "relay": {
+      "title": "Configurações de retransmissão",
+      "description": "Controle a retransmissão de MDs entre instâncias federadas. Quando ativada, as MDs com usuários de instâncias pareadas são retransmitidas de servidor para servidor.",
+      "enable": {
+        "label": "Ativar retransmissão de MDs",
+        "description": "Retransmite mensagens diretas de e para instâncias pareadas"
+      },
+      "autoAccept": {
+        "label": "Aceitar pareamento automaticamente",
+        "description": "Aceita automaticamente as solicitações de pareamento de outras instâncias. Quando desativado, só é permitido o pareamento iniciado manualmente."
+      },
+      "ttl": {
+        "label": "TTL da retransmissão (dias)",
+        "description": "Por quanto tempo as mensagens retransmitidas ficam na caixa de saída antes da limpeza"
+      },
+      "rotation": {
+        "label": "Rotação padrão de segredo (dias)",
+        "description": "Intervalo de rotação automática para novas instâncias pareadas. As já existentes mantêm a configuração atual."
+      }
+    },
+    "status": {
+      "active": "Ativa",
+      "pending": "Pendente",
+      "unreachable": "Inacessível",
+      "rejected": "Rejeitada (pareamento automático negado)",
+      "rejectedShort": "Rejeitada",
+      "revoked": "Revogada",
+      "awaitingApproval": "Aguardando aprovação",
+      "needsAttention": "Requer atenção"
+    },
+    "filter": {
+      "statusHeading": "Status",
+      "sort": {
+        "domain": "Domínio (A-Z)",
+        "lastSeen": "Visto por último",
+        "dateAdded": "Data de adição",
+        "failures": "Falhas",
+        "revokedDate": "Data da revogação"
+      }
+    },
+    "views": {
+      "active": "Ativas",
+      "revoked": "Revogadas"
+    },
+    "peer": {
+      "instanceName": "Nome da instância",
+      "revokedMeta": "Revogada: {{revoked}} · Pareada: {{peered}}",
+      "unreachableMeta": "Visto por último: {{lastSeen}} · {{failures}}",
+      "activeMeta": "Visto por último: {{lastSeen}} · Sincronizada: {{synced}}",
+      "failures_one": "{{count}} falha",
+      "failures_many": "{{count}} de falhas",
+      "failures_other": "{{count}} falhas",
+      "reinitiate": "Reiniciar pareamento",
+      "deletePermanently": "Excluir permanentemente",
+      "consecutiveFailures": "Falhas consecutivas",
+      "authFailures": "Falhas de autenticação",
+      "lastFailure": "Última falha",
+      "peeredSince": "Pareada desde",
+      "secretRotated": "Segredo rotacionado",
+      "autoRotate": "Rotação automática",
+      "rotationStatus": "Status da rotação",
+      "rotateEvery_one": "A cada {{count}} dia",
+      "rotateEvery_many": "A cada {{count}} de dias",
+      "rotateEvery_other": "A cada {{count}} dias",
+      "defaultTag": "(padrão)",
+      "inProgress": "Em andamento",
+      "idle": "Ociosa",
+      "intervalRange": "Deve estar entre 1 e 365",
+      "intervalUpdated": "Intervalo de rotação atualizado",
+      "checking": "Verificando…",
+      "checkNow": "Verificar agora",
+      "resetPeering": "Redefinir pareamento",
+      "rotateSecret": "Rotacionar segredo",
+      "rotationInProgress": "Já há uma rotação em andamento",
+      "revoke": "Revogar",
+      "editInterval": "Editar intervalo de rotação"
+    },
+    "approvals": {
+      "title": "Solicitações de aprovação pendentes",
+      "outboundTitle_one": "{{name}} — {{count}} usuário quer que façamos o pareamento",
+      "outboundTitle_many": "{{name}} — {{count}} de usuários querem que façamos o pareamento",
+      "outboundTitle_other": "{{name}} — {{count}} usuários querem que façamos o pareamento",
+      "requested": "Solicitado {{time}}",
+      "subscriber": {
+        "friendAdd": "adicionar {{target}} como amigo",
+        "spaceJoin": "quer entrar em {{target}}",
+        "directMessage": "quer enviar MD para {{target}}",
+        "instanceConnect": "conectou uma conta em {{target}}"
+      },
+      "approve": "Aprovar",
+      "deny": "Negar",
+      "established": "Pareamento estabelecido com {{name}}",
+      "deniedToast": "Solicitação de pareamento de {{name}} negada",
+      "confirm": {
+        "approveTitle": "Aprovar solicitação de pareamento",
+        "denyTitle": "Negar solicitação de pareamento",
+        "approveOutbound_one": "Isso iniciará um handshake de pareamento com {{name}} em nome do {{count}} usuário solicitante. A instância remota precisa estar acessível.",
+        "approveOutbound_many": "Isso iniciará um handshake de pareamento com {{name}} em nome dos {{count}} de usuários solicitantes. A instância remota precisa estar acessível.",
+        "approveOutbound_other": "Isso iniciará um handshake de pareamento com {{name}} em nome dos {{count}} usuários solicitantes. A instância remota precisa estar acessível.",
+        "approveInbound": "Isso iniciará um handshake de pareamento com {{name}}. A instância remota precisa estar acessível.",
+        "denyOutbound_one": "Isso negará a solicitação de pareamento enviada e avisará o usuário solicitante. Ele pode pedir de novo repetindo o que fez.",
+        "denyOutbound_many": "Isso negará a solicitação de pareamento enviada e avisará os usuários solicitantes. Eles podem pedir de novo repetindo o que fizeram.",
+        "denyOutbound_other": "Isso negará a solicitação de pareamento enviada e avisará os usuários solicitantes. Eles podem pedir de novo repetindo o que fizeram.",
+        "denyInbound": "Isso negará a solicitação e bloqueará futuras solicitações de pareamento automático de {{name}}. Você pode desbloqueá-la depois na lista de instâncias rejeitadas.",
+        "approveAndPeer": "Aprovar e parear",
+        "approve": "Aprovar",
+        "denyAndNotify": "Negar e avisar",
+        "deny": "Negar"
+      }
+    },
+    "resetCleanup": {
+      "title": "Limpeza após redefinição",
+      "peerReset": "{{name}} foi redefinida",
+      "peerResetDescription": "Uma nova instância está rodando neste domínio. Restabeleça a federação para corrigir amizades e MDs desatualizadas.",
+      "repeer": "Refazer pareamento",
+      "resetToast": "{{host}} foi redefinida — é preciso restabelecer a federação",
+      "repeerIncomplete": "Pareamento incompleto — {{name}} ainda guarda um pareamento desatualizado com você. O administrador dela precisa redefinir o lado dele; depois, refaça o pareamento.",
+      "repeerInitiated": "Novo pareamento iniciado com {{name}}",
+      "removed": "{{username}} e todo o seu conteúdo foram removidos",
+      "ownsSpaces": "{{username}} é dono de espaços — transfira a propriedade primeiro (Configurações do espaço → Propriedade).",
+      "staleRemote": "A instância remota ainda guarda um pareamento desatualizado com você. Peça ao administrador dela que redefina o lado dele e depois refaça o pareamento.",
+      "eventSummary": "<host>{{host}}</host> foi redefinida — {{identities}} limpas automaticamente, {{accounts}} com conteúdo local desvinculadas. As contas desvinculadas continuam funcionando localmente — os donos mantêm o acesso com a senha atual. O dono pode vincular de novo uma conta desvinculada à sua nova identidade de origem nas configurações dessa conta (Conta → aviso de desvinculação) quando estiver conectado às duas.",
+      "identitiesCleaned_one": "{{count}} identidade replicada",
+      "identitiesCleaned_many": "{{count}} de identidades replicadas",
+      "identitiesCleaned_other": "{{count}} identidades replicadas",
+      "accountsDetached_one": "{{count}} conta",
+      "accountsDetached_many": "{{count}} de contas",
+      "accountsDetached_other": "{{count}} contas",
+      "memberships_one": "{{count}} participação",
+      "memberships_many": "{{count}} de participações",
+      "memberships_other": "{{count}} participações",
+      "messages_one": "{{count}} mensagem",
+      "messages_many": "{{count}} de mensagens",
+      "messages_other": "{{count}} mensagens",
+      "owns": "É dono de: {{spaces}}",
+      "dismissKeep": "Dispensar — manter todas as contas desvinculadas",
+      "confirm": {
+        "repeerTitle": "Restabelecer federação",
+        "removeTitle": "Remover conta desvinculada",
+        "repeerDescription": "Isso exclui o registro local da instância pareada e inicia um novo handshake autenticado com {{origin}}. A instância remota precisa estar acessível e, se não aceitar automaticamente, aprovar a solicitação.",
+        "removeDescription": "Excluir permanentemente {{username}} e todo o seu conteúdo nesta instância? Isso não pode ser desfeito.",
+        "repeerConfirm": "Refazer pareamento e corrigir",
+        "removeConfirm": "Excluir permanentemente"
+      }
+    },
+    "peers": {
+      "title": "Instâncias pareadas",
+      "empty": "Nenhuma instância pareada configurada. Elas são criadas automaticamente quando usuários se conectam a instâncias remotas.",
+      "noMatch": "Nenhuma instância pareada corresponde ao filtro atual.",
+      "noRevoked": "Nenhuma instância pareada revogada.",
+      "backOnline": "{{name}} voltou a ficar online",
+      "stillUnreachable": "{{name}} continua inacessível",
+      "rotationInitiated": "Rotação de segredo iniciada — período de tolerância de 15 minutos",
+      "revoked": "Instância pareada revogada",
+      "reinitiated": "Pareamento reiniciado",
+      "reinitiateFailed": "O registro da instância pareada foi excluído, mas o handshake falhou: {{error}}. Refaça o pareamento manualmente com {{origin}}",
+      "deleted": "Instância pareada excluída permanentemente",
+      "resetDone": "Pareamento redefinido para {{name}}",
+      "confirm": {
+        "rotate": {
+          "title": "Rotacionar segredo HMAC",
+          "description": "Isso gerará um novo segredo HMAC para {{name}}. As duas instâncias aceitarão o segredo antigo e o novo durante um período de tolerância de 15 minutos.",
+          "confirm": "Rotacionar"
+        },
+        "revoke": {
+          "title": "Revogar instância pareada",
+          "description": "Isso interromperá todo o tráfego de retransmissão da federação com {{name}}. As entradas pendentes na caixa de saída serão removidas. Você pode reiniciar o pareamento depois.",
+          "confirm": "Revogar"
+        },
+        "reinitiate": {
+          "title": "Reiniciar pareamento",
+          "description": "Isso excluirá o registro revogado e iniciará um novo handshake com {{origin}}. A instância remota precisa estar acessível.",
+          "confirm": "Reiniciar"
+        },
+        "delete": {
+          "title": "Excluir registro da instância pareada",
+          "description": "Isso excluirá permanentemente o registro da instância pareada {{name}}. Isso não pode ser desfeito.",
+          "confirm": "Excluir"
+        },
+        "reset": {
+          "title": "Redefinir pareamento",
+          "description": "Redefinir o pareamento com {{name}}? Isso exclui o registro local da instância pareada e todas as entradas pendentes na caixa de saída. Depois da redefinição, você precisará reiniciar o pareamento com o administrador remoto por outro meio. Isso não pode ser desfeito.",
+          "confirm": "Redefinir"
+        }
+      }
+    }
+  },
+  "toasts": {
+    "connectionLost": "Conexão com {{label}} perdida — reconectando…",
+    "reconnected": "Conectado de novo a {{label}}",
+    "relinked": "Conta vinculada de novo a {{domain}}",
+    "pendingPeering_one": "Você tem {{count}} solicitação de pareamento pendente",
+    "pendingPeering_many": "Você tem {{count}} solicitações de pareamento pendentes",
+    "pendingPeering_other": "Você tem {{count}} solicitações de pareamento pendentes",
+    "relayRejected": "Não foi possível retransmitir mensagens para {{label}} — {{reason}}",
+    "fileNotCached": "Não deu para guardar uma cópia do arquivo em {{instances}}. Ainda dá para vê-lo pela sua instância.",
+    "fileNotCachedInstance": "instância de {{username}} (limite: {{limit}} MB)",
+    "peeringApproved": "Sua solicitação de pareamento foi aprovada",
+    "peeringDenied": "Sua solicitação de pareamento foi negada",
+    "peeringExpired": "Sua solicitação de pareamento expirou"
+  }
+}

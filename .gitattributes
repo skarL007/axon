@@ -1,0 +1,22 @@
+# Flatpak consumes these files inside a Linux build sandbox. Keep their line
+# endings deterministic even when the repository is checked out on Windows.
+/xyz.skar.axon.yml text eol=lf
+/flatpak/** text eol=lf
+
+# Shell scripts and the Caddyfile are executed inside the Linux container:
+# CRLF line endings (Windows checkouts) break their shebangs with
+# "exec: no such file or directory". Keep them LF everywhere.
+/*.sh text eol=lf
+/Caddyfile text eol=lf
+/docker-entrypoint.sh text eol=lf
+
+# The netwatch and its systemd units run on Linux (WSL). Keep LF even when the
+# repository is edited/checked out on Windows, or bash fails on the CRLF.
+/deploy/voice/** text eol=lf
+/.circleci/** text eol=lf
+
+# The portable-update scripts are run by Windows PowerShell 5.1 / cmd.exe.
+# The .cmd needs CRLF to be safe; the .ps1 carries a UTF-8 BOM because 5.1 reads
+# BOM-less files as ANSI and would mangle the accents in its messages.
+/packages/desktop/scripts/portable-migration/*.cmd text eol=crlf
+/packages/desktop/scripts/portable-migration/*.ps1 text eol=crlf

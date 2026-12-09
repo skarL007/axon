@@ -1,0 +1,297 @@
+{
+  "title": "学习模式",
+  "header": {
+    "today": "今天 {{minutes}} / {{goal}} 分钟",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "专注",
+    "shortBreak": "短休息",
+    "longBreak": "长休息"
+  },
+  "mode": {
+    "pomodoro": "番茄钟",
+    "countdown": "倒计时",
+    "stopwatch": "秒表"
+  },
+  "actions": {
+    "start": "开始",
+    "pause": "暂停",
+    "resume": "继续",
+    "reset": "重置",
+    "skip": "跳到下一阶段",
+    "finish": "结束并保存"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "专注完成",
+      "body": "休息一下，起来喝点水。"
+    },
+    "breakDone": {
+      "title": "休息结束",
+      "body": "回到专注。"
+    },
+    "countdownDone": {
+      "title": "倒计时结束",
+      "body": "这段学习完成了。"
+    }
+  },
+  "dock": {
+    "label": "学习计时与电台",
+    "open": "打开学习模式",
+    "expand": "展开",
+    "collapse": "收起",
+    "popOut": "置于其他应用之上",
+    "drag": "拖动以移到其他角落"
+  },
+  "timer": {
+    "title": "计时器",
+    "modes": "计时方式",
+    "heldHidden": "窗口隐藏时已暂停计时",
+    "paused": "已暂停",
+    "rounds": "长休息前 {{done}}/{{total}} 轮",
+    "roundsToday": "轮数：{{n}}",
+    "spaceHint": "空格键开始/暂停",
+    "presets": "节奏",
+    "duration": "时长",
+    "customMinutes": "自定义分钟",
+    "popOut": "悬浮在其他应用之上"
+  },
+  "preset": {
+    "classic": "经典",
+    "deep": "深度工作",
+    "ultradian": "超日节律",
+    "sprint": "冲刺",
+    "detail": "{{focus}} + {{short}} 分钟"
+  },
+  "units": {
+    "minutesShort": "{{n}} 分钟",
+    "min": "分钟"
+  },
+  "plan": {
+    "title": "计划",
+    "subject": "科目",
+    "noSubject": "无科目",
+    "removeSubject": "移除 {{subject}}",
+    "subjectPlaceholder": "数学、英语、生物…",
+    "addSubject": "添加科目",
+    "add": "添加",
+    "goal": "本次学习目标",
+    "goalPlaceholder": "例如：做完第 3 章练习",
+    "goalHint": "开始前说出目标（并分享给小组）更容易完成。",
+    "tasks": "任务",
+    "roundsLeft": "🍅 剩 {{n}}",
+    "taskPlaceholder": "要做什么？",
+    "addTask": "添加任务",
+    "estimate": "计划番茄数",
+    "noTasks": "还没有任务。",
+    "markDone": "将“{{task}}”标为完成",
+    "currentTask": "当前任务：专注轮次计入此任务",
+    "makeCurrent": "设为当前任务",
+    "progress": "已完成 / 计划番茄数",
+    "removeTask": "移除“{{task}}”",
+    "clearDone": "清除已完成（{{n}}）"
+  },
+  "radio": {
+    "title": "Lofi 电台",
+    "stations": "电台",
+    "play": "播放",
+    "pause": "暂停",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "你的 YouTube 链接"
+    },
+    "stationHint": {
+      "lofiGirl": "经典 24 小时放松学习",
+      "studyWithMe": "跟着直播番茄钟一起学",
+      "jazz": "温暖的爵士和弦，适合学习",
+      "piano": "安静的钢琴，帮助专注",
+      "asian": "东方乐器配 lofi 节拍",
+      "rainy": "适合雨天的忧郁节拍",
+      "lofiSleep": "更慢更柔和，适合深夜",
+      "synthwave": "复古合成器，更有活力"
+    },
+    "custom": "任意 YouTube 视频或直播",
+    "customPlaceholder": "粘贴 YouTube 链接",
+    "tune": "收听",
+    "invalidLink": "这不是 YouTube 链接。",
+    "customActive": "正在播放你的链接。",
+    "volume": "音量",
+    "duck": {
+      "label": "有人说话时降低音乐",
+      "description": "通话中有人说话时音乐变小，安静后恢复。"
+    },
+    "credit": "直播来自 YouTube；电台属于 Lofi Girl。",
+    "error": "无法加载直播",
+    "ducked": "已降低：有人在说话",
+    "live": "直播中",
+    "paused": "电台已暂停",
+    "fallback": "该直播已结束，正在播放频道当前的直播。"
+  },
+  "group": {
+    "title": "一起学习",
+    "joinCall": "加入语音频道和别人一起学习：看到谁在专注，共享房间计时，互相监督。",
+    "studyingNow": "正在专注：{{n}}",
+    "hint": "摄像头对着桌面，专注时关麦，休息时聊天。你的状态只发给本次通话。",
+    "silence": {
+      "label": "专注时关麦",
+      "description": "专注开始时静音，休息时恢复。"
+    },
+    "awayTitle": "快捷状态",
+    "members": "通话中的人",
+    "you": "你",
+    "state": {
+      "focus": "专注中",
+      "break": "休息中",
+      "paused": "已暂停",
+      "away": "离开",
+      "idle": "未学习"
+    },
+    "today": "今天 {{minutes}} 分钟",
+    "notSharing": "你没有分享状态（见设置）。"
+  },
+  "away": {
+    "water": "去倒水",
+    "restroom": "去洗手间",
+    "fiveMinutes": "5 分钟回来",
+    "call": "在打电话",
+    "back": "我回来了"
+  },
+  "metrics": {
+    "title": "你的进度",
+    "today": "今天",
+    "hm": "{{h}} 小时 {{m}} 分",
+    "goalProgress": "每日目标进度",
+    "ofGoal": "{{goal}} 分钟目标的 {{pct}}%",
+    "week": "最近 7 天",
+    "noLastWeek": "暂无可比较的数据",
+    "vsLastWeek": "较前 7 天 {{delta}}%",
+    "streak": "连续天数",
+    "days_other": "{{count}} 天",
+    "bestStreak": "最长：{{n}}",
+    "restUsed": "已用休息日：{{n}}",
+    "total": "累计",
+    "completion": "本周完成 {{done}}/{{total}} 次",
+    "last14": "最近 14 天",
+    "goalLine": "每日目标",
+    "minutes": "{{n}} 分钟",
+    "subjects": "科目（30 天）",
+    "empty": "还没有学习记录。",
+    "hours": "你何时学习（30 天）",
+    "bestHour": "你在 {{from}} 点到 {{to}} 点最专注。",
+    "manual": "在别处学习了？",
+    "manualMinutes": "分钟",
+    "addManual": "记录",
+    "hideLog": "隐藏记录",
+    "showLog": "学习记录（{{n}}）",
+    "completed": "完整",
+    "partial": "部分",
+    "deleteSession": "删除这条记录",
+    "delete": "删除"
+  },
+  "settings": {
+    "title": "设置",
+    "focusMinutes": "专注（分钟）",
+    "shortBreakMinutes": "短休息（分钟）",
+    "longBreakMinutes": "长休息（分钟）",
+    "roundsBeforeLongBreak": "长休息前轮数",
+    "dailyGoalMinutes": "每日目标（分钟）",
+    "streakMinimumMinutes": "计入连续的最少分钟",
+    "chimeVolume": "铃声音量",
+    "autoStartBreaks": {
+      "label": "自动开始休息",
+      "description": "专注结束后立即开始休息。"
+    },
+    "autoStartFocus": {
+      "label": "自动开始专注",
+      "description": "休息结束后立即开始下一轮专注。"
+    },
+    "chime": {
+      "label": "阶段切换铃声",
+      "description": "阶段结束时响起柔和的双音铃声。"
+    },
+    "notifications": {
+      "label": "阶段结束时通知",
+      "description": "应用在后台时发送系统通知。"
+    },
+    "pureTime": {
+      "label": "纯学习时间",
+      "description": "窗口隐藏时专注计时暂停，只计算真正在这里的时间。"
+    },
+    "autoMuteInFocus": {
+      "label": "专注时关麦",
+      "description": "通话中专注时静音，休息时恢复。"
+    },
+    "shareStatus": {
+      "label": "在通话中分享我的状态",
+      "description": "通话中的人能看到你是否在专注、科目、目标和今天的时长。"
+    }
+  },
+  "mini": {
+    "showCall": "显示通话",
+    "openApp": "打开应用",
+    "close": "关闭",
+    "showTimer": "显示学习计时"
+  },
+  "presence": {
+    "solo": "学习中 · {{phase}}",
+    "group": "一起学习 · {{phase}}"
+  },
+  "room": {
+    "title": "房间学习",
+    "label": "房间学习时段",
+    "hint": "通话中所有人共用一个番茄钟。任何人都可以暂停、跳过或结束。",
+    "start": "开始房间学习",
+    "end": "为所有人结束",
+    "confirmEnd": "再次点击以结束",
+    "by": "最近更改：{{name}}",
+    "modeLocked": "房间学习使用番茄钟。结束后才能使用其他计时器。"
+  },
+  "bar": {
+    "start": "开始一起学习",
+    "pause": "暂停一起学习",
+    "resume": "继续一起学习"
+  },
+  "hud": {
+    "title": "通话中的计时器",
+    "styleTitle": "样式",
+    "positionTitle": "位置",
+    "synced": "每个人可以选择自己的外观；通话中所有人的时间相同。",
+    "style": {
+      "capsule": {
+        "label": "胶囊",
+        "description": "圆环、时钟、正在专注的人和控制按钮，集中在一个胶囊里。"
+      },
+      "minimal": {
+        "label": "极简",
+        "description": "只在视频上显示时钟；悬停时显示控制按钮。"
+      },
+      "dial": {
+        "label": "表盘",
+        "description": "带时钟的大表盘，适合放在角落。"
+      },
+      "bar": {
+        "label": "进度条",
+        "description": "顶部一条细进度线和一个小时钟。最不显眼。"
+      },
+      "hidden": {
+        "label": "隐藏",
+        "description": "对你不显示。学习时段对所有人继续进行。"
+      }
+    },
+    "position": {
+      "topLeft": "左上",
+      "top": "顶部",
+      "topRight": "右上",
+      "bottomLeft": "左下",
+      "bottomRight": "右下"
+    }
+  }
+}

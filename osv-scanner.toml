@@ -1,0 +1,72 @@
+# OSV-Scanner ratchet for Axon.
+#
+# The dependency scan blocks on any vulnerability NOT listed here, so newly
+# introduced vulnerabilities fail CI immediately. Entries below represent
+# tracked major-upgrade backlogs or build-time-only tooling advisories.
+#
+# Note: react-router has already been upgraded to 7.18.4 (CVE-2026-53666 and
+# CVE-2026-53669 resolved and waivers removed).
+
+# ============================================================================
+# Fastify 4.29.x -> 5.x major upgrade backlog
+# Upgrading Fastify 4 -> 5 requires breaking plugin API, hook signature, and
+# @fastify/static (7 -> 10) / find-my-way (8 -> 9) migrations across all server
+# route modules. Tracked for a dedicated major-upgrade milestone.
+# ============================================================================
+[[IgnoredVulns]]
+id = "CVE-2026-25223"
+ignoreUntil = 2027-03-01
+reason = "fastify 4.29.x, fixed in 5.x. Tracked in Fastify 4->5 major-upgrade milestone."
+
+[[IgnoredVulns]]
+id = "CVE-2026-18504"
+ignoreUntil = 2027-03-01
+reason = "fastify 4.29.x, fixed in 5.x. Tracked in Fastify 4->5 major-upgrade milestone."
+
+[[IgnoredVulns]]
+id = "CVE-2026-3635"
+ignoreUntil = 2027-03-01
+reason = "fastify 4.29.x, fixed in 5.x. Tracked in Fastify 4->5 major-upgrade milestone."
+
+[[IgnoredVulns]]
+id = "CVE-2026-25224"
+ignoreUntil = 2027-03-01
+reason = "fastify 4.29.x, fixed in 5.x. Tracked in Fastify 4->5 major-upgrade milestone."
+
+# @fastify/static 7.0.4 -> >=10.1.2 (gated behind the Fastify 4 -> 5 upgrade above).
+[[IgnoredVulns]]
+id = "CVE-2026-15074"
+ignoreUntil = 2027-03-01
+reason = "@fastify/static 7.0.4, fixed in >=10.1.2. Gated behind Fastify 4->5 major upgrade."
+
+[[IgnoredVulns]]
+id = "CVE-2026-7120"
+ignoreUntil = 2027-03-01
+reason = "@fastify/static 7.0.4, fixed in >=10.1.2. Gated behind Fastify 4->5 major upgrade."
+
+# find-my-way 8.2.2 -> 9.7.0 (transitive through Fastify 4).
+[[IgnoredVulns]]
+id = "CVE-2026-47219"
+ignoreUntil = 2027-03-01
+reason = "find-my-way 8.2.2, fixed in 9.7.0. Transitive through Fastify 4->5 major upgrade."
+
+# ============================================================================
+# Build-time only devDependencies (never shipped in server or desktop runtime)
+# ============================================================================
+
+# lodash 4.17.23 via electron-builder (build-time packaging only).
+[[IgnoredVulns]]
+id = "CVE-2021-23337"
+ignoreUntil = 2027-03-01
+reason = "lodash 4.17.23, build-time only via electron-builder. Does not ship in runtime artifacts."
+
+[[IgnoredVulns]]
+id = "CVE-2025-13465"
+ignoreUntil = 2027-03-01
+reason = "lodash 4.17.23, build-time only via electron-builder. Does not ship in runtime artifacts."
+
+# esbuild 0.18.20 via drizzle-kit (build-time only; runtime tsx uses esbuild 0.28.2).
+[[IgnoredVulns]]
+id = "GHSA-67mh-4wv8-2f99"
+ignoreUntil = 2027-03-01
+reason = "esbuild 0.18.20, build-time only via drizzle-kit. Runtime server image uses esbuild 0.28.2."

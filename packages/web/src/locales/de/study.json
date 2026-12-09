@@ -1,0 +1,298 @@
+{
+  "title": "Lernmodus",
+  "header": {
+    "today": "{{minutes}} / {{goal}} Min. heute",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "Fokus",
+    "shortBreak": "Kurze Pause",
+    "longBreak": "Lange Pause"
+  },
+  "mode": {
+    "pomodoro": "Pomodoro",
+    "countdown": "Timer",
+    "stopwatch": "Stoppuhr"
+  },
+  "actions": {
+    "start": "Starten",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "reset": "Zurücksetzen",
+    "skip": "Zur nächsten Phase",
+    "finish": "Beenden und speichern"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "Fokusrunde geschafft",
+      "body": "Zeit für eine Pause. Aufstehen, Wasser trinken."
+    },
+    "breakDone": {
+      "title": "Pause vorbei",
+      "body": "Zurück zum Fokus."
+    },
+    "countdownDone": {
+      "title": "Timer abgelaufen",
+      "body": "Dein Lernblock ist fertig."
+    }
+  },
+  "dock": {
+    "label": "Lerntimer und Radio",
+    "open": "Lernmodus öffnen",
+    "expand": "Aufklappen",
+    "collapse": "Einklappen",
+    "popOut": "Über anderen Apps halten",
+    "drag": "Ziehen, um in eine andere Ecke zu verschieben"
+  },
+  "timer": {
+    "title": "Timer",
+    "modes": "Timer-Art",
+    "heldHidden": "Angehalten, solange das Fenster verborgen ist",
+    "paused": "Pausiert",
+    "rounds": "{{done}} von {{total}} Runden bis zur langen Pause",
+    "roundsToday": "Runden: {{n}}",
+    "spaceHint": "Leertaste startet und pausiert",
+    "presets": "Rhythmus",
+    "duration": "Dauer",
+    "customMinutes": "Eigene Minuten",
+    "popOut": "Über anderen Apps schweben"
+  },
+  "preset": {
+    "classic": "Klassisch",
+    "deep": "Deep Work",
+    "ultradian": "Ultradian",
+    "sprint": "Sprint",
+    "detail": "{{focus}} + {{short}} Min."
+  },
+  "units": {
+    "minutesShort": "{{n}} Min.",
+    "min": "Min."
+  },
+  "plan": {
+    "title": "Plan",
+    "subject": "Fach",
+    "noSubject": "Kein Fach",
+    "removeSubject": "{{subject}} entfernen",
+    "subjectPlaceholder": "Mathe, Englisch, Biologie…",
+    "addSubject": "Fach hinzufügen",
+    "add": "Hinzufügen",
+    "goal": "Ziel für diese Sitzung",
+    "goalPlaceholder": "z. B. Übungen aus Kapitel 3 fertig machen",
+    "goalHint": "Ein vorher ausgesprochenes (und geteiltes) Ziel wird eher erreicht.",
+    "tasks": "Aufgaben",
+    "roundsLeft": "🍅 noch {{n}}",
+    "taskPlaceholder": "Was ist zu tun?",
+    "addTask": "Aufgabe hinzufügen",
+    "estimate": "Geplante Pomodoros",
+    "noTasks": "Noch keine Aufgaben.",
+    "markDone": "„{{task}}“ als erledigt markieren",
+    "currentTask": "Aktuelle Aufgabe: Fokusrunden zählen für sie",
+    "makeCurrent": "Zur aktuellen Aufgabe machen",
+    "progress": "Pomodoros erledigt / geplant",
+    "removeTask": "„{{task}}“ entfernen",
+    "clearDone": "Erledigte entfernen ({{n}})"
+  },
+  "radio": {
+    "title": "Lofi-Radio",
+    "stations": "Sender",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "Dein YouTube-Link"
+    },
+    "stationHint": {
+      "lofiGirl": "Der Klassiker rund um die Uhr zum Entspannen und Lernen",
+      "studyWithMe": "Ein Live-Pomodoro zum Mitlernen",
+      "jazz": "Warme Jazzakkorde zum Lernen",
+      "piano": "Ruhiges Klavier für Konzentration",
+      "asian": "Fernöstliche Instrumente über Lofi-Beats",
+      "rainy": "Melancholische Beats für Regentage",
+      "lofiSleep": "Langsamer und sanfter, für späte Stunden",
+      "synthwave": "Retro-Synths mit mehr Energie"
+    },
+    "custom": "Beliebiges YouTube-Video oder Livestream",
+    "customPlaceholder": "YouTube-Link einfügen",
+    "tune": "Einschalten",
+    "invalidLink": "Das ist kein YouTube-Link.",
+    "customActive": "Dein Link läuft.",
+    "volume": "Lautstärke",
+    "duck": {
+      "label": "Musik leiser, wenn gesprochen wird",
+      "description": "Im Anruf wird die Musik leiser, sobald jemand spricht, und kommt in der Stille zurück."
+    },
+    "credit": "Die Streams kommen von YouTube; die Sender gehören Lofi Girl.",
+    "error": "Der Stream konnte nicht geladen werden",
+    "ducked": "Leiser: jemand spricht",
+    "live": "Live",
+    "paused": "Radio pausiert",
+    "fallback": "Dieser Stream ist beendet; es läuft der aktuelle Livestream des Kanals."
+  },
+  "group": {
+    "title": "Gemeinsam lernen",
+    "joinCall": "Tritt einem Sprachkanal bei, um mit anderen zu lernen: Du siehst, wer fokussiert, teilst einen Raum-Timer und ihr haltet euch gegenseitig am Ball.",
+    "studyingNow": "Gerade im Fokus: {{n}}",
+    "hint": "Kamera auf den Tisch, Mikro aus im Fokus, reden in der Pause. Dein Status geht nur an diesen Anruf.",
+    "silence": {
+      "label": "Mikro aus im Fokus",
+      "description": "Schaltet dein Mikro zu Fokusbeginn stumm und in der Pause wieder an."
+    },
+    "awayTitle": "Kurzstatus",
+    "members": "Personen im Anruf",
+    "you": "du",
+    "state": {
+      "focus": "Im Fokus",
+      "break": "In der Pause",
+      "paused": "Pausiert",
+      "away": "Abwesend",
+      "idle": "Lernt gerade nicht"
+    },
+    "today": "{{minutes}} Min. heute",
+    "notSharing": "Du teilst deinen Status nicht (siehe Einstellungen)."
+  },
+  "away": {
+    "water": "Wasser holen",
+    "restroom": "Toilette",
+    "fiveMinutes": "Gleich zurück",
+    "call": "Am Telefon",
+    "back": "Wieder da"
+  },
+  "metrics": {
+    "title": "Dein Fortschritt",
+    "today": "Heute",
+    "hm": "{{h}} Std. {{m}} Min.",
+    "goalProgress": "Fortschritt zum Tagesziel",
+    "ofGoal": "{{pct}} % von {{goal}} Min.",
+    "week": "Letzte 7 Tage",
+    "noLastWeek": "Noch nichts zum Vergleichen",
+    "vsLastWeek": "{{delta}} % ggü. den 7 Tagen davor",
+    "streak": "Serie",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "bestStreak": "Rekord: {{n}}",
+    "restUsed": "Ruhetage genutzt: {{n}}",
+    "total": "Gesamt",
+    "completion": "{{done}} von {{total}} Sitzungen diese Woche abgeschlossen",
+    "last14": "Letzte 14 Tage",
+    "goalLine": "Tagesziel",
+    "minutes": "{{n}} Min.",
+    "subjects": "Fächer (30 Tage)",
+    "empty": "Noch nichts erfasst.",
+    "hours": "Wann du lernst (30 Tage)",
+    "bestHour": "Am meisten fokussierst du zwischen {{from}} und {{to}} Uhr.",
+    "manual": "Woanders gelernt?",
+    "manualMinutes": "Minuten",
+    "addManual": "Eintragen",
+    "hideLog": "Protokoll ausblenden",
+    "showLog": "Sitzungsprotokoll ({{n}})",
+    "completed": "vollständig",
+    "partial": "teilweise",
+    "deleteSession": "Diese Sitzung löschen",
+    "delete": "Löschen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "focusMinutes": "Fokus (Min.)",
+    "shortBreakMinutes": "Kurze Pause (Min.)",
+    "longBreakMinutes": "Lange Pause (Min.)",
+    "roundsBeforeLongBreak": "Runden bis zur langen Pause",
+    "dailyGoalMinutes": "Tagesziel (Min.)",
+    "streakMinimumMinutes": "Minimum für die Serie (Min.)",
+    "chimeVolume": "Glockenlautstärke",
+    "autoStartBreaks": {
+      "label": "Pausen automatisch starten",
+      "description": "Die Pause beginnt, sobald der Fokus endet."
+    },
+    "autoStartFocus": {
+      "label": "Fokus automatisch starten",
+      "description": "Die nächste Fokusrunde beginnt direkt nach der Pause."
+    },
+    "chime": {
+      "label": "Glocke zwischen Phasen",
+      "description": "Eine sanfte Zwei-Ton-Glocke am Phasenende."
+    },
+    "notifications": {
+      "label": "Bei Phasenende benachrichtigen",
+      "description": "Systembenachrichtigung, wenn die App im Hintergrund ist."
+    },
+    "pureTime": {
+      "label": "Reine Lernzeit",
+      "description": "Die Fokusuhr hält an, solange dieses Fenster verborgen ist."
+    },
+    "autoMuteInFocus": {
+      "label": "Mikro aus im Fokus",
+      "description": "Im Anruf stumm im Fokus, in Pausen wieder an."
+    },
+    "shareStatus": {
+      "label": "Meinen Status in Anrufen teilen",
+      "description": "Leute im Anruf sehen, ob du fokussierst, Fach, Ziel und heutige Zeit."
+    }
+  },
+  "mini": {
+    "showCall": "Anruf zeigen",
+    "openApp": "App öffnen",
+    "close": "Schließen",
+    "showTimer": "Lerntimer zeigen"
+  },
+  "presence": {
+    "solo": "Lernt · {{phase}}",
+    "group": "Lernt gemeinsam · {{phase}}"
+  },
+  "room": {
+    "title": "Raum-Sitzung",
+    "label": "Lernsitzung des Raums",
+    "hint": "Ein Pomodoro für alle im Anruf. Alle können pausieren, überspringen oder beenden.",
+    "start": "Raum-Sitzung starten",
+    "end": "Für alle beenden",
+    "confirmEnd": "Zum Beenden erneut klicken",
+    "by": "Letzte Änderung: {{name}}",
+    "modeLocked": "Die Raum-Sitzung läuft als Pomodoro. Beende sie für einen anderen Timer."
+  },
+  "bar": {
+    "start": "Gemeinsames Lernen starten",
+    "pause": "Gemeinsames Lernen pausieren",
+    "resume": "Gemeinsames Lernen fortsetzen"
+  },
+  "hud": {
+    "title": "Timer im Anruf",
+    "styleTitle": "Stil",
+    "positionTitle": "Position",
+    "synced": "Alle wählen ihr eigenes Aussehen; die Zeit ist für alle im Anruf gleich.",
+    "style": {
+      "capsule": {
+        "label": "Kapsel",
+        "description": "Ring, Uhr, wer sich konzentriert und die Steuerung in einer Kapsel."
+      },
+      "minimal": {
+        "label": "Minimal",
+        "description": "Nur die Uhr über dem Video; Steuerung beim Überfahren."
+      },
+      "dial": {
+        "label": "Zifferblatt",
+        "description": "Ein großes Zifferblatt mit der Uhr darin, für eine Ecke gemacht."
+      },
+      "bar": {
+        "label": "Leiste",
+        "description": "Eine dünne Fortschrittslinie oben und eine kleine Uhr. Am dezentesten."
+      },
+      "hidden": {
+        "label": "Ausgeblendet",
+        "description": "Für dich nicht sichtbar. Die Sitzung läuft für alle weiter."
+      }
+    },
+    "position": {
+      "topLeft": "Oben links",
+      "top": "Oben",
+      "topRight": "Oben rechts",
+      "bottomLeft": "Unten links",
+      "bottomRight": "Unten rechts"
+    }
+  }
+}

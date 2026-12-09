@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "label": "Axon",
+    "updatedDot": "O Axon foi atualizado"
+  },
+  "header": {
+    "title": "Axon",
+    "tagline": "Chat de código aberto que você mesmo hospeda."
+  },
+  "whatsNew": {
+    "title": "Novidades",
+    "updated": "Atualizado para a {{version}}",
+    "current": "Você está na {{version}}",
+    "noVersion": "Notas de versão de todas as versões",
+    "action": "Ler as notas de versão"
+  },
+  "community": {
+    "title": "Entre na comunidade do Axon",
+    "body": "Converse com as pessoas que desenvolvem o Axon, tire dúvidas e compartilhe feedback.",
+    "join": "Entrar",
+    "open": "Abrir",
+    "pending": "Solicitação enviada",
+    "retry": "Tentar de novo",
+    "unreachable": "Não foi possível acessar a instância da comunidade.",
+    "notListed": "O espaço da comunidade não está disponível no momento."
+  },
+  "support": {
+    "title": "Apoie o projeto",
+    "body": "Ajuda a pagar as licenças de desenvolvedor que colocam os apps do Axon nas lojas de aplicativos e os demais custos de manter o projeto.",
+    "action": "Abrir página de apoio"
+  },
+  "insights": {
+    "title": "Insights",
+    "body": "Números públicos sobre downloads, instâncias e atividade.",
+    "action": "Abrir insights"
+  },
+  "report": {
+    "title": "Relate um bug ou peça um recurso",
+    "body": "Sua versão e seu navegador já vão preenchidos.",
+    "bug": "Relatar um bug",
+    "feature": "Pedir um recurso"
+  },
+  "host": {
+    "title": "Hospede sua própria instância",
+    "body": "Rode o Axon no seu próprio servidor e convide quem quiser.",
+    "action": "Ler o guia de instalação"
+  },
+  "desktop": {
+    "title": "Baixe o app para desktop",
+    "body": "Push-to-talk, atalhos globais e status de atividade.",
+    "action": "Baixar"
+  },
+  "instance": {
+    "title": "Esta instância"
+  },
+  "footer": {
+    "license": "Licença (AGPL-3.0)",
+    "security": "Relatar um problema de segurança",
+    "contributors": "Colaboradores",
+    "source": "Código-fonte no GitHub"
+  }
+}

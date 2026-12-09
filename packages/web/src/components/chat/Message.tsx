@@ -1,0 +1,920 @@
+import { layoutRect, layoutPixels } from '../../platform/interfaceScale';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import { Trans, useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { formatters, useFormatters } from '../../i18n/formatters';
+import { groupReactions, isSuperReaction, type MessageWithUser, type Embed, type User } from '@backspace/shared';
+import { MarkdownRenderer } from './MarkdownRenderer';
+import { isJumboEmojiContent } from '../../utils/customEmojiTokens';
+import { withCustomEmojiTokens } from '../../utils/composeCustomEmoji';
+import { InlineMessageText } from './InlineMessageText';
+import { Avatar } from '../ui/Avatar';
+import { ProfileAvatar } from '../ui/ProfileAvatar';
+import { useContextMenuStore } from '../../stores/contextMenuStore';
+import { buildMessageMenuItems } from './messageMenuItems';
+import { useAuthStore } from '../../stores/authStore';
+import { useChatStore } from '../../stores/chatStore';
+import { useSpaceStore } from '../../stores/spaceStore';
+import { useUIStore } from '../../stores/uiStore';
+import { AttachmentRenderer, attUrlOf } from './AttachmentRenderer';
+import { AttachmentProgress } from './AttachmentProgress';
+import { EmbedRenderer } from './EmbedRenderer';
+import { FederationGlobeIcon } from '../ui/Username';
+import { Tooltip } from '../ui/Tooltip';
+import { EmojiPicker } from './EmojiPicker';
+import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
+import { isDeletedPartnerDm } from '../../utils/dmFormatters';
+import { isFederationGlobeApplicable, isSelf, resolveDisplayIdentity, userDisplayName } from '../../utils/identity';
+import { useCanonicalUserView } from '../../utils/userViewLookup';
+import { useSpaceProfileUser } from '../../hooks/useSpaceProfile';
+import { OWNER_NAME_COLOR, useSelfIdInChannel } from '../../utils/channelUser';
+import { contentMentionsAny } from '../../utils/mentionTokens';
+import {
+  isPendingMessage,
+  usePendingMessageStore,
+  type PendingMessageView,
+  type PendingAttachmentView,
+} from '../../stores/pendingMessageStore';
+import { useTransferStore } from '../../stores/transferStore';
+import { useMessageJump } from './messageJumpContext';
+import { ReactionPill } from './ReactionPill';
+import { SparkleIcon } from '../ui/SparkleIcon';
+import { isOwnReaction } from './reactionSummary';
+
+interface MessageProps {
+  message: MessageWithUser | PendingMessageView;
+  isCompact: boolean;
+  isFirstInGroup: boolean;
+  previousMessageId: string | null;
+}
+
+interface PendingAttachmentTileProps {
+  transferId: string;
+}
+
+function PendingAttachmentTile({ transferId }: PendingAttachmentTileProps) {
+  const transfer = useTransferStore((s) => s.transfers.get(transferId));
+  const pauseUpload = useTransferStore((s) => s.pauseUpload);
+  const resumeUpload = useTransferStore((s) => s.resumeUpload);
+  const abortUpload = useTransferStore((s) => s.abortUpload);
+  if (!transfer) {
+    return <div className="w-[140px] h-[96px] rounded-lg bg-surface-channel" />;
+  }
+  return (
+    <div className="relative w-[140px] h-[96px] rounded-lg overflow-hidden bg-surface-channel">
+      <AttachmentProgress
+        loaded={transfer.progress.loaded}
+        total={transfer.progress.total}
+        state={transfer.state}
+        filename={transfer.file.name}
+        error={transfer.error?.message}
+        onPause={transfer.state === 'active' ? () => pauseUpload(transfer.id) : undefined}
+        onResume={transfer.state === 'paused' ? () => resumeUpload(transfer.id) : undefined}
+        onAbort={() => abortUpload(transfer.id)}
+        size="tile"
+      />
+    </div>
+  );
+}
+
+/**
+ * A person's name in a message row (author, reply preview): the name as
+ * plain text, followed by the federation globe exactly when the person is
+ * from another instance (`isFederationGlobeApplicable`), with the full
+ * username as its tooltip. The same rule as the DM list and header.
+ */
+function PersonName({ name, person, className, style }: {
+  name: string;
+  person: Pick<User, 'username'>;
+  className: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <span className={`inline-flex items-center gap-0.5 ${className}`} style={style}>
+      {name}
+      {isFederationGlobeApplicable(person) && (
+        <Tooltip content={person.username} position="top">
+          <FederationGlobeIcon />
+        </Tooltip>
+      )}
+    </span>
+  );
+}
+
+function formatMessageTimestamp(t: TFunction<['chat', 'common']>, fmt: typeof formatters, timestamp: number): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+
+  const time = fmt.formatTime(timestamp);
+
+  if (isToday) return t('common:time.today', { time });
+  if (isYesterday) return t('common:time.yesterday', { time });
+  return fmt.formatDateTime(timestamp);
+}
+
+function formatHoverTime(timestamp: number): string {
+  return formatters.formatTime(timestamp);
+}
+
+const GIF_URL_REGEX = /^https:\/\/(?:media\.tenor\.com|static\.klipy\.com)\/.+$/;
+
+function isGifOnlyMessage(content: string | null): boolean {
+  if (!content) return false;
+  const trimmed = content.trim();
+  return GIF_URL_REGEX.test(trimmed);
+}
+
+/**
+ * Returns the original posted URL when a message is a single URL that resolved
+ * to an image embed, or null if the message should render normally.
+ */
+function getImageEmbedSourceUrl(content: string | null, embeds: Embed[]): string | null {
+  if (!content) return null;
+  const trimmed = content.trim();
+  // Must be a single URL with no surrounding text
+  if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) return null;
+  if (/\s/.test(trimmed)) return null;
+  // Must have at least one image embed whose URL matches the posted content
+  const hasMatchingImageEmbed = embeds.some(
+    (e) => e.embedType === 'image' && e.url === trimmed
+  );
+  return hasMatchingImageEmbed ? trimmed : null;
+}
+
+/** Where the reaction picker opens, in layout pixels. */
+interface PickerAnchor {
+  top: number;
+  bottom: number;
+  left: number;
+}
+
+interface ReactionPickerState {
+  anchor: PickerAnchor;
+  /** The pick adds a super reaction; the picker's toggle switches it. */
+  superMode: boolean;
+}
+
+export function Message({ message, isCompact, isFirstInGroup, previousMessageId }: MessageProps) {
+  const { t } = useTranslation(['chat', 'common']);
+  const fmt = useFormatters();
+  const [editContent, setEditContent] = useState(message.content ?? '');
+  const [isHovered, setIsHovered] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  // The reaction picker, where it opens (layout pixels) and whether it adds a
+  // super reaction. The anchor is taken when it opens, so it opens the same
+  // from the hover toolbar and from the context menu (or a long-press).
+  const [reactionPicker, setReactionPicker] = useState<ReactionPickerState | null>(null);
+  const showReactionPicker = reactionPicker !== null;
+  const confirmDeleteTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const reactionPickerBtnRef = useRef<HTMLButtonElement>(null);
+  const superReactionBtnRef = useRef<HTMLButtonElement>(null);
+  const reactionPickerRef = useRef<HTMLDivElement>(null);
+  const currentUser = useAuthStore((s) => s.user);
+  const editMessage = useChatStore((s) => s.editMessage);
+  const editingMessageId = useChatStore((s) => s.editingMessageId);
+  const setEditingMessage = useChatStore((s) => s.setEditingMessage);
+  const deleteMessage = useChatStore((s) => s.deleteMessage);
+  const members = useSpaceStore((s) => s.members);
+  const openUserProfile = useUIStore((s) => s.openUserProfile);
+  const jumpToMessage = useMessageJump();
+
+  const pending = isPendingMessage(message) ? message.__pending : null;
+  const showInteractions = !pending;
+  const isEditing = !pending && editingMessageId === message.id;
+
+  useEffect(() => {
+    if (!isEditing) return;
+    const content = message.content ?? '';
+    setEditContent(content);
+    const frame = requestAnimationFrame(() => {
+      const textarea = editTextareaRef.current;
+      if (!textarea) return;
+      textarea.focus();
+      textarea.setSelectionRange(content.length, content.length);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isEditing, message.content]);
+
+  const transfersForRow = useTransferStore((s) => s.transfers);
+  const inMemoryFiles = useTransferStore((s) => s.hasInMemoryFile);
+  const anyTransferTerminallyBad = !!pending && pending.transferIds.some((tid) => {
+    const t = transfersForRow.get(tid);
+    return t && (t.state === 'failed' || t.state === 'aborted');
+  });
+  const showRetryDiscardRow = pending?.state === 'failed' || anyTransferTerminallyBad;
+  // Retry is only feasible when we can re-source the bytes for every transfer in the
+  // pending row — either the in-memory File ref still exists (same-session retry)
+  // or a persisted FileSystemFileHandle can reacquire the bytes (Chrome/Edge drag-drop).
+  // After a reload (or post-redeploy refresh) without a handle, both are gone, and
+  // showing a Retry button that silently no-ops would strand the user. Hide it instead.
+  const canRetry = !!pending && pending.transferIds.every((tid) => {
+    const t = transfersForRow.get(tid);
+    if (!t || t.type !== 'upload') return false;
+    return inMemoryFiles.has(tid) || !!t.fileHandleId;
+  });
+
+  const channelKey: string = isPendingMessage(message)
+    ? message.channelId || message.dmChannelId || ''
+    : message.channelId || (message as MessageWithUser & { dmChannelId?: string }).dmChannelId || '';
+  const isAuthor = isSelf(message.user, currentUser);
+  // The channel whose origin issued this message's ids; mentions resolve there.
+  const mentionChannelId = channelKey || null;
+  const selfIdHere = useSelfIdInChannel(mentionChannelId);
+  // A message of only emoji (a few dozen at most) is shown large.
+  const jumboEmoji = useMemo(() => isJumboEmojiContent(message.content ?? ''), [message.content]);
+  const startEditing = () => {
+    setEditContent(message.content ?? '');
+    setEditingMessage(message.id);
+  };
+  const stopEditing = () => {
+    setEditContent(message.content ?? '');
+    setEditingMessage(null);
+  };
+  const channelPermissions = useSpaceStore((s) => s.channelPermissions);
+  const myChPerms = channelPermissions.get(message.channelId);
+  const isDmMessage = isPendingMessage(message)
+    ? !!message.dmChannelId || !message.channelId
+    : !!(message as MessageWithUser & { dmChannelId?: string }).dmChannelId || !message.channelId;
+  const dmChannelId = isPendingMessage(message)
+    ? message.dmChannelId
+    : (message as MessageWithUser & { dmChannelId?: string }).dmChannelId;
+  const dmChannels = useSpaceStore((s) => s.dmChannels);
+  // Read-only enforcement (client mirror of the server guard): a dead 1-on-1 DM
+  // (partner tombstoned) accepts no reaction mutations. Existing reactions still
+  // DISPLAY, but the add/toggle affordances are withdrawn since the server drops them.
+  const isDeadDmThread = !!dmChannelId && (() => {
+    const dm = dmChannels.find(d => d.id === dmChannelId);
+    return dm ? isDeletedPartnerDm(dm, currentUser) : false;
+  })();
+  const canManageMessages = hasPermissionBit(myChPerms, PermissionBits.MANAGE_MESSAGES);
+  const canSendMessages = isDmMessage || hasPermissionBit(myChPerms, PermissionBits.SEND_MESSAGES);
+  const canDelete = isAuthor || canManageMessages;
+  const canAddReactions = (isDmMessage || hasPermissionBit(myChPerms, PermissionBits.ADD_REACTIONS)) && !isDeadDmThread;
+
+  const addReaction = useChatStore((s) => s.addReaction);
+  const removeReaction = useChatStore((s) => s.removeReaction);
+  const setReplyTo = useChatStore((s) => s.setReplyTo);
+  const markUnread = useChatStore((s) => s.markUnread);
+
+  const _FALLBACK_USER = { id: '', username: '', createdAt: 0, isAdmin: false, replicatedInstances: [] } as unknown as User;
+  const _rawMsgUser = message.user ?? null;
+  const _canonicalMsgUser = useCanonicalUserView(_rawMsgUser ?? _FALLBACK_USER);
+  const _rawReplyUser = (!isPendingMessage(message) && message.replyTo?.user) ? message.replyTo.user : null;
+  const _canonicalReplyUser = useCanonicalUserView(_rawReplyUser ?? _FALLBACK_USER);
+
+  /**
+   * Toggles the current user's reaction of one kind. A user holds one
+   * reaction per emoji, normal or super: the same kind again removes it; a
+   * super toggle over a normal one upgrades it; a normal toggle over a super
+   * one does nothing (the server would ignore it), so the super pill is the
+   * one to click to take it back.
+   */
+  const toggleReaction = (emoji: string, burst = false) => {
+    // Read-only: a dead 1-on-1 DM accepts no reaction mutations (add OR remove).
+    if (isDeadDmThread) return;
+    const own = message.reactions?.find(r => isOwnReaction(r, currentUser) && r.emoji === emoji);
+    if (own && isSuperReaction(own) === burst) {
+      removeReaction(message.id, emoji);
+    } else if (own && !burst) {
+      return;
+    } else if (canAddReactions) {
+      addReaction(message.id, emoji, burst);
+    }
+  };
+
+  // One pill per emoji and kind, in the order each first appeared: a super
+  // reaction and a normal one of the same emoji are separate pills.
+  const reactionGroups = groupReactions(message.reactions || []);
+
+  const openReactionPicker = (anchor: PickerAnchor, superMode: boolean) => {
+    setReactionPicker({ anchor, superMode });
+  };
+  const anchorOf = (el: HTMLElement): PickerAnchor => {
+    const rect = layoutRect(el.getBoundingClientRect());
+    return { top: rect.top, bottom: rect.bottom, left: rect.left };
+  };
+
+  // Auto-cancel delete confirmation after timeout
+  const startDeleteConfirm = useCallback(() => {
+    setConfirmingDelete(true);
+    clearTimeout(confirmDeleteTimeout.current);
+    confirmDeleteTimeout.current = setTimeout(() => setConfirmingDelete(false), 3000);
+  }, []);
+
+  const cancelDeleteConfirm = useCallback(() => {
+    setConfirmingDelete(false);
+    clearTimeout(confirmDeleteTimeout.current);
+  }, []);
+
+  useEffect(() => {
+    return () => clearTimeout(confirmDeleteTimeout.current);
+  }, []);
+
+  const isGifOnly = isGifOnlyMessage(message.content);
+  const imageEmbedSourceUrl = isGifOnly ? null : getImageEmbedSourceUrl(message.content, message.embeds || []);
+  // sourceUrl: the original URL for context menu Copy/Open Link actions
+  const sourceUrl = isGifOnly
+    ? (message.content?.trim() ?? null)
+    : imageEmbedSourceUrl;
+
+  // Close reaction picker on outside click
+  useEffect(() => {
+    if (!showReactionPicker) return;
+    const handler = (e: MouseEvent) => {
+      if (reactionPickerRef.current?.contains(e.target as Node)) return;
+      if (reactionPickerBtnRef.current?.contains(e.target as Node)) return;
+      if (superReactionBtnRef.current?.contains(e.target as Node)) return;
+      setReactionPicker(null);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [showReactionPicker]);
+
+  // Close reaction picker on Escape
+  useEffect(() => {
+    if (!showReactionPicker) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setReactionPicker(null);
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [showReactionPicker]);
+
+  const pickerSuperMode = reactionPicker?.superMode ?? false;
+  const handleReactionEmojiSelect = useCallback((emoji: { native: string }) => {
+    addReaction(message.id, emoji.native, pickerSuperMode);
+    setReactionPicker(null);
+  }, [addReaction, message.id, pickerSuperMode]);
+
+  const handleContextMenu = (e: React.MouseEvent) => {
+    if (pending) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const selectedText = window.getSelection()?.toString() ?? '';
+
+    // Detect if the right-click target is a content image (not an avatar or embed thumbnail)
+    const imgEl = (e.target as HTMLElement).closest('img') as HTMLImageElement | null;
+    const isContentImage = imgEl && !imgEl.closest('[data-avatar]') && !imgEl.closest('[data-embed-thumbnail]');
+    const imageUrl = isContentImage ? imgEl.src : null;
+
+    // Detect right-click on a video/audio element and resolve its underlying attachment.
+    // `message` is the persisted form here — pending messages return early above.
+    const persistedAttachments = (message as MessageWithUser).attachments ?? [];
+    const videoEl = (e.target as HTMLElement).closest('video') as HTMLVideoElement | null;
+    const audioEl = (e.target as HTMLElement).closest('audio') as HTMLAudioElement | null;
+    const matchAttByUrl = (mediaSrc: string, kind: 'video' | 'audio') => {
+      // currentSrc is absolute; attUrlOf may be relative — compare via URL parse.
+      let mediaPath: string;
+      try {
+        mediaPath = new URL(mediaSrc, window.location.origin).pathname;
+      } catch { mediaPath = mediaSrc; }
+      return persistedAttachments.find((att) => {
+        if (!att.mimetype.startsWith(`${kind}/`)) return false;
+        const attRaw = attUrlOf(att.filename);
+        let attPath: string;
+        try { attPath = new URL(attRaw, window.location.origin).pathname; } catch { attPath = attRaw; }
+        return attPath === mediaPath;
+      }) ?? null;
+    };
+    const videoAtt = videoEl?.currentSrc ? matchAttByUrl(videoEl.currentSrc, 'video') : null;
+    const audioAtt = audioEl?.currentSrc ? matchAttByUrl(audioEl.currentSrc, 'audio') : null;
+
+    const menuPoint = layoutRect({ top: e.clientY, bottom: e.clientY, left: e.clientX, right: e.clientX, width: 0, height: 0 });
+    const menuAnchor: PickerAnchor = { top: menuPoint.top, bottom: menuPoint.bottom, left: menuPoint.left };
+    const items = buildMessageMenuItems({
+      message,
+      selectedText,
+      previousMessageId,
+      imageUrl,
+      sourceUrl,
+      videoUrl: videoAtt ? attUrlOf(videoAtt.filename) : null,
+      videoFilename: videoAtt ? videoAtt.originalName : null,
+      videoSize: videoAtt ? videoAtt.size : null,
+      audioUrl: audioAtt ? attUrlOf(audioAtt.filename) : null,
+      audioFilename: audioAtt ? audioAtt.originalName : null,
+      audioSize: audioAtt ? audioAtt.size : null,
+      isAuthor,
+      isDm: isDmMessage,
+      canAddReactions,
+      canSendMessages,
+      canManageMessages,
+      onReply: () => setReplyTo(message),
+      onEdit: startEditing,
+      onDelete: () => deleteMessage(message.id, channelKey),
+      onReaction: (emoji: string) => toggleReaction(emoji),
+      onOpenEmojiPicker: () => {
+        // Close the context menu, then show the reaction picker where it was opened
+        useContextMenuStore.getState().close();
+        openReactionPicker(menuAnchor, false);
+      },
+      onOpenSuperReactionPicker: () => {
+        useContextMenuStore.getState().close();
+        openReactionPicker(menuAnchor, true);
+      },
+      onMarkUnread: (msgId: string) => markUnread(channelKey, msgId),
+    });
+
+    if (items.length === 0) return;
+    useContextMenuStore.getState().open({ x: e.clientX, y: e.clientY }, items);
+  };
+
+  const handleEditSubmit = async (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (editContent.trim()) {
+        await editMessage(message.id, withCustomEmojiTokens(editContent.trim()), channelKey);
+        setEditingMessage(null);
+      }
+    }
+    if (e.key === 'Escape') {
+      stopEditing();
+    }
+  };
+
+  // Resolve display identity: replicated-self messages show home user's avatar/name.
+  // For non-self messages, further route through canonical user view cache so stale
+  // federated stubs are replaced with the best-known profile data.
+  const _resolvedIdentity = resolveDisplayIdentity(message.user, currentUser);
+  const displayIdentity = (!isSelf(_resolvedIdentity, currentUser) && _rawMsgUser)
+    ? _canonicalMsgUser
+    : _resolvedIdentity;
+
+  const spaces = useSpaceStore((s) => s.spaces);
+  const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
+  const ownerId = spaces.find(s => s.id === currentSpaceId)?.ownerId;
+
+  const getMemberDisplayColor = (userId: string) => {
+    if (isDmMessage) return { color: 'rgb(var(--text-primary))' };
+    const member = members.find(m => m.userId === userId);
+    if (member?.roles && member.roles.length > 0) {
+      const sorted = [...member.roles].sort((a, b) => b.position - a.position);
+      return { color: sorted[0]!.color };
+    }
+    if (ownerId && userId === ownerId) return { color: OWNER_NAME_COLOR };
+    return { color: 'rgb(var(--text-primary))' };
+  };
+
+  const roleColor = getMemberDisplayColor(message.userId);
+
+  // A space message's author is a member of the space it was posted in; the
+  // profile opened from it shows their roles there. message.userId is the id
+  // on the space's instance, the same id the loaded member list carries.
+  const authorMember = !isDmMessage && currentSpaceId
+    ? { spaceId: currentSpaceId, userId: message.userId }
+    : undefined;
+
+  // Inside a space the author is shown with their per-space profile; the
+  // profile card still gets the global user and the member context, so it can
+  // show both. DMs pass no context and always show the global profile.
+  const shownIdentity = useSpaceProfileUser(displayIdentity, authorMember);
+  const displayName = userDisplayName(shownIdentity);
+
+  const replyTarget = !isPendingMessage(message) ? message.replyTo ?? null : null;
+  const _replyIdentityBase = replyTarget
+    ? (() => {
+        const _rawReply = resolveDisplayIdentity(replyTarget.user, currentUser);
+        return (!isSelf(_rawReply, currentUser) && _rawReplyUser) ? _canonicalReplyUser : _rawReply;
+      })()
+    : _FALLBACK_USER;
+  const replyMember = !isDmMessage && currentSpaceId && replyTarget
+    ? { spaceId: currentSpaceId, userId: replyTarget.userId }
+    : undefined;
+  const shownReplyIdentity = useSpaceProfileUser(_replyIdentityBase, replyMember);
+
+  const handleUsernameClick = (e: React.MouseEvent) => {
+    if (!message.user) return;
+    e.stopPropagation();
+    openUserProfile(message.user, e.currentTarget.getBoundingClientRect(), undefined, authorMember);
+  };
+
+  const replyRoleColor = (msg: { userId: string }) => getMemberDisplayColor(msg.userId);
+
+  // Self-mention highlighting. A token carries an id on the channel's origin,
+  // so "me" is my id there, not my home id (#332). Tokens inside code are not
+  // mentions (the shared scan in utils/mentionTokens.ts).
+  const isMentioned = !!selfIdHere && !!message.content && contentMentionsAny(message.content, new Set([selfIdHere]));
+
+  const content = (
+    <div
+      id={`msg-${message.id}`}
+      className={`group relative flex gap-4 px-5 py-[3px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus/70 ${isFirstInGroup || message.replyTo ? 'mt-[1.0625rem]' : ''} ${
+        isMentioned
+          ? 'bg-accent-amber/10 border-l-2 border-l-accent-amber hover:bg-accent-amber/15'
+          : 'hover:bg-beam/[0.03]'
+      }`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        if (confirmingDelete) {
+          clearTimeout(confirmDeleteTimeout.current);
+          confirmDeleteTimeout.current = setTimeout(() => setConfirmingDelete(false), 2000);
+        }
+      }}
+    >
+      {/* Reply Line */}
+      {message.replyTo && (
+        <div className="absolute left-[40px] top-[-14px] w-[30px] h-[22px] border-l-2 border-t-2 border-interactive-muted rounded-tl-[6px] opacity-60" />
+      )}
+
+      {/* Avatar or timestamp column */}
+      <div className="w-10 flex-shrink-0 flex items-start justify-start">
+        {isFirstInGroup || message.replyTo ? (
+          <div className="mt-0.5">
+            <ProfileAvatar
+              src={shownIdentity.avatar}
+              name={displayName}
+              size={40}
+              user={displayIdentity}
+              member={authorMember}
+              className="hover:drop-shadow-md transition-all active:translate-y-[1px]"
+            />
+          </div>
+        ) : (
+          <span className="text-[11px] tabular-nums text-txt-tertiary opacity-0 group-hover:opacity-100 select-none w-full text-right whitespace-nowrap leading-[1.375rem]">
+            {formatHoverTime(message.createdAt)}
+          </span>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        {message.replyTo && (() => {
+          const replyTo = message.replyTo;
+          const replyIdentity = shownReplyIdentity;
+          const replyDisplayName = userDisplayName(replyIdentity);
+          const preview = (
+            <>
+              <Avatar src={replyIdentity.avatar} name={replyDisplayName} size={16} user={replyIdentity} />
+              <PersonName
+                name={replyDisplayName}
+                person={replyIdentity}
+                className="text-[14px] font-bold text-txt-primary"
+                style={replyRoleColor(replyTo)}
+              />
+              <span className="text-[14px] text-txt-message truncate max-w-[400px] group-hover/reply:text-txt-primary transition-colors">
+                {replyTo.content ? <InlineMessageText content={replyTo.content} channelId={mentionChannelId} /> : ''}
+              </span>
+            </>
+          );
+          // Outside a message list (no jump handle) the preview stays inert.
+          if (!jumpToMessage) {
+            return <div className="flex items-center gap-1 mb-1 ml-[-4px] opacity-80 min-w-0">{preview}</div>;
+          }
+          return (
+            <button
+              type="button"
+              onClick={() => jumpToMessage(replyTo.id)}
+              className="group/reply flex items-center gap-1 max-w-full min-w-0 mb-1 ml-[-8px] pl-1 pr-1.5 rounded-md text-left opacity-80 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-focus/70 transition-opacity cursor-pointer"
+            >
+              <span className="sr-only">{t('chat:message.reply.jump')}</span>
+              {preview}
+            </button>
+          );
+        })()}
+
+        {(isFirstInGroup || message.replyTo) && (
+          <div className="flex items-baseline gap-2 mb-0.5">
+            <span onClick={handleUsernameClick}>
+              <PersonName
+                name={displayName}
+                person={displayIdentity}
+                className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
+                style={roleColor}
+              />
+            </span>
+            <span className="text-meta tabular-nums text-txt-tertiary hover:cursor-default">
+              {formatMessageTimestamp(t, fmt, message.createdAt)}
+            </span>
+          </div>
+        )}
+
+        {isEditing ? (
+          <div className="mt-1 w-full">
+            <textarea
+              ref={editTextareaRef}
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              onKeyDown={handleEditSubmit}
+              className="input-standard w-full p-3 rounded-lg resize-none text-[15px] leading-[1.5] shadow-inner"
+              rows={2}
+              autoFocus
+            />
+            <p className="text-[12px] text-txt-tertiary mt-1.5 ml-1">
+              <Trans
+                t={t}
+                i18nKey="chat:message.edit.hint"
+                components={{ // i18n-check: allow-literal (the next line is an object key after a JSX element, not text)
+                  cancel: <button onClick={stopEditing} className="text-txt-link hover:underline" />,
+                  save: (
+                    <button
+                      onClick={() => {
+                        if (editContent.trim()) {
+                          editMessage(message.id, withCustomEmojiTokens(editContent.trim()), channelKey);
+                          setEditingMessage(null);
+                        }
+                      }}
+                      className="text-txt-link hover:underline"
+                    />
+                  ),
+                }}
+              />
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-1">
+            {isGifOnly ? (
+              <div className="mt-1 max-w-[400px]">
+                <img
+                  src={message.content!.trim()}
+                  alt={t('chat:message.gifAlt')}
+                  className="max-w-full max-h-[300px] rounded-lg"
+                  loading="lazy"
+                />
+              </div>
+            ) : imageEmbedSourceUrl ? (
+              <>
+                {/* URL text suppressed — embeds render the image */}
+                {message.embeds && message.embeds.length > 0 && (
+                  <div className="flex flex-col gap-2 mt-1">
+                    {message.embeds.map((embed) => (
+                      <EmbedRenderer key={embed.id} embed={embed} />
+                    ))}
+                  </div>
+                )}
+                {message.editedAt && (
+                  <span className="text-[10px] text-txt-tertiary select-none font-medium">{t('chat:message.edited')}</span>
+                )}
+              </>
+            ) : (
+              <>
+                {message.content && (
+                  <div className={`text-txt-message text-[15px] leading-[1.5] break-words whitespace-pre-wrap selection:bg-accent-primary/30${jumboEmoji ? ' emoji-jumbo' : ''}`}>
+                    <MarkdownRenderer content={message.content} channelId={mentionChannelId} />
+                    {message.editedAt && (
+                      <span className="text-[10px] text-txt-tertiary ml-1 select-none font-medium">{t('chat:message.edited')}</span>
+                    )}
+                  </div>
+                )}
+
+                {/* Embeds */}
+                {!isEditing && message.embeds && message.embeds.length > 0 && (
+                  <div className="flex flex-col gap-2 mt-1">
+                    {message.embeds.map((embed) => (
+                      <EmbedRenderer key={embed.id} embed={embed} />
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Attachments */}
+            {message.attachments && message.attachments.length > 0 && (
+              <div className="mt-1 grid gap-2">
+                {message.attachments.map((att) => {
+                  const pendingAtt = att as PendingAttachmentView;
+                  if (pending && pendingAtt.__transferId) {
+                    return <PendingAttachmentTile key={att.id} transferId={pendingAtt.__transferId} />;
+                  }
+                  return <AttachmentRenderer key={att.id} attachment={att} />;
+                })}
+              </div>
+            )}
+
+            {/* Failed-state retry/discard row */}
+            {showRetryDiscardRow && pending && (
+              <div className="mt-2 inline-flex items-center self-start gap-2 px-2.5 py-1.5 rounded-lg bg-accent-rose/10 border border-accent-rose/25 shadow-sm">
+                <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-accent-rose">
+                  <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 4a.875.875 0 01.875.875v4a.875.875 0 11-1.75 0v-4A.875.875 0 0110 6zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+                  </svg>
+                  {t('chat:message.upload.failed')}
+                </span>
+                <span className="w-px h-3.5 bg-accent-rose/25" aria-hidden="true" />
+                {canRetry && (
+                  <button
+                    onClick={async () => {
+                      const transfers = useTransferStore.getState().transfers;
+                      const retryIds = pending.transferIds.filter((tid) => {
+                        const s = transfers.get(tid)?.state;
+                        return s === 'failed' || s === 'aborted';
+                      });
+                      // Flip the bubble back to 'sending' first so the orchestrator
+                      // re-evaluates after the resumed transfers complete.
+                      usePendingMessageStore.getState().markSending(pending.clientId);
+                      for (const tid of retryIds) {
+                        await useTransferStore.getState().resumeUpload(tid);
+                      }
+                    }}
+                    className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-accent-mint bg-accent-mint/10 hover:bg-accent-mint/20 transition-colors"
+                  >
+                    {t('common:actions.retry')}
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    const transfers = useTransferStore.getState().transfers;
+                    for (const tid of pending.transferIds) {
+                      const t = transfers.get(tid);
+                      if (!t) continue;
+                      // Route anything with potential server-side state (active/paused/
+                      // queued/failed) through abortUpload — it sends DELETE so the
+                      // .tus session doesn't sit on disk for the janitor to sweep.
+                      // 'aborted' already cleaned itself; 'completed' has a finalized
+                      // attachment row that the unlinked-attachment janitor handles (1h grace).
+                      if (t.state !== 'aborted' && t.state !== 'completed') {
+                        useTransferStore.getState().abortUpload(tid);
+                      }
+                      useTransferStore.getState().remove(tid);
+                    }
+                    if (channelKey) {
+                      usePendingMessageStore.getState().removeByClientId(channelKey, pending.clientId);
+                    }
+                  }}
+                  className="px-2 py-0.5 rounded-md text-[11.5px] font-medium text-txt-secondary bg-surface-channel/50 hover:bg-accent-rose/15 hover:text-accent-rose transition-colors"
+                >
+                  {t('chat:message.upload.discard')}
+                </button>
+              </div>
+            )}
+
+            {/* Reactions */}
+            {showInteractions && reactionGroups.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {reactionGroups.map((group) => (
+                  <ReactionPill
+                    key={group.key}
+                    emoji={group.emoji}
+                    burst={group.burst}
+                    messageId={message.id}
+                    reactions={group.reactions}
+                    onToggle={() => toggleReaction(group.emoji, group.burst)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Reaction emoji picker */}
+      {showInteractions && reactionPicker && canAddReactions && (() => {
+        const PICKER_HEIGHT = 444;
+        const PICKER_WIDTH = 360;
+        const MARGIN = 8;
+        const btnRect = reactionPicker.anchor;
+        const spaceBelow = layoutPixels(window.innerHeight) - btnRect.bottom;
+        const spaceAbove = btnRect.top;
+        const flipAbove = spaceBelow < (PICKER_HEIGHT + MARGIN) && spaceAbove > spaceBelow;
+        const top = flipAbove
+          ? Math.max(MARGIN, btnRect.top - PICKER_HEIGHT - MARGIN)
+          : btnRect.bottom + MARGIN;
+        const left = Math.min(
+          Math.max(MARGIN, btnRect.left),
+          layoutPixels(window.innerWidth) - PICKER_WIDTH - MARGIN,
+        );
+        return createPortal(
+          <div
+            ref={reactionPickerRef}
+            className={`fixed z-[300] ${flipAbove ? 'animate-slide-down' : 'animate-slide-up'}`}
+            style={{ top, left }}
+          >
+            <div className="glass rounded-xl overflow-hidden">
+              <EmojiPicker
+                onEmojiSelect={handleReactionEmojiSelect}
+                includeCustom
+                superReaction={{
+                  enabled: reactionPicker.superMode,
+                  onChange: (superMode) => setReactionPicker((current) => current ? { ...current, superMode } : current),
+                }}
+              />
+            </div>
+          </div>,
+          document.body,
+        );
+      })()}
+
+      {/* Action buttons on hover */}
+      {showInteractions && (isHovered || showReactionPicker || confirmingDelete) && !isEditing && (
+        <div className="absolute -top-[18px] right-4 flex items-center glass rounded-[10px] overflow-hidden z-10 h-8">
+          {canAddReactions && (
+            <div className="flex items-center px-1 border-r border-white/[0.06] h-full">
+              {['👍', '❤️', '😂', '😮'].map(emoji => (
+                <button
+                  key={emoji}
+                  onClick={() => toggleReaction(emoji)}
+                  className="p-1 hover:bg-interactive-hover rounded transition-colors text-[16px] leading-none"
+                >
+                  {emoji}
+                </button>
+              ))}
+              <button
+                ref={superReactionBtnRef}
+                onClick={(e) => {
+                  if (reactionPicker?.superMode) setReactionPicker(null);
+                  else openReactionPicker(anchorOf(e.currentTarget), true);
+                }}
+                className={`p-1 hover:bg-interactive-hover rounded transition-colors text-[14px] leading-none ${
+                  reactionPicker?.superMode ? 'text-accent-lavender' : 'text-txt-tertiary hover:text-accent-lavender'
+                }`}
+                title={t('common:actions.addSuperReaction')}
+                aria-label={t('common:actions.addSuperReaction')}
+                aria-pressed={reactionPicker?.superMode ?? false}
+              >
+                <SparkleIcon size={16} />
+              </button>
+              <button
+                ref={reactionPickerBtnRef}
+                onClick={(e) => {
+                  if (reactionPicker && !reactionPicker.superMode) setReactionPicker(null);
+                  else openReactionPicker(anchorOf(e.currentTarget), false);
+                }}
+                className={`p-1 hover:bg-interactive-hover rounded transition-colors text-[14px] leading-none ${
+                  reactionPicker && !reactionPicker.superMode ? 'text-txt-link' : 'text-txt-tertiary hover:text-txt-secondary'
+                }`}
+                title={t('common:actions.addReaction')}
+                aria-label={t('common:actions.addReaction')}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm1-13h-2v4H7v2h4v4h2v-4h4v-2h-4V7z" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <button
+            onClick={() => setReplyTo(message)}
+            className="px-2 h-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex items-center justify-center"
+            title={t('common:actions.reply')}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 9V5L3 12L10 19V14.9C15 14.9 18.5 16.5 21 20C20 15 17 10 10 9Z" />
+            </svg>
+          </button>
+          {isAuthor && (
+            <button
+              onClick={startEditing}
+              className="px-2 h-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-all flex items-center justify-center"
+              title={t('common:actions.edit')}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+              </svg>
+            </button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => {
+                if (confirmingDelete) {
+                  cancelDeleteConfirm();
+                  deleteMessage(message.id, channelKey);
+                } else {
+                  startDeleteConfirm();
+                }
+              }}
+              className={`px-2 h-full transition-all duration-150 flex items-center justify-center relative w-9 ${
+                confirmingDelete
+                  ? 'bg-green-500/20 text-green-400'
+                  : 'text-txt-tertiary hover:text-txt-danger hover:bg-interactive-hover'
+              }`}
+              title={confirmingDelete ? t('chat:message.actions.confirmDelete') : t('common:actions.delete')}
+            >
+              {/* Trash icon */}
+              <svg
+                width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                className={`absolute transition-all duration-150 ${
+                  confirmingDelete ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
+                }`}
+              >
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+              </svg>
+              {/* Checkmark icon */}
+              <svg
+                width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                className={`absolute transition-all duration-150 ${
+                  confirmingDelete ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+                }`}
+              >
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div data-context-menu onContextMenu={handleContextMenu}>
+      {content}
+    </div>
+  );
+}

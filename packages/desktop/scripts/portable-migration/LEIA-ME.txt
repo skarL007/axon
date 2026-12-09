@@ -1,0 +1,81 @@
+ATUALIZAR O AXON PORTÁTIL (uma vez só)
+======================================
+
+Para quem usa o arquivo "Axon-...-portable.exe" na versão 1.8.0 ou anterior.
+
+Essas versões não sabem se atualizar sozinhas. Daqui para a frente o Axon
+portátil se atualiza sozinho; este passo é só para tirar a versão antiga do
+caminho.
+
+O que você precisa fazer
+------------------------
+1. Baixe "Atualizar-Axon-Portatil.zip" (está na página de download do Axon, ao
+   lado do arquivo portátil) e extraia (botão direito > Extrair tudo). Os dois
+   arquivos de dentro precisam ficar juntos:
+     Atualizar Axon Portatil.cmd
+     Atualizar-Axon-Portatil.ps1
+
+2. Dê dois cliques em "Atualizar Axon Portatil.cmd".
+   - O Axon pode estar aberto ou fechado.
+   - Se o Windows mostrar "O Windows protegeu o computador", clique em
+     "Mais informações" e depois em "Executar assim mesmo". O script não é
+     assinado, como o próprio Axon.
+   - O "Atualizar Axon Portatil.cmd" abre o PowerShell com
+     "-ExecutionPolicy Bypass". Isso existe porque o Windows, por padrão,
+     recusa rodar um arquivo .ps1 baixado da internet, e sem isso o script nem
+     começaria. O "Bypass" vale só para essa execução: não muda nenhuma
+     configuração do seu Windows, não deixa nada instalado e não vale para
+     outros scripts. O que o script faz está inteiro, em texto simples, em
+     "Atualizar-Axon-Portatil.ps1": você pode abri-lo no Bloco de Notas e ler
+     antes de rodar.
+
+3. Se ele achar o seu Axon portátil, é só confirmar. Se achar mais de um, ele
+   lista e você escolhe pelo número. Se não achar nenhum, arraste o seu arquivo
+   "Axon-...-portable.exe" para cima de "Atualizar Axon Portatil.cmd".
+
+4. Ele baixa a versão nova, confere o tamanho e a assinatura sha512, fecha o
+   Axon (se estiver aberto), troca o arquivo e abre o Axon de novo.
+   - Só baixa dos Releases oficiais do Axon no GitHub
+     (github.com/skarL007/axon); não aceita outro endereço, bloqueia
+     redirecionamentos para fora do GitHub e não aceita arquivo maior do que o
+     manifesto informou.
+   - Só fecha o Axon DESTE arquivo. Outro Axon portátil aberto, de outra pasta,
+     continua aberto.
+   - Só troca por uma versão mais nova. Ele lê a versão de dentro do próprio
+     arquivo (não do nome, que pode ter sido mudado). Se o seu arquivo já é a
+     versão do servidor, ou uma mais nova, ele avisa e para. Se não conseguir
+     descobrir a versão do arquivo, também para. Só com "-Force" ele troca nesses
+     casos, e avisa o que está fazendo (inclusive quando for voltar para uma
+     versão mais antiga).
+
+O que acontece com os seus dados
+--------------------------------
+Nada. Conversas, conta, configurações e tamanho da janela ficam em
+%APPDATA%\Axon (pasta que o Windows guarda por usuário), fora do arquivo
+portátil. O script não mexe nessa pasta. Se algo falhar, o arquivo antigo
+continua como estava.
+
+O que acontece com o arquivo
+----------------------------
+O arquivo novo ocupa o lugar do antigo, com o mesmo nome e na mesma pasta; por
+isso atalhos e fixações na barra de tarefas continuam funcionando. O nome pode
+continuar dizendo "1.8.0" mesmo já sendo a versão nova; a versão de verdade
+aparece em Configurações > Desktop. Você pode renomear o arquivo à vontade.
+
+Se a pasta do seu portátil não aceitar arquivos novos (pendrive protegido, pasta
+do sistema), o Axon novo é salvo em Downloads e o arquivo antigo fica como
+está. Use o novo a partir de lá.
+
+Se der erro
+-----------
+- "Não consegui ler latest-portable.yml": o servidor ainda não publicou o
+  portátil novo. Avise o dono do servidor e tente de novo depois.
+- "não confere com o sha512": o download veio corrompido ou alterado. O arquivo
+  é descartado e nada muda. Tente de novo; se repetir, avise o dono.
+- O script não encontra o servidor: confira a internet. Ele só fala com
+  github.com/skarL007/axon; se o seu Axon vem de outro servidor, peça o arquivo
+  novo a quem te enviou o Axon.
+- "Seu Axon portátil já está na versão ..." ou "é MAIS NOVO que o do servidor":
+  não há o que atualizar. Para forçar mesmo assim (só se tiver certeza), rode no
+  PowerShell:
+    .\Atualizar-Axon-Portatil.ps1 -Force

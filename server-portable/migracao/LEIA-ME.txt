@@ -1,0 +1,22 @@
+AXON SERVIDOR - ATUALIZADOR DE MIGRACAO
+=======================================
+
+Para quem ja tem uma instalacao antiga do Axon Servidor no Windows e quer
+atualizar para a versao mais recente SEM baixar o pacote completo (~1,5 GB)
+e SEM perder contas, mensagens, amigos, arquivos ou configuracoes.
+
+Como usar:
+  1. Clique com o botao direito em "Migrar-Axon-Servidor.zip" -> "Extrair tudo..."
+  2. Abra a pasta extraida e de duplo clique em "Atualizar-Axon-Servidor.cmd".
+  3. O atualizador encontra sua instalacao automaticamente, guarda copia dos
+     scripts antigos em "scripts\antes-da-migracao\", instala o novo launcher,
+     o Painel Admin v2 e o motor de atualizacao automatica, e aplica a versao
+     mais recente com backup verificado do banco SQLite + SHA-256 + rollback.
+
+Se ele nao achar sua pasta automaticamente:
+  Arraste a pasta antiga do Axon Servidor para cima de "Atualizar-Axon-Servidor.cmd".
+
+Seus dados (axon.conf, ACESSOS.txt, sistema\ext4.vhdx e banco SQLite) NUNCA sao apagados.
+
+Versoes oficiais e codigo-fonte (GNU AGPL-3.0):
+  https://github.com/skarL007/axon/releases

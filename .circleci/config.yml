@@ -1,0 +1,251 @@
+version: 2.1
+
+# CI/CD pipeline for Axon.
+# Besides lint, typecheck, test and build, it runs a real LiveKit/WebRTC smoke
+# test. HTTP 200 and "container healthy"
+# were exactly the false positives that hid the 2026-11-14 voice incident, so
+# the voice job boots a real LiveKit server and runs `lk load-test` with one
+# publisher and one subscriber. Any packet loss fails the build.
+# Scope: it proves the pinned LiveKit image exchanges media with this config
+# shape on one host. It does not exercise NAT, port forwarding or a client on
+# another network.
+#
+# Deploys never start on their own: on main and axon the workflow stops at the
+# `approve-deploy` hold, and the deploy job runs only after someone approves
+# it in the CircleCI UI and only if DEPLOY_WEBHOOK_URL is set. The live server
+# is built from a local checkout and nothing here can restart it.
+
+parameters:
+  autofix:
+    type: boolean
+    default: false
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:24.11
+    resource_class: medium
+
+commands:
+  install-deps:
+    description: Install pnpm and the workspace dependencies with the lockfile.
+    steps:
+      - run:
+          name: Install pnpm
+          # cimg/node ships a root-owned global prefix (with its own pnpm), so a
+          # plain `npm install --global` fails with EACCES. Pin the repo's
+          # packageManager version over it with sudo.
+          command: |
+            sudo npm install --global pnpm@10.34.3
+            pnpm --version
+            pnpm config set store-dir ~/.pnpm-store
+      - restore_cache:
+          keys:
+            - pnpm-store-v2-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-store-v2-
+      - run:
+          name: Install dependencies
+          command: pnpm install --frozen-lockfile
+      - save_cache:
+          key: pnpm-store-v2-{{ checksum "pnpm-lock.yaml" }}
+          paths:
+            - ~/.pnpm-store
+
+jobs:
+  lint:
+    executor: node
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: ESLint
+          command: pnpm lint
+      - run:
+          name: i18n check
+          command: node scripts/check-i18n.mjs
+      - run:
+          name: Shell syntax (deploy & portable server scripts)
+          command: |
+            bash -n deploy/voice/netwatch.sh
+            bash -n deploy/voice/install.sh
+            bash -n deploy/voice/test/netwatch_test.sh
+            bash -n server-portable/distro/rootfs/opt/axon/axon-start.sh
+            bash -n server-portable/distro/rootfs/opt/axon/axon-update.sh
+            bash -n server-portable/unix/axon.sh
+            bash -n server-portable/construir.sh
+
+  typecheck:
+    executor: node
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Build shared and typecheck every package
+          command: pnpm typecheck
+
+  test:
+    # The suite spawns real server instances for the federation e2e tests.
+    # On `medium` (4 GB) it was OOM-killed at ~91% memory with the packages
+    # running in parallel. `large` (8 GB) plus one package at a time keeps it
+    # inside the limit.
+    executor: node
+    resource_class: large
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Unit and integration tests
+          command: |
+            pnpm build:shared
+            pnpm -r --workspace-concurrency=1 test
+
+  build:
+    executor: node
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Build shared, server and web
+          command: pnpm build
+      - run:
+          name: Check precache sizes
+          command: node scripts/check-precache-size.mjs
+      - run:
+          name: Check build & security invariants
+          command: node scripts/check-build-invariants.mjs
+      - run:
+          name: Typecheck desktop
+          command: pnpm --filter @backspace/desktop build:ts
+      - run:
+          name: Typecheck server e2e suites
+          command: pnpm --filter @backspace/server typecheck:e2e
+
+  voice-ice:
+    machine:
+      image: ubuntu-2204:current
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Netwatch unit tests (livekit.yaml rewrite, keys, active rooms)
+          command: bash deploy/voice/test/netwatch_test.sh
+      - run:
+          name: Start a real LiveKit server
+          command: |
+            sudo mkdir -p /etc/livekit
+            printf '%s\n' \
+              'port: 7880' \
+              'rtc:' \
+              '  udp_port: 7882' \
+              '  tcp_port: 7881' \
+              '  use_external_ip: false' \
+              'keys:' \
+              '  devkey: devsecret_devsecret_devsecret_0123456789' \
+              'logging:' \
+              '  level: info' \
+              | sudo tee /etc/livekit/livekit.yaml >/dev/null
+            docker run -d --name livekit --network host \
+              -v /etc/livekit/livekit.yaml:/etc/livekit.yaml:ro \
+              livekit/livekit-server:v1.13.11 --config /etc/livekit.yaml
+      - run:
+          name: Wait for LiveKit
+          command: |
+            for i in $(seq 1 30); do
+              if curl -fsS http://127.0.0.1:7880/ >/dev/null 2>&1; then
+                echo "LiveKit is up"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "LiveKit did not start"
+            docker logs livekit || true
+            exit 1
+      - run:
+          name: Install LiveKit CLI
+          command: |
+            curl -fsSL -o /tmp/lk.tar.gz \
+              https://github.com/livekit/livekit-cli/releases/download/v2.19.4/lk_2.19.4_linux_amd64.tar.gz
+            tar xzf /tmp/lk.tar.gz -C /tmp
+            sudo install -m 0755 /tmp/lk /usr/local/bin/lk
+            lk --version
+      - run:
+          name: Real ICE smoke (publisher + subscriber, 0% loss)
+          command: |
+            lk load-test --url ws://127.0.0.1:7880 \
+              --api-key devkey \
+              --api-secret devsecret_devsecret_devsecret_0123456789 \
+              --room ci-voice \
+              --publishers 1 --subscribers 1 \
+              --duration 10s --yes --quiet | tee /tmp/ice.log
+            grep -qE 'Total.*0 \(0%\)' /tmp/ice.log
+      - run:
+          name: Dump LiveKit logs on failure
+          when: on_fail
+          command: docker logs --tail 100 livekit || true
+
+  deploy:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run:
+          name: Trigger the deploy webhook (optional)
+          command: |
+            if [ -z "${DEPLOY_WEBHOOK_URL:-}" ]; then
+              echo "DEPLOY_WEBHOOK_URL is not set; skipping deploy."
+              exit 0
+            fi
+            curl -fsS -X POST \
+              -H 'Content-Type: application/json' \
+              --data '{"source":"circleci","branch":"main"}' \
+              "$DEPLOY_WEBHOOK_URL"
+
+  autofix:
+    executor: node
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Apply safe lint autofixes and capture the patch
+          command: |
+            pnpm lint --fix || true
+            pnpm check:i18n || true
+            if git diff --quiet; then
+              echo "Nothing to fix."
+            else
+              git diff > /tmp/autofix.patch
+              git diff --stat
+            fi
+      - store_artifacts:
+          path: /tmp/autofix.patch
+          destination: autofix.patch
+
+workflows:
+  ci:
+    jobs:
+      - lint
+      - typecheck
+      - test
+      - build
+      - voice-ice
+      - approve-deploy:
+          type: approval
+          requires:
+            - lint
+            - typecheck
+            - test
+            - build
+            - voice-ice
+          filters:
+            branches:
+              only: [main, axon]
+      - deploy:
+          requires:
+            - approve-deploy
+          filters:
+            branches:
+              only: [main, axon]
+
+  autofix:
+    when: << pipeline.parameters.autofix >>
+    jobs:
+      - autofix

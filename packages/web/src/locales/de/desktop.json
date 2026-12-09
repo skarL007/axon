@@ -1,0 +1,24 @@
+{
+  "update": {
+    "laterHint": "Du kannst das Update später in den Einstellungen unter Desktop installieren",
+    "dismiss": "Dieses Update ausblenden",
+    "failed": {
+      "title": "Update konnte nicht installiert werden",
+      "body": "Axon {{version}} wurde heruntergeladen, aber die Installation ist fehlgeschlagen. Du kannst es stattdessen von Hand installieren."
+    },
+    "ready": {
+      "title": "Update bereit",
+      "body": "Axon {{version}} ist heruntergeladen und bereit zur Installation."
+    },
+    "available": {
+      "title": "Axon {{version}} ist verfügbar",
+      "body": "Dieser Build kann sich nicht selbst aktualisieren. Lade die neue Version herunter, um darauf umzusteigen.",
+      "bodyWithCurrent": "Du verwendest {{currentVersion}}. Dieser Build kann sich nicht selbst aktualisieren. Lade die neue Version herunter, um darauf umzusteigen."
+    },
+    "restartNow": "Jetzt neu starten",
+    "confirmRestartInSession": "Du hast einen laufenden Anruf, eine Aufnahme oder eine Übertragung. Ein Neustart unterbricht sie.",
+    "confirmRestartButton": "Trotzdem neu starten",
+    "download": "Herunterladen",
+    "later": "Später"
+  }
+}

@@ -1,0 +1,167 @@
+import path from 'node:path';
+
+export interface MainWindowFrame {
+  parent: unknown;
+  url?: string;
+}
+
+/**
+ * Whether an IPC message came from the app's own top-level page.
+ *
+ * Fails closed when `senderFrame` is missing (`null` / `undefined`) or has a
+ * parent (an iframe embedded in the page), so sensitive IPC handlers only ever
+ * answer a live top-level frame belonging to `mainWindow`.
+ */
+export function isFromMainWindow(
+  sender: unknown,
+  senderFrame: MainWindowFrame | null | undefined,
+  mainWindow: { isDestroyed(): boolean; webContents: unknown } | null | undefined,
+): boolean {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (sender !== mainWindow.webContents) return false;
+  if (!senderFrame || senderFrame.parent !== null) return false;
+  return true;
+}
+
+/**
+ * Whether an IPC call came from the main window's top-level frame AND that
+ * frame's URL (ignoring query string and fragment) matches a specific bundled
+ * `file://` page (e.g. `instance-picker.html` or `recovery.html`).
+ */
+export function isFromBundledPage(
+  sender: unknown,
+  senderFrame: MainWindowFrame | null | undefined,
+  mainWindow: { isDestroyed(): boolean; webContents: unknown } | null | undefined,
+  expectedFileUrl: string,
+): boolean {
+  if (!isFromMainWindow(sender, senderFrame, mainWindow)) return false;
+  if (!senderFrame || typeof senderFrame.url !== 'string' || senderFrame.url === '') return false;
+  try {
+    const actual = new URL(senderFrame.url);
+    const expected = new URL(expectedFileUrl);
+    if (actual.protocol !== 'file:' || expected.protocol !== 'file:') return false;
+    actual.search = '';
+    actual.hash = '';
+    expected.search = '';
+    expected.hash = '';
+    if (process.platform === 'win32') {
+      return actual.href.toLowerCase() === expected.href.toLowerCase();
+    }
+    return actual.href === expected.href;
+  } catch {
+    return false;
+  }
+}
+
+export const MAX_CONNECTED_ORIGINS = 64;
+
+function isLoopbackHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower === 'localhost' || lower === '127.0.0.1' || lower === '[::1]' || lower === '::1';
+}
+
+/**
+ * Validates and normalizes the connected-origins list pushed from the renderer.
+ * Only `https:` origins and loopback `http:` origins without embedded
+ * credentials are accepted, capped at `MAX_CONNECTED_ORIGINS`.
+ */
+export function sanitizeConnectedOrigins(raw: unknown): string[] | null {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set<string>();
+  const clean: string[] = [];
+  for (const item of raw) {
+    if (clean.length >= MAX_CONNECTED_ORIGINS) break;
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (!trimmed) continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      continue;
+    }
+    if (parsed.username !== '' || parsed.password !== '') continue;
+    if (!parsed.hostname || parsed.origin === 'null') continue;
+    const allowed =
+      parsed.protocol === 'https:' ||
+      (parsed.protocol === 'http:' && isLoopbackHost(parsed.hostname));
+    if (!allowed) continue;
+    if (!seen.has(parsed.origin)) {
+      seen.add(parsed.origin);
+      clean.push(parsed.origin);
+    }
+  }
+  return clean;
+}
+
+/**
+ * Strictly validates an external `http:` or `https:` URL before passing it to
+ * `shell.openExternal()` or `fetch()`. Rejects malformed URLs, non-http(s)
+ * schemes, empty hostnames, and embedded credentials.
+ */
+export function validateExternalHttpUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+  if (!parsed.hostname || parsed.origin === 'null') return null;
+  if (parsed.username !== '' || parsed.password !== '') return null;
+  return parsed.toString();
+}
+
+/**
+ * Whether a browser permission request/check (media, notifications,
+ * display-capture) originates from the currently connected instance or an
+ * allowlisted peer origin. Denies foreign pages, `file://`, and opaque origins.
+ */
+export function isPermissionOriginAllowed(
+  requestingOriginOrUrl: string | null | undefined,
+  currentUrl: string | null,
+  knownInstanceOrigins: ReadonlySet<string>,
+): boolean {
+  if (!requestingOriginOrUrl) return false;
+  let reqOrigin: string;
+  try {
+    const parsed = new URL(requestingOriginOrUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.origin === 'null') return false;
+    reqOrigin = parsed.origin;
+  } catch {
+    return false;
+  }
+
+  if (knownInstanceOrigins.has(reqOrigin)) return true;
+
+  if (currentUrl) {
+    try {
+      const current = new URL(currentUrl);
+      if ((current.protocol === 'https:' || current.protocol === 'http:') && current.origin === reqOrigin) {
+        return true;
+      }
+    } catch {
+      // Ignore unparseable currentUrl
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Resolves a Windows system executable under `%SystemRoot%\System32\` by
+ * absolute drive-qualified path so Windows never searches the current working
+ * directory before `System32` (CWD binary planting defense).
+ */
+export function resolveWindowsSystemBinary(
+  binaryName: string,
+  systemRoot: string | undefined = process.env['SystemRoot'] ?? process.env['WINDIR'],
+): string | null {
+  if (!systemRoot || !/^[A-Za-z]:[\\/]/.test(systemRoot)) return null;
+  if (!/^[A-Za-z0-9._-]+\.exe$/i.test(binaryName)) return null;
+  return path.win32.join(systemRoot, 'System32', binaryName);
+}

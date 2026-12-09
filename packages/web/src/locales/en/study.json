@@ -1,0 +1,298 @@
+{
+  "title": "Study mode",
+  "header": {
+    "today": "{{minutes}} / {{goal}} min today",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "Focus",
+    "shortBreak": "Short break",
+    "longBreak": "Long break"
+  },
+  "mode": {
+    "pomodoro": "Pomodoro",
+    "countdown": "Timer",
+    "stopwatch": "Stopwatch"
+  },
+  "actions": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "reset": "Reset",
+    "skip": "Skip to next phase",
+    "finish": "Finish and save"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "Focus round done",
+      "body": "Time for a break. Stand up, drink some water."
+    },
+    "breakDone": {
+      "title": "Break is over",
+      "body": "Back to focus."
+    },
+    "countdownDone": {
+      "title": "Timer finished",
+      "body": "Your study block is done."
+    }
+  },
+  "dock": {
+    "label": "Study timer and radio",
+    "open": "Open study mode",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "popOut": "Keep on top of other apps",
+    "drag": "Drag to move to another corner"
+  },
+  "timer": {
+    "title": "Timer",
+    "modes": "Timer mode",
+    "heldHidden": "Held while the window is hidden",
+    "paused": "Paused",
+    "rounds": "{{done}} of {{total}} rounds before the long break",
+    "roundsToday": "Rounds: {{n}}",
+    "spaceHint": "Space starts and pauses",
+    "presets": "Rhythm",
+    "duration": "Duration",
+    "customMinutes": "Custom minutes",
+    "popOut": "Float over other apps"
+  },
+  "preset": {
+    "classic": "Classic",
+    "deep": "Deep work",
+    "ultradian": "Ultradian",
+    "sprint": "Sprint",
+    "detail": "{{focus}} + {{short}} min"
+  },
+  "units": {
+    "minutesShort": "{{n}} min",
+    "min": "min"
+  },
+  "plan": {
+    "title": "Plan",
+    "subject": "Subject",
+    "noSubject": "No subject",
+    "removeSubject": "Remove {{subject}}",
+    "subjectPlaceholder": "Calculus, English, Biology…",
+    "addSubject": "Add subject",
+    "add": "Add",
+    "goal": "Goal for this sitting",
+    "goalPlaceholder": "e.g. finish chapter 3 exercises",
+    "goalHint": "Saying the goal up front (and sharing it with the group) makes it more likely to happen.",
+    "tasks": "Tasks",
+    "roundsLeft": "🍅 {{n}} left",
+    "taskPlaceholder": "What needs doing?",
+    "addTask": "Add task",
+    "estimate": "Pomodoros planned",
+    "noTasks": "No tasks yet.",
+    "markDone": "Mark \"{{task}}\" as done",
+    "currentTask": "Current task: focus rounds count toward it",
+    "makeCurrent": "Make this the current task",
+    "progress": "Pomodoros done / planned",
+    "removeTask": "Remove \"{{task}}\"",
+    "clearDone": "Clear finished ({{n}})"
+  },
+  "radio": {
+    "title": "Lofi radio",
+    "stations": "Stations",
+    "play": "Play",
+    "pause": "Pause",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "Your YouTube link"
+    },
+    "stationHint": {
+      "lofiGirl": "The classic 24/7 beats to relax/study to",
+      "studyWithMe": "A live pomodoro to study along with",
+      "jazz": "Warm jazz chords to chill and study",
+      "piano": "Calm solo piano to focus",
+      "asian": "Eastern instruments over lofi beats",
+      "rainy": "Melancholic beats for rainy days",
+      "lofiSleep": "Slower and softer, for late nights",
+      "synthwave": "Retro synths with more energy"
+    },
+    "custom": "Any YouTube video or live stream",
+    "customPlaceholder": "Paste a YouTube link",
+    "tune": "Tune in",
+    "invalidLink": "That is not a YouTube link.",
+    "customActive": "Playing your link.",
+    "volume": "Volume",
+    "duck": {
+      "label": "Lower the music while people talk",
+      "description": "In a call, the music dips when someone speaks and comes back when it goes quiet."
+    },
+    "credit": "Streams play from YouTube; the stations belong to Lofi Girl.",
+    "error": "The stream could not load",
+    "ducked": "Lowered: someone is talking",
+    "live": "Live",
+    "paused": "Radio paused",
+    "fallback": "That stream ended; playing the channel's current live."
+  },
+  "group": {
+    "title": "Study together",
+    "joinCall": "Join a voice channel to study with others: you will see who is focusing, share a room timer and keep each other going.",
+    "studyingNow": "Focusing now: {{n}}",
+    "hint": "Cameras on the desk, mics off in focus, talk on the break. Your status is shared only with this call.",
+    "silence": {
+      "label": "Mic off in focus",
+      "description": "Mutes your mic when focus starts and unmutes it on the break."
+    },
+    "awayTitle": "Quick status",
+    "members": "People in the call",
+    "you": "you",
+    "state": {
+      "focus": "Focusing",
+      "break": "On a break",
+      "paused": "Paused",
+      "away": "Away",
+      "idle": "Not studying"
+    },
+    "today": "{{minutes}} min today",
+    "notSharing": "You are not sharing your status (see Settings)."
+  },
+  "away": {
+    "water": "Getting water",
+    "restroom": "Restroom",
+    "fiveMinutes": "Back in 5",
+    "call": "On the phone",
+    "back": "I'm back"
+  },
+  "metrics": {
+    "title": "Your progress",
+    "today": "Today",
+    "hm": "{{h}}h {{m}}m",
+    "goalProgress": "Progress toward the daily goal",
+    "ofGoal": "{{pct}}% of {{goal}} min",
+    "week": "Last 7 days",
+    "noLastWeek": "Nothing to compare with yet",
+    "vsLastWeek": "{{delta}}% vs the 7 days before",
+    "streak": "Streak",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "bestStreak": "Best: {{n}}",
+    "restUsed": "rest days used: {{n}}",
+    "total": "All time",
+    "completion": "{{done}} of {{total}} sessions completed this week",
+    "last14": "Last 14 days",
+    "goalLine": "Daily goal",
+    "minutes": "{{n}} min",
+    "subjects": "Subjects (30 days)",
+    "empty": "No study logged yet.",
+    "hours": "When you study (30 days)",
+    "bestHour": "You focus most between {{from}}h and {{to}}h.",
+    "manual": "Studied away from here?",
+    "manualMinutes": "Minutes",
+    "addManual": "Log it",
+    "hideLog": "Hide log",
+    "showLog": "Session log ({{n}})",
+    "completed": "complete",
+    "partial": "partial",
+    "deleteSession": "Delete this session",
+    "delete": "Delete"
+  },
+  "settings": {
+    "title": "Settings",
+    "focusMinutes": "Focus (min)",
+    "shortBreakMinutes": "Short break (min)",
+    "longBreakMinutes": "Long break (min)",
+    "roundsBeforeLongBreak": "Rounds before long break",
+    "dailyGoalMinutes": "Daily goal (min)",
+    "streakMinimumMinutes": "Minimum for the streak (min)",
+    "chimeVolume": "Bell volume",
+    "autoStartBreaks": {
+      "label": "Start breaks automatically",
+      "description": "The break begins as soon as focus ends."
+    },
+    "autoStartFocus": {
+      "label": "Start focus automatically",
+      "description": "The next focus round begins right after the break."
+    },
+    "chime": {
+      "label": "Bell between phases",
+      "description": "A soft two-note bell when a phase ends."
+    },
+    "notifications": {
+      "label": "Notify when a phase ends",
+      "description": "A system notification while the app is in the background."
+    },
+    "pureTime": {
+      "label": "Pure study time",
+      "description": "The focus clock stops while this window is hidden, so only time spent here counts."
+    },
+    "autoMuteInFocus": {
+      "label": "Mic off in focus",
+      "description": "In a call, mute during focus and unmute on breaks."
+    },
+    "shareStatus": {
+      "label": "Share my status in calls",
+      "description": "People in your call see whether you are focusing, your subject, goal and today's time."
+    }
+  },
+  "mini": {
+    "showCall": "Show the call",
+    "openApp": "Open the app",
+    "close": "Close",
+    "showTimer": "Show the study timer"
+  },
+  "presence": {
+    "solo": "Studying · {{phase}}",
+    "group": "Studying together · {{phase}}"
+  },
+  "room": {
+    "title": "Room session",
+    "label": "Room study session",
+    "hint": "One pomodoro for everyone in the call. Anyone can pause, skip or end it.",
+    "start": "Start a room session",
+    "end": "End for everyone",
+    "confirmEnd": "Click again to end",
+    "by": "Last change: {{name}}",
+    "modeLocked": "The room session runs a pomodoro. End it to use another timer."
+  },
+  "bar": {
+    "start": "Start group study",
+    "pause": "Pause group study",
+    "resume": "Resume group study"
+  },
+  "hud": {
+    "title": "Timer in the call",
+    "styleTitle": "Style",
+    "positionTitle": "Position",
+    "synced": "Each person picks their own look; the time is the same for everyone in the call.",
+    "style": {
+      "capsule": {
+        "label": "Capsule",
+        "description": "Ring, clock, who is focusing and the controls, in one capsule."
+      },
+      "minimal": {
+        "label": "Minimal",
+        "description": "Only the clock over the video; controls on hover."
+      },
+      "dial": {
+        "label": "Dial",
+        "description": "A large dial with the clock inside, made for a corner."
+      },
+      "bar": {
+        "label": "Bar",
+        "description": "A thin progress line along the top and a small clock. The quietest."
+      },
+      "hidden": {
+        "label": "Hidden",
+        "description": "Not shown for you. The session keeps running for everyone."
+      }
+    },
+    "position": {
+      "topLeft": "Top left",
+      "top": "Top",
+      "topRight": "Top right",
+      "bottomLeft": "Bottom left",
+      "bottomRight": "Bottom right"
+    }
+  }
+}

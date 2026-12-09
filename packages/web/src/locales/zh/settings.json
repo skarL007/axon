@@ -1,0 +1,690 @@
+{
+  "cameraEffects": {
+    "label": "摄像头背景",
+    "description": "模糊或替换发送给他人的背景。处理在此设备上进行；首次使用时下载特效资源。在通话中打开摄像头时生效。",
+    "cameraOn": "更换背景前请关闭摄像头。",
+    "failed": "摄像头特效无法启动。请选择无特效或尝试其他浏览器。",
+    "options": {
+      "none": "无特效",
+      "blur": "背景虚化",
+      "city": "霓虹城市",
+      "studio": "宁静工作室"
+    }
+  },
+  "profileStyle": {
+    "label": "个人资料特效",
+    "description": "其他人可以看到边框和横幅特效。GIF头像和横幅保留动画；GIF不经裁剪直接上传。",
+    "options": {
+      "none": "经典",
+      "neon": "霓虹边框",
+      "orbit": "轨道",
+      "hologram": "全息"
+    }
+  },
+  "avatarDecoration": {
+    "label": "头像装饰",
+    "description": "环绕头像的动态边框，所有人可见。它会在你的个人资料中播放动画，有人在列表中将鼠标悬停在你的头像上时也会播放。",
+    "options": {
+      "none": "无",
+      "hearts": "爱心",
+      "neon_ring": "霓虹光环",
+      "sakura": "樱花",
+      "stars": "星星",
+      "aurora": "极光",
+      "snowflakes": "雪花",
+      "flames": "火焰",
+      "crown": "皇冠",
+      "cat_ears": "猫耳",
+      "pixel_frame": "像素边框"
+    }
+  },
+  "motion": {
+    "label": "减少动画",
+    "description": "在此设备上保持特效和过渡静止。始终遵循系统的减少动态效果设置。"
+  },
+  "theme": {
+    "label": "主题",
+    "description": "整个应用的配色。保存在此设备的浏览器或应用中。",
+    "options": {
+      "cinema": {
+        "name": "影院",
+        "description": "放映厅的暖色暗调与铜色光。"
+      },
+      "cyberpunk": {
+        "name": "赛博朋克",
+        "description": "夜色都市的黑，霓虹青与品红。"
+      },
+      "aurora": {
+        "name": "极光",
+        "description": "极夜、薄荷色的光与紫色辉光。"
+      },
+      "sakura": {
+        "name": "樱花",
+        "description": "李紫色的黄昏、樱花粉与蜜桃色。"
+      }
+    }
+  },
+  "interfaceScale": {
+    "label": "界面缩放",
+    "description": "调整文字、按钮和面板的大小。设置保存在此设备上的当前浏览器或应用中。",
+    "reset": "重置为 100%"
+  },
+  "darkRoom": {
+    "label": "暗厅模式",
+    "description": "在一起看或聚焦屏幕共享时调暗周围的界面，为视频加上柔和的光晕边框，并在观看时隐藏控件。保存在此设备上的此浏览器或应用中。",
+    "toggle": "为一起看和屏幕共享开启暗厅模式"
+  },
+  "voice": {
+    "input": {
+      "title": "输入设备",
+      "checkingAccess": "正在检查麦克风权限…",
+      "accessDenied": {
+        "title": "麦克风访问被拒绝",
+        "description": "请授予麦克风权限以选择输入设备。",
+        "retry": "重试"
+      },
+      "permissionPrompt": {
+        "description": "需要麦克风权限以列出并选择输入设备。",
+        "enable": "允许麦克风权限"
+      },
+      "device": {
+        "systemDefault": "系统默认",
+        "currentlyUsing": "当前使用：{{label}}",
+        "none": "未检测到麦克风。"
+      },
+      "volume": {
+        "label": "输入音量"
+      },
+      "meter": {
+        "hint": "音量指示条将在您加入语音频道后激活。"
+      }
+    },
+    "output": {
+      "title": "输出设备",
+      "checkingAccess": "正在检查音频权限…",
+      "device": {
+        "systemDefault": "系统默认",
+        "unsupported": "此浏览器不支持选择输出设备。音频将通过系统默认设备播放。"
+      },
+      "permissionPrompt": {
+        "description": "请授予麦克风权限以列出输出设备（浏览器要求先获得麦克风权限方可读取输出设备名称）。",
+        "enable": "允许音频权限"
+      },
+      "volume": {
+        "label": "输出音量"
+      },
+      "testSound": "播放测试声音"
+    },
+    "video": {
+      "title": "视频",
+      "checkingAccess": "正在检查摄像头权限…",
+      "accessDenied": {
+        "title": "摄像头访问被拒绝",
+        "description": "请授予摄像头权限以选择摄像头。",
+        "retry": "重试"
+      },
+      "blocked": {
+        "browser": "摄像头已被浏览器层级拦截。请点击浏览器地址栏中的摄像头图标，重置权限后点击重试。",
+        "mac": "请在“系统设置”→“隐私与安全性”→“摄像头”中允许访问，然后重启应用。",
+        "windows": "请在“设置”→“隐私和安全性”→“相机”中允许访问，然后重启应用。",
+        "other": "摄像头权限被拒绝。请在浏览器/Chromium 提示框中重置权限后重试。"
+      },
+      "permissionPrompt": {
+        "description": "需要摄像头权限以选择摄像头并进行预览。",
+        "enable": "开启摄像头预览"
+      },
+      "camera": {
+        "label": "摄像头",
+        "auto": "自动（系统默认）",
+        "fallbackName": "摄像头 {{number}}",
+        "detectedFallback": "检测到的摄像头",
+        "currentlyUsing": "当前使用：{{label}}",
+        "none": "未检测到摄像头。"
+      },
+      "preview": {
+        "testAria": "测试摄像头",
+        "testHint": "点击以测试摄像头",
+        "stop": "停止预览",
+        "retry": "重试"
+      },
+      "previewError": {
+        "inUse": "摄像头正在被其他应用程序使用。",
+        "unavailable": "所选摄像头不可用。",
+        "notFound": "未检测到摄像头。",
+        "generic": "无法启动摄像头预览。"
+      }
+    },
+    "title": "语音与视频",
+    "volume": {
+      "sectionTitle": "音量",
+      "soundEffects": {
+        "label": "音效音量"
+      },
+      "messageSound": {
+        "label": "为每条消息播放提示音",
+        "description": "关闭（默认）：仅对私信及提及您的消息播放。开启：对所有频道的消息播放。"
+      }
+    },
+    "pip": {
+      "sectionTitle": "悬浮窗",
+      "showOnSwitch": {
+        "label": "通话时显示悬浮窗",
+        "description": "当您在语音频道或通话中查看其他内容时，通话会显示在一个小窗口中，始终可见。"
+      },
+      "miniWindowOnLeave": {
+        "label": "离开时以小窗显示通话",
+        "description": "通话期间切换标签页或最小化应用时，一个始终置顶的小窗会显示通话及其控制按钮。返回后小窗会自动关闭。"
+      }
+    },
+    "processing": {
+      "sectionTitle": "语音处理",
+      "noiseSuppression": {
+        "label": "AI 噪声抑制",
+        "description": "基于机器学习的噪声消除 (RNNoise)。可滤除键盘敲击、风扇和环境噪音。"
+      },
+      "echoCancellation": {
+        "label": "回声消除",
+        "description": "消除扬声器声音回录进麦克风的回声。语音频道和通话中始终开启。"
+      },
+      "autoGain": {
+        "label": "自动增益控制",
+        "description": "自动调节麦克风音量。直播推流时可能会导致人声压低。"
+      }
+    },
+    "soundboard": {
+      "sectionTitle": "音效板",
+      "volume": {
+        "label": "音效板音量",
+        "description": "在你所在的语音频道中播放的音效对你来说有多响。每个音效还有空间设置的单独音量。"
+      },
+      "mute": {
+        "label": "静音音效板",
+        "description": "不为你播放音效板音效。其他人仍能听到你播放的音效。"
+      }
+    },
+    "streamDucking": {
+      "sectionTitle": "通话中说话时的媒体音量",
+      "enabled": {
+        "label": "有人说话时降低媒体音量",
+        "description": "麦克风检测到说话时，屏幕共享和观影会话的声音会平滑降低，对话停止后恢复。"
+      },
+      "strength": {
+        "label": "降低幅度",
+        "description": "100% 会在有人说话时把媒体降到很低的下限（8%）。它不会完全无声，只有静音才会。"
+      },
+      "onSelf": {
+        "label": "我说话时也降低",
+        "description": "你自己说话时也会为你降低媒体音量。"
+      }
+    }
+  },
+  "nav": {
+    "userSettings": "用户设置",
+    "appSettings": "应用设置",
+    "administration": "后台管理",
+    "tabs": {
+      "account": "账号",
+      "appearance": "外观",
+      "voice": "语音与视频",
+      "privacy": "隐私",
+      "connections": "连接",
+      "keybinds": "按键绑定",
+      "desktop": "桌面端",
+      "instance": "实例"
+    },
+    "logOut": "退出登录",
+    "backToMenu": "返回设置菜单"
+  },
+  "appearance": {
+    "title": "外观"
+  },
+  "account": {
+    "title": "我的账号",
+    "detached": {
+      "notice": "该账号已与其主实例分离。",
+      "explanation": "{{homeInstance}} 已被重置或不再可用，因此该账号目前在此实例本地独立运行。您的个人资料和密码在此处进行管理。",
+      "reattachHint": "在 {{homeInstance}} 上以 {{username}} 身份登录时，您可以重新关联此账号。个人资料和在线状态将恢复同步。",
+      "reattachButton": "重新关联至 {{homeInstance}}",
+      "reattachConfirm": "确认以 {{username}} 身份重新关联",
+      "reattaching": "正在重新关联…",
+      "reattachFailed": "重新关联失败",
+      "reattached": "已成功与 {{username}} 重新关联账号"
+    },
+    "profile": {
+      "sectionTitle": "个人资料定制",
+      "avatar": {
+        "label": "头像",
+        "alt": "您的头像",
+        "change": "更改头像",
+        "uploadFailed": "上传头像失败",
+        "cropTitle": "裁剪头像"
+      },
+      "banner": {
+        "label": "横幅",
+        "change": "更改横幅",
+        "uploadFailed": "上传横幅失败",
+        "cropTitle": "裁剪横幅"
+      },
+      "avatarColor": {
+        "label": "头像颜色"
+      },
+      "bannerColor": {
+        "label": "横幅颜色",
+        "hexPlaceholder": "#十六进制颜色"
+      },
+      "bio": {
+        "label": "关于我",
+        "placeholder": "向大家介绍一下您自己吧…",
+        "counter": "{{used}}/{{max}}"
+      }
+    },
+    "details": {
+      "sectionTitle": "账号",
+      "status": {
+        "label": "状态",
+        "homeUnavailable": "您的状态保存在 {{host}} 上。请连接到 {{host}} 后再更改。"
+      },
+      "customStatus": {
+        "label": "自定义状态",
+        "placeholder": "您现在在忙些什么？"
+      }
+    },
+    "password": {
+      "current": {
+        "label": "当前密码",
+        "placeholder": "输入当前密码"
+      },
+      "new": {
+        "label": "新密码",
+        "placeholder": "至少 {{min}} 个字符"
+      },
+      "confirm": {
+        "label": "确认新密码",
+        "placeholder": "确认新密码"
+      },
+      "show": "显示密码",
+      "hide": "隐藏密码",
+      "tooShort": "新密码必须至少包含 {{min}} 个字符",
+      "mismatch": "两次输入的密码不一致",
+      "changed": "密码已更改",
+      "changeFailed": "更改密码失败",
+      "submit": "更改密码",
+      "submitting": "正在更改…"
+    },
+    "danger": {
+      "description": "一旦注销账号，将无法恢复。您的历史消息将保留，但会署名为“已注销用户”。",
+      "deleteButton": "注销账号"
+    },
+    "save": {
+      "updated": "个人资料已更新",
+      "failed": "更新个人资料失败"
+    },
+    "deletion": {
+      "title": "注销账号",
+      "warning": {
+        "headline": "这将永久注销您的账号。",
+        "spaces": "将退出所有空间成员关系",
+        "friends": "将解除所有好友关系",
+        "dms": "将退出所有私信会话",
+        "messages": "您的消息将保留，但会显示为“已注销用户”"
+      },
+      "ownedSpaces": {
+        "prompt_other": "您拥有 {{count}} 个空间。继续之前请先处理每个空间：",
+        "transfer": "转让",
+        "delete": "删除空间",
+        "selectOwner": "选择新拥有者…"
+      },
+      "processing": "正在处理…",
+      "confirm": {
+        "permanent": "此操作是永久性的，无法撤销。",
+        "usernamePrompt": "输入您的用户名 <username>{{username}}</username> 以确认",
+        "passwordPlaceholder": "输入您的密码",
+        "submit": "注销我的账号",
+        "deleting": "正在注销…"
+      },
+      "federation": {
+        "removing": "正在从已连接的实例中移除您的账号…",
+        "deleteAnyway": "仍要立即注销账号"
+      },
+      "complete": {
+        "title": "账号已注销",
+        "redirecting": "正在重定向至登录页面…"
+      },
+      "errors": {
+        "usernameMismatch": "用户名不匹配",
+        "spacesFailed": "处理空间失败",
+        "deleteFailed": "注销账号失败"
+      }
+    }
+  },
+  "privacy": {
+    "title": "隐私",
+    "discovery": {
+      "sectionTitle": "发现功能",
+      "label": "允许他人找到我的个人资料",
+      "description": "启用后，您的个人资料将出现在“发现用户”中。他人始终可以通过精准用户名添加您。"
+    },
+    "activity": {
+      "sectionTitle": "活动状态",
+      "label": "分享活动状态",
+      "description": "允许他人查看您正在进行的活动，例如您正在玩的游戏或正在听的音乐。"
+    }
+  },
+  "connections": {
+    "title": "连接"
+  },
+  "instance": {
+    "tabs": {
+      "general": "常规",
+      "registration": "注册",
+      "federation": "联邦",
+      "streaming": "推流",
+      "storage": "存储",
+      "users": "用户",
+      "updates": "更新",
+      "telemetry": "打个招呼",
+      "server": "服务器"
+    },
+    "server": {
+      "title": "本地服务器",
+      "intro": "此服务器运行在这台电脑上。即使它已关闭，你也可以在这里启动、停止并调整其资源。",
+      "unavailable": "服务器控制仅在桌面应用中可用。",
+      "loading": "正在检查服务器...",
+      "retry": "重试",
+      "errors": {
+        "not_configured": "此应用中未设置本地服务器。",
+        "wsl_unavailable": "WSL 不可用或已关闭。请先启动服务器。",
+        "timeout": "服务器响应时间过长。请稍后重试。",
+        "invalid_limits": "这些限制不适合这台电脑。",
+        "command_failed": "操作失败。请检查 Docker 是否在 WSL 中运行。"
+      },
+      "state": {
+        "title": "状态",
+        "running": "运行中",
+        "partial": "部分运行",
+        "stopped": "已关闭（WSL 在运行）",
+        "wslOff": "已关闭（WSL 已关闭）",
+        "empty": "未设置容器。",
+        "containerOff": "已关闭",
+        "memory": "内存 {{used}} / {{limit}}",
+        "hostFree": "WSL 可见的空闲内存：{{free}} / {{total}}"
+      },
+      "health": {
+        "healthy": "健康",
+        "unhealthy": "不健康",
+        "starting": "启动中",
+        "none": "运行中",
+        "unknown": "未知"
+      },
+      "progress": {
+        "composeUp": "正在启动容器...",
+        "waiting": "正在等待服务器就绪（{{health}}）..."
+      },
+      "actions": {
+        "start": "启动",
+        "starting": "启动中...",
+        "stopStack": "关闭 Axon",
+        "stopWsl": "全部关闭（WSL）"
+      },
+      "dialog": {
+        "freed": "这大约会释放 {{amount}} 内存。",
+        "freedUnknown": "无法测量这会释放多少内存。",
+        "stack": {
+          "title": "关闭 Axon？",
+          "body": "这将停止 {{names}}。所有人都会断开连接，在你再次启动之前服务器不会响应。WSL 和你的其他项目会继续运行。",
+          "confirm": "关闭 Axon"
+        },
+        "wsl": {
+          "title": "关闭整个 WSL？",
+          "body": "这将完全停止 WSL，包括 {{names}}。WSL 保留的全部内存和显存都会被释放。",
+          "warning": "这还会停止这台电脑上所有其他 WSL 发行版和所有其他容器，包括与 Axon 无关的项目。其中未保存的工作会丢失。",
+          "prompt": "输入 {{phrase}} 以确认",
+          "confirm": "全部关闭"
+        }
+      },
+      "limits": {
+        "title": "限制",
+        "memory": "分配给 Axon 的内存 (GB)",
+        "cpu": "分配给 Axon 的 CPU 核心数",
+        "range": "范围 {{min}} 到 {{max}}",
+        "hint": "立即生效，并保留到下次启动。最大值是 WSL 在这台电脑上看到的内存，略低于 .wslconfig 中设置的值。",
+        "save": "应用",
+        "saving": "正在应用...",
+        "saved": "限制已应用。",
+        "unavailable": "请先启动服务器再更改其限制。"
+      },
+      "capacity": {
+        "title": "承载能力",
+        "uplink": "你的网络上传速度 (Mbps)",
+        "uplinkPlaceholder": "可选",
+        "uplinkHint": "做一次测速并填入上传速度。留空则不计入你的网络连接。",
+        "noLimits": "请先启动一次服务器以查看估算。",
+        "users": "同时在线人数",
+        "voice": "语音通话人数",
+        "screenShares": "同时屏幕共享数",
+        "viewers": "每个屏幕共享的观看人数",
+        "uploads": "同时上传数",
+        "limiting": "瓶颈：{{factor}}",
+        "factors": {
+          "cpu": "处理器",
+          "memory": "内存",
+          "uplink": "你的网络上传速度",
+          "disk": "可用磁盘空间"
+        },
+        "basis": "依据：{{memory}} GB 内存、{{cores}} 个 CPU 核心、{{bitrate}} Mbps 的屏幕共享、最大 {{upload}} MB 的上传。",
+        "notes": {
+          "estimate": "这是按保守经验法则得出的估算，不是实测结果。实际承载能力取决于大家如何使用服务器，以及这台电脑还在做什么。",
+          "uplink_unknown": "未填写你的网络上传速度，因此未计入。语音和屏幕共享可能受其限制。",
+          "disk_unknown": "未计入可用磁盘空间。",
+          "memory_below_baseline": "内存限制低于服务器运行所需的最低值。",
+          "no_screen_share_room": "语音通话可以容纳，但没有余量支持屏幕共享。"
+        }
+      },
+      "monitoring": {
+        "title": "监控",
+        "loading": "正在读取资源占用...",
+        "noContainers": "尚未设置容器。",
+        "ram": "内存",
+        "cpu": "CPU",
+        "collecting": "正在收集读数...",
+        "chartAria": "{{name}} 的{{metric}}：当前 {{current}}，{{samples}} 次读数中的峰值 {{peak}}",
+        "uptime": "已运行 {{duration}}",
+        "restarts": "重启次数：{{value}}",
+        "events": {
+          "title": "语音看门狗事件",
+          "empty": "没有事件",
+          "kinds": {
+            "restart": "重启",
+            "ice_ok": "ICE 正常",
+            "ice_fail": "ICE 失败",
+            "hairpin": "Hairpin",
+            "http": "HTTP",
+            "tunnel": "隧道",
+            "other": "其他"
+          }
+        },
+        "backup": {
+          "none": "未找到数据库备份。",
+          "age": "最新备份：{{hours}} 小时前（共 {{files}} 个）。",
+          "overdue": "已超过 {{max}} 小时：请检查备份任务。"
+        }
+      }
+    }
+  },
+  "keybinds": {
+    "portal": {
+      "description": "在 Wayland 下，桌面环境负责管理 Axon 的所有快捷键。请在系统的键盘快捷键设置中（Axon 项下）分配、更改或删除快捷键。此处不使用本地浏览器/X11 绑定。",
+      "idle": "正在准备首次注册所有可用操作。",
+      "pending": "正在连接到桌面门户。如果弹出系统对话框，请为您要使用的操作选择快捷键。",
+      "ready": "Axon 已注册。打开系统的键盘快捷键设置可更改或移除绑定。下方的列表为只读，当您切回 Axon 时会自动刷新。",
+      "unavailable": "门户不可用、权限被拒绝或会话已结束。需要全局快捷键门户后端支持。Wayland 下已禁用本地绑定。",
+      "retry": "注册或重新连接快捷键",
+      "assigned": "系统快捷键：{{shortcut}}",
+      "notAssigned": "暂无有效的系统分配"
+    },
+    "title": "按键绑定",
+    "note": {
+      "webOnly": "快捷键在此标签页获得焦点时有效。如需在其他应用中使用全局快捷键，请使用桌面端应用。"
+    },
+    "section": {
+      "voice": "语音快捷键"
+    },
+    "action": {
+      "toggleMute": "切换静音",
+      "toggleDeafen": "切换拒听",
+      "pushToTalk": "按键发言",
+      "toggleCamera": "切换摄像头",
+      "toggleScreenShare": "切换屏幕共享",
+      "disconnect": "断开连接"
+    },
+    "row": {
+      "recordingPrompt": "请按下组合键…",
+      "notBound": "未绑定",
+      "record": "录制按键",
+      "escToCancel": "按 ESC 取消"
+    },
+    "key": {
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "option": "Option",
+      "cmd": "Cmd",
+      "win": "Win",
+      "space": "空格",
+      "middleClick": "中键点击",
+      "mouse4": "鼠标侧键 4",
+      "mouse5": "鼠标侧键 5",
+      "mouseGeneric": "鼠标 {{button}}"
+    },
+    "accessibility": {
+      "title": "需要辅助功能权限",
+      "description": "Axon 需要辅助功能权限才能在应用外部使用全局快捷键。",
+      "grant": "授予权限"
+    },
+    "hookError": {
+      "title": "全局快捷键不可用",
+      "description": "无法启动输入监听器。在 Linux 上，您的用户可能需要加入 <code>input</code> 用户组。"
+    },
+    "conflict": {
+      "message": "<strong>{{combo}}</strong> 已绑定至 <strong>{{action}}</strong>。是否覆盖？",
+      "overwrite": "覆盖"
+    }
+  },
+  "desktop": {
+    "title": "桌面端",
+    "autoLaunch": {
+      "openAtLogin": {
+        "label": "开机启动",
+        "description": "在您登录系统时自动启动 Axon"
+      },
+      "startMinimized": {
+        "label": "启动时最小化",
+        "description": "启动后隐藏至系统托盘，而不是显示窗口"
+      }
+    },
+    "updates": {
+      "appName": "Axon 桌面端",
+      "versionLabel": "版本 {{version}}",
+      "checking": "正在检查更新…",
+      "checkingShort": "正在检查…",
+      "checkNow": "检查更新",
+      "downloading": "正在下载 {{version}}，进度 {{percent}}%",
+      "downloadingWithRate": "正在下载 {{version}}，进度 {{percent}}%，速度 {{rate}}",
+      "rateMegabytes": "{{value}} MB/s",
+      "rateKilobytes": "{{value}} KB/s",
+      "upToDate": "您当前使用的是最新版本",
+      "available": "版本 {{version}} 现已可用",
+      "readyToInstall": "版本 {{version}} 已就绪，随时可以安装",
+      "installFailed": "无法安装版本 {{version}}",
+      "checkFailed": "上次检查更新失败",
+      "idle": "检查桌面端应用的新版本",
+      "external": "更新通过您的 Flatpak 软件管理器进行安装",
+      "download": "下载",
+      "restart": "重启",
+      "manualNote": "当前构建版本无法自动安装更新，因此需要从 GitHub 下载新版本并手动替换应用。请查阅发布说明以获取适用于您平台的步骤。",
+      "externalNote": "Flatpak 在应用外部以原子方式应用更新。请使用您的软件管理器或运行 <code>flatpak update</code> 命令来更新 Axon。"
+    },
+    "instance": {
+      "current": "当前连接的实例",
+      "change": "切换实例"
+    }
+  },
+  "desktopDownload": {
+    "title": "桌面端",
+    "intro": "支持全局快捷键、开机启动和系统托盘图标。",
+    "unsupported": "桌面端应用支持 Windows、Linux 和 macOS。",
+    "name": {
+      "windows": "Windows",
+      "mac": "macOS",
+      "linux": "Linux"
+    },
+    "tag": {
+      "windows": "当前电脑",
+      "mac": "当前 Mac",
+      "linux": "当前设备"
+    },
+    "covers": {
+      "windows": "x64 或 arm64",
+      "mac": "支持 Apple Silicon 和 Intel 处理器的 Mac",
+      "linux": "AppImage 或 deb 软件包，x64 或 arm64"
+    },
+    "download": {
+      "windows": "下载 Windows 版",
+      "mac": "下载 macOS 版",
+      "linux": "下载 Linux 版"
+    },
+    "picker": {
+      "architecture": "架构",
+      "format": "软件包格式"
+    },
+    "arch": {
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "arm64"
+    },
+    "kind": {
+      "appimage": "AppImage",
+      "deb": "deb"
+    },
+    "archGuessed": {
+      "windows": "您的浏览器未提供当前电脑的处理器类型，已预选 x64。",
+      "mac": "您的浏览器未提供当前 Mac 的芯片类型，已预选 Apple Silicon。",
+      "linux": "您的浏览器未提供当前设备的处理器类型，已预选 x64。"
+    },
+    "version": "版本 {{version}}",
+    "allReleases": "GitHub 上的所有版本"
+  },
+  "appDownload": {
+    "title": "获取 Axon",
+    "lead": "适用于 Windows 和 Mac 的桌面应用：全局快捷键、托盘图标，以及共享屏幕时的系统音频。也可以直接在浏览器中使用 Axon。",
+    "installer": "下载安装程序",
+    "installerNote": "安装 Axon 并自动保持更新。",
+    "portable": "便携版",
+    "portableNote": "单个文件，无需安装：可从任意文件夹或 U 盘打开。有新版本时会自行更新。",
+    "portableUpdater": "更新旧版便携文件",
+    "portableUpdaterNote": "1.8.0 及更早的版本无法自行更新。下载一次并运行：它会把文件换成新版，聊天记录和设置保持不变。",
+    "version": "版本 {{version}}",
+    "loading": "正在查找最新版本…",
+    "unavailable": "暂时无法下载，请几分钟后再试。",
+    "openWeb": "在浏览器中打开 Axon",
+    "windowsTitle": "Windows",
+    "macTitle": "macOS",
+    "macArm": "下载 Apple 芯片 Mac 版",
+    "macIntel": "Intel 芯片 Mac 版",
+    "macUniversal": "下载 Mac 版",
+    "macNote": "将 Axon 拖到“应用程序”。首次打开时 macOS 会要求确认：打开“系统设置”›“隐私与安全性”，点击“仍要打开”。有新版本时应用会提示你。",
+    "macPending": "Mac 应用即将推出。在此之前请在浏览器中使用 Axon：同一个 Axon，始终是最新版本。",
+    "browserTitle": "浏览器",
+    "browserNote": "可在任何电脑或手机上使用，始终是最新版本。在 Chrome 或 Edge 中可通过地址栏安装为应用；在 Safari 中使用“文件”›“添加到程序坞”。",
+    "serverTitle": "Axon 服务器（自托管）",
+    "serverDownload": "下载 Axon 服务器",
+    "serverNote": "在 Windows、Linux 或 macOS 上运行您自己的私有 Axon 实例，无月费。",
+    "serverAutoUpdateNote": "支持通过本地管理面板或命令行一键更新，具备 SHA-256 校验、SQLite 备份和自动回滚功能。",
+    "serverMigrationLead": "已经在运行旧版 Axon 服务器？",
+    "serverMigrationLink": "下载迁移更新程序",
+    "githubReleasesTitle": "官方下载",
+    "githubReleasesAction": "前往 GitHub Releases 下载",
+    "githubReleasesNote": "直接从 GitHub Releases 下载 Axon 便携服务器（Axon-Servidor.zip / Axon Servidor.exe）以及适用于 Windows 和 macOS 的 Axon 桌面客户端安装程序。"
+  }
+}

@@ -1,0 +1,3499 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Axon · Painel do servidor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22256%22 height=%22256%22 viewBox=%220 0 1024 1024%22%3E%3Crect width=%221024%22 height=%221024%22 rx=%22229%22 fill=%22%23090c11%22/%3E%3Crect x=%2216%22 y=%2216%22 width=%22992%22 height=%22992%22 rx=%22214%22 fill=%22none%22 stroke=%22%2338c6e0%22 stroke-opacity=%220.28%22 stroke-width=%2214%22/%3E%3Cg transform=%22translate(112 112) scale(3.125)%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M52 128a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM74 128a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z%22 fill=%22%2338c6e0%22/%3E%3Cg stroke=%22%2338c6e0%22 stroke-width=%2212%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M64 104C54 92 46 80 40 62%22/%3E%3Cpath d=%22M50 85L28 80%22 stroke-width=%228%22/%3E%3Cpath d=%22M54 128H22%22/%3E%3Cpath d=%22M64 152C54 164 46 176 40 194%22/%3E%3Cpath d=%22M50 171L28 176%22 stroke-width=%228%22/%3E%3Cpath d=%22M116 128H190%22 stroke-width=%228%22/%3E%3Cpath d=%22M186 128C202 128 210 108 224 98%22/%3E%3Cpath d=%22M186 128H230%22/%3E%3Cpath d=%22M186 128C202 128 210 148 224 158%22/%3E%3C/g%3E%3Ccircle cx=%2240%22 cy=%2262%22 r=%2210%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%2220%22 cy=%22128%22 r=%229%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%2240%22 cy=%22194%22 r=%2210%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%2226%22 cy=%2280%22 r=%227%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%2226%22 cy=%22176%22 r=%227%22 fill=%22%2338c6e0%22/%3E%3Crect x=%22124%22 y=%22117%22 width=%2226%22 height=%2222%22 rx=%2211%22 fill=%22%2338c6e0%22/%3E%3Crect x=%22158%22 y=%22117%22 width=%2226%22 height=%2222%22 rx=%2211%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%22226%22 cy=%2297%22 r=%2211%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%22233%22 cy=%22128%22 r=%2211%22 fill=%22%2338c6e0%22/%3E%3Ccircle cx=%22226%22 cy=%22159%22 r=%2211%22 fill=%22%2338c6e0%22/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #090c11;
+  --surf-1: #0f141d;
+  --surf-2: #151c28;
+  --surf-3: #1c2535;
+  --borda: rgba(255, 255, 255, 0.08);
+  --borda-forte: rgba(255, 255, 255, 0.14);
+  --texto: #edf2f7;
+  --texto-2: #9aa8ba;
+  --texto-3: #6f7f94;
+  --marca: #38c6e0;
+  --marca-hover: #52d1e8;
+  --marca-tinta: #05131a;
+  --marca-suave: rgba(56, 198, 224, 0.12);
+  --marca-borda: rgba(56, 198, 224, 0.34);
+  --verde: #34d399;
+  --verde-suave: rgba(52, 211, 153, 0.12);
+  --verde-borda: rgba(52, 211, 153, 0.30);
+  --ambar: #f59e0b;
+  --ambar-suave: rgba(245, 158, 11, 0.12);
+  --ambar-borda: rgba(245, 158, 11, 0.32);
+  --vermelho: #f43f5e;
+  --vermelho-suave: rgba(244, 63, 94, 0.12);
+  --vermelho-borda: rgba(244, 63, 94, 0.34);
+  --r-lg: 14px;
+  --r-md: 10px;
+  --r-sm: 7px;
+  --mono: "Cascadia Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--texto); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--texto);
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+code, pre, .mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Shell */
+.shell {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--surf-1);
+  border-right: 1px solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 16px;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.sb-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 4px;
+}
+.sb-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  flex: none;
+  border: 1px solid var(--borda-forte);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.sb-logo svg { width: 24px; height: 24px; display: block; }
+.sb-brand { min-width: 0; flex: 1; }
+.sb-brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-brand small {
+  display: block;
+  color: var(--texto-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-status {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: var(--r-md);
+  background: var(--surf-2);
+  border: 1px solid var(--borda);
+}
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--verde-suave);
+  color: var(--verde);
+  border: 1px solid var(--verde-borda);
+  white-space: nowrap;
+}
+.pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.pill.ok .dot { animation: pulso 2.2s infinite; }
+.pill.off { background: var(--vermelho-suave); color: var(--vermelho); border-color: var(--vermelho-borda); }
+.pill.warn { background: var(--ambar-suave); color: var(--ambar); border-color: var(--ambar-borda); }
+.pill.info { background: var(--marca-suave); color: var(--marca); border-color: var(--marca-borda); }
+.pill.neutro { background: rgba(255, 255, 255, 0.05); color: var(--texto-2); border-color: var(--borda); }
+
+.sb-uptime {
+  font-size: 11.5px;
+  color: var(--texto-3);
+  font-variant-numeric: tabular-nums;
+}
+.sb-call {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--verde);
+  padding-top: 6px;
+  border-top: 1px solid var(--borda);
+}
+.sb-call .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--verde);
+  animation: pulso 1.8s infinite;
+  flex: none;
+}
+
+@keyframes pulso {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 550;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+  white-space: nowrap;
+}
+.nav-btn svg { width: 16px; height: 16px; flex: none; opacity: 0.85; }
+.nav-btn:hover { background: var(--surf-2); color: var(--texto); }
+.nav-btn.ativo {
+  background: var(--surf-2);
+  color: var(--texto);
+  border-color: var(--borda-forte);
+}
+.nav-btn.ativo svg { color: var(--marca); opacity: 1; }
+.nav-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ambar);
+}
+.nav-dot.err { background: var(--vermelho); }
+.nav-dot.info { background: var(--marca); }
+
+.sb-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borda);
+}
+.sb-lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--texto-3);
+  padding: 0 2px;
+}
+.sb-lock svg { width: 13px; height: 13px; flex: none; }
+
+/* Main area */
+.main-col {
+  min-width: 0;
+  padding: 24px 28px 56px;
+}
+.main-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.page-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.page-head p {
+  margin: 3px 0 0;
+  color: var(--texto-2);
+  font-size: 13px;
+}
+
+/* Banners */
+.banners { display: flex; flex-direction: column; gap: 10px; }
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--borda-forte);
+  background: var(--surf-1);
+  flex-wrap: wrap;
+}
+.banner.warn { background: var(--ambar-suave); border-color: var(--ambar-borda); }
+.banner.info { background: var(--marca-suave); border-color: var(--marca-borda); }
+.banner.ok { background: var(--verde-suave); border-color: var(--verde-borda); }
+.banner.err { background: var(--vermelho-suave); border-color: var(--vermelho-borda); }
+.banner-ico { width: 18px; height: 18px; flex: none; }
+.banner.warn .banner-ico { color: var(--ambar); }
+.banner.info .banner-ico { color: var(--marca); }
+.banner.ok .banner-ico { color: var(--verde); }
+.banner.err .banner-ico { color: var(--vermelho); }
+.banner-txt { flex: 1; min-width: 200px; font-size: 13px; }
+.banner-txt b { display: block; font-weight: 650; color: var(--texto); }
+.banner-txt span { color: var(--texto-2); }
+
+/* Cards & Grids */
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+.card {
+  background: var(--surf-1);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.card-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--surf-2);
+  border: 1px solid var(--borda);
+  color: var(--marca);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.card-ico svg { width: 15px; height: 15px; }
+.card-sub { color: var(--texto-2); font-size: 12.5px; margin: 0; }
+.nota { color: var(--texto-2); font-size: 12.5px; margin: 10px 0 0; }
+.nota b { color: var(--texto); font-weight: 600; }
+
+/* Buttons */
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-end { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.row-mt { margin-top: 12px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 200px; }
+.pill-btn {
+  cursor: pointer;
+  transition: filter 0.14s, border-color 0.14s;
+}
+.pill-btn:hover { filter: brightness(1.12); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--borda-forte);
+  background: var(--surf-2);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.btn:hover:not(:disabled) { background: var(--surf-3); border-color: rgba(255, 255, 255, 0.22); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn svg { width: 15px; height: 15px; flex: none; }
+
+.btn.prim {
+  background: var(--marca);
+  border-color: var(--marca);
+  color: var(--marca-tinta);
+  font-weight: 650;
+}
+.btn.prim:hover:not(:disabled) { background: var(--marca-hover); border-color: var(--marca-hover); }
+
+.btn.ghost { background: transparent; border-color: var(--borda); color: var(--texto-2); }
+.btn.ghost:hover:not(:disabled) { background: var(--surf-2); color: var(--texto); border-color: var(--borda-forte); }
+
+.btn.perigo { background: transparent; color: var(--vermelho); border-color: var(--vermelho-borda); }
+.btn.perigo:hover:not(:disabled) { background: var(--vermelho-suave); }
+.btn.perigo-solido { background: var(--vermelho); border-color: var(--vermelho); color: #fff; font-weight: 650; }
+.btn.perigo-solido:hover:not(:disabled) { filter: brightness(1.08); }
+
+.btn.mini { padding: 5px 9px; font-size: 12px; border-radius: var(--r-sm); }
+.btn.mini svg { width: 13px; height: 13px; }
+.btn.bloco { width: 100%; }
+
+.btn:focus-visible, .nav-btn:focus-visible, input:focus-visible, select:focus-visible, .choice-card:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* Hero Access */
+.url-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--borda-forte);
+  font-family: var(--mono);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--marca);
+  word-break: break-all;
+}
+.url-box.vazio {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--texto-2);
+}
+.spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--marca);
+  animation: gira 0.85s linear infinite;
+  flex: none;
+}
+@keyframes gira { to { transform: rotate(360deg); } }
+
+.local-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+  font-size: 12.5px;
+  color: var(--texto-2);
+}
+.local-strip code { color: var(--texto); font-size: 12.5px; }
+
+/* KPI Telemetry Cards */
+.kpi {
+  background: var(--surf-1);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-lg);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kpi-lbl { font-size: 12px; color: var(--texto-2); font-weight: 550; }
+.kpi-val {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-sub {
+  font-size: 12px;
+  color: var(--texto-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spark { width: 100%; height: 34px; display: block; }
+.barra-svg { width: 100%; height: 6px; display: block; border-radius: 99px; overflow: hidden; }
+.barra-bg { fill: rgba(255, 255, 255, 0.08); }
+.barra-fg { fill: var(--marca); transition: width 0.35s ease; }
+.barra-fg.ok { fill: var(--verde); }
+.barra-fg.warn { fill: var(--ambar); }
+.barra-fg.err { fill: var(--vermelho); }
+
+/* Credentials */
+.cred-grid {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--surf-2);
+  border: 1px solid var(--borda);
+}
+.cred-k { font-size: 12px; color: var(--texto-3); font-weight: 550; }
+.cred-v { font-family: var(--mono); font-size: 13.5px; font-weight: 600; word-break: break-all; }
+
+/* Form fields */
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.campo label { font-size: 12.5px; font-weight: 550; color: var(--texto-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.campo small { font-size: 11.5px; color: var(--texto-3); }
+input[type="text"], input[type="password"], input[type="number"], input[type="search"], select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--borda-forte);
+  background: var(--bg);
+  color: var(--texto);
+  outline: none;
+  font-size: 13.5px;
+}
+input:focus, select:focus { border-color: var(--marca); }
+input::placeholder { color: var(--texto-3); }
+select option { background: var(--surf-1); color: var(--texto); }
+
+.form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* Selectable Choice Cards */
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--borda-forte);
+  background: var(--surf-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+  min-width: 0;
+}
+.choice-card:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); background: var(--surf-3); }
+.choice-card.ativo {
+  border-color: var(--marca);
+  background: var(--marca-suave);
+}
+.choice-card:disabled { opacity: 0.5; cursor: wait; }
+.choice-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.choice-card b { font-size: 14px; font-weight: 650; }
+.choice-card small { font-size: 12px; color: var(--texto-2); }
+.choice-meta { font-size: 11.5px; color: var(--texto-3); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.badge-rec {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--verde-suave);
+  color: var(--verde);
+  border: 1px solid var(--verde-borda);
+}
+.badge-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--texto-2);
+  border: 1px solid var(--borda);
+}
+.badge-tag.ok { background: var(--verde-suave); color: var(--verde); border-color: var(--verde-borda); }
+.badge-tag.warn { background: var(--ambar-suave); color: var(--ambar); border-color: var(--ambar-borda); }
+.badge-tag.err { background: var(--vermelho-suave); color: var(--vermelho); border-color: var(--vermelho-borda); }
+.badge-tag.marca { background: var(--marca-suave); color: var(--marca); border-color: var(--marca-borda); }
+
+.subpanel {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--surf-2);
+  border: 1px solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Switch */
+.chave {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borda);
+}
+.chave:first-of-type { border-top: none; padding-top: 4px; }
+.chave-txt b { display: block; font-size: 13.5px; font-weight: 600; }
+.chave-txt small { display: block; color: var(--texto-2); font-size: 12px; }
+.sw { position: relative; width: 42px; height: 24px; flex: none; }
+.sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.sw span { position: absolute; inset: 0; border-radius: 999px; background: var(--surf-3); border: 1px solid var(--borda-forte); transition: background 0.18s, border-color 0.18s; }
+.sw span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--texto); transition: transform 0.18s; }
+.sw input:checked + span { background: var(--marca); border-color: var(--marca); }
+.sw input:checked + span::after { transform: translateX(18px); background: var(--marca-tinta); }
+.sw input:disabled + span { opacity: 0.4; }
+.sw input:focus-visible + span { outline: 2px solid var(--marca); outline-offset: 2px; }
+
+/* Lists & Tables */
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: var(--r-md);
+  background: var(--surf-2);
+  border: 1px solid var(--borda);
+  min-width: 0;
+}
+.item-info { flex: 1; min-width: 0; }
+.item-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.item-sub {
+  color: var(--texto-2);
+  font-size: 12px;
+  margin-top: 2px;
+  word-break: break-word;
+}
+.item-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+.item-num b { color: var(--texto); font-weight: 600; }
+.item-acoes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.ponto { width: 9px; height: 9px; border-radius: 50%; background: var(--verde); flex: none; }
+.ponto.warn { background: var(--ambar); }
+.ponto.err { background: var(--vermelho); }
+.ponto.off { background: var(--texto-3); opacity: 0.55; }
+
+/* 4 States: Skeleton / Empty / Error */
+.estado-box {
+  padding: 20px 16px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--borda-forte);
+  background: rgba(255, 255, 255, 0.015);
+  text-align: center;
+  color: var(--texto-2);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.estado-box.err { border-color: var(--vermelho-borda); background: var(--vermelho-suave); color: var(--texto); }
+.skel-list { display: flex; flex-direction: column; gap: 8px; }
+.skel {
+  height: 48px;
+  border-radius: var(--r-md);
+  background: linear-gradient(90deg, var(--surf-2) 25%, var(--surf-3) 50%, var(--surf-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Stepper (8 steps update/task) */
+.stepper {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surf-2);
+  border: 1px solid var(--borda-forte);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.step-nodes {
+  display: flex;
+  gap: 6px;
+}
+.step-seg {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.step-seg.done { background: var(--verde); }
+.step-seg.atual { background: var(--marca); animation: pisca 1.2s ease-in-out infinite; }
+.step-seg.err { background: var(--vermelho); }
+@keyframes pisca { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* Logs / Pre */
+.log-pre {
+  margin: 10px 0 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: #06080c;
+  border: 1px solid var(--borda);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Changelog */
+.changelog {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--texto-2);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Upload calculator */
+.calc-box {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: var(--r-md);
+  background: var(--surf-2);
+  border: 1px solid var(--borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.calc-in { display: flex; align-items: center; gap: 8px; }
+.calc-in input { width: 92px; }
+.calc-res { font-size: 12.5px; color: var(--texto-2); flex: 1; min-width: 220px; }
+.calc-res b { color: var(--texto); }
+
+/* Result Invite Box */
+.res-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--marca-borda);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.res-box code { flex: 1; min-width: 180px; color: var(--marca); font-size: 13px; word-break: break-all; }
+
+/* Lockout Screen */
+.bloqueio {
+  max-width: 520px;
+  margin: 64px auto;
+  text-align: center;
+  padding: 34px 26px;
+}
+.bloqueio .card-ico { margin: 0 auto; width: 42px; height: 42px; }
+.bloqueio .card-ico svg { width: 20px; height: 20px; }
+.bloqueio h2 { margin: 12px 0 8px; font-size: 18px; }
+.bloqueio p { margin: 0; color: var(--texto-2); font-size: 13.5px; }
+
+/* Modal */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(4, 6, 10, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surf-1);
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modal-head h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.modal-body { color: var(--texto-2); font-size: 13.5px; display: flex; flex-direction: column; gap: 12px; }
+.modal-body p { margin: 0; }
+.modal-warn {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--ambar-suave);
+  border: 1px solid var(--ambar-borda);
+  color: var(--texto);
+  font-size: 12.5px;
+}
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.qr-frame {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 14px;
+  display: inline-grid;
+  place-items: center;
+}
+.qr-frame svg { width: 216px; height: 216px; display: block; }
+.qr-url {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--marca);
+  word-break: break-all;
+  text-align: center;
+}
+.temp-pass {
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  border: 1px solid var(--marca-borda);
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--marca);
+  text-align: center;
+  word-break: break-all;
+}
+
+/* Toast */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 950;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--surf-2);
+  border: 1px solid var(--borda-forte);
+  padding: 10px 15px;
+  border-radius: var(--r-md);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  transition: opacity 0.18s, transform 0.18s;
+  max-width: calc(100vw - 32px);
+  font-size: 13px;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#toast::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); flex: none; }
+#toast.ver { opacity: 1; transform: translate(-50%, 0); }
+#toast.erro::before { background: var(--vermelho); }
+#toast.warn::before { background: var(--ambar); }
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--borda);
+    padding: 12px 14px 10px;
+    gap: 10px;
+  }
+  .sb-status { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 10px; }
+  .sb-call { border-top: none; padding-top: 0; }
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { width: auto; padding: 7px 11px; flex: none; }
+  .sb-foot { display: none; }
+  .main-col { padding: 16px 14px 48px; }
+  .grid-2, .grid-3, .form-grid, .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .cred-grid { grid-template-columns: minmax(0, 1fr); }
+  .item { flex-wrap: wrap; }
+  .item-acoes { width: 100%; justify-content: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navegação do painel">
+    <div class="sb-head">
+      <div class="sb-logo" aria-hidden="true">
+        <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+          <path fill-rule="evenodd" d="M52 128a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM74 128a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="#38c6e0"/>
+          <g stroke="#38c6e0" stroke-width="12" stroke-linecap="round" fill="none">
+            <path d="M64 104C54 92 46 80 40 62"/><path d="M50 85L28 80" stroke-width="8"/><path d="M54 128H22"/>
+            <path d="M64 152C54 164 46 176 40 194"/><path d="M50 171L28 176" stroke-width="8"/>
+            <path d="M116 128H190" stroke-width="8"/><path d="M186 128C202 128 210 108 224 98"/>
+            <path d="M186 128H230"/><path d="M186 128C202 128 210 148 224 158"/>
+          </g>
+          <circle cx="40" cy="62" r="10" fill="#38c6e0"/><circle cx="20" cy="128" r="9" fill="#38c6e0"/>
+          <circle cx="40" cy="194" r="10" fill="#38c6e0"/><circle cx="26" cy="80" r="7" fill="#38c6e0"/>
+          <circle cx="26" cy="176" r="7" fill="#38c6e0"/><rect x="124" y="117" width="26" height="22" rx="11" fill="#38c6e0"/>
+          <rect x="158" y="117" width="26" height="22" rx="11" fill="#38c6e0"/>
+          <circle cx="226" cy="97" r="11" fill="#38c6e0"/><circle cx="233" cy="128" r="11" fill="#38c6e0"/><circle cx="226" cy="159" r="11" fill="#38c6e0"/>
+        </svg>
+      </div>
+      <div class="sb-brand">
+        <h1 id="sbNome">Axon</h1>
+        <small id="sbVersao">Servidor portátil</small>
+      </div>
+    </div>
+
+    <div class="sb-status">
+      <div class="status-row">
+        <span class="pill off" id="sbPill"><span class="dot"></span><span id="sbStatusTxt">Conectando…</span></span>
+        <span class="sb-uptime" id="sbUptime"></span>
+      </div>
+      <div class="sb-call" id="sbCall" hidden>
+        <span class="dot"></span>
+        <span id="sbCallTxt">0 em chamada</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="navTabs" role="tablist" aria-label="Seções do painel">
+      <button type="button" class="nav-btn ativo" data-tab="overview" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-lbl">Visão Geral</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="people" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-lbl">Pessoas &amp; Convites</span>
+        <span class="nav-dot" id="dotPeople" hidden></span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="network" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>
+        <span class="nav-lbl">Rede, Voz &amp; Qualidade</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="backups" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span class="nav-lbl">Backups &amp; Atualizações</span>
+        <span class="nav-dot" id="dotBackups" hidden></span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="diagnostics" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        <span class="nav-lbl">Diagnóstico &amp; Serviços</span>
+        <span class="nav-dot err" id="dotDiag" hidden></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="btn bloco" id="sbAbrirAxon" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+        Abrir o Axon
+      </a>
+      <div class="sb-lock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span id="sbLockTxt">Painel local · 127.0.0.1</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-col">
+    <div class="main-inner">
+      <!-- Bloqueio sem token -->
+      <section class="card bloqueio" id="semToken" hidden>
+        <div class="card-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h2>Abra o painel pelo atalho local</h2>
+        <p id="semTokenMsg">Por segurança este painel só abre com a chave do atalho <b>Axon - Painel Admin</b> na Área de Trabalho ou pelo botão do aplicativo Axon Servidor.</p>
+      </section>
+
+      <!-- ================= TAB 1: VISAO GERAL ================= -->
+      <div class="stack" id="tab-overview" data-protegido>
+        <div class="page-head">
+          <div>
+            <h2>Visão Geral</h2>
+            <p>Link de acesso, telemetria em tempo real e controles rápidos do servidor.</p>
+          </div>
+          <button type="button" class="pill neutro pill-btn" id="ovTarefaPill" data-goto="backups" hidden></button>
+        </div>
+
+        <div class="banners" id="ovBanners">
+          <div class="banner info" id="banTarefa" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <div class="banner-txt"><b id="banTarefaTitle">Operação em andamento</b><span id="banTarefaDesc"></span></div>
+            <button type="button" class="btn mini" data-goto="backups">Acompanhar</button>
+          </div>
+          <div class="banner info" id="banUpdate" hidden>
+            <svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>
+            <div class="banner-txt"><b id="banUpdateTitle">Nova versão disponível</b><span id="banUpdateDesc"></span></div>
+            <button type="button" class="btn mini" data-goto="backups">Ver atualização</button>
+          </div>
+          <div class="banner warn" id="banAuth" hidden>
+            <svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+            <div class="banner-txt"><b>Senha do administrador alterada no aplicativo</b><span>Reconecte o painel com sua senha atual para gerenciar convites, contas e qualidade.</span></div>
+            <button type="button" class="btn mini" data-goto="people">Reconectar painel</button>
+          </div>
+          <div class="banner ok" id="banCall" hidden>
+            <svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <div class="banner-txt"><b id="banCallTitle">Chamada ativa agora</b><span id="banCallDesc"></span></div>
+          </div>
+        </div>
+
+        <!-- Hero Acesso -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
+              Acesso para amigos
+            </h3>
+            <span class="badge-tag" id="modoAcessoTag">Carregando</span>
+          </div>
+          <div class="url-box vazio" id="linkPublico"><span class="spinner"></span><span>Carregando endereço…</span></div>
+          <div class="row row-mt">
+            <button type="button" class="btn prim" id="copiarLink" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              Copiar link
+            </button>
+            <a class="btn" id="abrirLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+              Abrir
+            </a>
+            <button type="button" class="btn" id="qrLink" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/></svg>
+              QR Code
+            </button>
+            <button type="button" class="btn ghost" id="novoLink" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+              Novo link
+            </button>
+          </div>
+          <p class="nota" id="notaLink"></p>
+          <div class="local-strip">
+            <span>Acesso neste computador: <code id="linkLocal">http://localhost:8090</code></span>
+            <div class="row">
+              <button type="button" class="btn mini ghost" id="copiarLocal">Copiar local</button>
+              <a class="btn mini" id="abrirLocal" href="#" target="_blank" rel="noopener noreferrer">Abrir local</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 KPIs -->
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-lbl">Memória</span><span class="kpi-sub" id="kMemPct">—</span></div>
+            <div class="kpi-val" id="kMemVal">—</div>
+            <svg class="spark" id="sparkMem" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <svg class="barra-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="barra-bg" width="100" height="6" rx="3"/><rect class="barra-fg" id="barMem" width="0" height="6" rx="3"/></svg>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-lbl">Processador</span><span class="kpi-sub" id="kCpuCores">—</span></div>
+            <div class="kpi-val" id="kCpuVal">—</div>
+            <svg class="spark" id="sparkCpu" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <svg class="barra-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="barra-bg" width="100" height="6" rx="3"/><rect class="barra-fg" id="barCpu" width="0" height="6" rx="3"/></svg>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-lbl">Disco livre</span><span class="kpi-sub" id="kDiscoPct">—</span></div>
+            <div class="kpi-val" id="kDiscoVal">—</div>
+            <div class="kpi-sub" id="kDiscoSub">Verificando espaço…</div>
+            <svg class="barra-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="barra-bg" width="100" height="6" rx="3"/><rect class="barra-fg" id="barDisco" width="0" height="6" rx="3"/></svg>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span class="kpi-lbl">Atividade</span><span class="kpi-sub" id="kContSub">—</span></div>
+            <div class="kpi-val" id="kAtivVal">—</div>
+            <div class="kpi-sub" id="kAtivUsers">Contas: —</div>
+            <div class="kpi-sub" id="kAtivBackup">Último backup: —</div>
+          </div>
+        </div>
+
+        <!-- Credenciais + Energia -->
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <h3 class="card-title">
+                <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                Credenciais do dono
+              </h3>
+            </div>
+            <div class="cred-grid">
+              <span class="cred-k">Usuário</span>
+              <code class="cred-v" id="admUser">—</code>
+              <button type="button" class="btn mini ghost" id="copAdmUser">Copiar</button>
+              <span class="cred-k">Senha</span>
+              <code class="cred-v" id="admSenha">••••••••</code>
+              <div class="row">
+                <button type="button" class="btn mini" id="verAdm">Mostrar</button>
+                <button type="button" class="btn mini" id="copAdm">Copiar</button>
+              </div>
+            </div>
+            <p class="nota">A senha oculta sozinha após 30 segundos. Também salva em <b>ACESSOS.txt</b> na pasta do servidor.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3 class="card-title">
+                <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></span>
+                Controle de energia
+              </h3>
+            </div>
+            <p class="card-sub">Gerencie o servidor deste computador sem perder conversas, uploads ou configurações.</p>
+            <div class="row row-mt">
+              <a class="btn" id="ovAbrirAxon" href="#" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+                Abrir o Axon
+              </a>
+              <button type="button" class="btn" id="btnReiniciar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+                Reiniciar servidor
+              </button>
+              <button type="button" class="btn perigo" id="btnDesligar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+                Desligar servidor
+              </button>
+            </div>
+            <p class="nota" id="notaEnergia">Se houver alguém em chamada, o painel avisa antes de reiniciar ou desligar.</p>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: PESSOAS & CONVITES ================= -->
+      <div class="stack" id="tab-people" data-protegido hidden>
+        <div class="page-head">
+          <div>
+            <h2>Pessoas &amp; Convites</h2>
+            <p>Crie links de convite com QR Code e gerencie as contas cadastradas no servidor.</p>
+          </div>
+        </div>
+
+        <!-- Reconectar Admin se senha trocada -->
+        <section class="card" id="cardReconectar" hidden>
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
+              Reconectar conta de administrador
+            </h3>
+            <span class="badge-tag warn">Ação necessária</span>
+          </div>
+          <p class="card-sub">A senha salva em <b>segredos.env</b> não bate mais com o Axon (provavelmente você trocou sua senha pelo aplicativo). Informe sua senha atual para restabelecer o painel.</p>
+          <div class="form-grid-2 row-mt">
+            <div class="campo">
+              <label for="recUser">Usuário administrador</label>
+              <input type="text" id="recUser" autocomplete="username" spellcheck="false">
+            </div>
+            <div class="campo">
+              <label for="recSenha">Senha atual no Axon</label>
+              <input type="password" id="recSenha" autocomplete="current-password" placeholder="Digite sua senha atual">
+            </div>
+          </div>
+          <div class="row row-mt">
+            <button type="button" class="btn prim" id="btnReconectar">Reconectar painel</button>
+          </div>
+        </section>
+
+        <!-- Criar Convite -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+              Criar convite
+            </h3>
+            <span class="card-sub">Funciona mesmo com o cadastro fechado</span>
+          </div>
+          <div class="form-grid">
+            <div class="campo">
+              <label for="convNome">Nome do convite</label>
+              <input type="text" id="convNome" maxlength="60" placeholder="Ex.: Amigos, Família, Noite de jogo" autocomplete="off">
+            </div>
+            <div class="campo">
+              <label for="convUsos">Limite de usos</label>
+              <input type="number" id="convUsos" min="1" max="10000" value="5" placeholder="Vazio = ilimitado">
+            </div>
+            <div class="campo">
+              <label for="convDias">Validade (dias)</label>
+              <input type="number" id="convDias" min="1" max="3650" value="7" placeholder="Vazio = nunca vence">
+            </div>
+          </div>
+          <div class="row row-mt">
+            <button type="button" class="btn prim" id="criarConvite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Criar convite
+            </button>
+          </div>
+          <div class="res-box" id="conviteCriado" hidden>
+            <code id="conviteUrl"></code>
+            <button type="button" class="btn mini" id="copiarConviteNovo">Copiar</button>
+            <button type="button" class="btn mini" id="qrConviteNovo">QR Code</button>
+          </div>
+        </section>
+
+        <!-- Convites Ativos -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/></svg></span>
+              Convites ativos
+            </h3>
+            <div class="row">
+              <span class="badge-tag" id="contConv">0</span>
+              <button type="button" class="btn mini ghost" id="recarregarConvites">Atualizar</button>
+            </div>
+          </div>
+          <div id="listaConvites">
+            <div class="skel-list"><div class="skel"></div><div class="skel"></div></div>
+          </div>
+        </section>
+
+        <!-- Contas Cadastradas -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              Contas cadastradas
+            </h3>
+            <span class="badge-tag" id="contUsers">0</span>
+          </div>
+          <div class="row-end">
+            <div class="campo grow" id="wrapBusca">
+              <label for="buscaUsuarios">Filtrar por nome ou @usuário</label>
+              <input type="search" id="buscaUsuarios" placeholder="Buscar conta…" autocomplete="off">
+            </div>
+            <button type="button" class="btn" id="recarregarUsuarios">Atualizar lista</button>
+          </div>
+          <div class="row-mt" id="listaUsuarios">
+            <div class="skel-list"><div class="skel"></div><div class="skel"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= TAB 3: REDE, VOZ & QUALIDADE ================= -->
+      <div class="stack" id="tab-network" data-protegido hidden>
+        <div class="page-head">
+          <div>
+            <h2>Rede, Voz &amp; Qualidade</h2>
+            <p>Configure modo de acesso, servidor LiveKit, qualidade de transmissão e limites.</p>
+          </div>
+        </div>
+
+        <!-- Modo de Acesso -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg></span>
+              Modo de acesso
+            </h3>
+          </div>
+          <div class="grid-3" id="modoAcessoCards">
+            <button type="button" class="choice-card" data-modo="rapido">
+              <b>Link público automático</b>
+              <small>Túnel rápido Cloudflare sem domínio. Ideal para uso imediato.</small>
+            </button>
+            <button type="button" class="choice-card" data-modo="dominio">
+              <b>Domínio fixo</b>
+              <small>Cloudflare Tunnel com seu domínio próprio. Endereço permanente.</small>
+            </button>
+            <button type="button" class="choice-card" data-modo="local">
+              <b>Apenas neste PC</b>
+              <small>Desliga o link externo. Acessível só em localhost.</small>
+            </button>
+          </div>
+          <div class="subpanel" id="painelDominio" hidden>
+            <div class="form-grid-2">
+              <div class="campo">
+                <label for="cfgDominio">Domínio público</label>
+                <input type="text" id="cfgDominio" placeholder="axon.seudominio.com" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="campo">
+                <label for="cfgTunnelToken">Token do Cloudflare Tunnel <span class="badge-tag ok" id="tagTunnelToken" hidden>Configurado</span></label>
+                <input type="password" id="cfgTunnelToken" placeholder="Deixe vazio para manter o atual" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+            <div class="row" id="rowLimparTunnel" hidden>
+              <button type="button" class="btn mini perigo" id="btnLimparTunnel">Remover token salvo</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Voz e Video (LiveKit) -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+              Voz e Vídeo (LiveKit)
+            </h3>
+          </div>
+          <div class="grid-2" id="modoVozCards">
+            <button type="button" class="choice-card" data-voz="local">
+              <b>LiveKit deste PC (embutido)</b>
+              <small>100% privado e gratuito rodando dentro do servidor portátil.</small>
+            </button>
+            <button type="button" class="choice-card" data-voz="cloud">
+              <b>LiveKit Cloud (externo)</b>
+              <small>Usa servidor WebRTC externo quando seu upload local é baixo.</small>
+            </button>
+          </div>
+          <div class="subpanel" id="painelLivekitCloud" hidden>
+            <div class="campo">
+              <label for="cfgLkUrl">URL do LiveKit Cloud (wss://…)</label>
+              <input type="text" id="cfgLkUrl" placeholder="wss://seu-projeto.livekit.cloud" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="form-grid-2">
+              <div class="campo">
+                <label for="cfgLkKey">API Key <span class="badge-tag ok" id="tagLkKey" hidden>Configurada</span></label>
+                <input type="password" id="cfgLkKey" placeholder="Deixe vazio para manter a atual" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="campo">
+                <label for="cfgLkSecret">API Secret <span class="badge-tag ok" id="tagLkSecret" hidden>Configurada</span></label>
+                <input type="password" id="cfgLkSecret" placeholder="Deixe vazio para manter a atual" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transmissao de Tela + Calculadora de Upload -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              Transmissão de tela
+            </h3>
+            <span class="badge-tag marca" id="perfilAtualTag">—</span>
+          </div>
+          <div class="grid-3" id="perfisCards">
+            <button type="button" class="choice-card" data-perfil="720">
+              <div class="choice-top"><b>HD 720p</b><span class="badge-rec" data-rec="720" hidden>Recomendado</span></div>
+              <small>4 Mbit/s por espectador</small>
+              <span class="choice-meta" data-cap="720">Perfil leve</span>
+            </button>
+            <button type="button" class="choice-card" data-perfil="1080">
+              <div class="choice-top"><b>Full HD 1080p</b><span class="badge-rec" data-rec="1080" hidden>Recomendado</span></div>
+              <small>8 Mbit/s por espectador</small>
+              <span class="choice-meta" data-cap="1080">Equilibrado</span>
+            </button>
+            <button type="button" class="choice-card" data-perfil="1440">
+              <div class="choice-top"><b>2K 1440p</b><span class="badge-rec" data-rec="1440" hidden>Recomendado</span></div>
+              <small>14 Mbit/s por espectador</small>
+              <span class="choice-meta" data-cap="1440">Alta definição</span>
+            </button>
+          </div>
+          <div class="calc-box">
+            <div class="calc-in">
+              <label for="calcUpload">Upload da sua internet (Mbit/s)</label>
+              <input type="number" id="calcUpload" min="1" max="10000" step="1" placeholder="Ex.: 50">
+            </div>
+            <div class="calc-res" id="calcResumo">Informe seu upload (em Mbit/s) para calcular quantos amigos podem assistir ao mesmo tempo sem travar.</div>
+          </div>
+        </section>
+
+        <!-- Geral & Limites -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+              Geral &amp; Limites
+            </h3>
+          </div>
+          <div class="form-grid-2">
+            <div class="campo">
+              <label for="cfgNome">Nome do servidor</label>
+              <input type="text" id="cfgNome" maxlength="32" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="campo">
+              <label for="cfgUploadMb">Limite de upload por arquivo (MB)</label>
+              <input type="number" id="cfgUploadMb" min="1" max="1000" value="90">
+              <small>Aceito entre 1 MB e 1000 MB (padrão: 90 MB).</small>
+            </div>
+          </div>
+
+          <div class="row-mt">
+            <div class="chave">
+              <div class="chave-txt">
+                <b>Cadastro aberto</b>
+                <small>Desligado (recomendado): novas pessoas só entram com link de convite.</small>
+              </div>
+              <label class="sw"><input type="checkbox" id="cfgCadastro" aria-label="Cadastro aberto"><span></span></label>
+            </div>
+            <div class="banner warn" id="avisoCadastroAberto" hidden>
+              <svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              <div class="banner-txt"><b>Atenção de segurança</b><span>Com o cadastro aberto, qualquer pessoa com o link público consegue criar uma conta sozinha.</span></div>
+            </div>
+            <div class="chave">
+              <div class="chave-txt">
+                <b>Verificar atualizações automaticamente</b>
+                <small>Consulta novas versões em segundo plano (nunca instala sem sua confirmação).</small>
+              </div>
+              <label class="sw"><input type="checkbox" id="cfgAutoUpd" aria-label="Verificar atualizações automaticamente"><span></span></label>
+            </div>
+            <div class="chave">
+              <div class="chave-txt">
+                <b>Komodo (avançado)</b>
+                <small>Interface web local de gerenciamento Docker. Reinicia os containers ao mudar.</small>
+              </div>
+              <label class="sw"><input type="checkbox" id="cfgKomodo" aria-label="Komodo"><span></span></label>
+            </div>
+          </div>
+
+          <div class="row-between row-mt">
+            <span class="card-sub" id="notaInfraSalvar">Mudanças de nome, cadastro e limite aplicam ao vivo; rede/LiveKit/Komodo reiniciam os serviços.</span>
+            <button type="button" class="btn prim" id="salvarRede">Salvar alterações</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= TAB 4: BACKUPS & ATUALIZACOES ================= -->
+      <div class="stack" id="tab-backups" data-protegido hidden>
+        <div class="page-head">
+          <div>
+            <h2>Backups &amp; Atualizações</h2>
+            <p>Mantenha o servidor atualizado em 1 clique e proteja o banco de dados SQLite.</p>
+          </div>
+        </div>
+
+        <!-- Atualizacao -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg></span>
+              Atualização do servidor
+            </h3>
+            <span class="badge-tag" id="atuBadge">Verificando…</span>
+          </div>
+          <p class="card-sub" id="atuResumo">Verificando se há nova versão disponível…</p>
+          <ul class="changelog" id="atuLista" hidden></ul>
+
+          <div class="banner warn row-mt" id="atuCallWarn" hidden>
+            <svg class="banner-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+            <div class="banner-txt"><b id="atuCallWarnTxt">Há pessoas em chamada agora</b><span>Atualizar reinicia o servidor por alguns segundos. Aguarde a chamada terminar ou avise os participantes.</span></div>
+          </div>
+
+          <div class="row row-mt">
+            <button type="button" class="btn prim" id="aplicarAtu" hidden>Baixar e atualizar agora</button>
+            <button type="button" class="btn" id="checarAtu">Verificar agora</button>
+          </div>
+          <p class="nota">Antes de trocar a imagem, o Axon faz backup verificado do banco de dados e desfaz automaticamente se o novo container falhar.</p>
+
+          <!-- Stepper ao vivo -->
+          <div class="stepper" id="stepperBox" hidden>
+            <div class="row-between">
+              <b id="stepNome">Executando tarefa…</b>
+              <span class="badge-tag marca num" id="stepCont">Etapa 0/8</span>
+            </div>
+            <div class="card-sub" id="stepLabel">Preparando…</div>
+            <div class="step-nodes" id="stepNodes" aria-hidden="true"></div>
+            <div class="row-between">
+              <button type="button" class="btn mini ghost" id="toggleTaskLog">Mostrar log técnico</button>
+              <button type="button" class="btn mini ghost" id="copiarTaskLog" hidden>Copiar log</button>
+            </div>
+            <pre class="log-pre" id="taskLogPre" hidden></pre>
+          </div>
+        </section>
+
+        <!-- Backups SQLite -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+              Backups do banco de dados (SQLite)
+            </h3>
+            <div class="row">
+              <button type="button" class="btn mini ghost" id="recarregarBackups">Atualizar</button>
+              <button type="button" class="btn" id="criarBackup">Criar backup agora</button>
+            </div>
+          </div>
+          <p class="card-sub" id="ultimoBackupResumo">Carregando histórico de backups…</p>
+          <div class="row-mt" id="listaBackups">
+            <div class="skel-list"><div class="skel"></div><div class="skel"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ================= TAB 5: DIAGNOSTICO & SERVICOS ================= -->
+      <div class="stack" id="tab-diagnostics" data-protegido hidden>
+        <div class="page-head">
+          <div>
+            <h2>Diagnóstico &amp; Serviços</h2>
+            <p>Autoteste completo de conectividade, saúde dos containers e logs ao vivo.</p>
+          </div>
+        </div>
+
+        <!-- Autoteste -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+              Autoteste de saúde
+            </h3>
+            <span class="badge-tag" id="diagResumoBadge">Não executado</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn prim" id="rodarDiag">Rodar diagnóstico completo</button>
+            <button type="button" class="btn" id="copiarDiag" disabled>Copiar relatório anonimizado</button>
+          </div>
+          <div class="row-mt" id="listaDiag">
+            <div class="estado-box">Clique em <b>Rodar diagnóstico completo</b> para checar API, LiveKit, Túnel/DNS, integridade SQLite, disco, RAM e containers.</div>
+          </div>
+        </section>
+
+        <!-- Containers -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg></span>
+              Serviços (Containers)
+            </h3>
+            <div class="row">
+              <a class="btn mini" id="abrirKomodo" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir o Komodo</a>
+              <button type="button" class="btn mini ghost" id="verKom" hidden>Senha do Komodo</button>
+              <code id="komSenha" hidden></code>
+            </div>
+          </div>
+          <div class="lista" id="listaServicos">
+            <div class="skel-list"><div class="skel"></div><div class="skel"></div></div>
+          </div>
+        </section>
+
+        <!-- Logs ao vivo -->
+        <section class="card">
+          <div class="card-head">
+            <h3 class="card-title">
+              <span class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+              Logs ao vivo
+            </h3>
+          </div>
+          <div class="form-grid">
+            <div class="campo">
+              <label for="logServico">Container</label>
+              <select id="logServico">
+                <option value="axon">axon (App Axon)</option>
+                <option value="axon-caddy">axon-caddy (Proxy web)</option>
+                <option value="axon-livekit">axon-livekit (Voz e vídeo)</option>
+                <option value="axon-livekit-ponte">axon-livekit-ponte (Voz ponte)</option>
+                <option value="axon-link">axon-link (Link público)</option>
+                <option value="axon-tunnel">axon-tunnel (Domínio fixo)</option>
+                <option value="axon-komodo">axon-komodo (Komodo)</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="logLinhas">Linhas</label>
+              <select id="logLinhas">
+                <option value="80">Últimas 80 linhas</option>
+                <option value="150" selected>Últimas 150 linhas</option>
+                <option value="300">Últimas 300 linhas</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="logFiltro">Filtrar por palavra-chave</label>
+              <input type="search" id="logFiltro" placeholder="Ex.: error, ws, livekit…" autocomplete="off">
+            </div>
+          </div>
+          <div class="row row-mt">
+            <button type="button" class="btn" id="atualizarLog">Atualizar logs</button>
+            <button type="button" class="btn ghost" id="copiarLog">Copiar logs</button>
+            <span class="card-sub" id="logInfo"></span>
+          </div>
+          <pre class="log-pre" id="logViewer">Selecione um container e clique em Atualizar logs.</pre>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Acessivel Unico -->
+<div class="modal-back" id="modalBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="modal-head">
+      <h3 id="modalTitulo"></h3>
+      <button type="button" class="btn mini ghost" id="modalFechar" aria-label="Fechar janela">Fechar</button>
+    </div>
+    <div class="modal-body" id="modalCorpo"></div>
+    <div class="modal-foot" id="modalRodape"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Token chega no fragmento (#t=...), nunca enviado pela rede; some da URL imediatamente.
+  const tokMatch = location.hash.match(/t=([A-Za-z0-9._~+/-]+)/);
+  if (tokMatch) {
+    sessionStorage.setItem('painelToken', tokMatch[1]);
+    history.replaceState(null, '', location.pathname);
+  }
+  const TOKEN = sessionStorage.getItem('painelToken') || '';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, txt) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (txt != null) node.textContent = txt;
+    return node;
+  };
+  const svgEl = (tag, attrs) => {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    }
+    return node;
+  };
+
+  /* ── Offline QR Code SVG Generator (ISO/IEC 18004, Byte Mode, EC-L, Versions 1..10) ── */
+  const QR = (() => {
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+    // [totalDataCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data, alignCenters]
+    const VER = [
+      null,
+      [19, 7, 1, 19, 0, 0, []],
+      [34, 10, 1, 34, 0, 0, [6, 18]],
+      [55, 15, 1, 55, 0, 0, [6, 22]],
+      [80, 20, 1, 80, 0, 0, [6, 26]],
+      [108, 26, 1, 108, 0, 0, [6, 30]],
+      [136, 18, 2, 68, 0, 0, [6, 34]],
+      [156, 20, 2, 78, 0, 0, [6, 22, 38]],
+      [194, 24, 2, 97, 0, 0, [6, 24, 42]],
+      [232, 30, 2, 116, 0, 0, [6, 26, 46]],
+      [274, 18, 2, 68, 2, 69, [6, 28, 50]],
+    ];
+
+    function rsGen(deg) {
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        const root = EXP[i];
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], root);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsRemainder(data, ecLen) {
+      const gen = rsGen(ecLen);
+      const rem = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ rem[0];
+        for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+        rem[ecLen - 1] = 0;
+        if (factor) {
+          for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    function bchFormat(mask) {
+      // EC-L indicator = 01
+      const data = (1 << 3) | mask;
+      let d = data << 10;
+      for (let i = 4; i >= 0; i--) {
+        if ((d >>> (i + 10)) & 1) d ^= 0x537 << i;
+      }
+      return ((data << 10) | d) ^ 0x5412;
+    }
+
+    function bchVersion(v) {
+      let d = v << 12;
+      for (let i = 5; i >= 0; i--) {
+        if ((d >>> (i + 12)) & 1) d ^= 0x1f25 << i;
+      }
+      return (v << 12) | d;
+    }
+
+    function encode(text) {
+      const bytes = new TextEncoder().encode(text);
+      let v = 1;
+      while (v <= 10) {
+        const cap = VER[v][0] - (v >= 10 ? 3 : 2);
+        if (bytes.length <= cap) break;
+        v++;
+      }
+      if (v > 10) return null;
+
+      const [totalData, ecLen, g1B, g1D, g2B, g2D, align] = VER[v];
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      };
+      // Byte mode (0100), char count (8 bits for v1..9, 16 bits for v10+)
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, v >= 10 ? 16 : 8);
+      for (const b of bytes) pushBits(b, 8);
+      const maxBits = totalData * 8;
+      for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+      while (bits.length % 8) bits.push(0);
+      const pad = [0xec, 0x11];
+      let pi = 0;
+      while (bits.length < maxBits) {
+        pushBits(pad[pi & 1], 8);
+        pi++;
+      }
+
+      const data = new Uint8Array(totalData);
+      for (let i = 0; i < totalData; i++) {
+        let val = 0;
+        for (let b = 0; b < 8; b++) val = (val << 1) | bits[i * 8 + b];
+        data[i] = val;
+      }
+
+      const blocks = [];
+      let off = 0;
+      for (let i = 0; i < g1B; i++) {
+        const blk = data.slice(off, off + g1D);
+        blocks.push({ d: blk, e: rsRemainder(blk, ecLen) });
+        off += g1D;
+      }
+      for (let i = 0; i < g2B; i++) {
+        const blk = data.slice(off, off + g2D);
+        blocks.push({ d: blk, e: rsRemainder(blk, ecLen) });
+        off += g2D;
+      }
+
+      const stream = [];
+      const maxD = Math.max(g1D, g2D);
+      for (let i = 0; i < maxD; i++) {
+        for (const blk of blocks) if (i < blk.d.length) stream.push(blk.d[i]);
+      }
+      for (let i = 0; i < ecLen; i++) {
+        for (const blk of blocks) stream.push(blk.e[i]);
+      }
+
+      const size = v * 4 + 17;
+      const mat = Array.from({ length: size }, () => new Uint8Array(size));
+      const fn = Array.from({ length: size }, () => new Uint8Array(size));
+      const setFn = (r, c, dark) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          mat[r][c] = dark ? 1 : 0;
+          fn[r][c] = 1;
+        }
+      };
+
+      const drawFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const ring = r === 0 || r === 6 || c === 0 || c === 6;
+            const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            setFn(r0 + r, c0 + c, inside && (ring || core));
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        setFn(6, i, (i & 1) === 0);
+        setFn(i, 6, (i & 1) === 0);
+      }
+
+      for (const ar of align) {
+        for (const ac of align) {
+          if (fn[ar][ac]) continue;
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              setFn(ar + r, ac + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+            }
+          }
+        }
+      }
+
+      // Reserve format info + dark module
+      for (let i = 0; i < 9; i++) {
+        setFn(8, i, 0);
+        setFn(i, 8, 0);
+      }
+      for (let i = 0; i < 8; i++) {
+        setFn(8, size - 1 - i, 0);
+        setFn(size - 1 - i, 8, 0);
+      }
+      setFn(size - 8, 8, 1);
+
+      if (v >= 7) {
+        const vb = bchVersion(v);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vb >>> i) & 1;
+          const r = Math.floor(i / 3);
+          const c = size - 11 + (i % 3);
+          setFn(r, c, bit);
+          setFn(c, r, bit);
+        }
+      }
+
+      // Place data bits zigzag
+      let bitIdx = 0;
+      const totalBits = stream.length * 8;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        const up = (((size - 1 - right) >> 1) & 1) === 0;
+        for (let step = 0; step < size; step++) {
+          const r = up ? size - 1 - step : step;
+          for (let j = 0; j < 2; j++) {
+            const c = right - j;
+            if (fn[r][c]) continue;
+            let bit = 0;
+            if (bitIdx < totalBits) {
+              bit = (stream[bitIdx >> 3] >>> (7 - (bitIdx & 7))) & 1;
+              bitIdx++;
+            }
+            mat[r][c] = bit;
+          }
+        }
+      }
+
+      const maskFns = [
+        (r, c) => (r + c) % 2 === 0,
+        (r) => r % 2 === 0,
+        (_, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+        (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
+      ];
+
+      function applyFormat(grid, m) {
+        const fmt = bchFormat(m);
+        for (let i = 0; i <= 5; i++) grid[8][i] = (fmt >>> (14 - i)) & 1;
+        grid[8][7] = (fmt >>> 8) & 1;
+        grid[8][8] = (fmt >>> 7) & 1;
+        grid[7][8] = (fmt >>> 6) & 1;
+        for (let i = 9; i < 15; i++) grid[14 - i][8] = (fmt >>> (14 - i)) & 1;
+        for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (fmt >>> i) & 1;
+        for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = (fmt >>> (14 - i)) & 1;
+        grid[size - 8][8] = 1;
+      }
+
+      function penalty(grid) {
+        let p = 0, dark = 0;
+        for (let r = 0; r < size; r++) {
+          let runR = 1, runC = 1;
+          for (let c = 0; c < size; c++) {
+            dark += grid[r][c];
+            if (c > 0) {
+              if (grid[r][c] === grid[r][c - 1]) runR++;
+              else { if (runR >= 5) p += 3 + (runR - 5); runR = 1; }
+              if (grid[c][r] === grid[c - 1][r]) runC++;
+              else { if (runC >= 5) p += 3 + (runC - 5); runC = 1; }
+            }
+            if (r > 0 && c > 0) {
+              const s = grid[r][c] + grid[r - 1][c] + grid[r][c - 1] + grid[r - 1][c - 1];
+              if (s === 0 || s === 4) p += 3;
+            }
+          }
+          if (runR >= 5) p += 3 + (runR - 5);
+          if (runC >= 5) p += 3 + (runC - 5);
+        }
+        p += Math.floor(Math.abs(dark * 100 / (size * size) - 50) / 5) * 10;
+        return p;
+      }
+
+      let best = null, bestScore = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const g = mat.map((row, r) => row.map((val, c) => (fn[r][c] ? val : val ^ (maskFns[m](r, c) ? 1 : 0))));
+        applyFormat(g, m);
+        const sc = penalty(g);
+        if (sc < bestScore) { bestScore = sc; best = g; }
+      }
+      return best;
+    }
+
+    function renderSvg(text) {
+      const grid = encode(text);
+      if (!grid) return null;
+      const n = grid.length;
+      const q = 4;
+      const total = n + q * 2;
+      const svg = svgEl('svg', { viewBox: `0 0 ${total} ${total}`, role: 'img', 'aria-label': 'Código QR do link' });
+      svg.append(svgEl('rect', { width: total, height: total, fill: '#ffffff' }));
+      let d = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (grid[r][c]) d += `M${c + q},${r + q}h1v1h-1z`;
+        }
+      }
+      svg.append(svgEl('path', { d, fill: '#090c11' }));
+      return svg;
+    }
+
+    return { encode, renderSvg };
+  })();
+
+  /* ── App State ── */
+  const state = {
+    tab: 'overview',
+    estado: null,
+    recursos: null,
+    atualizacao: null,
+    perfil: null,
+    diagnostico: null,
+    logsRaw: '',
+    dirtyNet: false,
+    limparTunnelToken: false,
+    modoAcesso: 'rapido',
+    modoVoz: 'local',
+    mudandoPerfil: false,
+    taskLogAberto: false,
+    usuariosCarregado: false,
+    backupsCarregado: false,
+    logsCarregado: false,
+    ultimoConviteLink: '',
+    admSenhaTimer: 0,
+    komSenhaTimer: 0,
+    prevFocus: null,
+    modalOnClose: null,
+    tarefaRodandoPrev: false,
+    tarefaNomePrev: '',
+    recarregandoPosUpdate: false,
+    bloqueado: false,
+    timers: [],
+  };
+
+  /* ── Helpers ── */
+  function toast(texto, tipo) {
+    const t = $('toast');
+    t.textContent = texto;
+    t.className = 'ver' + (tipo ? ' ' + tipo : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.className = tipo || ''; }, 4000);
+  }
+
+  async function api(metodo, caminho, corpo) {
+    const r = await fetch(caminho, {
+      method: metodo,
+      cache: 'no-store',
+      credentials: 'omit',
+      headers: {
+        'X-Painel-Token': TOKEN,
+        ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+    });
+    const dados = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const err = new Error(dados.erro || dados.error || ('Erro HTTP ' + r.status));
+      err.status = r.status;
+      throw err;
+    }
+    return dados;
+  }
+
+  async function copiar(texto, msg) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      toast(msg || 'Copiado.');
+    } catch {
+      toast('Não foi possível copiar automaticamente.', 'erro');
+    }
+  }
+
+  const urlSegura = (u) => /^https?:\/\//i.test(u || '') ? u : '#';
+  const fmtTempo = (s) => {
+    const n = Math.max(0, Math.floor(Number(s) || 0));
+    const d = Math.floor(n / 86400);
+    const h = Math.floor((n % 86400) / 3600);
+    const m = Math.floor((n % 3600) / 60);
+    return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m} min`;
+  };
+  const fmtMiB = (mib) => {
+    const n = Number(mib) || 0;
+    return n >= 1024 ? (n / 1024).toFixed(1).replace('.', ',') + ' GB' : Math.round(n) + ' MB';
+  };
+  const fmtBytes = (b) => {
+    const n = Number(b);
+    if (!Number.isFinite(n) || n < 0) return '—';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2).replace('.', ',') + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  };
+  const fmtData = (v) => {
+    if (!v) return '—';
+    const d = typeof v === 'number' ? new Date(v > 1e11 ? v : v * 1000) : new Date(v);
+    if (Number.isNaN(d.getTime())) return String(v);
+    return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  };
+  const setBar = (id, frac, level) => {
+    const rect = $(id);
+    if (!rect) return;
+    const pct = Math.max(0, Math.min(100, (Number(frac) || 0) * 100));
+    rect.setAttribute('width', pct.toFixed(1));
+    rect.setAttribute('class', 'barra-fg' + (level ? ' ' + level : ''));
+  };
+
+  function desenhaSparkline(svgId, valores, cor) {
+    const svg = $(svgId);
+    if (!svg) return;
+    svg.textContent = '';
+    const pts = (valores || []).filter((n) => Number.isFinite(n));
+    if (pts.length < 2) {
+      svg.append(svgEl('line', { x1: 0, y1: 28, x2: 120, y2: 28, stroke: 'rgba(255,255,255,0.08)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }));
+      return;
+    }
+    const w = 120, h = 34, pad = 3;
+    const step = w / (pts.length - 1);
+    let lineD = '';
+    for (let i = 0; i < pts.length; i++) {
+      const px = (i * step).toFixed(1);
+      const clamped = Math.max(0, Math.min(100, pts[i]));
+      const py = (h - pad - (clamped / 100) * (h - pad * 2)).toFixed(1);
+      lineD += (i === 0 ? 'M' : 'L') + px + ',' + py;
+    }
+    const areaD = `${lineD}L${w},${h}L0,${h}Z`;
+    svg.append(svgEl('path', { d: areaD, fill: cor, 'fill-opacity': '0.13' }));
+    svg.append(svgEl('path', { d: lineD, fill: 'none', stroke: cor, 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  }
+
+  /* ── Accessible Modal System (Zero window.confirm / window.alert) ── */
+  function fechaModal() {
+    $('modalBack').hidden = true;
+    $('modalCorpo').textContent = '';
+    $('modalRodape').textContent = '';
+    const cb = state.modalOnClose;
+    state.modalOnClose = null;
+    if (cb) cb();
+    if (state.prevFocus && typeof state.prevFocus.focus === 'function') {
+      state.prevFocus.focus();
+      state.prevFocus = null;
+    }
+  }
+
+  function abreModal({ titulo, corpoNos, botoes, onClose }) {
+    if (state.modalOnClose) {
+      const prev = state.modalOnClose;
+      state.modalOnClose = null;
+      prev();
+    }
+    state.prevFocus = document.activeElement;
+    state.modalOnClose = onClose || null;
+    $('modalTitulo').textContent = titulo;
+    const corpo = $('modalCorpo');
+    const rodape = $('modalRodape');
+    corpo.textContent = '';
+    rodape.textContent = '';
+    for (const no of corpoNos) corpo.append(no);
+    for (const cfg of botoes) {
+      const b = el('button', 'btn' + (cfg.cls ? ' ' + cfg.cls : ''), cfg.label);
+      b.type = 'button';
+      b.addEventListener('click', () => cfg.onClick(b));
+      rodape.append(b);
+    }
+    $('modalBack').hidden = false;
+    const alvo = rodape.querySelector('button') || $('modalFechar');
+    alvo.focus();
+  }
+
+  function confirmarModal({ titulo, mensagem, avisoChamada, labelConfirmar, perigo }) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+      const nos = [el('p', null, mensagem)];
+      if (avisoChamada) {
+        const w = el('div', 'modal-warn', avisoChamada);
+        nos.push(w);
+      }
+      abreModal({
+        titulo,
+        corpoNos: nos,
+        onClose: () => done(false),
+        botoes: [
+          { label: 'Cancelar', cls: 'ghost', onClick: () => { done(false); fechaModal(); } },
+          { label: labelConfirmar || 'Confirmar', cls: perigo ? 'perigo-solido' : 'prim', onClick: () => { done(true); fechaModal(); } },
+        ],
+      });
+    });
+  }
+
+  function modalQr(titulo, url) {
+    const svg = QR.renderSvg(url);
+    const wrap = el('div', 'qr-wrap');
+    if (svg) {
+      const frame = el('div', 'qr-frame');
+      frame.append(svg);
+      wrap.append(frame);
+    } else {
+      wrap.append(el('p', null, 'Este link é longo demais para gerar QR Code offline. Use o botão Copiar link.'));
+    }
+    wrap.append(el('div', 'qr-url', url));
+    abreModal({
+      titulo: titulo || 'QR Code de acesso',
+      corpoNos: [wrap],
+      botoes: [
+        { label: 'Copiar link', cls: 'prim', onClick: () => copiar(url, 'Link copiado.') },
+        { label: 'Fechar', cls: 'ghost', onClick: fechaModal },
+      ],
+    });
+  }
+
+  function modalSenhaTemporaria(usuario, senha) {
+    const p1 = el('p', null, `Uma nova senha temporária foi gerada para @${usuario}. Todas as sessões anteriores dessa conta foram desconectadas.`);
+    const box = el('div', 'temp-pass', senha || '(não retornada)');
+    const p2 = el('p', null, 'Envie esta senha apenas de forma privada. Ela não é exibida novamente depois que você fechar esta janela.');
+    abreModal({
+      titulo: 'Senha temporária gerada',
+      corpoNos: [p1, box, p2],
+      botoes: [
+        { label: 'Copiar senha', cls: 'prim', onClick: () => copiar(senha, 'Senha temporária copiada.') },
+        { label: 'Fechar', cls: 'ghost', onClick: fechaModal },
+      ],
+    });
+  }
+
+  $('modalFechar').addEventListener('click', fechaModal);
+  $('modalBack').addEventListener('click', (ev) => {
+    if (ev.target === $('modalBack')) fechaModal();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !$('modalBack').hidden) fechaModal();
+  });
+
+  /* ── Tabs ── */
+  const TABS = ['overview', 'people', 'network', 'backups', 'diagnostics'];
+  function mudaTab(tab) {
+    if (!TABS.includes(tab)) return;
+    state.tab = tab;
+    for (const t of TABS) {
+      const pane = $('tab-' + t);
+      if (pane) pane.hidden = t !== tab;
+    }
+    document.querySelectorAll('#navTabs .nav-btn').forEach((b) => {
+      const ativo = b.dataset.tab === tab;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-selected', ativo ? 'true' : 'false');
+    });
+    if (tab === 'people') {
+      carregaConvites();
+      carregaUsuarios();
+    } else if (tab === 'network') {
+      carregaPerfil();
+      atualizaCalculadora();
+    } else if (tab === 'backups') {
+      carregaBackups();
+      if (!state.atualizacao) carregaAtualizacao(false);
+    } else if (tab === 'diagnostics') {
+      if (!state.logsCarregado) carregaLogs();
+    }
+  }
+
+  document.querySelectorAll('#navTabs .nav-btn').forEach((b) => {
+    b.addEventListener('click', () => mudaTab(b.dataset.tab));
+  });
+  document.querySelectorAll('[data-goto]').forEach((b) => {
+    b.addEventListener('click', () => mudaTab(b.dataset.goto));
+  });
+
+  function bloqueia(msg, limpaToken) {
+    state.bloqueado = true;
+    state.timers.forEach((id) => clearInterval(id));
+    state.timers = [];
+    if (limpaToken) {
+      try { sessionStorage.removeItem('painelToken'); } catch { /* ignore */ }
+    }
+    document.querySelectorAll('[data-protegido]').forEach((s) => { s.hidden = true; });
+    $('semToken').hidden = false;
+    if (msg) $('semTokenMsg').textContent = msg;
+    $('sbPill').className = 'pill off';
+    $('sbStatusTxt').textContent = 'Sem acesso';
+    $('sbAbrirAxon').hidden = true;
+    $('navTabs').hidden = true;
+  }
+
+  /* ── Render: Estado Principal ── */
+  const ROTULOS_SVC = {
+    axon: 'App Axon',
+    'axon-caddy': 'Proxy web (Caddy)',
+    'axon-livekit': 'Voz e vídeo (LiveKit)',
+    'axon-livekit-ponte': 'Voz e vídeo (Ponte)',
+    'axon-link': 'Link público automático',
+    'axon-tunnel': 'Domínio fixo (Tunnel)',
+    'axon-komodo': 'Komodo',
+    'axon-komodo-periphery': 'Komodo (agente)',
+    'axon-komodo-ferretdb': 'Komodo (banco)',
+    'axon-komodo-postgres': 'Komodo (dados)',
+  };
+
+  function desenhaEstado(e) {
+    state.estado = e;
+    const nome = e.nome || 'Axon';
+    $('sbNome').textContent = nome;
+    document.title = nome + ' · Painel do servidor';
+    $('sbVersao').textContent = e.versao
+      ? `v${e.versao}${e.commit ? ' · ' + e.commit : ''}`
+      : 'Servidor portátil';
+    $('sbLockTxt').textContent = `Painel local · 127.0.0.1:${e.portaPainel || '8095'}`;
+
+    $('sbPill').className = 'pill ' + (e.online ? 'ok' : 'off');
+    $('sbStatusTxt').textContent = e.online ? 'No ar' : 'Fora do ar';
+
+    const ativ = e.atividade || {};
+    const emChamada = Number(ativ.emChamada) || 0;
+    const salas = Array.isArray(ativ.salas) ? ativ.salas : [];
+    const salasDesc = salas.map((s) => `${s.nome} (${s.participantes})`).join(', ');
+
+    $('sbCall').hidden = emChamada <= 0;
+    $('sbCallTxt').textContent = emChamada === 1 ? '1 em chamada' : `${emChamada} em chamada`;
+    $('sbCall').title = salasDesc || '';
+
+    $('banCall').hidden = emChamada <= 0;
+    $('banCallTitle').textContent = emChamada === 1 ? '1 pessoa em chamada agora' : `${emChamada} pessoas em chamada agora`;
+    $('banCallDesc').textContent = salasDesc ? `Salas ocupadas: ${salasDesc}.` : 'Evite reiniciar ou atualizar enquanto a chamada estiver ativa.';
+
+    $('atuCallWarn').hidden = emChamada <= 0;
+    $('atuCallWarnTxt').textContent = emChamada === 1 ? 'Há 1 pessoa em chamada agora' : `Há ${emChamada} pessoas em chamada agora`;
+
+    // Admin auth error recovery
+    const authErro = !!e.adminAuthErro;
+    $('banAuth').hidden = !authErro;
+    $('cardReconectar').hidden = !authErro;
+    $('dotPeople').hidden = !authErro;
+    if (authErro && !$('recUser').value) $('recUser').value = e.admin || 'admin';
+
+    // Link publico
+    const linkEl = $('linkPublico');
+    linkEl.textContent = '';
+    const modoTag = $('modoAcessoTag');
+    if (e.dominioFixo) {
+      modoTag.textContent = 'Domínio fixo';
+      modoTag.className = 'badge-tag ok';
+    } else if (e.linkPublicoLigado) {
+      modoTag.textContent = 'Túnel automático';
+      modoTag.className = 'badge-tag marca';
+    } else {
+      modoTag.textContent = 'Somente local';
+      modoTag.className = 'badge-tag';
+    }
+
+    if (e.link) {
+      linkEl.className = 'url-box';
+      linkEl.textContent = e.link;
+      $('copiarLink').disabled = false;
+      $('qrLink').disabled = false;
+      $('abrirLink').href = urlSegura(e.link);
+      $('abrirLink').hidden = false;
+    } else {
+      linkEl.className = 'url-box vazio';
+      const txt = !e.linkPublicoLigado
+        ? 'Link público desligado — acessível somente neste computador.'
+        : e.linkErro
+          ? 'Link público ainda não saiu: ' + e.linkErro
+          : 'Gerando link público…';
+      if (e.linkPublicoLigado) linkEl.append(el('span', 'spinner'));
+      linkEl.append(el('span', null, txt));
+      $('copiarLink').disabled = true;
+      $('qrLink').disabled = true;
+      $('abrirLink').hidden = true;
+    }
+    $('novoLink').hidden = !!e.dominioFixo || !e.linkPublicoLigado;
+    $('notaLink').textContent = e.dominioFixo
+      ? 'Endereço permanente via Cloudflare Tunnel.'
+      : e.linkPublicoLigado
+        ? 'No túnel automático, o link muda quando o servidor é religado. Use o botão QR Code para entrar pelo celular.'
+        : 'Para convidar amigos de fora da sua rede, ative o modo de acesso público em Rede, Voz & Qualidade.';
+
+    const localUrl = e.local || `http://localhost:${e.portaAxon || '8090'}`;
+    $('linkLocal').textContent = localUrl;
+    $('abrirLocal').href = urlSegura(localUrl);
+    $('sbAbrirAxon').href = urlSegura(localUrl);
+    $('ovAbrirAxon').href = urlSegura(localUrl);
+
+    // Credenciais
+    $('admUser').textContent = e.admin || '—';
+
+    // KPI Atividade
+    $('kAtivVal').textContent = emChamada > 0 ? `${emChamada} em chamada` : 'Sem chamadas';
+    const totUsers = ativ.totalUsuarios;
+    const stor = ativ.storageBytes;
+    const partsUsers = [];
+    if (totUsers != null) partsUsers.push(totUsers === 1 ? '1 conta' : `${totUsers} contas`);
+    if (stor != null) partsUsers.push(`uploads ${fmtBytes(stor)}`);
+    $('kAtivUsers').textContent = partsUsers.length ? partsUsers.join(' · ') : 'Contas: —';
+
+    const ub = e.ultimoBackup;
+    $('kAtivBackup').textContent = ub
+      ? `Backup: ${fmtData(ub.criadoEm)}`
+      : 'Backup: nenhum ainda';
+    $('ultimoBackupResumo').textContent = ub
+      ? `Último backup (${rotuloOrigemBackup(ub.origem)}): ${fmtData(ub.criadoEm)} · ${fmtBytes(ub.tamanhoBytes)} · ${ub.verificado ? 'Integridade verificada' : 'Sem verificação'}.`
+      : 'Nenhum backup criado ainda. Crie um backup antes de mudanças importantes.';
+
+    // Komodo
+    $('abrirKomodo').href = urlSegura(e.komodo);
+    $('abrirKomodo').hidden = $('verKom').hidden = !e.temKomodo;
+
+    // Containers badge
+    const cs = Array.isArray(e.containers) ? e.containers : [];
+    const rodando = cs.filter((c) => c.estado === 'running').length;
+    const algumRuim = cs.some((c) => c.estado !== 'running' || /unhealthy/i.test(c.status || ''));
+    $('kContSub').textContent = cs.length ? `${rodando}/${cs.length} serviços` : '—';
+    $('dotDiag').hidden = !algumRuim;
+
+    // Tarefa / Stepper
+    const t = e.tarefa || {};
+    const ocupado = !!t.rodando;
+    const eraAtualizacao = /^Atualiz/.test(t.nome || '') || /^Atualiz/.test(state.tarefaNomePrev || '');
+    const concluiuAtualizacao = state.tarefaRodandoPrev && !ocupado && eraAtualizacao && (
+      t.ok === true || (!t.nome && t.ok == null)
+    );
+    if (state.tarefaRodandoPrev && !ocupado && !concluiuAtualizacao) {
+      carregaRecursos();
+      if (state.backupsCarregado || state.tab === 'backups') carregaBackups();
+      carregaAtualizacao(false);
+    }
+    state.tarefaRodandoPrev = ocupado;
+    state.tarefaNomePrev = ocupado ? (t.nome || '') : '';
+    if (concluiuAtualizacao) {
+      agendaRecargaPosAtualizacao(t.ok === true ? 3200 : 1200);
+    }
+    ['btnReiniciar', 'btnDesligar', 'novoLink', 'aplicarAtu', 'criarBackup', 'salvarRede'].forEach((id) => {
+      const btn = $(id);
+      if (btn && !btn.dataset.lock) btn.disabled = ocupado || state.recarregandoPosUpdate;
+    });
+    desenhaStepper(t);
+    atualizaDotBackups();
+
+    // Sincronizar formulario de Rede/Geral se o usuario nao editou
+    if (!state.dirtyNet) sincronizaFormRede(e);
+    desenhaServicos();
+  }
+
+  function agendaRecargaPosAtualizacao(esperaMs) {
+    if (state.recarregandoPosUpdate || state.bloqueado) return;
+    state.recarregandoPosUpdate = true;
+    const msg = 'Atualização concluída — recarregando painel...';
+    toast(msg);
+    const espera = Math.max(1000, Number(esperaMs) || 3200);
+    let tentativas = 0;
+    const maxTentativas = 8;
+    const tenta = async () => {
+      if (state.bloqueado) return;
+      tentativas++;
+      try {
+        await api('GET', '/api/estado');
+        location.reload();
+        return;
+      } catch (err) {
+        if (err.status === 401) return bloqueia(null, true);
+        if (err.status === 429) return bloqueia(err.message, false);
+      }
+      if (tentativas < maxTentativas) {
+        setTimeout(tenta, 1500);
+      } else {
+        state.recarregandoPosUpdate = false;
+        toast('Atualização concluída. Recarregue a página quando o painel voltar.', 'warn');
+      }
+    };
+    setTimeout(tenta, espera);
+  }
+
+  function desenhaStepper(t) {
+    const pill = $('ovTarefaPill');
+    const ban = $('banTarefa');
+    const box = $('stepperBox');
+    if (state.recarregandoPosUpdate && (!t || !t.nome)) {
+      pill.hidden = false;
+      pill.textContent = 'Atualização concluída — recarregando painel...';
+      pill.className = 'pill pill-btn ok';
+      ban.hidden = false;
+      $('banTarefaTitle').textContent = 'Atualização concluída';
+      $('banTarefaDesc').textContent = 'Recarregando painel com a nova versão...';
+      box.hidden = false;
+      $('stepLabel').textContent = 'Atualização concluída — recarregando painel...';
+      return;
+    }
+    if (!t || !t.nome) {
+      pill.hidden = true;
+      ban.hidden = true;
+      box.hidden = true;
+      return;
+    }
+    pill.hidden = false;
+    pill.textContent = state.recarregandoPosUpdate
+      ? 'Atualização concluída — recarregando painel...'
+      : t.rodando
+        ? (t.labelEtapa || `${t.nome}…`)
+        : `${t.nome}: ${t.ok ? 'concluído' : 'falhou'}`;
+    pill.className = 'pill pill-btn ' + (t.rodando ? 'info' : t.ok ? 'ok' : 'off');
+
+    ban.hidden = !t.rodando && !state.recarregandoPosUpdate;
+    if (state.recarregandoPosUpdate) {
+      $('banTarefaTitle').textContent = 'Atualização concluída';
+      $('banTarefaDesc').textContent = 'Recarregando painel com a nova versão...';
+    } else if (t.rodando) {
+      $('banTarefaTitle').textContent = t.nome;
+      const totB = Number(t.totalEtapas) || 0;
+      const atB = Number(t.etapaAtual) || 0;
+      const pref = totB > 0 ? `Etapa ${Math.min(atB || 1, totB)}/${totB} · ` : '';
+      $('banTarefaDesc').textContent = pref + (t.labelEtapa || 'Executando em segundo plano…');
+    }
+
+    box.hidden = false;
+    $('stepNome').textContent = t.nome;
+    const rawTotal = Number(t.totalEtapas) || 0;
+    const total = rawTotal > 0 ? rawTotal : 1;
+    const atual = rawTotal > 0
+      ? (Number(t.etapaAtual) || (t.rodando ? 1 : t.ok ? total : 0))
+      : (t.rodando ? 1 : t.ok ? 1 : 0);
+    $('stepCont').textContent = t.rodando
+      ? (rawTotal > 0 ? `Etapa ${Math.min(atual, total)}/${total}` : 'Em andamento')
+      : (t.ok ? 'Concluído' : 'Falhou');
+    $('stepCont').className = 'badge-tag num ' + (t.rodando ? 'marca' : t.ok ? 'ok' : 'err');
+    $('stepLabel').textContent = state.recarregandoPosUpdate
+      ? 'Atualização concluída — recarregando painel...'
+      : (t.labelEtapa || (t.rodando ? 'Em andamento…' : t.ok ? 'Operação finalizada com sucesso.' : 'Verifique o log técnico abaixo.'));
+
+    const nodes = $('stepNodes');
+    nodes.textContent = '';
+    for (let i = 1; i <= total; i++) {
+      let cls = 'step-seg';
+      if (t.rodando) {
+        if (i < atual) cls += ' done';
+        else if (i === atual) cls += ' atual';
+      } else if (t.ok) {
+        cls += ' done';
+      } else {
+        if (i < atual) cls += ' done';
+        else if (i === atual || (atual === 0 && i === 1)) cls += ' err';
+      }
+      nodes.append(el('span', cls));
+    }
+
+    const pre = $('taskLogPre');
+    pre.textContent = t.log || '(sem saída ainda)';
+    pre.hidden = !state.taskLogAberto;
+    $('copiarTaskLog').hidden = !state.taskLogAberto;
+    if (state.taskLogAberto) pre.scrollTop = pre.scrollHeight;
+  }
+
+  function atualizaDotBackups() {
+    const t = state.estado && state.estado.tarefa;
+    const temAtu = state.atualizacao && state.atualizacao.estado === 'disponivel';
+    const dot = $('dotBackups');
+    if (t && t.rodando) {
+      dot.hidden = false;
+      dot.className = 'nav-dot info';
+    } else if (temAtu) {
+      dot.hidden = false;
+      dot.className = 'nav-dot';
+    } else {
+      dot.hidden = true;
+    }
+  }
+
+  /* ── Render: Recursos & Sparklines ── */
+  function desenhaRecursos(r) {
+    state.recursos = r;
+    const fm = r.memTotalMiB ? r.memUsadaMiB / r.memTotalMiB : 0;
+    const memPct = Math.round(fm * 100);
+    $('kMemVal').textContent = `${fmtMiB(r.memUsadaMiB)} / ${fmtMiB(r.memTotalMiB)}`;
+    $('kMemPct').textContent = `${memPct}%`;
+    setBar('barMem', fm, fm > 0.9 ? 'err' : fm > 0.8 ? 'warn' : '');
+
+    const cpuPct = typeof r.cpuPct === 'number' && Number.isFinite(r.cpuPct)
+      ? Math.max(0, Math.min(100, r.cpuPct))
+      : Math.min(100, ((Number(r.carga) || 0) / Math.max(1, r.cpus || 1)) * 100);
+    $('kCpuVal').textContent = `${Math.round(cpuPct)}%`;
+    $('kCpuCores').textContent = `${r.cpus || 1} núcleos`;
+    setBar('barCpu', cpuPct / 100, cpuPct > 90 ? 'err' : cpuPct > 75 ? 'warn' : '');
+
+    const dTotal = Number(r.discoTotalGiB) || 0;
+    const dUsado = Number(r.discoUsadoGiB) || 0;
+    const dLivre = Math.max(0, dTotal - dUsado);
+    const fd = dTotal ? dUsado / dTotal : 0;
+    $('kDiscoVal').textContent = `${dLivre.toFixed(1).replace('.', ',')} GB`;
+    $('kDiscoPct').textContent = `${Math.round(fd * 100)}% usado`;
+    $('kDiscoSub').textContent = `${dUsado.toFixed(1).replace('.', ',')} de ${Math.round(dTotal)} GB`;
+    setBar('barDisco', fd, fd > 0.92 ? 'err' : fd > 0.82 ? 'warn' : 'ok');
+
+    $('sbUptime').textContent = r.ligadoSeg ? 'há ' + fmtTempo(r.ligadoSeg) : '';
+
+    const hist = Array.isArray(r.historico) ? r.historico : [];
+    desenhaSparkline('sparkMem', hist.map((p) => Number(p.memPct)), '#38c6e0');
+    desenhaSparkline('sparkCpu', hist.map((p) => Number(p.cpuPct)), '#34d399');
+    desenhaServicos();
+  }
+
+  function desenhaServicos() {
+    const box = $('listaServicos');
+    box.textContent = '';
+    const cs = (state.estado && state.estado.containers) || [];
+    const stats = {};
+    ((state.recursos && state.recursos.containers) || []).forEach((c) => { stats[c.nome] = c; });
+    if (!cs.length) {
+      box.append(el('div', 'estado-box', 'Nenhum container encontrado.'));
+      return;
+    }
+    for (const c of cs) {
+      const healthy = c.estado === 'running' && !/unhealthy|starting/i.test(c.status || '');
+      const row = el('div', 'item');
+      row.append(el('span', 'ponto' + (c.estado !== 'running' ? ' err' : healthy ? '' : ' warn')));
+      const info = el('div', 'item-info');
+      const title = el('div', 'item-title');
+      title.append(el('span', null, ROTULOS_SVC[c.nome] || c.nome), el('span', 'badge-tag mono', c.nome));
+      info.append(title, el('div', 'item-sub', (c.status || c.estado).replace(/About /, '~')));
+      row.append(info);
+      const u = stats[c.nome];
+      if (u) {
+        const n = el('div', 'item-num');
+        const lim = u.limiteMiB && u.limiteMiB < 60000 ? ' / ' + fmtMiB(u.limiteMiB) : '';
+        n.append(el('b', null, fmtMiB(u.memMiB)), document.createTextNode(lim), el('br'), document.createTextNode(`CPU ${(Number(u.cpu) || 0).toFixed(1).replace('.', ',')}%`));
+        row.append(n);
+      }
+      box.append(row);
+    }
+  }
+
+  /* ── Pessoas & Convites ── */
+  async function carregaConvites() {
+    const box = $('listaConvites');
+    try {
+      const res = await api('GET', '/api/convites');
+      const itens = Array.isArray(res) ? res : ((res && (res.invites || res.convites)) || []);
+      $('contConv').textContent = String(itens.length);
+      box.textContent = '';
+      if (!itens.length) {
+        box.append(el('div', 'estado-box', 'Nenhum convite ativo no momento. Crie um convite acima para convidar alguém.'));
+        return;
+      }
+      const lista = el('div', 'lista');
+      const base = (state.estado && (state.estado.link || state.estado.local)) || '';
+      for (const c of itens.slice(0, 40)) {
+        const url = c.url || (base && c.token ? `${base}/register?invite=${c.token}` : '');
+        const it = el('div', 'item');
+        const info = el('div', 'item-info');
+        const usados = c.usedCount != null ? c.usedCount : (c.uses || 0);
+        const usos = c.maxUses ? `${usados}/${c.maxUses} usos` : `${usados} usos (ilimitado)`;
+        const exp = c.expiresAt ? 'vence em ' + fmtData(c.expiresAt) : 'não vence';
+        info.append(el('div', 'item-title', c.name || 'Convite'), el('div', 'item-sub', `${usos} · ${exp}`));
+        const acoes = el('div', 'item-acoes');
+        const bCop = el('button', 'btn mini', 'Copiar');
+        bCop.type = 'button';
+        bCop.disabled = !url;
+        bCop.addEventListener('click', () => copiar(url, 'Link do convite copiado.'));
+        const bQr = el('button', 'btn mini ghost', 'QR');
+        bQr.type = 'button';
+        bQr.disabled = !url;
+        bQr.addEventListener('click', () => modalQr(`QR do convite · ${c.name || 'Axon'}`, url));
+        const bRev = el('button', 'btn mini perigo', 'Revogar');
+        bRev.type = 'button';
+        bRev.addEventListener('click', async () => {
+          const ok = await confirmarModal({
+            titulo: 'Revogar convite?',
+            mensagem: `O convite "${c.name || 'Convite'}" deixará de funcionar imediatamente para novas entradas.`,
+            labelConfirmar: 'Revogar convite',
+            perigo: true,
+          });
+          if (!ok) return;
+          try {
+            await api('POST', '/api/convite/revogar', { id: String(c.id) });
+            toast('Convite revogado.');
+            carregaConvites();
+          } catch (err) { toast(err.message, 'erro'); }
+        });
+        acoes.append(bCop, bQr, bRev);
+        it.append(info, acoes);
+        lista.append(it);
+      }
+      box.append(lista);
+    } catch (err) {
+      if (err.status === 409) atualiza();
+      box.textContent = '';
+      const eb = el('div', 'estado-box err');
+      eb.append(el('span', null, err.message));
+      const retry = el('button', 'btn mini', 'Tentar novamente');
+      retry.type = 'button';
+      retry.addEventListener('click', carregaConvites);
+      eb.append(retry);
+      box.append(eb);
+    }
+  }
+
+  let buscaTimer = 0;
+  async function carregaUsuarios() {
+    const box = $('listaUsuarios');
+    const q = ($('buscaUsuarios').value || '').trim();
+    if (!state.usuariosCarregado) {
+      box.textContent = '';
+      const sk = el('div', 'skel-list');
+      sk.append(el('div', 'skel'), el('div', 'skel'));
+      box.append(sk);
+    }
+    try {
+      const qs = q ? '?q=' + encodeURIComponent(q) : '';
+      const res = await api('GET', '/api/usuarios' + qs);
+      const users = (res && (res.users || res.usuarios)) || [];
+      const total = typeof res.total === 'number' ? res.total : users.length;
+      state.usuariosCarregado = true;
+      $('contUsers').textContent = String(total);
+      box.textContent = '';
+      if (!users.length) {
+        box.append(el('div', 'estado-box', q ? `Nenhuma conta encontrada para "${q}".` : 'Nenhuma conta cadastrada.'));
+        return;
+      }
+      const adminAtual = (state.estado && state.estado.admin || '').toLowerCase();
+      const lista = el('div', 'lista');
+      for (const u of users) {
+        const ehProprio = !!(u.isSelf || (adminAtual && (u.username || '').toLowerCase() === adminAtual));
+        const ehAdmin = !!u.isAdmin;
+        const federado = !!u.homeInstance;
+        const it = el('div', 'item');
+        it.append(el('span', 'ponto' + (u.status === 'online' ? '' : ' off')));
+        const info = el('div', 'item-info');
+        const title = el('div', 'item-title');
+        title.append(el('span', null, u.displayName || u.username));
+        if (ehAdmin) title.append(el('span', 'badge-tag marca', 'Admin'));
+        if (ehProprio) title.append(el('span', 'badge-tag ok', 'Você'));
+        if (federado) title.append(el('span', 'badge-tag', u.homeInstance));
+        info.append(title, el('div', 'item-sub', `@${u.username} · criado em ${fmtData(u.createdAt)}`));
+
+        const acoes = el('div', 'item-acoes');
+        if (!federado) {
+          const bReset = el('button', 'btn mini', 'Redefinir senha');
+          bReset.type = 'button';
+          bReset.addEventListener('click', async () => {
+            const ok = await confirmarModal({
+              titulo: `Redefinir senha de @${u.username}?`,
+              mensagem: 'Uma senha temporária será gerada e todas as sessões atuais dessa conta serão encerradas.',
+              labelConfirmar: 'Gerar senha temporária',
+            });
+            if (!ok) return;
+            try {
+              const r = await api('POST', '/api/usuario/reset-senha', { id: String(u.id) });
+              modalSenhaTemporaria(u.username, r.temporaryPassword || r.senhaTemporaria || r.password || '');
+            } catch (err) { toast(err.message, 'erro'); }
+          });
+          acoes.append(bReset);
+
+          const bCargo = el('button', 'btn mini ghost', ehAdmin ? 'Remover admin' : 'Promover admin');
+          bCargo.type = 'button';
+          bCargo.disabled = ehProprio;
+          bCargo.addEventListener('click', async () => {
+            const ok = await confirmarModal({
+              titulo: ehAdmin ? `Remover admin de @${u.username}?` : `Promover @${u.username} a admin?`,
+              mensagem: ehAdmin
+                ? 'Esta conta perderá permissões administrativas na instância.'
+                : 'Administradores podem gerenciar usuários, convites e configurações da instância.',
+              labelConfirmar: ehAdmin ? 'Remover admin' : 'Promover',
+            });
+            if (!ok) return;
+            try {
+              await api('POST', '/api/usuario/cargo', { id: String(u.id), isAdmin: !ehAdmin });
+              toast(ehAdmin ? 'Cargo de admin removido.' : 'Conta promovida a admin.');
+              carregaUsuarios();
+            } catch (err) { toast(err.message, 'erro'); }
+          });
+          acoes.append(bCargo);
+        }
+
+        const bRem = el('button', 'btn mini perigo', 'Remover');
+        bRem.type = 'button';
+        bRem.disabled = ehProprio;
+        bRem.title = ehProprio ? 'Você não pode remover sua própria conta por aqui.' : 'Remover conta';
+        bRem.addEventListener('click', async () => {
+          const ok = await confirmarModal({
+            titulo: `Remover a conta @${u.username}?`,
+            mensagem: 'A conta será desativada permanentemente e desconectada do servidor.',
+            labelConfirmar: 'Remover conta',
+            perigo: true,
+          });
+          if (!ok) return;
+          try {
+            await api('POST', '/api/usuario/remover', { id: String(u.id) });
+            toast('Conta removida.');
+            carregaUsuarios();
+            atualiza();
+          } catch (err) { toast(err.message, 'erro'); }
+        });
+        acoes.append(bRem);
+
+        it.append(info, acoes);
+        lista.append(it);
+      }
+      box.append(lista);
+    } catch (err) {
+      if (err.status === 409) atualiza();
+      box.textContent = '';
+      const eb = el('div', 'estado-box err');
+      eb.append(el('span', null, err.message));
+      const retry = el('button', 'btn mini', 'Tentar novamente');
+      retry.type = 'button';
+      retry.addEventListener('click', carregaUsuarios);
+      eb.append(retry);
+      box.append(eb);
+    }
+  }
+
+  /* ── Rede, Voz & Qualidade ── */
+  function selecionaModoAcesso(modo) {
+    state.modoAcesso = modo;
+    document.querySelectorAll('#modoAcessoCards .choice-card').forEach((b) => {
+      b.classList.toggle('ativo', b.dataset.modo === modo);
+    });
+    $('painelDominio').hidden = modo !== 'dominio';
+  }
+
+  function selecionaModoVoz(modo) {
+    state.modoVoz = modo;
+    document.querySelectorAll('#modoVozCards .choice-card').forEach((b) => {
+      b.classList.toggle('ativo', b.dataset.voz === modo);
+    });
+    $('painelLivekitCloud').hidden = modo !== 'cloud';
+  }
+
+  function sincronizaFormRede(e) {
+    const modo = e.dominioFixo ? 'dominio' : (e.linkPublicoLigado ? 'rapido' : 'local');
+    selecionaModoAcesso(modo);
+    $('cfgDominio').value = e.dominio || '';
+    $('cfgTunnelToken').value = '';
+    state.limparTunnelToken = false;
+    $('tagTunnelToken').hidden = !e.temTunnelToken;
+    $('rowLimparTunnel').hidden = !e.temTunnelToken;
+
+    selecionaModoVoz(e.vozExterna ? 'cloud' : 'local');
+    $('cfgLkUrl').value = e.livekitCloudUrl || '';
+    $('cfgLkKey').value = '';
+    $('cfgLkSecret').value = '';
+    $('tagLkKey').hidden = !e.temLivekitCloudKey;
+    $('tagLkSecret').hidden = !e.temLivekitCloudSecret;
+
+    $('cfgNome').value = e.nome || 'Axon';
+    $('cfgUploadMb').value = String(e.maxUploadMb || 90);
+    $('cfgCadastro').checked = !!e.cadastroAberto;
+    $('avisoCadastroAberto').hidden = !e.cadastroAberto;
+    $('cfgAutoUpd').checked = e.autoUpdateCheck !== false;
+    $('cfgKomodo').checked = !!e.temKomodo;
+  }
+
+  function desenhaPerfil(p) {
+    state.perfil = p;
+    const atual = p && p.perfil ? String(p.perfil) : '';
+    document.querySelectorAll('#perfisCards .choice-card').forEach((b) => {
+      b.classList.toggle('ativo', b.dataset.perfil === atual);
+      b.disabled = state.mudandoPerfil;
+    });
+    if (p && p.resolucao) {
+      $('perfilAtualTag').textContent = `Atual: ${p.resolucao}p · ${(p.kbps / 1000).toLocaleString('pt-BR')} Mbit/s`;
+    }
+  }
+
+  async function carregaPerfil() {
+    try { desenhaPerfil(await api('GET', '/api/transmissao')); }
+    catch { /* admin pode estar offline/desconectado */ }
+  }
+
+  function atualizaCalculadora() {
+    const raw = Number($('calcUpload').value);
+    const profiles = [
+      { id: '720', nome: 'HD 720p', mbit: 4 },
+      { id: '1080', nome: 'Full HD 1080p', mbit: 8 },
+      { id: '1440', nome: '2K 1440p', mbit: 14 },
+    ];
+    document.querySelectorAll('[data-rec]').forEach((b) => { b.hidden = true; });
+    if (!Number.isFinite(raw) || raw <= 0) {
+      profiles.forEach((p) => {
+        const m = document.querySelector(`[data-cap="${p.id}"]`);
+        if (m) m.textContent = p.id === '720' ? 'Perfil leve' : p.id === '1080' ? 'Equilibrado' : 'Alta definição';
+      });
+      $('calcResumo').textContent = 'Informe seu upload (em Mbit/s) para calcular quantos amigos podem assistir ao mesmo tempo sem travar.';
+      return;
+    }
+    try { localStorage.setItem('axonPainelUploadMbps', String(raw)); } catch { /* ignore */ }
+    const util = raw * 0.8;
+    const caps = {};
+    for (const p of profiles) {
+      const n = Math.floor(util / p.mbit);
+      caps[p.id] = n;
+      const m = document.querySelector(`[data-cap="${p.id}"]`);
+      if (m) m.textContent = n <= 0 ? 'Upload insuficiente' : (n === 1 ? 'Até 1 amigo simultâneo' : `Até ${n} amigos simultâneos`);
+    }
+    const rec = caps['1440'] >= 3 ? '1440' : caps['1080'] >= 2 ? '1080' : '720';
+    const badge = document.querySelector(`[data-rec="${rec}"]`);
+    if (badge) badge.hidden = false;
+    const recObj = profiles.find((p) => p.id === rec);
+    $('calcResumo').textContent = '';
+    $('calcResumo').append(
+      'Com ',
+      el('b', null, `${raw} Mbit/s`),
+      ' de upload (80% útil), recomendamos ',
+      el('b', null, recObj.nome),
+      ` — comporta ${caps['720']} em 720p, ${caps['1080']} em 1080p e ${caps['1440']} em 2K.`
+    );
+  }
+
+  /* ── Backups & Atualizacoes ── */
+  function rotuloOrigemBackup(origem) {
+    if (origem === 'pre-update') return 'Pré-atualização';
+    if (origem === 'pre-restore') return 'Pré-restauração';
+    return 'Manual';
+  }
+
+  function desenhaAtualizacao(d) {
+    state.atualizacao = d;
+    const lista = $('atuLista');
+    lista.textContent = '';
+    lista.hidden = true;
+    const btn = $('aplicarAtu');
+    btn.hidden = true;
+    $('banUpdate').hidden = true;
+
+    if (!d || d.estado === 'erro') {
+      $('atuBadge').textContent = 'Indisponível';
+      $('atuBadge').className = 'badge-tag err';
+      const motivo = d && (d.erro || d.motivo);
+      $('atuResumo').textContent = 'Não foi possível verificar atualizações agora' + (motivo ? `: ${motivo}` : '.');
+    } else if (d.estado === 'desligado') {
+      $('atuBadge').textContent = 'Desligada';
+      $('atuBadge').className = 'badge-tag';
+      $('atuResumo').textContent = 'A verificação automática está desligada em Rede, Voz & Qualidade.';
+    } else if (d.estado === 'atualizado') {
+      $('atuBadge').textContent = 'Em dia';
+      $('atuBadge').className = 'badge-tag ok';
+      $('atuResumo').textContent = `Seu servidor já está na versão mais recente (${d.versaoAtual || d.versaoNova || 'atual'}).`;
+    } else if (d.estado === 'disponivel') {
+      const tipoLbl = d.tipo === 'webDelta' ? 'atualização leve' : d.tipo === 'fullImage' ? 'imagem completa' : '';
+      const extras = [tipoLbl, d.tamanhoBytes ? fmtBytes(d.tamanhoBytes) : ''].filter(Boolean).join(' · ');
+      const mb = extras ? ` · ${extras}` : '';
+      $('atuBadge').textContent = `Nova v${d.versaoNova}`;
+      $('atuBadge').className = 'badge-tag warn';
+      $('atuResumo').textContent = `Versão ${d.versaoNova} disponível (atual: ${d.versaoAtual || '?'}${mb}).`;
+      if (Array.isArray(d.changelog) && d.changelog.length) {
+        for (const item of d.changelog) lista.append(el('li', null, item));
+        lista.hidden = false;
+      }
+      btn.hidden = false;
+      $('banUpdate').hidden = false;
+      $('banUpdateTitle').textContent = `Nova versão ${d.versaoNova} disponível`;
+      $('banUpdateDesc').textContent = `Você está na versão ${d.versaoAtual || '?'}${mb}. Backup automático antes da troca.`;
+    } else {
+      $('atuBadge').textContent = 'Desconhecido';
+      $('atuBadge').className = 'badge-tag';
+      $('atuResumo').textContent = d.motivo || 'Estado de atualização não reconhecido.';
+    }
+    atualizaDotBackups();
+  }
+
+  async function carregaAtualizacao(forcar) {
+    try { desenhaAtualizacao(await api('GET', forcar ? '/api/atualizacao?refresh=1' : '/api/atualizacao')); }
+    catch (err) { desenhaAtualizacao({ estado: 'erro', erro: err.message }); }
+  }
+
+  async function baixarBackup(id, btn) {
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/backups/baixar?id=' + encodeURIComponent(id), {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'omit',
+        headers: { 'X-Painel-Token': TOKEN },
+      });
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        throw new Error(d.erro || ('Erro HTTP ' + r.status));
+      }
+      const blob = await r.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = `axon-backup-${id}.db`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+      toast('Download do backup iniciado.');
+    } catch (err) {
+      toast(err.message, 'erro');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function carregaBackups() {
+    const box = $('listaBackups');
+    if (!state.backupsCarregado) {
+      box.textContent = '';
+      const sk = el('div', 'skel-list');
+      sk.append(el('div', 'skel'), el('div', 'skel'));
+      box.append(sk);
+    }
+    try {
+      const res = await api('GET', '/api/backups');
+      const itens = Array.isArray(res) ? res : ((res && (res.backups || res.itens)) || []);
+      state.backupsCarregado = true;
+      box.textContent = '';
+      if (!itens.length) {
+        const emp = el('div', 'estado-box');
+        emp.append(el('span', null, 'Nenhum backup salvo ainda.'));
+        const b = el('button', 'btn mini', 'Criar primeiro backup');
+        b.type = 'button';
+        b.addEventListener('click', () => $('criarBackup').click());
+        emp.append(b);
+        box.append(emp);
+        return;
+      }
+      const lista = el('div', 'lista');
+      for (const b of itens) {
+        const it = el('div', 'item');
+        const info = el('div', 'item-info');
+        const title = el('div', 'item-title');
+        title.append(
+          el('span', 'mono', b.id),
+          el('span', 'badge-tag', rotuloOrigemBackup(b.origem)),
+          el('span', 'badge-tag ' + (b.verificado ? 'ok' : 'warn'), b.verificado ? 'Íntegro' : 'Não verificado')
+        );
+        info.append(title, el('div', 'item-sub', `${fmtData(b.criadoEm)} · ${fmtBytes(b.tamanhoBytes)}`));
+        const acoes = el('div', 'item-acoes');
+        const bDown = el('button', 'btn mini', 'Baixar .db');
+        bDown.type = 'button';
+        bDown.addEventListener('click', () => baixarBackup(b.id, bDown));
+        const bRest = el('button', 'btn mini perigo', 'Restaurar');
+        bRest.type = 'button';
+        bRest.addEventListener('click', async () => {
+          const emChamada = Number(state.estado && state.estado.atividade && state.estado.atividade.emChamada) || 0;
+          const ok = await confirmarModal({
+            titulo: `Restaurar backup ${b.id}?`,
+            mensagem: 'O Axon será parado brevemente, um backup de segurança automático (pré-restauração) será criado antes da troca e o banco voltará ao estado desta cópia.',
+            avisoChamada: emChamada > 0 ? `Atenção: há ${emChamada} pessoa(s) em chamada agora — a ligação cairá durante a restauração.` : '',
+            labelConfirmar: 'Criar backup de segurança e restaurar',
+            perigo: true,
+          });
+          if (!ok) return;
+          try {
+            await api('POST', '/api/backups/restaurar', { id: b.id, confirmar: true });
+            toast('Restauração iniciada. Acompanhe o progresso acima.');
+            state.taskLogAberto = true;
+            atualiza();
+          } catch (err) { toast(err.message, 'erro'); }
+        });
+        acoes.append(bDown, bRest);
+        it.append(info, acoes);
+        lista.append(it);
+      }
+      box.append(lista);
+    } catch (err) {
+      if (err.status === 409) atualiza();
+      box.textContent = '';
+      const eb = el('div', 'estado-box err');
+      eb.append(el('span', null, err.message));
+      const retry = el('button', 'btn mini', 'Tentar novamente');
+      retry.type = 'button';
+      retry.addEventListener('click', carregaBackups);
+      eb.append(retry);
+      box.append(eb);
+    }
+  }
+
+  /* ── Diagnostico & Logs ── */
+  function desenhaDiagnostico(d) {
+    state.diagnostico = d;
+    $('copiarDiag').disabled = !(d && d.textoAnonimizado);
+    const badge = $('diagResumoBadge');
+    const resumo = d && d.resumo;
+    badge.textContent = resumo === 'ok' ? 'Tudo certo' : resumo === 'aviso' ? 'Atenção' : 'Falha detectada';
+    badge.className = 'badge-tag ' + (resumo === 'ok' ? 'ok' : resumo === 'aviso' ? 'warn' : 'err');
+
+    const box = $('listaDiag');
+    box.textContent = '';
+    const itens = (d && d.itens) || [];
+    if (!itens.length) {
+      box.append(el('div', 'estado-box', 'Nenhum item retornado pelo diagnóstico.'));
+      return;
+    }
+    const lista = el('div', 'lista');
+    for (const item of itens) {
+      const st = item.status === 'ok' ? 'ok' : item.status === 'aviso' ? 'warn' : 'err';
+      const row = el('div', 'item');
+      row.append(el('span', 'ponto' + (st === 'ok' ? '' : ' ' + st)));
+      const info = el('div', 'item-info');
+      const title = el('div', 'item-title');
+      title.append(
+        el('span', null, item.titulo || item.id),
+        el('span', 'badge-tag ' + st, st === 'ok' ? 'OK' : st === 'warn' ? 'Aviso' : 'Falha')
+      );
+      info.append(title, el('div', 'item-sub', item.detalhe || ''));
+      if (item.acao) info.append(el('div', 'item-sub', 'Sugestão: ' + item.acao));
+      row.append(info);
+      lista.append(row);
+    }
+    box.append(lista);
+  }
+
+  function filtraLogs() {
+    const q = ($('logFiltro').value || '').trim().toLowerCase();
+    const bruto = state.logsRaw || '';
+    if (!bruto) {
+      $('logViewer').textContent = '(sem linhas de log)';
+      $('logInfo').textContent = '';
+      return;
+    }
+    const linhas = bruto.split('\n');
+    const filtradas = q ? linhas.filter((l) => l.toLowerCase().includes(q)) : linhas;
+    $('logViewer').textContent = filtradas.length ? filtradas.join('\n') : `Nenhuma linha contém "${q}".`;
+    $('logInfo').textContent = q ? `${filtradas.length} de ${linhas.length} linhas` : `${linhas.length} linhas`;
+    $('logViewer').scrollTop = $('logViewer').scrollHeight;
+  }
+
+  async function carregaLogs() {
+    const svc = $('logServico').value;
+    const linhas = $('logLinhas').value;
+    $('atualizarLog').disabled = true;
+    $('logViewer').textContent = 'Carregando logs…';
+    try {
+      const res = await api('GET', `/api/logs?servico=${encodeURIComponent(svc)}&linhas=${encodeURIComponent(linhas)}`);
+      state.logsRaw = res.logs || res.log || res.texto || '';
+      state.logsCarregado = true;
+      filtraLogs();
+    } catch (err) {
+      state.logsRaw = '';
+      $('logViewer').textContent = 'Erro ao ler logs: ' + err.message;
+      $('logInfo').textContent = '';
+    } finally {
+      $('atualizarLog').disabled = false;
+    }
+  }
+
+  /* ── Polling ── */
+  async function atualiza() {
+    if (state.bloqueado) return;
+    try {
+      const e = await api('GET', '/api/estado');
+      desenhaEstado(e);
+    } catch (err) {
+      if (err.status === 401) return bloqueia(null, true);
+      if (err.status === 429) return bloqueia(err.message, false);
+      $('sbPill').className = 'pill off';
+      $('sbStatusTxt').textContent = 'Sem resposta';
+    }
+  }
+
+  async function carregaRecursos() {
+    if (state.bloqueado) return;
+    try { desenhaRecursos(await api('GET', '/api/recursos')); }
+    catch (err) {
+      if (err.status === 401) bloqueia(null, true);
+      else if (err.status === 429) bloqueia(err.message, false);
+    }
+  }
+
+  /* ── Event Bindings ── */
+  $('copiarLink').addEventListener('click', () => state.estado && state.estado.link && copiar(state.estado.link, 'Link público copiado.'));
+  $('qrLink').addEventListener('click', () => state.estado && state.estado.link && modalQr('QR Code · Link do servidor', state.estado.link));
+  $('copiarLocal').addEventListener('click', () => {
+    const u = (state.estado && state.estado.local) || $('linkLocal').textContent;
+    copiar(u, 'Endereço local copiado.');
+  });
+  $('novoLink').addEventListener('click', async () => {
+    const emChamada = Number(state.estado && state.estado.atividade && state.estado.atividade.emChamada) || 0;
+    const ok = await confirmarModal({
+      titulo: 'Gerar um novo link público?',
+      mensagem: 'O link atual deixará de funcionar imediatamente e quem estiver conectado por ele precisará abrir o novo endereço.',
+      avisoChamada: emChamada > 0 ? `Há ${emChamada} pessoa(s) em chamada agora.` : '',
+      labelConfirmar: 'Gerar novo link',
+    });
+    if (!ok) return;
+    try {
+      await api('POST', '/api/link/novo', {});
+      toast('Gerando novo link público…');
+      atualiza();
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+
+  async function buscaSenhas() { return api('GET', '/api/senhas'); }
+  $('copAdmUser').addEventListener('click', () => {
+    const u = $('admUser').textContent;
+    if (u && u !== '—') copiar(u, 'Usuário copiado.');
+  });
+  $('verAdm').addEventListener('click', async () => {
+    const btn = $('verAdm');
+    if (btn.dataset.aberto) {
+      $('admSenha').textContent = '••••••••';
+      btn.textContent = 'Mostrar';
+      delete btn.dataset.aberto;
+      clearTimeout(state.admSenhaTimer);
+      return;
+    }
+    try {
+      const s = await buscaSenhas();
+      $('admSenha').textContent = s.admin || '—';
+      btn.textContent = 'Esconder';
+      btn.dataset.aberto = '1';
+      clearTimeout(state.admSenhaTimer);
+      state.admSenhaTimer = setTimeout(() => { if (btn.dataset.aberto) btn.click(); }, 30000);
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+  $('copAdm').addEventListener('click', async () => {
+    try { copiar((await buscaSenhas()).admin || '', 'Senha do administrador copiada.'); }
+    catch (err) { toast(err.message, 'erro'); }
+  });
+  $('verKom').addEventListener('click', async () => {
+    const k = $('komSenha');
+    const btn = $('verKom');
+    if (!k.hidden) {
+      k.hidden = true;
+      k.textContent = '';
+      btn.textContent = 'Senha do Komodo';
+      clearTimeout(state.komSenhaTimer);
+      return;
+    }
+    try {
+      k.textContent = (await buscaSenhas()).komodo || '—';
+      k.hidden = false;
+      btn.textContent = 'Esconder senha';
+      clearTimeout(state.komSenhaTimer);
+      state.komSenhaTimer = setTimeout(() => { if (!k.hidden) btn.click(); }, 30000);
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+
+  $('btnReiniciar').addEventListener('click', async () => {
+    const emChamada = Number(state.estado && state.estado.atividade && state.estado.atividade.emChamada) || 0;
+    const ok = await confirmarModal({
+      titulo: 'Reiniciar o servidor?',
+      mensagem: 'Os containers serão reiniciados e voltam em poucos segundos. Nenhum dado é apagado.',
+      avisoChamada: emChamada > 0 ? `Atenção: há ${emChamada} pessoa(s) em chamada agora — a ligação será interrompida brevemente.` : '',
+      labelConfirmar: 'Reiniciar agora',
+    });
+    if (!ok) return;
+    try {
+      await api('POST', '/api/reiniciar', {});
+      toast('Reiniciando servidor…');
+      atualiza();
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+
+  $('btnDesligar').addEventListener('click', async () => {
+    const emChamada = Number(state.estado && state.estado.atividade && state.estado.atividade.emChamada) || 0;
+    const ok = await confirmarModal({
+      titulo: 'Desligar o servidor Axon?',
+      mensagem: 'Todos os containers serão parados e o servidor sairá do ar até você abrir o Axon Servidor novamente. Suas conversas e arquivos permanecem salvos.',
+      avisoChamada: emChamada > 0 ? `Atenção: há ${emChamada} pessoa(s) em chamada agora — todos serão desconectados.` : '',
+      labelConfirmar: 'Desligar servidor',
+      perigo: true,
+    });
+    if (!ok) return;
+    try {
+      await api('POST', '/api/desligar', { confirmar: true });
+      toast('Desligando o servidor…', 'warn');
+      setTimeout(atualiza, 1500);
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+
+  // Reconectar admin
+  $('btnReconectar').addEventListener('click', async () => {
+    const senha = $('recSenha').value;
+    const usuario = $('recUser').value.trim();
+    if (!senha) return toast('Digite a senha atual do administrador.', 'erro');
+    $('btnReconectar').disabled = true;
+    try {
+      await api('POST', '/api/admin/reconectar', { usuario: usuario || undefined, senha });
+      $('recSenha').value = '';
+      toast('Painel reconectado com sucesso.');
+      await atualiza();
+      carregaConvites();
+      carregaUsuarios();
+      carregaPerfil();
+    } catch (err) {
+      toast(err.message, 'erro');
+    } finally {
+      $('btnReconectar').disabled = false;
+    }
+  });
+  $('recSenha').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('btnReconectar').click(); });
+
+  // Convites & Usuarios
+  $('criarConvite').addEventListener('click', async () => {
+    $('criarConvite').disabled = true;
+    try {
+      const r = await api('POST', '/api/convite', {
+        nome: $('convNome').value.trim() || 'Convite do painel',
+        usos: $('convUsos').value,
+        dias: $('convDias').value,
+      });
+      state.ultimoConviteLink = r.link || '';
+      $('conviteUrl').textContent = state.ultimoConviteLink;
+      $('conviteCriado').hidden = !state.ultimoConviteLink;
+      $('convNome').value = '';
+      if (state.ultimoConviteLink) copiar(state.ultimoConviteLink, 'Convite criado e copiado.');
+      else toast('Convite criado.');
+      carregaConvites();
+    } catch (err) {
+      toast(err.message, 'erro');
+    } finally {
+      $('criarConvite').disabled = false;
+    }
+  });
+  $('copiarConviteNovo').addEventListener('click', () => state.ultimoConviteLink && copiar(state.ultimoConviteLink, 'Convite copiado.'));
+  $('qrConviteNovo').addEventListener('click', () => state.ultimoConviteLink && modalQr('QR Code do convite', state.ultimoConviteLink));
+  $('recarregarConvites').addEventListener('click', carregaConvites);
+  $('recarregarUsuarios').addEventListener('click', carregaUsuarios);
+  $('buscaUsuarios').addEventListener('input', () => {
+    clearTimeout(buscaTimer);
+    buscaTimer = setTimeout(carregaUsuarios, 300);
+  });
+
+  // Rede, Voz & Qualidade
+  document.querySelectorAll('#modoAcessoCards .choice-card').forEach((b) => {
+    b.addEventListener('click', () => { state.dirtyNet = true; selecionaModoAcesso(b.dataset.modo); });
+  });
+  document.querySelectorAll('#modoVozCards .choice-card').forEach((b) => {
+    b.addEventListener('click', () => { state.dirtyNet = true; selecionaModoVoz(b.dataset.voz); });
+  });
+  ['cfgDominio', 'cfgTunnelToken', 'cfgLkUrl', 'cfgLkKey', 'cfgLkSecret', 'cfgNome', 'cfgUploadMb', 'cfgCadastro', 'cfgAutoUpd', 'cfgKomodo'].forEach((id) => {
+    $(id).addEventListener('input', () => { state.dirtyNet = true; });
+    $(id).addEventListener('change', () => { state.dirtyNet = true; });
+  });
+  $('cfgCadastro').addEventListener('change', () => { $('avisoCadastroAberto').hidden = !$('cfgCadastro').checked; });
+  $('btnLimparTunnel').addEventListener('click', () => {
+    state.limparTunnelToken = true;
+    state.dirtyNet = true;
+    $('cfgTunnelToken').value = '';
+    $('tagTunnelToken').hidden = true;
+    $('rowLimparTunnel').hidden = true;
+    toast('Token marcado para remoção ao salvar.', 'warn');
+  });
+
+  $('salvarRede').addEventListener('click', async () => {
+    const e = state.estado || {};
+    const mudancas = {};
+    const nome = $('cfgNome').value.trim();
+    if (!nome) return toast('O nome do servidor não pode ficar vazio.', 'erro');
+    if (nome !== (e.nome || 'Axon')) mudancas.NOME_SERVIDOR = nome;
+
+    const uploadMb = Math.round(Number($('cfgUploadMb').value));
+    if (!Number.isFinite(uploadMb) || uploadMb < 1 || uploadMb > 1000) {
+      return toast('Limite de upload deve ficar entre 1 MB e 1000 MB.', 'erro');
+    }
+    if (uploadMb !== (e.maxUploadMb || 90)) mudancas.MAX_UPLOAD_MB = String(uploadMb);
+
+    const cad = $('cfgCadastro').checked ? 'sim' : 'nao';
+    if (cad !== (e.cadastroAberto ? 'sim' : 'nao')) mudancas.CADASTRO_ABERTO = cad;
+
+    const autoU = $('cfgAutoUpd').checked ? 'sim' : 'nao';
+    if (autoU !== (e.autoUpdateCheck !== false ? 'sim' : 'nao')) mudancas.AUTO_UPDATE_CHECK = autoU;
+
+    const kom = $('cfgKomodo').checked ? 'sim' : 'nao';
+    if (kom !== (e.temKomodo ? 'sim' : 'nao')) mudancas.KOMODO = kom;
+
+    // Modo de acesso
+    if (state.modoAcesso === 'local') {
+      if (e.linkPublicoLigado) mudancas.LINK_PUBLICO = 'nao';
+      if (e.dominio) mudancas.DOMINIO = '';
+      if (state.limparTunnelToken) mudancas.CLOUDFLARE_TUNNEL_TOKEN = '';
+    } else if (state.modoAcesso === 'rapido') {
+      if (!e.linkPublicoLigado) mudancas.LINK_PUBLICO = 'sim';
+      if (e.dominio) mudancas.DOMINIO = '';
+      if (state.limparTunnelToken) mudancas.CLOUDFLARE_TUNNEL_TOKEN = '';
+    } else if (state.modoAcesso === 'dominio') {
+      const dom = $('cfgDominio').value.trim();
+      const tok = $('cfgTunnelToken').value.trim();
+      if (!dom) return toast('Informe o domínio público.', 'erro');
+      if (!tok && (!e.temTunnelToken || state.limparTunnelToken)) return toast('Informe o token do Cloudflare Tunnel.', 'erro');
+      if (!e.linkPublicoLigado) mudancas.LINK_PUBLICO = 'sim';
+      if (dom !== (e.dominio || '')) mudancas.DOMINIO = dom;
+      if (tok) mudancas.CLOUDFLARE_TUNNEL_TOKEN = tok;
+      else if (state.limparTunnelToken) mudancas.CLOUDFLARE_TUNNEL_TOKEN = '';
+    }
+
+    // Modo de voz
+    if (state.modoVoz === 'local') {
+      if (e.livekitCloudUrl) mudancas.LIVEKIT_CLOUD_URL = '';
+      if (e.temLivekitCloudKey) mudancas.LIVEKIT_CLOUD_KEY = '';
+      if (e.temLivekitCloudSecret) mudancas.LIVEKIT_CLOUD_SECRET = '';
+    } else {
+      const lkUrl = $('cfgLkUrl').value.trim();
+      const lkKey = $('cfgLkKey').value.trim();
+      const lkSec = $('cfgLkSecret').value.trim();
+      if (!/^wss:\/\//i.test(lkUrl)) return toast('A URL do LiveKit Cloud precisa começar com wss://', 'erro');
+      if (!lkKey && !e.temLivekitCloudKey) return toast('Informe a API Key do LiveKit Cloud.', 'erro');
+      if (!lkSec && !e.temLivekitCloudSecret) return toast('Informe a API Secret do LiveKit Cloud.', 'erro');
+      if (lkUrl !== (e.livekitCloudUrl || '')) mudancas.LIVEKIT_CLOUD_URL = lkUrl;
+      if (lkKey) mudancas.LIVEKIT_CLOUD_KEY = lkKey;
+      if (lkSec) mudancas.LIVEKIT_CLOUD_SECRET = lkSec;
+    }
+
+    if (!Object.keys(mudancas).length) {
+      state.dirtyNet = false;
+      return toast('Nenhuma alteração pendente.');
+    }
+
+    const reiniciaInfra = ['LINK_PUBLICO', 'DOMINIO', 'CLOUDFLARE_TUNNEL_TOKEN', 'LIVEKIT_CLOUD_URL', 'LIVEKIT_CLOUD_KEY', 'LIVEKIT_CLOUD_SECRET', 'KOMODO'].some((k) => k in mudancas);
+    if (reiniciaInfra) {
+      const emChamada = Number(e.atividade && e.atividade.emChamada) || 0;
+      const ok = await confirmarModal({
+        titulo: 'Aplicar mudanças de infraestrutura?',
+        mensagem: 'Estas alterações exigem religar os containers do servidor (leva alguns segundos).',
+        avisoChamada: emChamada > 0 ? `Há ${emChamada} pessoa(s) em chamada agora — a chamada cairá brevemente.` : '',
+        labelConfirmar: 'Salvar e aplicar',
+      });
+      if (!ok) return;
+    }
+
+    $('salvarRede').disabled = true;
+    $('salvarRede').dataset.lock = '1';
+    try {
+      const resp = await api('POST', '/api/config', mudancas);
+      state.dirtyNet = false;
+      state.limparTunnelToken = false;
+      toast(resp && resp.reiniciando ? 'Configurações salvas. Religando serviços…' : 'Configurações salvas.');
+      await atualiza();
+    } catch (err) {
+      toast(err.message, 'erro');
+    } finally {
+      delete $('salvarRede').dataset.lock;
+      $('salvarRede').disabled = false;
+    }
+  });
+
+  document.querySelectorAll('#perfisCards .choice-card').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const p = b.dataset.perfil;
+      if (state.perfil && state.perfil.perfil === p) return;
+      if (p === '1440') {
+        const ok = await confirmarModal({
+          titulo: 'Ativar transmissão em 2K (1440p)?',
+          mensagem: 'Cada amigo assistindo uma transmissão em 2K consome até 14 Mbit/s do upload da sua internet.',
+          labelConfirmar: 'Ativar 2K',
+        });
+        if (!ok) return;
+      }
+      state.mudandoPerfil = true;
+      document.querySelectorAll('#perfisCards .choice-card').forEach((x) => { x.disabled = true; });
+      try {
+        const r = await api('POST', '/api/transmissao', { perfil: p });
+        state.mudandoPerfil = false;
+        desenhaPerfil(r);
+        toast('Qualidade salva. Vale para a próxima transmissão.');
+      } catch (err) {
+        state.mudandoPerfil = false;
+        toast(err.message, 'erro');
+        carregaPerfil();
+      }
+    });
+  });
+
+  try {
+    const upSalvo = localStorage.getItem('axonPainelUploadMbps');
+    if (upSalvo) $('calcUpload').value = upSalvo;
+  } catch { /* ignore */ }
+  $('calcUpload').addEventListener('input', atualizaCalculadora);
+
+  // Backups & Atualizacoes
+  $('checarAtu').addEventListener('click', async () => {
+    $('checarAtu').disabled = true;
+    try { await carregaAtualizacao(true); toast('Verificação concluída.'); }
+    finally { $('checarAtu').disabled = false; }
+  });
+
+  $('aplicarAtu').addEventListener('click', async () => {
+    const v = (state.atualizacao && state.atualizacao.versaoNova) || 'nova';
+    const emChamada = Number(state.estado && state.estado.atividade && state.estado.atividade.emChamada) || 0;
+    const ok = await confirmarModal({
+      titulo: `Atualizar para a versão ${v}?`,
+      mensagem: 'O Axon cria um backup verificado do banco antes de baixar e trocar a imagem. Se algo falhar, a versão anterior volta sozinha.',
+      avisoChamada: emChamada > 0 ? `Há ${emChamada} pessoa(s) em chamada agora — a ligação será interrompida por alguns segundos.` : '',
+      labelConfirmar: 'Baixar e atualizar agora',
+    });
+    if (!ok) return;
+    try {
+      await api('POST', '/api/atualizacao/aplicar', {});
+      toast('Atualização iniciada.');
+      $('aplicarAtu').hidden = true;
+      atualiza();
+    } catch (err) { toast(err.message, 'erro'); }
+  });
+
+  $('toggleTaskLog').addEventListener('click', () => {
+    state.taskLogAberto = !state.taskLogAberto;
+    $('toggleTaskLog').textContent = state.taskLogAberto ? 'Ocultar log técnico' : 'Mostrar log técnico';
+    if (state.estado && state.estado.tarefa) desenhaStepper(state.estado.tarefa);
+  });
+  $('copiarTaskLog').addEventListener('click', () => copiar($('taskLogPre').textContent, 'Log copiado.'));
+
+  $('criarBackup').addEventListener('click', async () => {
+    $('criarBackup').disabled = true;
+    $('criarBackup').dataset.lock = '1';
+    try {
+      await api('POST', '/api/backups/criar', {});
+      toast('Backup SQLite criado e verificado.');
+      await Promise.all([carregaBackups(), atualiza()]);
+    } catch (err) {
+      toast(err.message, 'erro');
+    } finally {
+      delete $('criarBackup').dataset.lock;
+      $('criarBackup').disabled = false;
+    }
+  });
+  $('recarregarBackups').addEventListener('click', carregaBackups);
+
+  // Diagnostico & Logs
+  $('rodarDiag').addEventListener('click', async () => {
+    $('rodarDiag').disabled = true;
+    $('listaDiag').textContent = '';
+    const sk = el('div', 'skel-list');
+    sk.append(el('div', 'skel'), el('div', 'skel'), el('div', 'skel'));
+    $('listaDiag').append(sk);
+    try {
+      const d = await api('GET', '/api/diagnostico');
+      desenhaDiagnostico(d);
+      toast('Diagnóstico concluído.');
+    } catch (err) {
+      $('listaDiag').textContent = '';
+      const eb = el('div', 'estado-box err');
+      eb.append(el('span', null, err.message));
+      $('listaDiag').append(eb);
+      toast(err.message, 'erro');
+    } finally {
+      $('rodarDiag').disabled = false;
+    }
+  });
+  $('copiarDiag').addEventListener('click', () => {
+    if (state.diagnostico && state.diagnostico.textoAnonimizado) {
+      copiar(state.diagnostico.textoAnonimizado, 'Relatório anonimizado copiado.');
+    }
+  });
+  $('atualizarLog').addEventListener('click', carregaLogs);
+  $('logServico').addEventListener('change', carregaLogs);
+  $('logLinhas').addEventListener('change', carregaLogs);
+  $('logFiltro').addEventListener('input', filtraLogs);
+  $('copiarLog').addEventListener('click', () => copiar($('logViewer').textContent, 'Logs copiados.'));
+
+  /* ── Boot ── */
+  if (!TOKEN) {
+    bloqueia();
+  } else {
+    atualiza().then(() => {
+      if (state.bloqueado) return;
+      carregaRecursos();
+      carregaPerfil();
+      carregaAtualizacao(false);
+      state.timers.push(
+        setInterval(() => { if (!document.hidden && !state.bloqueado) atualiza(); }, 4000),
+        setInterval(() => { if (!document.hidden && !state.bloqueado) carregaRecursos(); }, 10000),
+        setInterval(() => {
+          if (!document.hidden && !state.bloqueado && state.tab === 'people') carregaConvites();
+        }, 30000)
+      );
+    });
+  }
+})();
+</script>
+</body>
+</html>

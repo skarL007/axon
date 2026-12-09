@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "composite": true,
+    // shared runs in the browser and in Node. Both provide the WHATWG URL
+    // global that watchParty.ts parses links with, but ES2022 alone does not
+    // declare it, and a clean install does not hoist @types/node to where tsc
+    // would pick it up implicitly. Keep other DOM-only APIs out of this
+    // package: the server imports it too.
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src/**/*"],
+  "exclude": ["src/**/*.test.ts"]
+}

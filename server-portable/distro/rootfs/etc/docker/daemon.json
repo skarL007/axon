@@ -1,0 +1,7 @@
+{
+  "exec-opts": ["native.cgroupdriver=cgroupfs"],
+  "bip": "10.231.0.1/24",
+  "default-address-pools": [{ "base": "10.232.0.0/16", "size": 24 }],
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m", "max-file": "3" }
+}

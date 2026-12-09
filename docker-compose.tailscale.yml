@@ -1,0 +1,22 @@
+# ============================================================
+# Axon — LiveKit on Docker Desktop (Windows) behind Tailscale
+# ============================================================
+# The base file runs LiveKit with `network_mode: host`, which only works on a
+# Linux Docker host. Docker Desktop runs containers inside a VM, so here LiveKit
+# is published through explicit port mappings instead, with media multiplexed
+# onto a single UDP port (rtc.udp_port in livekit.yaml) rather than the
+# 50000-60000 range. Peers reach those ports on the host's Tailscale address.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.proxy.yml \
+#     -f docker-compose.tailscale.yml up -d
+# ============================================================
+
+services:
+  livekit:
+    network_mode: !reset null
+    ports:
+      - "127.0.0.1:7880:7880"
+      # Bound to your Tailscale IP (set TAILSCALE_IP in .env), so the media
+      # ports are not reachable from the LAN or the public internet.
+      - "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}:7881:7881/tcp"
+      - "${TAILSCALE_IP:?Set TAILSCALE_IP in .env}:7882:7882/udp"

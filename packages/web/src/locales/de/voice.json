@@ -1,0 +1,635 @@
+{
+  "chatPanel": {
+    "title": "Chat",
+    "close": "Chat schließen"
+  },
+  "badges": {
+    "mutedNoPermission": "Stummgeschaltet (keine Sprechberechtigung)",
+    "spaceMuted": "Im Space stummgeschaltet",
+    "mutedSpaceDeafened": "Stummgeschaltet (Ton im Space ausgeschaltet)",
+    "spaceDeafened": "Ton im Space ausgeschaltet",
+    "locallyMuted": "Lokal stummgeschaltet",
+    "live": "LIVE",
+    "you": "(du)"
+  },
+  "moderation": {
+    "spaceMute": "Im Space stummschalten",
+    "spaceUnmute": "Stummschaltung im Space aufheben",
+    "spaceDeafen": "Ton im Space ausschalten",
+    "spaceUndeafen": "Ton im Space einschalten",
+    "disconnect": "Trennen",
+    "moveTo": "Verschieben nach"
+  },
+  "participantMenu": {
+    "watchCamera": "Kamera ansehen",
+    "stopWatchingCamera": "Kamera nicht mehr ansehen",
+    "muteUser": "Nutzer stummschalten",
+    "userVolume": "Nutzerlautstärke"
+  },
+  "incomingCall": {
+    "status": "Eingehender Sprachanruf…",
+    "notificationTitle": "Eingehender Anruf",
+    "notificationBody": "{{name}} ruft dich an"
+  },
+  "grid": {
+    "waitingForOthers": "Wir warten, bis die anderen ihre Plätze finden…",
+    "returnToGridHint": "Klicken, um zur Rasteransicht zurückzukehren",
+    "backToGrid": "Zurück zur Rasteransicht",
+    "gridButton": "Raster",
+    "showMembers": "Mitglieder anzeigen",
+    "hideMembers": "Mitglieder ausblenden",
+    "waitingTitle": "Der Saal ist bereit",
+    "noVideoTitle": "Keine Kamera und kein Bildschirm an",
+    "noVideoBody": "„Nur Video“ blendet alle ohne Kamera oder geteilten Bildschirm aus.",
+    "showEveryone": "Alle anzeigen",
+    "pinHint": "Klicken, um diese Kachel auf der Bühne anzuheften"
+  },
+  "connectionInfo": {
+    "title": "Verbindungsinfo",
+    "notConnected": "Nicht verbunden",
+    "gathering": "Statistiken werden gesammelt…",
+    "section": {
+      "network": "Netzwerk",
+      "audio": "Audio",
+      "video": "Video"
+    },
+    "network": {
+      "ping": "Ping",
+      "packetLoss": "Paketverlust",
+      "jitter": "Jitter",
+      "server": "Server",
+      "protocol": "Protokoll"
+    },
+    "video": {
+      "requestedCodec": "Angeforderter Codec",
+      "negotiatedCodec": "Ausgehandelter Codec",
+      "encoderImplementation": "Encoder-Implementierung",
+      "qpDelta": "QP-Summenänderung",
+      "nackDelta": "NACK-Änderung",
+      "pliDelta": "PLI-Änderung"
+    },
+    "source": {
+      "microphone": "Mikrofon",
+      "camera": "Kamera",
+      "screen": "Bildschirm",
+      "screenAudio": "Bildschirmaudio",
+      "unknown": "Unbekannt"
+    },
+    "remoteParticipant": "Gegenstelle"
+  },
+  "screenPicker": {
+    "title": "Bildschirm teilen",
+    "tabs": {
+      "screens": "Bildschirme",
+      "windows": "Fenster"
+    },
+    "searchWindows": "Fenster suchen…",
+    "noWindowsMatch": "Keine Fenster passen zu deiner Suche",
+    "noScreens": "Keine Bildschirme verfügbar",
+    "noWindows": "Keine Fenster verfügbar",
+    "loadingSources": "Bildschirme und Fenster werden gesucht …",
+    "chooseTitle": "Wähle, was du teilen möchtest",
+    "chooseHint": "Dein Browser fragt dich, welchen Bildschirm, welches Fenster oder welchen Tab du teilen möchtest.",
+    "chooseHintSystem": "Dein System fragt dich, welchen Bildschirm oder welches Fenster du teilen möchtest.",
+    "choose": "Auswählen",
+    "chooseAgain": "Etwas anderes auswählen",
+    "preview": "Vorschau",
+    "audioNeedsRepick": "Die Systemaudio-Einstellung gilt, sobald du erneut auswählst.",
+    "audioIncluded": "Systemaudio enthalten",
+    "audioNotCaptured": "Kein Systemaudio erfasst. Klicken Sie auf „Etwas anderes auswählen\", wählen Sie Gesamter Bildschirm oder einen Tab und aktivieren Sie „Systemaudio teilen\" (standardmäßig aus).",
+    "cancelled": "Es wurde nichts ausgewählt.",
+    "unsupported": "Dieser Browser kann deinen Bildschirm nicht teilen.",
+    "captureFailed": "Die Aufnahme konnte nicht gestartet werden.",
+    "startFailed": "Der Stream konnte nicht gestartet werden.",
+    "audioCaptureFailed": "Die Aufnahme mit Systemaudio konnte nicht gestartet werden. Schalte Systemaudio aus, wenn dein System es nicht unterstützt.",
+    "audioLoopbackFailed": "Systemaudio konnte nicht erfasst werden – das Audioausgabegerät ist möglicherweise ausgeschaltet oder belegt (z. B. ein kabelloses Headset). Die Übertragung läuft ohne Ton weiter.",
+    "audioLoopbackNotReadable": "Systemaudio konnte nicht erfasst werden: Der Browser konnte es mit der aktuellen Windows-Ausgabe nicht aufnehmen (meist ist eine Surround-Ausgabe wie 5.1 oder 7.1 die Ursache). Die Auswahl öffnet sich erneut, so wie Sie es auf dem Einrichtungsbildschirm gewählt haben (ein Tab mit Ton oder Bildschirm bzw. Fenster ohne Ton). Für den gesamten Bildschirm mit Ton stellen Sie die Ausgabe auf Stereo um oder nutzen die Desktop-App.",
+    "retrySystemAudio": "Systemaudio erneut versuchen",
+    "audioTabOnly": "Kein Ton: Auf diesem PC überträgt im Browser nur ein Tab Ton. Klicken Sie auf „Etwas anderes auswählen“ und wählen Sie einen Tab.",
+    "audioTabIncluded": "Tab-Audio enthalten",
+    "audioChoiceLegend": "Was geteilt wird, solange kein Systemaudio verfügbar ist",
+    "audioChoiceScreen": "Gesamter Bildschirm oder Fenster, ohne Ton",
+    "audioChoiceScreenHint": "Die Auswahl öffnet sich ohne Vorzug für Tabs, und es wird kein Systemaudio angefordert.",
+    "audioChoiceTab": "Ein Tab, mit seinem Ton",
+    "audioChoiceTabHint": "Die Auswahl öffnet sich im Bereich Tab, und der Ton des Tabs wird mitgesendet.",
+    "audioFullScreenWay": "Für den gesamten Bildschirm mit Ton: Stellen Sie die Windows-Ausgabe auf Stereo (Sound → Wiedergabe) oder nutzen Sie die Desktop-App.",
+    "audioScreenNoSound": "Kein Ton: Sie haben gewählt, Bildschirm oder Fenster ohne Ton zu teilen. Um einen Tab mit Ton zu teilen, wählen Sie oben \"Ein Tab, mit seinem Ton\" und treffen Sie die Auswahl erneut.",
+    "audioUnsupportedBrowser": "Dieser Browser kann beim Teilen des Bildschirms kein Audio erfassen. Um mit Ton zu streamen, nutzen Sie einen Chromium-basierten Browser wie Chrome oder Edge oder die Desktop-App.",
+    "start": "Stream starten",
+    "subtitle": "Wähle, was du teilst, stelle die Qualität ein und starte.",
+    "stageIdle": "Noch nichts ausgewählt",
+    "stageReady": "Bereit zum Start",
+    "permissionHintMac": "macOS blockiert die Bildschirmaufnahme, solange Axon keine Berechtigung dafür hat. Erteile sie unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme und versuche es dann erneut.",
+    "retrySources": "Erneut suchen",
+    "kind": {
+      "monitor": "Bildschirm",
+      "window": "Fenster"
+    },
+    "intentTabAudio": "Wähle den Tab mit dem Video und aktiviere im Browserdialog „Tab-Audio teilen“. Bei geschützten Diensten kann das Bild schwarz ankommen.",
+    "audioSupport": {
+      "title": "Was Ton überträgt",
+      "tab": "Browser-Tab",
+      "screen": "Ganzer Bildschirm",
+      "window": "Fenster",
+      "yes": "mit Ton",
+      "no": "ohne Ton",
+      "stereoOnly": "nur mit Stereo-Ausgabe",
+      "stereoOnlySurround": "nur mit Stereo-Ausgabe (deine hat {{channels}} Kanäle)",
+      "desktopOnly": "nur in der Desktop-App"
+    }
+  },
+  "streamSettings": {
+    "title": "Stream-Einstellungen",
+    "hostLimits": "Vorgaben von {{host}}",
+    "resolution": "Auflösung",
+    "frameRate": "Framerate",
+    "uhdHint": "4K mit {{fps}} fps zielt auf etwa {{bitrate}} Upload ab. Hardware-Encoding hängt von Gerät und Codec ab.",
+    "uhdCapped": "Dieser Host begrenzt Streams auf {{cap}}, unter den {{bitrate}}, auf die 4K abgestimmt ist.",
+    "contentMode": "Inhaltsmodus",
+    "mode": {
+      "gaming": "Gaming",
+      "text": "Text"
+    },
+    "codec": "Codec",
+    "codecOption": {
+      "vp9": "VP9",
+      "h264": "H264",
+      "av1": "AV1"
+    },
+    "bitrate": "Bitrate",
+    "custom": "Manuell",
+    "auto": "Auto",
+    "customBitrateDisabled": "Eigene Bitrate vom Administrator deaktiviert",
+    "customBitrateDisabledByHost": "Eigene Bitrate von {{host}} deaktiviert",
+    "advanced": "Erweitertes Netzwerk",
+    "layers": "Adaptive Ebenen (Simulcast)",
+    "layersHint": "Sendet zusätzlich eine Kopie in halber Auflösung, damit Zuschauer mit langsamer Verbindung ein flüssiges Bild behalten. Braucht mehr Upload und CPU. Eine Änderung während des Streams startet das Video kurz neu.",
+    "underLoad": "Unter Last halten",
+    "degradationOption": {
+      "auto": "Auto",
+      "sharpness": "Schärfe",
+      "fluidity": "Flüssigkeit",
+      "balanced": "Ausgewogen"
+    },
+    "networkPriority": "Hohe Netzwerkpriorität",
+    "networkPriorityHint": "Markiert die Pakete des Streams als priorisierten Verkehr (DSCP) für Router, die das beachten.",
+    "adaptiveNote": "Dynacast und adaptiver Stream sind immer aktiv: Ebenen, die niemand ansieht, werden pausiert, und jeder Zuschauer erhält die Größe, die sein Fenster braucht.",
+    "systemAudio": "Systemaudio",
+    "chromeEchoNote": "Chrome kann Axon-Audio ausschließen, wenn die Aufnahmeart dies unterstützt",
+    "electronWindowsAudioNote": "Windows-Loopback kann Anrufaudio erfassen, wenn restrictOwnAudio nicht unterstützt wird",
+    "electronMacAudioNote": "macOS 13+ benötigt die Berechtigung für Bildschirm- und Systemaudioaufnahmen",
+    "electronLinuxAudioNote": "Linux benötigt PulseAudio-Kompatibilität; Axon-Audio kann ebenfalls aufgenommen werden",
+    "systemAudioStartFailed": "Der Stream konnte nicht mit Systemaudio gestartet werden. Deaktiviere Systemaudio, wenn die Plattform es nicht unterstützt.",
+    "systemAudioAddFailed": "Systemaudio konnte dem Stream nicht hinzugefügt werden.",
+    "systemAudioAdding": "Systemaudio wird hinzugefügt…",
+    "systemAudioLiveUnavailable": "Systemaudio lässt sich nur beim Start eines Streams hinzufügen. Starte den Stream neu, um es einzuschließen.",
+    "restartWithAudio": "Bildschirm erneut mit Audio auswählen",
+    "softwareH264Fallback": "Hardware-H264-Kodierung ist nicht verfügbar. OpenH264 wird als Software-Encoder verwendet; VP9 kann schneller sein.",
+    "degradation": {
+      "maintainResolution": "Auflösung halten",
+      "maintainFramerate": "Framerate halten",
+      "balanced": "ausgewogen"
+    },
+    "summary": "{{bitrate}} · {{degradation}}",
+    "signal": {
+      "capturing": "Ton der Übertragung: wird geprüft…",
+      "signal": "Ton der Übertragung: kommt an",
+      "silentQuiet": "Seit {{seconds}} s kein Tonsignal. Es läuft nichts, oder der Tab ist stummgeschaltet.",
+      "silentSurround": "Seit {{seconds}} s kein Tonsignal. Der Browser kann den Systemton einer Ausgabe mit {{channels}} Kanälen nicht aufnehmen. Teile einen Tab mit Ton oder nutze die Desktop-App.",
+      "shareTab": "Browser-Tab mit Ton teilen"
+    }
+  },
+  "stream": {
+    "quality": "Stream-Qualität",
+    "qualityValue": "{{height}}p {{fps}} fps",
+    "volume": "Stream-Lautstärke",
+    "attenuation": "Stream-Dämpfung",
+    "attenuationStrength": "Stärke der Dämpfung",
+    "stop": "Streaming beenden",
+    "change": "Stream wechseln",
+    "stopWatching": "Nicht mehr ansehen",
+    "watch": "Stream ansehen",
+    "watchShort": "Ansehen",
+    "mute": "Stream stummschalten",
+    "isStreaming": "{{name}} streamt",
+    "ducking": "Leiser, während jemand spricht",
+    "hasSound": "Diese Übertragung hat Ton — zum Ansehen klicken",
+    "soundOffAction": "Ton dieser Übertragung ist aus — einschalten"
+  },
+  "streamDiagnostics": {
+    "publisherNetwork": "Das Netzwerk des Streamers ist instabil",
+    "publisherCpu": "Der Computer des Streamers kann das Video nicht schnell genug codieren",
+    "viewerNetwork": "Deine Verbindung ist instabil",
+    "reconnecting": "Verbindung verloren — Verbindung wird wiederhergestellt…",
+    "unknown": "Die Verbindung ist instabil; die betroffene Seite konnte nicht bestimmt werden"
+  },
+  "voiceDiagnostics": {
+    "selfNetwork": "Deine Verbindung ist instabil",
+    "participantNetwork": "{{name}} hat eine instabile Verbindung",
+    "reconnecting": "Die Verbindung zum Sprachserver wurde unterbrochen — Verbindung wird wiederhergestellt…"
+  },
+  "channelDuration": "Kanal seit {{duration}} aktiv",
+  "controls": {
+    "spaceMutedSelfMuted": "Im Space stummgeschaltet (auch selbst stummgeschaltet)",
+    "unmuteShortcut": "Stummschaltung aufheben (M)",
+    "muteShortcut": "Stummschalten (M)",
+    "undeafenShortcut": "Ton einschalten (D)",
+    "deafenShortcut": "Ton ausschalten (D)",
+    "unmute": "Stummschaltung aufheben",
+    "mute": "Stummschalten",
+    "undeafen": "Ton einschalten",
+    "deafen": "Ton ausschalten",
+    "cameraOff": "Kamera ausschalten",
+    "cameraOn": "Kamera einschalten",
+    "stopSharing": "Teilen beenden",
+    "shareScreen": "Bildschirm teilen",
+    "shareOptions": "Bildschirmfreigabe-Optionen",
+    "toggleChat": "Chat ein- oder ausblenden",
+    "exitFullscreen": "Vollbild verlassen (Esc)",
+    "fullscreen": "Vollbild",
+    "disconnect": "Trennen",
+    "connectionInfo": "Verbindungsinfo",
+    "noiseSuppressionOff": "KI-Rauschunterdrückung ausschalten",
+    "noiseSuppressionOn": "KI-Rauschunterdrückung einschalten"
+  },
+  "miniWindow": {
+    "open": "Anruf in Mini-Fenster öffnen",
+    "close": "Mini-Fenster schließen",
+    "backToApp": "Zurück zur App",
+    "openCamera": "Kamera in schwebendem Fenster öffnen",
+    "closeCamera": "Schwebendes Kamerafenster schließen",
+    "openCameraWindow": "Kamera in separatem Fenster öffnen",
+    "openStream": "Stream in schwebendem Fenster öffnen",
+    "closeStream": "Schwebendes Stream-Fenster schließen",
+    "openStreamWindow": "Stream in separatem Fenster öffnen",
+    "showAllCall": "Gesamten Anruf anzeigen",
+    "cameraOffWaiting": "Kamera ist aus",
+    "streamEnded": "Stream beendet"
+  },
+  "status": {
+    "dmCall": "Direktanruf",
+    "voiceChannel": "Sprachkanal",
+    "voiceCall": "Sprachanruf",
+    "connectionFailed": "Verbindung fehlgeschlagen",
+    "connected": "Sprachverbindung aktiv",
+    "connecting": "Verbindung wird hergestellt…",
+    "reconnecting": "Verbindung wird wiederhergestellt…",
+    "disconnected": "Getrennt",
+    "connectionLost": "Verbindung verloren. Versuche es erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "camera": {
+    "auto": "Auto",
+    "autoSystemDefault": "Auto (Systemstandard)",
+    "selected": "Ausgewählte Kamera",
+    "fallbackName": "Kamera {{index}}",
+    "select": "Kamera auswählen",
+    "switch": "Kamera wechseln",
+    "turnOn": "Kamera einschalten",
+    "turnOff": "Kamera ausschalten",
+    "error": {
+      "notFound": "Keine Kamera gefunden. Schließe eine an oder wähle eine andere unter Sprache & Video.",
+      "permissionDeniedDesktop": "Axon darf die Kamera nicht verwenden. Erlaube Axon den Kamerazugriff in den Datenschutzeinstellungen des Systems und versuche es erneut.",
+      "permissionDeniedBrowser": "Der Browser hat die Kamera blockiert. Erlaube den Kamerazugriff für diese Seite in der Adressleiste und versuche es erneut.",
+      "inUse": "Die Kamera wird von einer anderen App verwendet. Schließe sie und versuche es erneut.",
+      "failed": "Die Kamera konnte nicht eingeschaltet werden."
+    }
+  },
+  "joinSheet": {
+    "peopleInVoice_one": "{{count}} Person im Sprachkanal",
+    "peopleInVoice_other": "{{count}} Personen im Sprachkanal",
+    "switchNotice": "Du verlässt <current>{{current}}</current> und trittst <target>{{target}}</target> bei",
+    "checkingCamera": "Kamera wird geprüft…",
+    "tapToPreview": "Tippen für Kameravorschau",
+    "cameraDenied": "Kamerazugriff verweigert.",
+    "stopPreview": "Vorschau beenden",
+    "enablePreview": "Kameravorschau aktivieren",
+    "previewError": {
+      "inUse": "Die Kamera wird von einer anderen Anwendung verwendet.",
+      "unavailable": "Die ausgewählte Kamera ist nicht verfügbar.",
+      "notFound": "Keine Kamera gefunden.",
+      "failed": "Die Kameravorschau konnte nicht gestartet werden."
+    },
+    "empty": {
+      "title": "Noch ist niemand da.",
+      "hint": "Schnapp dir den besten Platz."
+    },
+    "unmuteMicrophone": "Mikrofon einschalten",
+    "muteMicrophone": "Mikrofon stummschalten",
+    "switchChannel": "Kanal wechseln",
+    "join": "Beitreten"
+  },
+  "mobileCall": {
+    "collapse": "Anruf minimieren",
+    "connectedCount_one": "{{count}} verbunden",
+    "connectedCount_other": "{{count}} verbunden",
+    "viewMembers": "Mitglieder anzeigen",
+    "micDenied": {
+      "title": "Mikrofonzugriff verweigert",
+      "description": "Du hörst nur zu. Die anderen können dich nicht hören.",
+      "allow": "Mikrofon erlauben"
+    },
+    "shareScreen": "Bildschirm teilen",
+    "stopSharingScreen": "Bildschirmübertragung beenden",
+    "disconnect": "Anruf verlassen",
+    "more": {
+      "open": "Weitere Anrufoptionen",
+      "title": "Mehr",
+      "back": "Zurück zu weiteren Optionen",
+      "watchTogetherHint": "Ein Video synchron für alle im Kanal abspielen",
+      "watchTogetherActiveHint": "In diesem Kanal läuft gerade ein Video",
+      "soundboardHint": "Kurze Sounds, die alle im Kanal hören"
+    }
+  },
+  "soundboard": {
+    "open": "Soundboard öffnen",
+    "title": "Soundboard",
+    "searchPlaceholder": "Sounds suchen",
+    "noResults": "Keine Sounds passen zu „{{query}}“.",
+    "loading": "Sounds werden geladen …",
+    "loadFailed": "Die Sounds dieses Space konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": {
+      "title": "Die Tonkabine ist leer",
+      "body": "Sounds sind kurze Clips von bis zu 5 Sekunden, die alle in diesem Sprachkanal hören, wenn du einen abspielst. Mitglieder mit der Berechtigung „Soundboard verwalten“ fügen sie unter Space-Einstellungen → Soundboard hinzu.",
+      "manage": "Sounds hinzufügen"
+    },
+    "playAria": "„{{name}}“ abspielen",
+    "cooldown": "Warte {{seconds}} s",
+    "restricted": "Du kannst keine Sounds abspielen, solange dich ein Moderator stummgeschaltet hat oder du in diesem Kanal nicht sprechen darfst.",
+    "listenerMuted": "Du hast das Soundboard in den Spracheinstellungen stummgeschaltet und hörst keine Sounds. Die anderen hören weiterhin, was du abspielst."
+  },
+  "cinema": {
+    "watchTogether": "Gemeinsam schauen",
+    "watchTogetherActive": "Optionen der Watch-Party",
+    "returnToParty": "Zurück zur Watch-Party",
+    "toast": {
+      "endedBy": "{{name}} hat die Watch-Party beendet",
+      "ended": "Die Watch-Party ist beendet"
+    },
+    "reactions": {
+      "label": "Reaktionen",
+      "open": "Reagieren",
+      "send": "Mit {{emoji}} reagieren"
+    },
+    "darkRoom": {
+      "label": "Dunkler Saal",
+      "enable": "Dunklen Saal einschalten",
+      "disable": "Dunklen Saal ausschalten"
+    },
+    "dialog": {
+      "title": "Gemeinsam schauen",
+      "description": "Alle in diesem Sprachkanal spielen das Video synchron im eigenen Player ab, in voller Qualität.",
+      "urlLabel": "Videolink",
+      "multiUrlLabel": "Videolinks",
+      "urlPlaceholder": "YouTube-Video/Playlist-Link oder Link zu einem Video einfügen",
+      "multiUrlPlaceholder": "Einen oder mehrere YouTube- oder Videolinks einfügen (einer pro Zeile)…",
+      "addToSelection": "Zur Auswahl hinzufügen",
+      "clearSelection": "Auswahl leeren",
+      "removeFromSelection": "Link entfernen",
+      "selectedCount_one": "{{count}} Video ausgewählt",
+      "selectedCount_other": "{{count}} Videos ausgewählt",
+      "startQueue_one": "Warteschlange starten ({{count}} Video)",
+      "startQueue_other": "Warteschlange starten ({{count}} Videos)",
+      "replaceQueue_one": "Warteschlange ersetzen ({{count}} Video)",
+      "replaceQueue_other": "Warteschlange ersetzen ({{count}} Videos)",
+      "addBatchToQueue_one": "{{count}} Video zur Warteschlange hinzufügen",
+      "addBatchToQueue_other": "{{count}} Videos zur Warteschlange hinzufügen",
+      "invalidLinksSkipped_one": "{{count}} ungültiger oder geschützter Link wurde ignoriert.",
+      "invalidLinksSkipped_other": "{{count}} ungültige oder geschützte Links wurden ignoriert.",
+      "batchLimitReached": "Maximal {{max}} Videos auf einmal.",
+      "youtubePlaylistBadge": "YouTube-Playlist",
+      "titleLabel": "Titel (optional)",
+      "titlePlaceholder": "Wird über dem Player angezeigt",
+      "sourcesHint": "YouTube-Videos und -Playlists, mp4- oder webm-Dateien und Stream-Links deines eigenen Medienservers wie Jellyfin. Alle im Kanal sehen den Link.",
+      "replaceOrQueueNote_one": "{{count}} Video in der Playlist. Füge diesen Link zur Playlist hinzu oder ersetze das laufende Video.",
+      "replaceOrQueueNote_other": "{{count}} Videos in der Playlist. Füge diesen Link zur Playlist hinzu oder ersetze das laufende Video.",
+      "addToPlaylist": "Zur Playlist hinzufügen",
+      "addedToPlaylist": "Zur Playlist hinzugefügt.",
+      "importPlaylistLabel": "Auch die weiteren Videos dieser YouTube-Playlist importieren",
+      "playlistDetected": "YouTube-Playlist erkannt — die Videos laufen automatisch nacheinander.",
+      "start": "Starten",
+      "starting": "Wird gestartet…",
+      "replace": "Video ersetzen",
+      "stop": "Watch-Party beenden",
+      "noResponse": "Der Server dieses Kanals hat nicht geantwortet. Vielleicht läuft dort eine Version ohne Watch-Partys.",
+      "invalidUrl": "Gib einen http- oder https-Link zu einem Video ein.",
+      "unsupportedYoutube": "Nur Links zu YouTube-Videos oder -Playlists funktionieren, keine Kanäle.",
+      "notInChannel": "Tritt zuerst einem Sprachkanal bei.",
+      "protectedTitle": "Dieser Dienst erlaubt keine Wiedergabe außerhalb der eigenen Website",
+      "protectedBody": "Netflix, Max, Disney+, Prime Video und ähnliche Dienste schützen ihre Videos, deshalb lassen sie sich hier nicht abspielen. Jeder kann den Titel im eigenen Konto öffnen, oder wer gerade schaut, teilt den Browser-Tab samt Ton.",
+      "protectedBlackNote": "Das Bild kann wegen des Schutzes schwarz ankommen; der Ton kommt trotzdem an.",
+      "protectedShareTab": "Tab mit Ton teilen",
+      "protectedNoTabAudio": "Dieser Browser kann den Ton eines Tabs nicht teilen. Nutze die Desktop-App oder lass jeden den Titel im eigenen Konto öffnen."
+    },
+    "player": {
+      "play": "Abspielen",
+      "pause": "Pausieren",
+      "replay": "Erneut abspielen",
+      "previous": "Vorheriges Video",
+      "next": "Nächstes Video",
+      "seek": "Position im Video",
+      "volume": "Videolautstärke",
+      "mute": "Video stummschalten",
+      "unmute": "Videoton einschalten",
+      "rate": "Wiedergabegeschwindigkeit",
+      "rateValue": "{{rate}}-fach",
+      "stop": "Watch-Party beenden",
+      "startedBy": "Gestartet von {{name}}",
+      "watchingTogether": "Gemeinsam schauen",
+      "loading": "Video wird geladen…",
+      "clickToSync": "Klicken, um mitzuschauen",
+      "clickToSyncHint": "Dein Browser hat die automatische Wiedergabe und den Ton blockiert, bis du klickst.",
+      "ended": "Das Video ist zu Ende",
+      "unsupported": "Dein Browser kann dieses Videoformat nicht abspielen.",
+      "loadFailed": "Dieses Video konnte nicht geladen werden.",
+      "youtubeUnavailable": "YouTube ist nicht erreichbar. Vielleicht blockiert ein Inhaltsblocker youtube.com.",
+      "youtubeNotFound": "Dieses YouTube-Video ist privat, entfernt oder existiert nicht.",
+      "youtubeEmbedBlocked": "Der Eigentümer erlaubt nicht, dieses Video außerhalb von YouTube abzuspielen.",
+      "fallbackTitle": "Watch-Party",
+      "stageLabel": "Watch-Party: {{title}}",
+      "lastAction": {
+        "play": "Fortgesetzt von {{name}}",
+        "pause": "Pausiert von {{name}}",
+        "seek": "{{name}} ist zu {{time}} gesprungen",
+        "rate": "{{name}} hat die Geschwindigkeit auf {{rate}}-fach gestellt",
+        "next": "{{name}} ist zum nächsten Video gesprungen",
+        "prev": "{{name}} ist zum vorherigen Video zurückgekehrt",
+        "select": "{{name}} hat das Video gewechselt",
+        "queueAdd": "{{name}} hat etwas zur Playlist hinzugefügt",
+        "queueRemove": "{{name}} hat ein Video aus der Playlist entfernt",
+        "queueReorder": "{{name}} hat die Playlist neu sortiert",
+        "queueClear": "{{name}} hat die Playlist geleert"
+      },
+      "soundOffAction": "Ton aus — einschalten",
+      "duckedNote": "Leiser, solange gesprochen wird"
+    },
+    "playlist": {
+      "title": "Wiedergabeliste",
+      "open": "Wiedergabeliste öffnen",
+      "upNext": "Als Nächstes: {{title}}",
+      "upNextBy": "Als Nächstes: {{title}} · von {{name}}",
+      "nowPlaying": "Läuft gerade",
+      "addedBy": "Hinzugefügt von {{name}}",
+      "addedByShort": "von {{name}}",
+      "youTag": "Du",
+      "unknownContributor": "Teilnehmer",
+      "filterAll": "Alle ({{total}})",
+      "filterMine": "Meine ({{total}})",
+      "contributorsCount_one": "{{count}} Person beteiligt",
+      "contributorsCount_other": "{{count}} Personen beteiligt",
+      "emptyMine": "Du hast noch keine Videos hinzugefügt.",
+      "collaborativeHint": "Alle im Anruf können Links zu dieser Warteschlange hinzufügen.",
+      "youtubeVideo": "YouTube-Video",
+      "directVideo": "Direktes Video",
+      "addPlaceholder": "Video- oder YouTube-Playlist-Link einfügen…",
+      "addMultiPlaceholder": "1 oder mehrere Links einfügen (einer pro Zeile)…",
+      "stageLink": "Vormerken",
+      "fullPlaceholder": "Playlist ist voll",
+      "add": "Hinzufügen",
+      "addMany_one": "Hinzufügen ({{count}})",
+      "addMany_other": "Hinzufügen ({{count}})",
+      "adding": "Wird hinzugefügt…",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "remove": "Aus Playlist entfernen",
+      "clear": "Leeren",
+      "skipToNext": "Zum nächsten Video springen"
+    },
+    "audience": {
+      "label": "Kameras",
+      "you": "{{name}} (du)",
+      "show": "Kameras zeigen",
+      "hide": "Kameras ausblenden",
+      "moveRight": "Kameras an die Seite verschieben",
+      "moveBottom": "Kameras nach unten verschieben",
+      "more_one": "+{{count}} weitere",
+      "more_other": "+{{count}} weitere",
+      "cameraOff_one": "{{count}} Person mit ausgeschalteter Kamera",
+      "cameraOff_other": "{{count}} Personen mit ausgeschalteter Kamera"
+    }
+  },
+  "toasts": {
+    "micDeniedListener": "Mikrofonzugriff verweigert. Du bist nur als Zuhörer dabei — tippe auf „Mikrofon erlauben“, um den Zugriff zu gewähren.",
+    "micNotFoundListener": "Kein Mikrofon gefunden. Du bist nur als Zuhörer dabei.",
+    "micStillDenied": "Das Mikrofon ist weiterhin blockiert. Erlaube den Zugriff in den Browser- oder Systemeinstellungen und versuche es erneut.",
+    "micNotFound": "Kein Mikrofon gefunden.",
+    "micFailed": "Auf das Mikrofon konnte nicht zugegriffen werden.",
+    "micRevoked": "Die Mikrofonberechtigung wurde entzogen",
+    "micDisconnectedFallback": "Mikrofon getrennt — auf den Systemstandard umgestellt",
+    "micDisconnected": "Mikrofon getrennt",
+    "micNotRestored": "Das Mikrofon konnte nicht wiederhergestellt werden",
+    "cameraSwitchFailed": "Kamera konnte nicht gewechselt werden",
+    "cameraUnavailable": "Kamera nicht verfügbar",
+    "cameraRevoked": "Die Kameraberechtigung wurde entzogen",
+    "cameraDisconnected": "Kamera getrennt",
+    "displaced": "Sprachverbindung getrennt — in einer anderen Sitzung beigetreten"
+  },
+  "callUndeliverable": {
+    "remoteInstance": "die entfernte Instanz",
+    "hostInstance": "die Host-Instanz",
+    "acceptDropped": "Deine Annahme konnte bei {{label}} nicht bestätigt werden — der Anruf wurde beendet.",
+    "rejectNotDelivered": "{{labels}} konnte nicht über deine Ablehnung informiert werden. Der Anrufer sieht den Anruf eventuell noch kurz klingeln.",
+    "endNotDelivered": "{{labels}} konnte nicht über dein Auflegen informiert werden. Andere Teilnehmer sehen den Anruf eventuell noch bis zu 60 Sekunden.",
+    "hostUnreachableGeneric": "Anruf beendet — die Host-Instanz ist nicht mehr erreichbar.",
+    "hostNoLongerPeered": "Anruf beendet — diese Instanz ist nicht mehr mit {{label}} gekoppelt.",
+    "hostUnreachable": "Anruf beendet — {{label}} ist nicht mehr erreichbar.",
+    "someUnreachable": "Einige Teilnehmer waren nicht erreichbar: {{labels}}.",
+    "manyUnreachable_one": "{{count}} Instanz war nicht erreichbar: {{labels}}.",
+    "manyUnreachable_other": "{{count}} Instanzen waren nicht erreichbar: {{labels}}.",
+    "notPlaced": "Der Anruf konnte nicht gestartet werden.",
+    "peerRejected": "{{label}} ist nicht erreichbar — diese Instanz verlangt eine manuelle Kopplungsfreigabe.",
+    "awaitingApproval": "Warte darauf, dass der Admin von {{label}} deine Instanz freigibt. Anrufe funktionieren nach der Freigabe.",
+    "transient": "{{label}} ist nicht erreichbar. Versuche es gleich noch einmal.",
+    "voiceUnavailable": "Sprache ist auf dieser Instanz nicht eingerichtet.",
+    "noRecipient": "{{label}} konnte niemanden anklingeln.",
+    "placeFailed": "Der Anruf an {{label}} konnte nicht gestartet werden."
+  },
+  "view": {
+    "button": "Anrufansicht",
+    "layoutTitle": "Anordnung",
+    "layout": {
+      "grid": {
+        "label": "Raster",
+        "description": "Alle gleich groß, über die ganze Fläche."
+      },
+      "speaker": {
+        "label": "Bühne",
+        "description": "Eine Bildschirmübertragung oder wer spricht bekommt die Bühne; der Rest darunter."
+      },
+      "sidebar": {
+        "label": "Bühne + Spalte",
+        "description": "Dieselbe Bühne, der Rest in einer Spalte daneben."
+      }
+    },
+    "videoFit": {
+      "title": "Bildausschnitt",
+      "auto": "Intelligent",
+      "fill": "Kachel füllen",
+      "fit": "Ganzes Bild",
+      "autoHint": "Intelligent: füllt die Kachel, wenn die Kamera dieselbe Form hat, sonst wird das ganze Bild gezeigt."
+    },
+    "hideNoVideo": {
+      "label": "Nur Video",
+      "description": "Blendet Personen ohne Kamera oder Bildschirm aus."
+    },
+    "focus": {
+      "enter": "Fokusmodus (Seitenleisten ausblenden)",
+      "exit": "Fokusmodus verlassen",
+      "autoLabel": "Automatischer Fokus in schmalen Fenstern",
+      "autoDescription": "In geteilten oder schmalen Fenstern weichen die Seitenleisten während Anrufen."
+    }
+  },
+  "recording": {
+    "open": "Bildschirm aufnehmen",
+    "recordingTitle": "Aufnahme läuft · Klicken zum Beenden",
+    "title": "Bildschirm aufnehmen",
+    "source": {
+      "label": "Was aufnehmen",
+      "screen": "Bildschirm wählen",
+      "share": "Meine Bildschirmfreigabe",
+      "pickHint": "Der Browser fragt nach Bildschirm, Fenster oder Tab.",
+      "shareHint": "Nimmt auf, was du teilst, in der Qualität der Freigabe.",
+      "needShare": "Gib deinen Bildschirm frei, um ihn hier aufzunehmen."
+    },
+    "quality": {
+      "label": "Qualität",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "detail": "{{height}}p · {{fps}} fps · ~{{size}}/min"
+    },
+    "audio": {
+      "label": "Audio",
+      "system": "System- oder Tab-Audio",
+      "microphone": "Mikrofon"
+    },
+    "privacy": "Wird auf deinem Gerät gespeichert. Nichts wird hochgeladen.",
+    "start": "Aufnahme starten",
+    "starting": "Startet …",
+    "saving": "Speichert …",
+    "stop": "Beenden und speichern",
+    "live": "Aufnahme",
+    "indicator": {
+      "rec": "REC",
+      "stop": "Aufnahme beenden",
+      "size": "{{size}} aufgenommen"
+    },
+    "unsupported": "Dieser Browser kann den Bildschirm nicht aufnehmen.",
+    "toasts": {
+      "unsupported": "Dieser Browser kann den Bildschirm nicht aufnehmen.",
+      "needShare": "Gib zuerst deinen Bildschirm frei, dann nimm ihn auf.",
+      "noFormat": "Dieser Browser hat kein Videoformat für die Aufnahme.",
+      "startFailed": "Die Aufnahme konnte nicht gestartet werden.",
+      "noSystemAudio": "Es kam kein Systemaudio an. Hake im Auswahlfenster „Audio teilen“ an.",
+      "noMicrophone": "Mikrofon nicht verfügbar. Aufnahme ohne Mikrofon.",
+      "empty": "Es wurde nichts aufgenommen.",
+      "saved": "Aufnahme gespeichert ({{size}}).",
+      "saveAgain": "Erneut herunterladen",
+      "saveFailed": "Die Aufnahme konnte nicht gespeichert werden.",
+      "gone": "Diese Aufnahme ist nicht mehr verfügbar.",
+      "softLimit": "Die Aufnahme hat {{size}} überschritten. Lange Aufnahmen brauchen viel Speicherplatz.",
+      "hardLimit": "{{size}} erreicht. Aufnahme beendet und gespeichert."
+    }
+  }
+}

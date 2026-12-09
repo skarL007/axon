@@ -1,0 +1,23 @@
+packages:
+  - "packages/*"
+  # Repo tooling that needs typecheck + tests, listed explicitly rather than as
+  # `scripts/*` so unrelated one-off scripts (gen-icons.mjs) stay out of the
+  # workspace. See docs/systems/metrics.md.
+  - "scripts/metrics"
+  - "scripts/telemetry-receiver"
+  # The fork-PR triage bot. See docs/systems/security-scanning.md.
+  - "scripts/pr-triage"
+  # The space directory hub. See docs/systems/directory.md.
+  - "scripts/directory-hub"
+
+# Network limits for every `pnpm install`, local or in the Docker build (both
+# Dockerfile stages copy this file). pnpm's defaults open 16 parallel downloads
+# with a 60 s fetch timeout; behind a small home router ~750 packages at that
+# rate triggered ECONNRESET / ERR_SOCKET_TIMEOUT storms that exhausted the
+# retries. Fewer sockets and more patience trade a little speed for installs
+# that finish. See docs/systems/deployment.md.
+networkConcurrency: 8
+fetchRetries: 5
+fetchRetryMintimeout: 10000
+fetchRetryMaxtimeout: 60000
+fetchTimeout: 120000

@@ -1,0 +1,11 @@
+{
+  "distro": "axon-wsl",
+  "composeDir": "/opt/axon",
+  "services": {
+    "app": "axon",
+    "media": ["axon-livekit"]
+  },
+  "trustedOrigins": ["https://chat.axon.example", "http://localhost:5173"],
+  "watchdogUnit": "axon-livekit-watchdog.service",
+  "backupDir": "/opt/axon/backups"
+}

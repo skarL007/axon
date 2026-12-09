@@ -1,0 +1,299 @@
+{
+  "title": "Modo estudo",
+  "header": {
+    "today": "{{minutes}} / {{goal}} min hoje",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "Foco",
+    "shortBreak": "Pausa curta",
+    "longBreak": "Pausa longa"
+  },
+  "mode": {
+    "pomodoro": "Pomodoro",
+    "countdown": "Temporizador",
+    "stopwatch": "Cronômetro"
+  },
+  "actions": {
+    "start": "Começar",
+    "pause": "Pausar",
+    "resume": "Continuar",
+    "reset": "Zerar",
+    "skip": "Pular para a próxima fase",
+    "finish": "Encerrar e salvar"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "Rodada de foco concluída",
+      "body": "Hora da pausa. Levante, beba água."
+    },
+    "breakDone": {
+      "title": "Fim da pausa",
+      "body": "De volta ao foco."
+    },
+    "countdownDone": {
+      "title": "Temporizador encerrado",
+      "body": "Seu bloco de estudo terminou."
+    }
+  },
+  "dock": {
+    "label": "Timer de estudo e rádio",
+    "open": "Abrir modo estudo",
+    "expand": "Expandir",
+    "collapse": "Recolher",
+    "popOut": "Manter por cima de outros apps",
+    "drag": "Arraste para mover para outro canto"
+  },
+  "timer": {
+    "title": "Timer",
+    "modes": "Tipo de timer",
+    "heldHidden": "Parado enquanto a janela está oculta",
+    "paused": "Pausado",
+    "rounds": "{{done}} de {{total}} rodadas até a pausa longa",
+    "roundsToday": "Rodadas: {{n}}",
+    "spaceHint": "Espaço começa e pausa",
+    "presets": "Ritmo",
+    "duration": "Duração",
+    "customMinutes": "Minutos personalizados",
+    "popOut": "Flutuar por cima de outros apps"
+  },
+  "preset": {
+    "classic": "Clássico",
+    "deep": "Foco profundo",
+    "ultradian": "Ultradiano",
+    "sprint": "Sprint",
+    "detail": "{{focus}} + {{short}} min"
+  },
+  "units": {
+    "minutesShort": "{{n}} min",
+    "min": "min"
+  },
+  "plan": {
+    "title": "Plano",
+    "subject": "Matéria",
+    "noSubject": "Sem matéria",
+    "removeSubject": "Remover {{subject}}",
+    "subjectPlaceholder": "Cálculo, Inglês, Biologia…",
+    "addSubject": "Adicionar matéria",
+    "add": "Adicionar",
+    "goal": "Meta desta sessão",
+    "goalPlaceholder": "ex.: terminar os exercícios do capítulo 3",
+    "goalHint": "Dizer a meta no começo (e compartilhar com o grupo) aumenta a chance de cumprir.",
+    "tasks": "Tarefas",
+    "roundsLeft": "🍅 faltam {{n}}",
+    "taskPlaceholder": "O que precisa ser feito?",
+    "addTask": "Adicionar tarefa",
+    "estimate": "Pomodoros previstos",
+    "noTasks": "Nenhuma tarefa ainda.",
+    "markDone": "Marcar \"{{task}}\" como feita",
+    "currentTask": "Tarefa atual: as rodadas de foco contam para ela",
+    "makeCurrent": "Tornar esta a tarefa atual",
+    "progress": "Pomodoros feitos / previstos",
+    "removeTask": "Remover \"{{task}}\"",
+    "clearDone": "Limpar concluídas ({{n}})"
+  },
+  "radio": {
+    "title": "Rádio lofi",
+    "stations": "Estações",
+    "play": "Tocar",
+    "pause": "Pausar",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "Seu link do YouTube"
+    },
+    "stationHint": {
+      "lofiGirl": "O clássico 24/7 para relaxar e estudar",
+      "studyWithMe": "Um pomodoro ao vivo para estudar junto",
+      "jazz": "Acordes de jazz para relaxar e estudar",
+      "piano": "Piano calmo para focar",
+      "asian": "Instrumentos orientais sobre batidas lofi",
+      "rainy": "Batidas melancólicas para dias de chuva",
+      "lofiSleep": "Mais lenta e suave, para a madrugada",
+      "synthwave": "Sintetizadores retrô, com mais energia"
+    },
+    "custom": "Qualquer vídeo ou live do YouTube",
+    "customPlaceholder": "Cole um link do YouTube",
+    "tune": "Sintonizar",
+    "invalidLink": "Isso não é um link do YouTube.",
+    "customActive": "Tocando o seu link.",
+    "volume": "Volume",
+    "duck": {
+      "label": "Abaixar a música quando falarem",
+      "description": "Numa chamada, a música abaixa quando alguém fala e volta quando fica em silêncio."
+    },
+    "credit": "As transmissões tocam do YouTube; as estações são da Lofi Girl.",
+    "error": "Não foi possível carregar a transmissão",
+    "ducked": "Mais baixo: alguém está falando",
+    "live": "Ao vivo",
+    "paused": "Rádio pausada",
+    "fallback": "Essa transmissão acabou; tocando a live atual do canal."
+  },
+  "group": {
+    "title": "Estudar juntos",
+    "joinCall": "Entre num canal de voz para estudar com outras pessoas: você vê quem está focando, divide um timer da sala e um mantém o outro no ritmo.",
+    "studyingNow": "Focando agora: {{n}}",
+    "hint": "Câmera na mesa, microfone desligado no foco, conversa na pausa. Seu status só vai para esta chamada.",
+    "silence": {
+      "label": "Microfone desligado no foco",
+      "description": "Silencia seu microfone quando o foco começa e libera na pausa."
+    },
+    "awayTitle": "Status rápido",
+    "members": "Pessoas na chamada",
+    "you": "você",
+    "state": {
+      "focus": "Focando",
+      "break": "Na pausa",
+      "paused": "Pausado",
+      "away": "Ausente",
+      "idle": "Sem estudar"
+    },
+    "today": "{{minutes}} min hoje",
+    "notSharing": "Você não está compartilhando seu status (veja Ajustes)."
+  },
+  "away": {
+    "water": "Pegando água",
+    "restroom": "Banheiro",
+    "fiveMinutes": "Volto em 5",
+    "call": "No telefone",
+    "back": "Voltei"
+  },
+  "metrics": {
+    "title": "Seu progresso",
+    "today": "Hoje",
+    "hm": "{{h}}h {{m}}min",
+    "goalProgress": "Progresso da meta diária",
+    "ofGoal": "{{pct}}% de {{goal}} min",
+    "week": "Últimos 7 dias",
+    "noLastWeek": "Ainda sem semana anterior para comparar",
+    "vsLastWeek": "{{delta}}% em relação aos 7 dias anteriores",
+    "streak": "Sequência",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "bestStreak": "Recorde: {{n}}",
+    "restUsed": "folgas usadas: {{n}}",
+    "total": "Total",
+    "completion": "{{done}} de {{total}} sessões concluídas na semana",
+    "last14": "Últimos 14 dias",
+    "goalLine": "Meta diária",
+    "minutes": "{{n}} min",
+    "subjects": "Matérias (30 dias)",
+    "empty": "Nenhum estudo registrado ainda.",
+    "hours": "Quando você estuda (30 dias)",
+    "bestHour": "Você mais foca entre {{from}}h e {{to}}h.",
+    "manual": "Estudou fora daqui?",
+    "manualMinutes": "Minutos",
+    "addManual": "Registrar",
+    "hideLog": "Ocultar registro",
+    "showLog": "Registro de sessões ({{n}})",
+    "completed": "completa",
+    "partial": "parcial",
+    "deleteSession": "Apagar esta sessão",
+    "delete": "Apagar",
+    "days_many": "{{count}} dias"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "focusMinutes": "Foco (min)",
+    "shortBreakMinutes": "Pausa curta (min)",
+    "longBreakMinutes": "Pausa longa (min)",
+    "roundsBeforeLongBreak": "Rodadas até a pausa longa",
+    "dailyGoalMinutes": "Meta diária (min)",
+    "streakMinimumMinutes": "Mínimo para a sequência (min)",
+    "chimeVolume": "Volume do sino",
+    "autoStartBreaks": {
+      "label": "Começar pausas sozinho",
+      "description": "A pausa começa assim que o foco termina."
+    },
+    "autoStartFocus": {
+      "label": "Começar foco sozinho",
+      "description": "A próxima rodada de foco começa logo após a pausa."
+    },
+    "chime": {
+      "label": "Sino entre as fases",
+      "description": "Um sino suave de duas notas quando uma fase termina."
+    },
+    "notifications": {
+      "label": "Avisar quando a fase terminar",
+      "description": "Notificação do sistema enquanto o app está em segundo plano."
+    },
+    "pureTime": {
+      "label": "Tempo líquido de estudo",
+      "description": "O relógio de foco para enquanto esta janela está oculta; só conta o tempo aqui."
+    },
+    "autoMuteInFocus": {
+      "label": "Microfone desligado no foco",
+      "description": "Numa chamada, silencia durante o foco e libera nas pausas."
+    },
+    "shareStatus": {
+      "label": "Compartilhar meu status nas chamadas",
+      "description": "Quem está na chamada vê se você está focando, sua matéria, meta e tempo de hoje."
+    }
+  },
+  "mini": {
+    "showCall": "Mostrar a chamada",
+    "openApp": "Abrir o app",
+    "close": "Fechar",
+    "showTimer": "Mostrar o timer de estudo"
+  },
+  "presence": {
+    "solo": "Estudando · {{phase}}",
+    "group": "Estudando em grupo · {{phase}}"
+  },
+  "room": {
+    "title": "Sessão da sala",
+    "label": "Sessão de estudo da sala",
+    "hint": "Um pomodoro para todos na chamada. Qualquer pessoa pode pausar, pular ou encerrar.",
+    "start": "Começar sessão da sala",
+    "end": "Encerrar para todos",
+    "confirmEnd": "Clique de novo para encerrar",
+    "by": "Última mudança: {{name}}",
+    "modeLocked": "A sessão da sala usa pomodoro. Encerre-a para usar outro timer."
+  },
+  "bar": {
+    "start": "Começar estudo em grupo",
+    "pause": "Pausar estudo em grupo",
+    "resume": "Retomar estudo em grupo"
+  },
+  "hud": {
+    "title": "Timer na chamada",
+    "styleTitle": "Estilo",
+    "positionTitle": "Posição",
+    "synced": "Cada pessoa escolhe o próprio visual; o tempo é o mesmo para todos na chamada.",
+    "style": {
+      "capsule": {
+        "label": "Cápsula",
+        "description": "Anel, relógio, quem está focando e os controles, numa cápsula."
+      },
+      "minimal": {
+        "label": "Mínimo",
+        "description": "Só o relógio sobre o vídeo; controles ao passar o mouse."
+      },
+      "dial": {
+        "label": "Mostrador",
+        "description": "Um mostrador grande com o relógio dentro, feito para um canto."
+      },
+      "bar": {
+        "label": "Barra",
+        "description": "Uma linha fina de progresso no topo e um relógio pequeno. O mais discreto."
+      },
+      "hidden": {
+        "label": "Oculto",
+        "description": "Não aparece para você. A sessão continua para todos."
+      }
+    },
+    "position": {
+      "topLeft": "Superior esquerdo",
+      "top": "Topo",
+      "topRight": "Superior direito",
+      "bottomLeft": "Inferior esquerdo",
+      "bottomRight": "Inferior direito"
+    }
+  }
+}

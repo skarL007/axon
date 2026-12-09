@@ -1,0 +1,724 @@
+# Database Schema Reference
+
+Source of truth: `packages/server/src/db/schema.ts` (Drizzle ORM). New migrations are generated from it with `pnpm exec drizzle-kit generate --name <tag>` in `packages/server/` (latest: `0027_space_profiles`).
+
+Migration 0027 (`0027_space_profiles`) adds two nullable, additive columns to
+`space_members`, `avatar` and `bio`, which together with the existing
+`nickname` make up a member's per-space profile (see `space_members` below).
+No backfill or rebuild; null means "use the global profile", and older app
+versions ignore the columns.
+
+Migration 0026 (`0026_badges_decorations`) adds two nullable, additive
+columns to `users`; no backfill or rebuild, and older app versions ignore them:
+- `avatar_decoration` (text): an id from `AVATAR_DECORATIONS` in
+  `packages/shared/src/profileCosmetics.ts` (`none`, `hearts`, `neon_ring`,
+  `sakura`, `stars`, `aurora`, `snowflakes`, `flames`, `crown`, `cat_ears`,
+  `pixel_frame`). Null and unknown values read as `none`; an explicit clear
+  stores `none`.
+- `badges` (text, JSON array of badge ids). For an account owned here (native
+  or detached, `ownsChosenStatus`) it holds only the admin-granted badges from
+  `GRANTABLE_BADGES`; derived badges are never stored. For a replicated
+  account it is the complete list its home instance last reported. Null = none.
+  The tombstone of a deleted account nulls both columns.
+
+Migration 0023 adds nullable `users.profile_style` (`none`, `neon`, `orbit`, `hologram`).
+Null is a legacy/unhydrated classic appearance; the API returns `none`. An
+explicit clear stores `none` so stale snapshots cannot restore an old preset. No backfill or table
+rebuild is required. Older app versions ignore this column, so rollback keeps
+the added column and data. Startup takes its existing pre-migration snapshot.
+Migrations: drizzle-kit generates SQL from `schema.ts` (`pnpm db:generate` from `packages/server/`). On startup, `initDatabase()` runs `drizzle.migrate()` against `packages/server/drizzle/`, then `ensureDefaults()` (settings row, Snowflake worker ID, instance epoch, `installedAt` backfill, first-admin promotion), `backfillOneOnOneDmMembership()` and `backfillOneOnOneKeys()` (every 1-on-1 `dm_channels` row gets the key of its two members; see dm-system.md "Federated ID Algorithm"). Migration history was squashed to a single baseline on 2026-04-24 (backlog #31 Phase 2).
+Engine: SQLite via `better-sqlite3`
+IDs: Snowflake text, permissions: bigint decimal strings
+
+---
+
+## Core Tables
+
+### users
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | Snowflake |
+| username | text UNIQUE NOT NULL | | Login name |
+| displayName | text | | |
+| passwordHash | text NOT NULL | | bcrypt; `'!federation-replicated'` for stubs |
+| avatar | text | | Upload filename |
+| status | text | `'offline'` | Live presence: online/idle/dnd/offline. On a row that owns its choice, the user's `chosenStatus` while they have a connection and `'offline'` without one (written at socket auth, by a status change while connected, by `finalizeDisconnect` and by the boot reset). On a replicated row, the home instance's S2S projection, plus this instance's own connect/disconnect writes. See activity-presence.md "DB Persistence" |
+| chosenStatus | text NOT NULL | `'online'` | The status the user picked: online/idle/dnd, never offline. Written by `PATCH /api/users/@me` and the WS `presence_update` client event (`ws/presence.ts:applyChosenStatus`); read at socket auth (`utils/presenceStatus.ts:statusOnConnect`) and published as `status`, so idle and dnd survive disconnects, restarts and the boot reset. Meaningful only on rows that own their choice, native or detached (`ownsChosenStatus` in `@backspace/shared`: `home_instance IS NULL OR federation_home_orphaned = 1`); a replicated row's copy is never written or read. Migration `0019_chosen_status`, which also copies `status` into it, under the same rule, for accounts that are idle or dnd at upgrade time |
+| customStatus | text | | |
+| isAdmin | integer | 0 | First registered user = 1 |
+| homeInstance | text | | Federation origin URL (null = local) |
+| homeUserId | text | | Canonical ID on home instance |
+| replicatedInstances | text | `'[]'` | JSON array of instance URLs |
+| banner | text | | Upload filename |
+| accentColor | text | | Hex color |
+| avatarColor | text | | Hex color |
+| bio | text | | |
+| isDeleted | integer | 0 | Soft-delete flag |
+| discoverable | integer | 1 | Visible in user directory |
+| profileUpdatedAt | integer | | Epoch ms |
+| passwordChangedAt | integer | | Token revocation: tokens before this rejected |
+| showActivity | integer NOT NULL | 1 | Rich presence visibility |
+| federationRegistryUpdatedAt | integer | 0 | LWW timestamp for federation registry sync |
+| federationHealPending | integer | 0 | Instance-epoch self-healing: set when a replicated identity is flagged for re-heal after a peer reset |
+| federationHomeOrphaned | integer | 0 | Instance-epoch self-healing: **1 = DETACHED / sovereign local account** (its home instance was reset/lost), not "frozen." **Set** to 1 by `quarantineOrphanedAccounts` on every real account from a reset home incarnation (flag-only detach — no rename, no login block). **Read** by: the login flow (self-heal path permanently disabled for detached rows; local-password login still works — `auth.md` §4), `users.ts` (unlocks local profile edit + local change-password), the S2S binding guards (`findFederatedUser` tier-2, `profile_update`, identity-delete all exclude detached rows — `federation.md`), and the `GET /api/federation/reset-events` admin surface. Cleared only by `tombstoneUser` (deletion). Detach spec §3/§4 |
+| lastActiveDay | text | | UTC day (`YYYY-MM-DD`) of the last authenticated WebSocket activity; written at most once per day. Used by telemetry to count active accounts. |
+| lastClient | text | | `'web'`, `'desktop'` or `'mobile'`, taken from the client's WebSocket auth message. |
+| createdAt | integer NOT NULL | | Epoch ms |
+
+**Index:** `idx_users_home_user_id` on `(home_user_id)` (migration `0020_users_home_user_id_index`). Every federated identity lookup (`resolveRelayActor`, `resolveLocalUser`, the relay's participant, author and mention resolution) filters on `home_user_id` first. It is a single-column index on purpose: a home user id matches about one row, and most pair lookups compare `home_instance` normalized (scheme stripped, lowercased) or in code, where a `(home_user_id, home_instance)` composite's second column cannot be used.
+
+### spaces
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| name | text NOT NULL | | |
+| icon | text | | Upload filename |
+| banner | text | | Upload filename |
+| avatarColor | text | | Hex color |
+| ownerId | text NOT NULL | | FK → users.id |
+| inviteCode | text UNIQUE | | |
+| visibility | text | `'private'` | public/request/private |
+| description | text | | |
+| directoryListed | integer NOT NULL | 0 | The owner asked for this space to be listed in the space directory. Refused on a private space (`400 directory_private_space`) and cleared in the same write when a listed space goes private. Served on `GET /api/directory/spaces` only while `instance_settings.directoryEnabled` and `discoveryEnabled` are both 1. See [directory.md](directory.md). |
+| createdAt | integer NOT NULL | | |
+
+### space_members
+PK: (spaceId, userId)
+| Column | Type | Notes |
+|--------|------|-------|
+| spaceId | text NOT NULL | FK → spaces.id CASCADE |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| nickname | text | Per-space display name (1–32 chars after trim, `SPACE_NICKNAME_MAX_LENGTH`). Null = the global `displayName`. Set only by the member, `PATCH /api/spaces/:id/members/@me/profile`. |
+| avatar | text | Per-space avatar: bare filename in the upload directory of this (the space's) instance, resized to 256 px like a user avatar (migration `0027_space_profiles`). The upload's `attachments` row is deleted when it is set, so this column is the file's only reference; the storage janitor counts it (uploads.md). The file is deleted when the avatar is replaced or removed, and when the row goes (leave, kick, ban, space delete, account tombstone). Null = the global avatar. |
+| bio | text | Per-space "About me" (1–190 chars after trim, `SPACE_BIO_MAX_LENGTH`, migration `0027_space_profiles`). Null = the global bio. |
+| joinedAt | integer NOT NULL | |
+
+### channel_categories
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE |
+| name | text NOT NULL | | |
+| position | integer | 0 | |
+| createdAt | integer NOT NULL | | |
+
+### channels
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE |
+| name | text NOT NULL | | |
+| type | text NOT NULL | | text/voice |
+| topic | text | | |
+| position | integer | 0 | |
+| categoryId | text | | Soft FK → channel_categories |
+| createdAt | integer NOT NULL | | |
+
+### messages
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | |
+| channelId | text NOT NULL | FK → channels.id CASCADE |
+| userId | text NOT NULL | FK → users.id |
+| replyToId | text | FK → messages.id SET NULL |
+| content | text | |
+| editedAt | integer | |
+| createdAt | integer NOT NULL | |
+
+### attachments
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| messageId | text | | FK → messages.id CASCADE |
+| dmMessageId | text | | FK → dm_messages.id CASCADE |
+| uploaderId | text | | User who uploaded |
+| filename | text NOT NULL | | Stored filename |
+| originalName | text NOT NULL | | User-facing name |
+| mimetype | text NOT NULL | | |
+| size | integer NOT NULL | | Bytes |
+| thumbnailFilename | text | | Generated thumbnail |
+| width | integer | | Image/video pixel width |
+| height | integer | | Image/video pixel height |
+| duration | real | | Audio/video seconds |
+| playable | integer (boolean) | NULL | Video web-playability tri-state: 1 = browser-decodable, 0 = known-undecodable (e.g. HEVC .mov), NULL = unknown/non-video. See uploads.md §3. |
+| sourceUrl | text | | Remote URL (federation) |
+| federationStatus | text | | local/remote/remote_partial |
+| federationMeta | text | | JSON rejection info |
+| createdAt | integer NOT NULL | | |
+CHECK: exactly one of messageId/dmMessageId is set
+
+### embeds
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | |
+| messageId | text | FK → messages.id CASCADE |
+| dmMessageId | text | FK → dm_messages.id CASCADE |
+| url | text NOT NULL | |
+| embedType | text NOT NULL | generic/video/image/audio/rich |
+| provider | text | youtube/vimeo/spotify/null |
+| title | text | |
+| description | text | |
+| image | text | Thumbnail/og:image URL |
+| embedUrl | text | iframe-safe URL |
+| width | integer | |
+| height | integer | |
+| color | text | |
+| createdAt | integer NOT NULL | |
+CHECK: exactly one of messageId/dmMessageId is set
+
+### reactions
+PK: id
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | |
+| messageId | text NOT NULL | FK → messages.id CASCADE |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| emoji | text NOT NULL | |
+| burst | integer (boolean) NOT NULL, default false | Super reaction. An upgrade flips it in place (same id) |
+| createdAt | integer NOT NULL | |
+
+**Indexes:** unique `idx_reactions_message_user_emoji` on `(message_id, user_id, emoji)`: one row per user per emoji per message, normal or super. Writes go through `addSpaceReaction` (`utils/reactions.ts`), which inserts, upgrades a normal row to super, or leaves the row alone (normal over super is a no-op).
+
+---
+
+## DM Tables
+
+### dm_channels
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| ownerId | text | | NULL for 1-on-1, set for group |
+| federatedId | text | | Conversation key, UNIQUE (`idx_dm_federated`). Every 1-on-1 holds its pair key from insert (and from the startup backfill); a group holds a minted UUID once a member is homed elsewhere, NULL before |
+| ownerHomeUserId | text | | Owner's canonical home ID |
+| ownerHomeInstance | text | | Owner's home instance URL |
+| deletedAt | integer | | Soft-delete (GC after 24h if no local members) |
+| createdAt | integer NOT NULL | | |
+| name | text | | Group DM custom name. NULL = use comma-joined member fallback. Owner-only writes. |
+| icon | text | | Group DM custom icon. NULL = use AvatarStack fallback. Owner instance stores bare filename; receivers store bare filename on download success or absolute URL on fallback. |
+| metadataUpdatedAt | integer NOT NULL | 0 | Server-side version vector for `group_metadata_update` federation dedup. Captured at the moment of the owner-instance DB write; default 0 means "any rename wins". |
+
+### dm_members
+PK: (dmChannelId, userId)
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| dmChannelId | text NOT NULL | | FK → dm_channels.id CASCADE |
+| userId | text NOT NULL | | FK → users.id CASCADE |
+| closed | integer | 0 | Soft-close flag |
+
+### dm_messages
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| dmChannelId | text NOT NULL | | FK → dm_channels.id CASCADE |
+| userId | text NOT NULL | | FK → users.id |
+| replyToId | text | | FK → dm_messages.id SET NULL |
+| content | text | | |
+| type | text NOT NULL | `'user'` | user/system |
+| editedAt | integer | | |
+| sourceInstance | text | | Federation source origin |
+| sourceMessageId | text | | Original ID on source instance |
+| encryptionVersion | integer | 0 | |
+| createdAt | integer NOT NULL | | |
+
+### dm_reactions
+PK: id
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | |
+| dmMessageId | text NOT NULL | FK → dm_messages.id CASCADE |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| emoji | text NOT NULL | |
+| burst | integer (boolean) NOT NULL, default false | Super reaction; same rules as `reactions.burst` |
+| createdAt | integer NOT NULL | |
+
+**Indexes:** unique `idx_dm_reactions_message_user_emoji` on `(dm_message_id, user_id, emoji)`. Local and relayed writes go through `addDmReaction` (`utils/reactions.ts`).
+
+**Migration note (`0025_super_reactions`):** adds `burst` to both tables, then deletes duplicate `(message, user, emoji)` rows (keeping the lowest rowid, the oldest) before creating the two unique indexes. Duplicates were possible before because the dedupe was a read-then-insert in the handlers. The deleted rows are exact duplicates, so no visible reaction is lost. Restoring a pre-`0025` backup re-runs the migration on boot.
+
+---
+
+## Social Tables
+
+### friends
+PK: (userId, friendId)
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| friendId | text NOT NULL | FK → users.id CASCADE |
+| createdAt | integer NOT NULL | |
+
+### friend_requests
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| fromId | text NOT NULL | | FK → users.id CASCADE |
+| toId | text NOT NULL | | FK → users.id CASCADE |
+| status | text | `'pending'` | pending/accepted/declined |
+| createdAt | integer NOT NULL | | |
+
+---
+
+## RBAC Tables
+
+### roles
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE |
+| name | text NOT NULL | | |
+| color | text | `'#b9bbbe'` | Hex |
+| position | integer | 0 | Hierarchy rank: @everyone 0, other roles distinct from 1 up, higher is more senior (permissions.md, "Role hierarchy") |
+| permissions | text | | Bigint decimal string |
+| createdAt | integer NOT NULL | | |
+
+### member_roles
+PK: (spaceId, userId, roleId)
+All columns FK CASCADE to their respective tables.
+
+### channel_overrides
+PK: (channelId, targetType, targetId)
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| channelId | text NOT NULL | | FK → channels.id CASCADE |
+| targetType | text NOT NULL | | role/member |
+| targetId | text NOT NULL | | Role ID or user ID |
+| allow | text NOT NULL | `'0'` | Bigint decimal string |
+| deny | text NOT NULL | `'0'` | Bigint decimal string |
+
+### category_overrides
+PK: (categoryId, targetType, targetId)
+Same structure as channel_overrides, with categoryId FK → channel_categories.id CASCADE.
+
+---
+
+## State Tables
+
+### read_states
+PK: (userId, channelId)
+| Column | Type | Notes |
+|--------|------|-------|
+| userId | text NOT NULL | FK → users.id CASCADE |
+| channelId | text NOT NULL | Channel or DM channel ID |
+| lastReadMessageId | text NOT NULL | |
+| updatedAt | integer NOT NULL | |
+
+### space_folders
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| userId | text NOT NULL | | FK → users.id CASCADE |
+| name | text | | |
+| color | text | | |
+| position | integer | 0 | |
+| createdAt | integer NOT NULL | | |
+
+### space_folder_members
+PK: (folderId, spaceId)
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| folderId | text NOT NULL | | FK → space_folders.id CASCADE |
+| spaceId | text NOT NULL | | May be federated (no local FK) |
+| position | integer | 0 | |
+
+### user_space_layout
+PK: userId
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| userId | text PK | | FK → users.id CASCADE |
+| layout | text NOT NULL | `'[]'` | JSON array of {t:'s',id} | {t:'f',id} |
+| updatedAt | integer NOT NULL | | |
+
+---
+
+## Moderation Tables
+
+### bans
+PK: (spaceId, userId)
+| Column | Type | Notes |
+|--------|------|-------|
+| spaceId | text NOT NULL | FK → spaces.id CASCADE |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| reason | text | |
+| bannedBy | text | FK → users.id |
+| createdAt | integer NOT NULL | |
+
+### join_requests
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE |
+| userId | text NOT NULL | | FK → users.id CASCADE |
+| message | text | | |
+| status | text NOT NULL | `'pending'` | pending/accepted/declined |
+| decidedBy | text | | FK → users.id |
+| createdAt | integer NOT NULL | | |
+| decidedAt | integer | | |
+
+### voice_restrictions
+PK: (spaceId, userId, restrictionType)
+| Column | Type | Notes |
+|--------|------|-------|
+| spaceId | text NOT NULL | FK → spaces.id CASCADE |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| restrictionType | text NOT NULL | mute/deafen |
+| moderatorId | text | FK → users.id |
+| createdAt | integer NOT NULL | |
+
+---
+
+## Soundboard
+
+### soundboard_sounds
+A space's soundboard sounds (migration `0021_soundboard_sounds`). The audio file sits in the upload directory under `filename`; the `attachments` row the upload created is deleted in the same transaction that inserts the sound, as for a space icon, so this column is the file's only reference (the storage janitor counts it, see uploads.md §8). At most 48 rows per space (`SOUNDBOARD_MAX_SOUNDS`), checked again inside the insert transaction. See sounds.md ("Soundboard").
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | The snowflake of the attachment it was made from |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE; `DELETE /api/spaces/:id` also deletes the rows and their files explicitly |
+| name | text NOT NULL | | 1–32 characters after `normalizeSoundboardName` (trimmed, whitespace runs collapsed) |
+| emoji | text | | One Unicode emoji (`isValidSoundboardEmoji`), or null |
+| volume | integer NOT NULL | 100 | Per-sound volume 0–100; listeners multiply it by their own soundboard volume |
+| filename | text NOT NULL | | Stored upload filename, with the extension of the container detected from the bytes |
+| mimetype | text NOT NULL | | `audio/mpeg`, `audio/ogg`, `audio/wav` or `audio/webm`, from the bytes |
+| size | integer NOT NULL | | Bytes on disk, at most 524 288 |
+| durationMs | integer NOT NULL | | Longer of the byte probe and ffprobe (`utils/audioProbe.ts`); at most 5 000 plus 100 ms slack |
+| createdBy | text | | FK → users.id SET NULL; the uploader's id on this instance |
+| createdAt | integer NOT NULL | | Epoch ms; the grid's order |
+| updatedAt | integer NOT NULL | | Epoch ms; bumped by `PATCH` |
+
+**Index:** `idx_soundboard_sounds_space_id` on `(space_id)`.
+
+**Migration note:** `0021` is a bare `CREATE TABLE` plus its index; it reads and rewrites nothing, so it is forward-safe on a populated database. Restoring a pre-`0021` backup into a post-`0021` deployment re-creates an empty table on boot, and sound files written after the snapshot become orphans the janitor's orphan sweep removes.
+
+## Custom Emoji
+
+### space_emojis
+A space's custom emoji (migration `0024_space_emojis`). The image sits in the upload directory as `emoji-<id>.webp`, re-encoded by the server from the uploaded file; the `attachments` row the upload created is deleted in the same transaction that inserts the emoji, so this column is the file's only reference (the storage janitor counts it, see uploads.md §8). At most 200 rows per space (`EMOJI_MAX_PER_SPACE`), checked again inside the insert transaction. See emoji.md.
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | The snowflake of the attachment it was made from; the id in `<:name:id>` tokens |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE; `DELETE /api/spaces/:id` also deletes the rows and their files explicitly |
+| name | text NOT NULL | | 2–32 of `[A-Za-z0-9_]` (`isValidEmojiName`), unique per space ignoring case |
+| animated | integer (boolean) NOT NULL | false | True for a GIF or WebP with more than one frame; decides `<a:…>` vs `<:…>` |
+| filename | text NOT NULL | | `emoji-<id>.webp`, always WebP, fit inside 128×128 |
+| createdBy | text | | FK → users.id SET NULL; the uploader's id on this instance |
+| createdAt | integer NOT NULL | | Epoch ms; the list's order within a space |
+| updatedAt | integer NOT NULL | | Epoch ms; bumped by a rename |
+
+**Indexes:** `idx_space_emojis_space_id` on `(space_id)`; unique `idx_space_emojis_space_name` on `(space_id, lower(name))`, the backstop for the route's case-insensitive name check (a race maps to `409 emoji_name_taken`).
+
+**Migration note:** `0024` is a bare `CREATE TABLE` plus its two indexes; it reads and rewrites nothing, so it is forward-safe on a populated database. Restoring a pre-`0024` backup into a post-`0024` deployment re-creates an empty table on boot, and emoji files written after the snapshot become orphans the janitor's orphan sweep removes. Messages and reactions that carry tokens of the lost emoji render the `:name:` text instead.
+
+---
+
+## Scheduled Sessions ("Agenda")
+
+Migration `0022_space_events` (two bare `CREATE TABLE`s plus indexes; reads and rewrites nothing, so it is forward-safe on a populated database). Lifecycle, reminders and federation rules are in [spaces.md → Scheduled sessions](spaces.md#scheduled-sessions-agenda).
+
+### space_events
+A session on one of a space's voice channels. Lives on the space's own instance; every id in the row is an id on that instance.
+
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | Snowflake |
+| spaceId | text NOT NULL | | FK → spaces.id CASCADE |
+| channelId | text NOT NULL | | FK → channels.id CASCADE. Must be a `voice` channel of `spaceId` (checked by the route). Deleting the channel deletes its sessions |
+| title | text NOT NULL | | 1–100 chars, trimmed (`normalizeSpaceEventTitle`) |
+| description | text NOT NULL | `''` | 0–1000 chars, trimmed |
+| startsAt | integer NOT NULL | | Epoch ms. In the future when written by create or by a reschedule |
+| endsAt | integer | | Epoch ms, > `startsAt`; NULL = open-ended (live for `SPACE_EVENT_OPEN_ENDED_LIVE_MS`, 2 h) |
+| createdBy | text NOT NULL | | FK → users.id (no cascade). The creator's row on this instance; a federated member's replicated row. Repointed by the re-attach merge (`federation/handlers/attach.ts`); a row it references keeps the stub out of the reconciliation sweep (`federation/reconciliation.ts`) |
+| createdAt | integer NOT NULL | | Epoch ms |
+| updatedAt | integer NOT NULL | | Epoch ms of the last edit or cancel |
+| cancelledAt | integer | | Epoch ms; NULL while the session stands. Cancelling is a soft delete |
+| remindedSoonAt | integer | | Reminder claim for "starting soon" (15 min before). NULL = still owed. Stamped by the scheduler when it sends or drops the reminder; stamped at create/reschedule when the session already starts inside the 15-minute window |
+| remindedStartAt | integer | | Reminder claim for "started". NULL = still owed. Both columns are cleared when `startsAt` changes |
+
+**Indexes:** `idx_space_events_space_id_starts_at` on `(space_id, starts_at)` (the Agenda list), `idx_space_events_channel_id` on `(channel_id)`, `idx_space_events_starts_at` on `(starts_at)` (the reminder sweep).
+
+### space_event_rsvps
+One member's answer to one session.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| eventId | text NOT NULL | FK → space_events.id CASCADE |
+| userId | text NOT NULL | FK → users.id CASCADE. The member's row on this instance |
+| status | text NOT NULL | `going` / `maybe` / `declined` |
+| updatedAt | integer NOT NULL | Epoch ms of the last answer |
+
+**UNIQUE:** `uq_space_event_rsvps_event_id_user_id` on `(event_id, user_id)`; `PUT /api/events/:id/rsvp` upserts on it (`onConflictDoUpdate`). **Index:** `idx_space_event_rsvps_user_id` on `(user_id)`.
+
+Counts and reminder recipients join `space_members`, so an answer from someone who left, was kicked or banned stops counting without any of those paths deleting it. `tombstoneUser` deletes the account's rows explicitly (the tombstone keeps the `users` row, so the cascade never fires); the reconciliation sweep deletes them for a stub it removes; the re-attach merge repoints them, keeping the detached row's own answer where both answered.
+
+---
+
+## Registration Invites
+
+### invite_links
+Admin-managed registration invite tokens. Status (`active` / `expired` / `exhausted` / `revoked`) is **derived** at read time from `revokedAt` + `expiresAt` + `usedCount`/`maxUses`; there is no stored status column. See `packages/server/src/utils/inviteService.ts` (`inviteStatus()`).
+
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | Snowflake |
+| token | text UNIQUE NOT NULL | | 22-char base64url (`crypto.randomBytes(16).toString('base64url')`). Rotated on revoked → reinstate. UNIQUE constraint provides the lookup index. |
+| name | text NOT NULL | | Admin-facing label, 1-64 chars trimmed. |
+| createdBy | text NOT NULL | | FK → users.id (no CASCADE — admin tombstone keeps the row resolvable). |
+| createdAt | integer NOT NULL | | Epoch ms |
+| maxUses | integer | | NULL = unlimited; positive integer otherwise. |
+| usedCount | integer NOT NULL | 0 | Incremented atomically inside the redemption transaction. |
+| expiresAt | integer | | Epoch ms; NULL = never expires. |
+| revokedAt | integer | | Epoch ms; NULL = not revoked. Set by revoke endpoint, cleared by reinstate. |
+
+**Index:** `idx_invite_links_created_at` on `(createdAt)`.
+
+### invite_redemptions
+One row per successful invite-token consumption. Surrogate ID supports future per-redemption metadata without schema churn.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | Snowflake |
+| inviteId | text NOT NULL | FK → invite_links.id ON DELETE CASCADE — hard-deleting an invite drops its redemption history with it. |
+| userId | text | FK → users.id ON DELETE SET NULL — defensive against future hard-delete paths; tombstone (soft-delete) keeps the row populated. |
+| registrantUsername | text NOT NULL | Snapshot of username at the registration moment. Preserves forensic value when the user is later renamed or tombstoned (`!deleted:{uid}`). |
+| redeemedAt | integer NOT NULL | Epoch ms |
+
+**Indexes:** `idx_invite_redemptions_invite_id` on `(inviteId)`, `idx_invite_redemptions_user_id` on `(userId)`.
+
+The user INSERT, `usedCount` increment, and redemption row INSERT all run in a single SQLite transaction (`inviteService.redeemInvite()`), which re-derives status under the transaction to close the TOCTOU window between `/check-invite` and `/register`.
+
+---
+
+## Instance Settings (singleton, id=1)
+
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | integer PK | 1 | |
+| instanceName | text | `'Axon'` | |
+| workerId | integer | | Snowflake worker ID |
+| instanceId | text | | Persistent instance epoch (incarnation UUID). Minted once per DB by `ensureDefaults` and guaranteed non-null after boot. Discriminator that lets peers detect this instance was factory-reset (new DB → new epoch on same origin). See [federation.md → Instance-Epoch Self-Healing]. |
+| discoveryEnabled | integer NOT NULL | 1 | |
+| maxBitrateKbps | integer NOT NULL | 20000 | |
+| minBitrateKbps | integer NOT NULL | 500 | |
+| bitrateStepKbps | integer NOT NULL | 500 | |
+| allowedResolutions | text NOT NULL | `'540,720,1080'` | CSV |
+| allowedFramerates | text NOT NULL | `'30,45,60'` | CSV |
+| maxResolution | integer NOT NULL | 1080 | |
+| maxFramerate | integer NOT NULL | 60 | |
+| registrationOpen | integer | | Local-anonymous-signup gate. null = use env (`config.registrationOpen`); 0/1 = explicit admin override. |
+| federatedRegistrationOpen | integer NOT NULL | 1 | Independent gate for federated identity replication via Connections (`POST /api/auth/register` with `homeInstance` set). Existing federated accounts always log in regardless of this value. |
+| gifApiKey | text | | Klipy API key |
+| bitrateMatrixOverrides | text | | JSON sparse overrides |
+| allowCustomBitrate | integer NOT NULL | 1 | |
+| maxUploadSizeBytes | integer | | null = use env |
+| federationRelayEnabled | integer NOT NULL | 1 | |
+| federationRelayTtlDays | integer NOT NULL | 30 | |
+| autoAcceptPeering | integer NOT NULL | 1 | When 0, `peer/accept` rejects unsolicited requests with 403 |
+| telemetryEnabled | integer | | Opt-in usage pings. null = never asked, 0 = off, 1 = on. |
+| telemetryId | text | | Random UUID, minted on the first off-to-on transition and kept for the life of the install, through off. Never the federation `instanceId`. |
+| telemetryLastDay | text | | Last UTC day (`YYYY-MM-DD`) successfully reported. |
+| telemetryLastError | text | | JSON `{ day, status }` of the last failed attempt, null after a success. |
+| telemetryDeclinedVersion | text | | The server version running when telemetry was last switched off (by the modal, the panel, `install.sh` or a receiver `410`). The ask returns on the next minor release; null for a no recorded before the column existed, which is asked once more. |
+| directoryEnabled | integer NOT NULL | 0 | The admin allows spaces on this instance to be listed in the space directory. Never 1 while `discoveryEnabled` is 0: both settings PATCH routes clear it in the same write that turns discovery off, and `directoryEnabled: true` with discovery off is refused (`400 directory_requires_discovery`). |
+| directoryDirty | integer NOT NULL | 0 | A directory ping is owed. Set by `markDirectoryDirty()` on every change to the served document except member counts; cleared by a ping the hub accepted, and only if nothing changed while it was in flight. Survives restarts and the toggle being off. |
+| directoryLastPingAt | integer | | Epoch ms of the last directory ping the hub accepted, null before the first. |
+| directoryLastError | text | | JSON `DirectoryPingError` (`{ at, status, reason? }`) of the last failed directory ping, null after a success. Also the per-day guard for the daily slot: the pinger will not retry a failing hub by the slot on a day that already recorded an error. See [directory.md](directory.md). |
+| directoryBrowseEnabled | integer NOT NULL | 1 | The admin allows people on this instance to see spaces from other instances in Explore ("Outer Space"). The incoming half of the directory, independent of `directoryEnabled`, which is the outgoing half. `GET /api/directory` answers `404 directory_disabled` while it is 0, and `instance/info` reports `directoryAvailable: false`. Default 1, which is what every instance did before the column existed. `DIRECTORY_ENDPOINT` sits above it: with no endpoint there is nothing to browse whatever it says. Nowhere in the served document, so changing it never marks `directoryDirty`. See [directory.md](directory.md). |
+| supportCardEnabled | integer (boolean mode) NOT NULL | 1 | The web client's Axon page shows the Support card, which links to the project's support page. Read only by the web client, through `supportCardEnabled` on `GET /api/instance/info`; it hides only that card and changes nothing the server does. Default 1; migration `0017_fat_rafael_vega.sql` adds it, and an existing row takes the default. Written through `PATCH /api/settings/instance`. |
+| installedAt | integer | | First-boot timestamp (epoch ms). Backfilled by `ensureDefaults` from the oldest local non-deleted account, or `Date.now()` on a fresh DB, so it is non-null after boot and never overwritten. |
+| updatedAt | integer NOT NULL | | |
+
+---
+
+## Federation Tables
+
+### federation_peers
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| origin | text NOT NULL UNIQUE | | `https://domain.tld` |
+| instanceName | text | | |
+| hmacSecret | text NOT NULL | | 256-bit hex |
+| status | text NOT NULL | `'active'` | active/pending/awaiting_approval/unreachable/revoked/rejected/needs_attention |
+| initiatedBy | text NOT NULL | `'auto'` | Provenance — who caused this row to exist. `'admin'` = `POST /peer/initiate` or an approve/deny decision in `routes/federation/handlers/approvals.ts`; `'auto'` = local traffic with no admin decision (the outbox placeholder, `ensurePeered` auto-peering); `'remote'` = created by an inbound `/peer/accept`. Only `'admin'` counts as admin authorization at the two peering gates. Rows predating migration `0012_absurd_shiver_man` read as `'auto'` (fail closed). See [federation.md → Peer-row provenance](federation.md#peer-row-provenance). |
+| lastSeenAt | integer | | |
+| lastFailureAt | integer | | |
+| consecutiveFailures | integer NOT NULL | 0 | >=10 → unreachable (network/5xx failures). Counter — never null. |
+| consecutiveAuthFailures | integer NOT NULL | 0 | >=5 → needs_attention. Tracked separately from `consecutiveFailures` (network) because auth (401/403) and network failures have different resolution paths. |
+| lastProbeAt | integer | | Epoch ms of the last reachability probe in the current `unreachable` episode. `NULL` = probe immediately due (set on entry into `unreachable` and on recovery). Paces `processRecoveryTick`. |
+| probeAttempts | integer NOT NULL | 0 | Consecutive failed recovery probes; indexes `RECOVERY_BACKOFF_MS`. Reset to 0 on recovery and on entry into `unreachable`. Counter — never null. Migration `0006_spicy_scourge`. |
+| lastSyncedAt | integer | 0 | |
+| remoteMaxUploadSize | integer | | Bytes, from peer |
+| createdAt | integer NOT NULL | | |
+| approvalToken | text | | Single-use 64-hex-char token stored when this row is in `awaiting_approval` (received from remote's 202 response). Verified against the inbound `/peer/accept` `approvalToken` field before promoting to `active`. Cleared (`NULL`) on promotion. See [federation.md → Approval Token Verification](federation.md#approval-token-verification). |
+| peerInstanceId | text | | Instance-epoch self-healing: the peer's persistent instance epoch (UUID) as last confirmed. `NULL` until first observed. Compared against `observedPeerInstanceId` to detect a factory-reset peer on the same origin. |
+| observedPeerInstanceId | text | | Instance-epoch self-healing: the instance epoch most recently reported by the peer. A mismatch with `peerInstanceId` signals the peer was reset. |
+| needsAttentionReason | text | | Instance-epoch self-healing: machine-readable reason a peer was moved to `needs_attention` (e.g. epoch reset detected), for admin surfacing. `NULL` when healthy. |
+
+### federation_reset_events
+Instance-epoch self-healing ledger. One row per origin recording a detected federated-peer reset (same origin, new instance epoch). Upserted when a live epoch change is observed; `resolvedAt` is stamped once stale replicated identities from the dead epoch are healed.
+
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| origin | text PK | | Peer origin URL whose epoch changed |
+| deadEpoch | text NOT NULL | | The instance epoch that was replaced (now stale) |
+| newEpoch | text | | The peer's new instance epoch, once known |
+| detectedAt | integer NOT NULL | | Epoch ms the reset was detected |
+| resolvedAt | integer | | Epoch ms healing completed; `NULL` while in progress |
+| stubCount | integer NOT NULL | 0 | Count of replicated identity stubs affected by the reset |
+| orphanedAccountCount | integer NOT NULL | 0 | Count of accounts that could not be re-linked to the new epoch |
+| acknowledgedAt | integer | | Epoch ms the admin dismissed this reset event from the banner (`POST /api/federation/reset-events/acknowledge`, idempotent); `NULL` while unacknowledged. Purely informational — detach spec §4.6 |
+
+### federation_attach_proofs
+One-time proof tokens for **detached-account re-attach** (re-attach spec §3.1). Minted on the owner's re-created **native** account on the reset home instance via `POST /api/auth/attach-proof` (bound to the peer domain the account is detached on), then redeemed exactly once by that peer over signed S2S via `POST /api/federation/verify-attach-proof` to re-bind the detached row to the new home identity. Tokens are single-use (`used_at` set atomically on redemption), short-lived (60s TTL), and peer-domain-bound (verified against the authenticated peer's domain, not the token bearer). Expired rows are janitored opportunistically on each mint, so the table needs no background worker.
+
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| token | text PK | | Random 256-bit token (`randomBytes(32).toString('hex')`, 64 hex chars) handed to the target peer |
+| homeUserId | text NOT NULL | | The native home account's `users.id` this proof asserts control of |
+| targetDomain | text NOT NULL | | Normalized peer domain (lowercase, no scheme/trailing slash) allowed to redeem — checked against the authenticated caller peer, not the request body |
+| createdAt | integer NOT NULL | | Epoch ms the token was minted |
+| expiresAt | integer NOT NULL | | Epoch ms; `createdAt + 60_000`. Redemption requires `expires_at > now` |
+| usedAt | integer | | Epoch ms the token was redeemed; `NULL` while unused. Set atomically via `UPDATE ... WHERE used_at IS NULL ... RETURNING` so a token can never be redeemed twice, even under concurrent verification |
+
+### peer_approval_requests
+Queue of peering requests pending admin review when `autoAcceptPeering` is `false`. Holds **both directions**: inbound rows (remote asked to peer with us) and outbound rows (a local user-initiated `ensurePeered` call gated on this side; see [federation.md → Outbound Peering Gate](federation.md#outbound-peering-gate)). UNIQUE on `(origin, direction)` so the same origin may have at most one row per direction simultaneously. Rows expire after 30 days via janitor cleanup.
+
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | Snowflake |
+| origin | text NOT NULL | | Requesting / target instance's origin URL. UNIQUE per `direction` (composite UNIQUE `(origin, direction)`). |
+| direction | text NOT NULL | `'inbound'` | `'inbound'` (remote → us) or `'outbound'` (us → remote, gate-created on user_action). Migration backfills existing rows to `'inbound'`. |
+| instanceName | text | | Instance name (sent by requester for inbound; null for outbound until populated by future enrichment). |
+| hmacSecret | text | | Requester's HMAC secret for inbound (used to sign the `/peer/denied` notification). **Nullable** — outbound rows have `hmac_secret = NULL` and the `/approve` handler generates fresh HMAC at the moment it sends `/peer/accept`. CHECK enforced (see below). |
+| requestedAt | integer NOT NULL | | Epoch ms |
+| expiresAt | integer NOT NULL | | Epoch ms; requestedAt + 30 days |
+| approvalToken | text | | Single-use 64-hex-char token issued by the receiver in the 202 response when an inbound row is created. Forwarded by `/approve` in its outbound `/peer/accept` so the remote initiator can verify mutual admin approval. Deleted along with this row when `/approve` runs. Inbound-only meaning preserved (outbound rows always have `approval_token = NULL`). See [federation.md → Approval Token Verification](federation.md#approval-token-verification). |
+
+**CHECK constraint** (direction-specific shape):
+
+```sql
+CHECK (
+  (direction = 'inbound' AND hmac_secret IS NOT NULL)
+  OR (direction = 'outbound')
+)
+```
+
+> **drizzle-kit limitation:** drizzle-kit does NOT represent SQLite CHECK constraints in its snapshot/diff. The constraint is created by the original baseline migration (or, for the post-baseline ALTER, hand-written SQL) and is preserved in `schema.ts` as a comment so a future table recreate (drizzle generates a recreate when UNIQUE/PK changes again) re-adds the CHECK by hand. If you regenerate a migration that recreates this table, audit the generated SQL and re-add the CHECK clause manually before applying.
+
+### peer_approval_subscribers
+Per-user "I want this peering relationship" subscriber rows attached to outbound `peer_approval_requests`. Logically outbound-only (inbound rows have no subscribers). Existence = waiting; deletion = resolved (resolution recorded in `peer_approval_notifications` at deletion time, except for the canceller path). One subscriber may have multiple rows on the same parent if they triggered the gate from different actions/targets.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | Snowflake |
+| requestId | text NOT NULL | FK → peer_approval_requests.id CASCADE — parent deletion (admin approve→active fanout, admin deny, last-subscriber cancel, expiry) automatically clears subscriber rows. |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| triggerReason | text NOT NULL | `'friend_add'` \| `'space_join'` \| `'direct_message'` \| `'instance_connect'` (`PeeringTriggerReason` enum in `packages/shared/src/types.ts`). Rows written by `/peer/ensure` before `instance_connect` existed said `friend_add` with an origin URL as target; migration `0018_peering_reason_instance_connect` relabels them (see [peer_approval_notifications](#peer_approval_notifications)). |
+| triggerTarget | text NOT NULL | Action target — for `friend_add` this is `username@instance`; for `space_join` an invite code or space ID; for `direct_message` a recipient handle; for `instance_connect` the remote instance's origin. Never stores message bodies, attachments, or user content. |
+| createdAt | integer NOT NULL | Epoch ms |
+
+**UNIQUE:** `(request_id, user_id, trigger_reason, trigger_target)` — same user retriggering the gate with the same reason+target updates rather than duplicates.
+**Index:** `idx_peer_approval_subscribers_user_id` on `(user_id)` — supports the user-facing pending list query.
+
+### peer_approval_notifications
+Terminal-state notifications for peering events (approved / denied / expired). Scoped to peering — NOT a generalized in-app notification system. When a generalized system is built later, this table either migrates into it or stays as a peering-specific artifact (decision deferred to that spec).
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | text PK | Snowflake |
+| userId | text NOT NULL | FK → users.id CASCADE |
+| kind | text NOT NULL | `'approved'` \| `'denied'` \| `'expired'`. |
+| peerOrigin | text NOT NULL | Origin URL the notification refers to. |
+| triggerReason | text NOT NULL | Mirrors the originating subscriber row's `trigger_reason`. |
+| triggerTarget | text NOT NULL | Mirrors the originating subscriber row's `trigger_target`. |
+| createdAt | integer NOT NULL | Epoch ms |
+| readAt | integer | Nullable. NULL = unread; epoch ms once dismissed/marked read. |
+
+**Index:** `idx_peer_approval_notifications_user_id` on `(user_id)` — supports the user-facing list and unread-filter queries.
+
+Inserted by `onPeerActivated` (`'approved'`), the outbound `/deny` handler (`'denied'`), and the storage janitor outbound expiry pass (`'expired'`). Read rows older than 30 days are auto-cleaned by the janitor; unread rows are never auto-cleaned.
+
+**Migration `0018_peering_reason_instance_connect` (data only).** Before `instance_connect` existed, `POST /api/federation/peer/ensure` stored every call as `trigger_reason = 'friend_add'` with the remote's `URL.origin` as `trigger_target`, although only connection flows called it. The migration relabels those rows in both `peer_approval_subscribers` and `peer_approval_notifications` to `'instance_connect'`, keeping the target, which is already the shape the current code writes. It matches a `friend_add` row only when the target starts with `http://` or `https://` and contains no `@`; a genuine friend-add target is `name@domain` with a `[a-z0-9_]` username, so it never matches. On subscribers it first deletes a legacy row whose `instance_connect` twin (same request, user and target) already exists, which would otherwise break the unique key. It is idempotent. Unread notifications are never auto-cleaned, which is why this is a migration and not left to expiry: an unmigrated approved row keeps offering to retry a friend request prefilled with a URL.
+
+### federation_outbox
+UNIQUE: (peerId, entityId)
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| peerId | text NOT NULL | | FK → federation_peers.id CASCADE |
+| contextId | text NOT NULL | | DM channel / friend context |
+| entityId | text NOT NULL | | Message / reaction / request ID |
+| contextType | text NOT NULL | `'dm'` | dm/friend |
+| eventType | text NOT NULL | | create/update/delete/reaction_add/etc |
+| payload | text NOT NULL | | JSON event data |
+| encryptionVersion | integer | 0 | |
+| attempts | integer | 0 | |
+| nextRetryAt | integer NOT NULL | | |
+| expiresAt | integer NOT NULL | | TTL-based |
+| createdAt | integer NOT NULL | | |
+
+### federation_file_queue
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| peerOrigin | text NOT NULL | | |
+| dmMessageId | text NOT NULL | | |
+| sourceUrl | text NOT NULL | | Remote download URL |
+| targetFilename | text | | Local stored filename |
+| originalName | text NOT NULL | | |
+| mimetype | text NOT NULL | | |
+| size | integer NOT NULL | | |
+| status | text NOT NULL | `'pending'` | pending/completed/rejected/failed |
+| rejectionReason | text | | |
+| attempts | integer | 0 | Max 10 |
+| nextRetryAt | integer NOT NULL | | |
+| expiresAt | integer NOT NULL | | |
+| createdAt | integer NOT NULL | | |
+
+### federation_mutation_log
+| Column | Type | Default | Notes |
+|--------|------|---------|-------|
+| id | text PK | | |
+| entityId | text NOT NULL | | |
+| contextId | text NOT NULL | | |
+| contextType | text NOT NULL | `'dm'` | dm/friend |
+| mutationType | text NOT NULL | | create/update/delete |
+| mutatedAt | integer NOT NULL | | Checkpoint for sync |
+| payload | text | | JSON |
+Retention: 90 days (cleaned by federation janitor)
+
+### user_federation_registry
+Persistent registry of all instances a user has federated with. Tracks full lifecycle.
+
+| Column | Type | Constraints | Purpose |
+|--------|------|-------------|---------|
+| user_id | TEXT | NOT NULL, FK→users(id) CASCADE | Owner |
+| origin | TEXT | NOT NULL | Instance origin URL (e.g., `https://domain.com`) |
+| label | TEXT | NOT NULL DEFAULT '' | Instance display name |
+| username | TEXT | NOT NULL DEFAULT '' | Federated username on remote |
+| remote_user_id | TEXT | NOT NULL DEFAULT '' | Snowflake ID on remote |
+| status | TEXT | NOT NULL DEFAULT 'connected' | connected/disconnected/unreachable/auth_expired |
+| added_at | INTEGER | NOT NULL | Epoch ms — when first federated |
+| last_connected_at | INTEGER | | Epoch ms — last successful connection |
+| disconnected_at | INTEGER | | Epoch ms — when user disconnected |
+| error_message | TEXT | | Last error message |
+
+**PK:** `(user_id, origin)`
+
+### user_federation_credentials
+Per-remote credential this user's client presents when registering or logging in as itself on **another** instance. Added 2026-09-02 (migration `0011_loose_boomer`) to replace the previous scheme, where the client reused the account's home password verbatim on every remote it connected to.
+
+**Home-instance-only state.** The row is written and read exclusively by the account's own home instance, is never federated, and never leaves the home server except to that account's authenticated client (`POST /api/users/@me/federation-credential`). The endpoint 409s for a replicated federated account precisely so that exactly one secret exists per (user, remote) no matter which instance the user browses from — a second issuer would hand the same remote account a divergent secret and lock the user out of it from every other device. Detached accounts (`federation_home_orphaned = 1`) are sovereign and DO issue their own.
+
+| Column | Type | Constraints | Purpose |
+|--------|------|-------------|---------|
+| user_id | TEXT | NOT NULL, FK→users(id) CASCADE | Owner |
+| origin | TEXT | NOT NULL | Remote origin, canonical `https://host[:port]` lowercased |
+| secret | TEXT | NOT NULL | 32-byte CSPRNG, base64url. No relation to the account password or to any other remote's secret |
+| created_at | INTEGER | NOT NULL | Epoch ms |
+| provisioned_at | INTEGER | | Epoch ms, set-once. NULL = the remote account may still carry a credential this instance did not issue (a connection predating this table), so the client rotates it the next time it holds a live session there |
+
+**PK:** `(user_id, origin)`
+
+**Lifecycle:** created get-or-create with `onConflictDoNothing` + re-read (first-writer-wins — a racing write never replaces a stored secret). Deleted by `tombstoneUser` (explicitly: a tombstone keeps the `users` row, so the CASCADE never fires and live credentials would otherwise outlive the account) and by `POST /api/users/@me/federation-identity/delete` in `soft`/`full` mode. **Not** deleted in `leave` mode — the remote account survives and keeps authenticating with the secret.
+
+**Migration note:** `0011` is a bare `CREATE TABLE`. It reads and rewrites nothing, so it is forward-safe on a populated database and idempotent on re-run. Restoring a **pre-**`0011` backup into a **post-**`0011` deployment works — `migrate()` re-applies `0011` on boot — but any credential rows written after the snapshot are lost, and the client will mint fresh secrets for those origins. Recovery is automatic while a remote token is still valid (`provisioned_at` comes back NULL, so `ensureRemoteCredential` rotates the remote onto the new secret); otherwise the user re-authenticates through the per-instance login form once. See `deployment.md`.

@@ -1,0 +1,157 @@
+import Database from 'better-sqlite3';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
+import { config } from '../config.js';
+import * as schema from './schema.js';
+import { ensureDefaults, backfillOneOnOneDmMembership } from './migrate.js';
+import { normalizeAllRolePositions } from './rolePositions.js';
+import { setWorkerId } from '../utils/snowflake.js';
+import { backfillOneOnOneKeys } from '../utils/dmConversation.js';
+import { createSnapshot } from '../utils/backup.js';
+import { hasPendingMigrations } from './pendingMigrations.js';
+import { mkdirSync, existsSync } from 'fs';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+let sqlite: Database.Database;
+
+function ensureDirectory(filePath: string): void {
+  const dir = dirname(filePath);
+  mkdirSync(dir, { recursive: true });
+}
+
+/**
+ * The checkout's own database, which config.ts falls back to when DB_PATH is
+ * unset. On a developer machine it is a live instance's data.
+ */
+const REPO_DEFAULT_DB_PATH = resolve(__dirname, '../../../../data/backspace.db');
+
+/**
+ * Refuses to open the checkout's database from a test run. The Vitest setup
+ * file gives every test file a scratch DB_PATH; reaching this means a test (or
+ * a process it spawned) lost that isolation, and opening the file would run
+ * migrations on live data and write snapshots into its backups folder.
+ */
+function assertNotLiveDatabaseUnderTest(dbPath: string): void {
+  if (process.env.NODE_ENV !== 'test') return;
+  if (resolve(dbPath).toLowerCase() === REPO_DEFAULT_DB_PATH.toLowerCase()) {
+    throw new Error(
+      `Refusing to open ${dbPath} under NODE_ENV=test: that is the checkout's live database. ` +
+      'Set DB_PATH to a scratch file (packages/server/test/setup-env.ts does this for Vitest).'
+    );
+  }
+}
+
+export function initDatabase() {
+  assertNotLiveDatabaseUnderTest(config.dbPath);
+  ensureDirectory(config.dbPath);
+  // Capture existence BEFORE opening — new Database() creates the file, so a
+  // post-open check would always report "exists" and snapshot a 0-row DB on first boot.
+  const dbExisted = existsSync(config.dbPath);
+
+  sqlite = new Database(config.dbPath);
+  sqlite.pragma('journal_mode = WAL');
+  sqlite.pragma('busy_timeout = 5000');
+  sqlite.pragma('synchronous = NORMAL');
+  sqlite.pragma('foreign_keys = ON');
+
+  const migrationsFolder = resolve(__dirname, '../../drizzle');
+
+  // Snapshot before migrating — but only when there is a real DB AND a migration
+  // is actually pending. History is stable across most boots, so this avoids
+  // churning the pre-migration retention with identical copies on every restart.
+  let snapshotTaken = false;
+  if (!config.backup.disabled && dbExisted && hasPendingMigrations(sqlite, migrationsFolder)) {
+    try {
+      const snap = createSnapshot(sqlite, 'pre-migration');
+      snapshotTaken = true;
+      console.log(`[backup] pre-migration snapshot written: ${snap}`);
+    } catch (err) {
+      console.error(`[backup] pre-migration snapshot FAILED — aborting migration to protect data: ${(err as Error).message}`);
+      throw err;
+    }
+  }
+
+  const db = drizzle(sqlite, { schema });
+  migrate(db, { migrationsFolder });
+
+  // Ensure data invariants (settings row, worker ID, first admin)
+  ensureDefaults(sqlite);
+  // Recover pre-fix broken 1-on-1 DM threads (deleted partner's membership row
+  // lost before the tombstone fix). Idempotent — safe no-op on every later boot.
+  backfillOneOnOneDmMembership(sqlite);
+  // Every 1-on-1 row holds the key of its two members (ADR 0002): keys rows
+  // made while relay was off and heals drifted ones, merging rows where two
+  // hold one conversation. Idempotent. Before it changes anything, the
+  // database is snapshotted like before a migration (unless this boot already
+  // did); a failed snapshot aborts, as it does for migrations.
+  backfillOneOnOneKeys(sqlite, {
+    beforeChanges: () => {
+      if (config.backup.disabled || snapshotTaken) return;
+      try {
+        const snap = createSnapshot(sqlite, 'pre-migration');
+        snapshotTaken = true;
+        console.log(`[backup] pre-migration snapshot before the 1-on-1 DM key backfill written: ${snap}`);
+      } catch (err) {
+        console.error(`[backup] snapshot before the 1-on-1 DM key backfill FAILED — aborting to protect data: ${(err as Error).message}`);
+        throw err;
+      }
+    },
+  });
+
+  // Give every role its own position, in the order the role list already
+  // shows them, so the role hierarchy has something to compare. Roles created
+  // before positions were maintained all sit at 0. No-op once applied.
+  normalizeAllRolePositions(sqlite);
+
+  // Initialize Snowflake worker ID from persisted value
+  const settings = sqlite.prepare('SELECT worker_id FROM instance_settings WHERE id = 1').get() as { worker_id: number } | undefined;
+  if (settings?.worker_id !== undefined && settings.worker_id !== null) {
+    setWorkerId(settings.worker_id);
+    console.log(`Snowflake worker ID: ${settings.worker_id}`);
+  } else {
+    throw new Error('Snowflake worker_id not found in instance_settings — migration failed');
+  }
+
+  console.log(`Database initialized at ${config.dbPath}`);
+  return db;
+}
+
+export type DB = ReturnType<typeof initDatabase>;
+
+/**
+ * A handle queries can run on: either the root database or an open
+ * transaction. `DB` itself carries drizzle's `$client` property, which a
+ * transaction handle does not have, so a helper that accepts `db ?? tx` must
+ * be typed against the shared query surface rather than against `DB`.
+ */
+export type DBHandle = BaseSQLiteDatabase<'sync', Database.RunResult, typeof schema>;
+
+let db: DB;
+
+export function getDb(): DB {
+  if (!db) {
+    db = initDatabase();
+  }
+  return db;
+}
+
+export function getRawDb(): Database.Database {
+  return sqlite;
+}
+
+export function closeDatabase(): void {
+  if (sqlite) {
+    try {
+      sqlite.pragma('wal_checkpoint(TRUNCATE)');
+    } catch {
+      // Best-effort checkpoint; still close the handle cleanly.
+    }
+    sqlite.close();
+  }
+}
+
+export { schema };

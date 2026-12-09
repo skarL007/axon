@@ -1,0 +1,635 @@
+{
+  "chatPanel": {
+    "title": "Chat",
+    "close": "Close Chat"
+  },
+  "badges": {
+    "mutedNoPermission": "Muted (No Speak Permission)",
+    "spaceMuted": "Space Muted",
+    "mutedSpaceDeafened": "Muted (Space Deafened)",
+    "spaceDeafened": "Space Deafened",
+    "locallyMuted": "Locally Muted",
+    "live": "LIVE",
+    "you": "(you)"
+  },
+  "moderation": {
+    "spaceMute": "Space Mute",
+    "spaceUnmute": "Space Unmute",
+    "spaceDeafen": "Space Deafen",
+    "spaceUndeafen": "Space Undeafen",
+    "disconnect": "Disconnect",
+    "moveTo": "Move to"
+  },
+  "participantMenu": {
+    "watchCamera": "Watch Camera",
+    "stopWatchingCamera": "Stop Watching Camera",
+    "muteUser": "Mute User",
+    "userVolume": "User Volume"
+  },
+  "incomingCall": {
+    "status": "Incoming Voice Call...",
+    "notificationTitle": "Incoming Call",
+    "notificationBody": "{{name}} is calling you"
+  },
+  "grid": {
+    "waitingForOthers": "Waiting for the others to find their seats…",
+    "returnToGridHint": "Click to return to grid view",
+    "backToGrid": "Back to grid view",
+    "gridButton": "Grid",
+    "showMembers": "Show Members",
+    "hideMembers": "Hide Members",
+    "waitingTitle": "The room is set",
+    "noVideoTitle": "No cameras or screens on",
+    "noVideoBody": "\"Video only\" is hiding everyone without a camera or a shared screen.",
+    "showEveryone": "Show everyone",
+    "pinHint": "Click to pin this tile on the stage"
+  },
+  "connectionInfo": {
+    "title": "Connection Info",
+    "notConnected": "Not connected",
+    "gathering": "Gathering stats...",
+    "section": {
+      "network": "Network",
+      "audio": "Audio",
+      "video": "Video"
+    },
+    "network": {
+      "ping": "Ping",
+      "packetLoss": "Packet Loss",
+      "jitter": "Jitter",
+      "server": "Server",
+      "protocol": "Protocol"
+    },
+    "video": {
+      "requestedCodec": "Requested codec",
+      "negotiatedCodec": "Negotiated codec",
+      "encoderImplementation": "Encoder implementation",
+      "qpDelta": "QP sum delta",
+      "nackDelta": "NACK delta",
+      "pliDelta": "PLI delta"
+    },
+    "source": {
+      "microphone": "Microphone",
+      "camera": "Camera",
+      "screen": "Screen",
+      "screenAudio": "Screen Audio",
+      "unknown": "Unknown"
+    },
+    "remoteParticipant": "Remote"
+  },
+  "screenPicker": {
+    "title": "Share Your Screen",
+    "tabs": {
+      "screens": "Screens",
+      "windows": "Windows"
+    },
+    "searchWindows": "Search windows...",
+    "noWindowsMatch": "No windows match your search",
+    "noScreens": "No screens available",
+    "noWindows": "No windows available",
+    "loadingSources": "Looking for screens and windows…",
+    "chooseTitle": "Choose what to share",
+    "chooseHint": "Your browser will ask which screen, window or tab to share.",
+    "chooseHintSystem": "Your system will ask which screen or window to share.",
+    "choose": "Choose",
+    "chooseAgain": "Choose something else",
+    "preview": "Preview",
+    "audioNeedsRepick": "The system audio setting applies once you choose again.",
+    "audioIncluded": "System audio included",
+    "audioNotCaptured": "No system audio captured. Click \"Choose something else\", pick Entire Screen or a Tab and turn on \"Share system audio\" (it starts off).",
+    "cancelled": "Nothing was chosen.",
+    "unsupported": "This browser can't share your screen.",
+    "captureFailed": "The capture could not be started.",
+    "startFailed": "The stream could not be started.",
+    "audioCaptureFailed": "Could not start the capture with system audio. Turn off system audio if your system does not support it.",
+    "audioLoopbackFailed": "Could not capture system audio — the audio output device may be off or busy (a wireless headset, for example). The share continues without sound.",
+    "audioLoopbackNotReadable": "Could not capture system audio: the browser could not record it with the current Windows output (a surround output such as 5.1 or 7.1 is the usual cause). The picker opens again as you chose on the setup screen (a tab with its sound, or a screen or window without). For the whole screen with sound, switch the output to stereo or use the desktop app.",
+    "retrySystemAudio": "Try system audio again",
+    "audioTabOnly": "No sound: on this PC only a Tab carries audio from the browser. Click “Choose something else” and pick a Tab.",
+    "audioTabIncluded": "Tab audio included",
+    "audioChoiceLegend": "What to share while system audio is unavailable",
+    "audioChoiceScreen": "Entire screen or window, no sound",
+    "audioChoiceScreenHint": "The picker opens with no preference for tabs, and no system audio is requested.",
+    "audioChoiceTab": "One tab, with its sound",
+    "audioChoiceTabHint": "The picker opens on the Tab pane and the tab's audio goes along.",
+    "audioFullScreenWay": "For the entire screen with sound: set the Windows output to stereo (Sound settings → Playback) or use the desktop app.",
+    "audioScreenNoSound": "No sound: you chose to share a screen or window without sound. To share a tab with its sound, pick \"One tab, with its sound\" above and choose again.",
+    "audioUnsupportedBrowser": "This browser cannot capture audio when sharing the screen. To stream with sound, use a Chromium-based browser such as Chrome or Edge, or the desktop app.",
+    "start": "Start stream",
+    "subtitle": "Pick what to share, tune the quality, then start.",
+    "stageIdle": "Nothing selected yet",
+    "stageReady": "Ready to go live",
+    "permissionHintMac": "macOS blocks screen capture until Axon has Screen Recording permission. Grant it in System Settings → Privacy & Security → Screen Recording, then try again.",
+    "retrySources": "Try again",
+    "kind": {
+      "monitor": "Screen",
+      "window": "Window"
+    },
+    "intentTabAudio": "Choose the tab with the video and check “Share tab audio” in the browser prompt. The picture may arrive black on protected services.",
+    "audioSupport": {
+      "title": "What carries sound",
+      "tab": "Tab",
+      "screen": "Whole screen",
+      "window": "Window",
+      "yes": "with sound",
+      "no": "no sound",
+      "stereoOnly": "only with a stereo output",
+      "stereoOnlySurround": "only with a stereo output (yours has {{channels}} channels)",
+      "desktopOnly": "only in the desktop app"
+    }
+  },
+  "streamSettings": {
+    "title": "Stream Settings",
+    "hostLimits": "Limits set by {{host}}",
+    "resolution": "Resolution",
+    "frameRate": "Frame Rate",
+    "uhdHint": "4K at {{fps}} fps targets about {{bitrate}} upload. Hardware encoding depends on your device and codec.",
+    "uhdCapped": "This host caps streams at {{cap}}, below the {{bitrate}} 4K is tuned for.",
+    "contentMode": "Content Mode",
+    "mode": {
+      "gaming": "Gaming",
+      "text": "Text"
+    },
+    "codec": "Codec",
+    "codecOption": {
+      "vp9": "VP9",
+      "h264": "H264",
+      "av1": "AV1"
+    },
+    "bitrate": "Bitrate",
+    "custom": "Custom",
+    "auto": "Auto",
+    "customBitrateDisabled": "Custom bitrate disabled by administrator",
+    "customBitrateDisabledByHost": "Custom bitrate turned off by {{host}}",
+    "advanced": "Advanced network",
+    "layers": "Adaptive layers (simulcast)",
+    "layersHint": "Also sends a half-resolution copy, so viewers on slow connections keep a smooth picture. Uses more upload and CPU. Changing it mid-stream restarts the video for a moment.",
+    "underLoad": "Under load, keep",
+    "degradationOption": {
+      "auto": "Auto",
+      "sharpness": "Sharpness",
+      "fluidity": "Smoothness",
+      "balanced": "Balance"
+    },
+    "networkPriority": "High network priority",
+    "networkPriorityHint": "Marks the stream's packets as priority traffic (DSCP) for routers that honor it.",
+    "adaptiveNote": "Dynacast and adaptive stream are always on: layers nobody watches are paused, and each viewer gets the size their window needs.",
+    "systemAudio": "System Audio",
+    "chromeEchoNote": "Chrome can exclude Axon audio when the capture type supports it",
+    "electronWindowsAudioNote": "Windows loopback may capture call audio when restrictOwnAudio is unsupported",
+    "electronMacAudioNote": "macOS 13+ requires Screen & System Audio Recording permission",
+    "electronLinuxAudioNote": "Linux requires PulseAudio compatibility; Axon audio may also be captured",
+    "systemAudioStartFailed": "Could not start the stream with system audio. Disable Share system audio if this platform does not support it.",
+    "systemAudioAddFailed": "Could not add system audio to the stream.",
+    "systemAudioAdding": "Adding system audio…",
+    "systemAudioLiveUnavailable": "System audio can only be added when a stream starts. Restart the stream to include it.",
+    "restartWithAudio": "Choose screen again with audio",
+    "softwareH264Fallback": "Hardware H264 encoding is unavailable. Software OpenH264 is in use; VP9 may perform better.",
+    "degradation": {
+      "maintainResolution": "hold resolution",
+      "maintainFramerate": "hold framerate",
+      "balanced": "balanced"
+    },
+    "summary": "{{bitrate}} · {{degradation}}",
+    "signal": {
+      "capturing": "Stream sound: checking…",
+      "signal": "Stream sound: arriving",
+      "silentQuiet": "No sound signal for {{seconds}} s. Nothing is playing, or the tab is muted.",
+      "silentSurround": "No sound signal for {{seconds}} s. The browser cannot record system sound from a {{channels}}-channel output. Share a tab with sound, or use the desktop app.",
+      "shareTab": "Share a tab with sound"
+    }
+  },
+  "stream": {
+    "quality": "Stream Quality",
+    "qualityValue": "{{height}}p {{fps}}fps",
+    "volume": "Stream Volume",
+    "attenuation": "Stream Attenuation",
+    "attenuationStrength": "Attenuation Strength",
+    "stop": "Stop Streaming",
+    "change": "Change Stream",
+    "stopWatching": "Stop Watching",
+    "watch": "Watch Stream",
+    "watchShort": "Watch",
+    "mute": "Mute Stream",
+    "isStreaming": "{{name}} is streaming",
+    "ducking": "Lowered while people talk",
+    "hasSound": "This stream has sound — click to watch",
+    "soundOffAction": "This stream's sound is off — turn on"
+  },
+  "streamDiagnostics": {
+    "publisherNetwork": "The streamer's network is unstable",
+    "publisherCpu": "The streamer's computer cannot encode video fast enough",
+    "viewerNetwork": "Your connection is unstable",
+    "reconnecting": "Connection lost — reconnecting…",
+    "unknown": "The connection is unstable; the affected side could not be determined"
+  },
+  "voiceDiagnostics": {
+    "selfNetwork": "Your connection is unstable",
+    "participantNetwork": "{{name}} has an unstable connection",
+    "reconnecting": "Connection to the voice server was interrupted — reconnecting…"
+  },
+  "channelDuration": "Channel active for {{duration}}",
+  "controls": {
+    "spaceMutedSelfMuted": "Space Muted (self-muted)",
+    "unmuteShortcut": "Unmute (M)",
+    "muteShortcut": "Mute (M)",
+    "undeafenShortcut": "Undeafen (D)",
+    "deafenShortcut": "Deafen (D)",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "undeafen": "Undeafen",
+    "deafen": "Deafen",
+    "cameraOff": "Turn Off Camera",
+    "cameraOn": "Turn On Camera",
+    "stopSharing": "Stop Sharing",
+    "shareScreen": "Share Screen",
+    "shareOptions": "Screen Share Options",
+    "toggleChat": "Toggle Chat",
+    "exitFullscreen": "Exit Fullscreen (Esc)",
+    "fullscreen": "Fullscreen",
+    "disconnect": "Disconnect",
+    "connectionInfo": "Connection Info",
+    "noiseSuppressionOff": "Disable AI Noise Suppression",
+    "noiseSuppressionOn": "Enable AI Noise Suppression"
+  },
+  "miniWindow": {
+    "open": "Pop out call",
+    "close": "Close mini window",
+    "backToApp": "Back to the app",
+    "openCamera": "Pop out camera",
+    "closeCamera": "Close floating camera",
+    "openCameraWindow": "Open camera in separate window",
+    "openStream": "Pop out stream",
+    "closeStream": "Close floating stream",
+    "openStreamWindow": "Open stream in separate window",
+    "showAllCall": "Show full call",
+    "cameraOffWaiting": "Camera is off",
+    "streamEnded": "Stream ended"
+  },
+  "status": {
+    "dmCall": "DM Call",
+    "voiceChannel": "Voice Channel",
+    "voiceCall": "Voice Call",
+    "connectionFailed": "Connection Failed",
+    "connected": "Voice Connected",
+    "connecting": "Connecting...",
+    "reconnecting": "Reconnecting…",
+    "disconnected": "Disconnected",
+    "connectionLost": "Connection lost. Try again.",
+    "retry": "Retry"
+  },
+  "camera": {
+    "auto": "Auto",
+    "autoSystemDefault": "Auto (system default)",
+    "selected": "Selected camera",
+    "fallbackName": "Camera {{index}}",
+    "select": "Select camera",
+    "switch": "Switch camera",
+    "turnOn": "Turn camera on",
+    "turnOff": "Turn camera off",
+    "error": {
+      "notFound": "No camera found. Plug one in or pick another in Voice & Video settings.",
+      "permissionDeniedDesktop": "Axon is not allowed to use the camera. Allow camera access for Axon in your system's privacy settings, then try again.",
+      "permissionDeniedBrowser": "The browser blocked the camera. Allow camera access for this site in the address bar, then try again.",
+      "inUse": "The camera is being used by another app. Close it and try again.",
+      "failed": "Could not turn the camera on."
+    }
+  },
+  "joinSheet": {
+    "peopleInVoice_one": "{{count}} Person in Voice",
+    "peopleInVoice_other": "{{count}} People in Voice",
+    "switchNotice": "You'll leave <current>{{current}}</current> and join <target>{{target}}</target>",
+    "checkingCamera": "Checking camera…",
+    "tapToPreview": "Tap to preview camera",
+    "cameraDenied": "Camera permission denied.",
+    "stopPreview": "Stop preview",
+    "enablePreview": "Enable camera preview",
+    "previewError": {
+      "inUse": "Camera is in use by another application.",
+      "unavailable": "Selected camera is unavailable.",
+      "notFound": "No camera detected.",
+      "failed": "Could not start camera preview."
+    },
+    "empty": {
+      "title": "No one's here yet.",
+      "hint": "Grab the best seat."
+    },
+    "unmuteMicrophone": "Unmute microphone",
+    "muteMicrophone": "Mute microphone",
+    "switchChannel": "Switch Channel",
+    "join": "Join Voice"
+  },
+  "mobileCall": {
+    "collapse": "Collapse call",
+    "connectedCount_one": "{{count}} connected",
+    "connectedCount_other": "{{count}} connected",
+    "viewMembers": "View members",
+    "micDenied": {
+      "title": "Microphone access denied",
+      "description": "You're listening only — others can't hear you.",
+      "allow": "Allow microphone"
+    },
+    "shareScreen": "Share screen",
+    "stopSharingScreen": "Stop sharing screen",
+    "disconnect": "Disconnect from call",
+    "more": {
+      "open": "More call options",
+      "title": "More",
+      "back": "Back to more options",
+      "watchTogetherHint": "Play a video in sync for everyone in the channel",
+      "watchTogetherActiveHint": "A video is playing in this channel now",
+      "soundboardHint": "Short sounds everyone in the channel hears"
+    }
+  },
+  "soundboard": {
+    "open": "Soundboard",
+    "title": "Soundboard",
+    "searchPlaceholder": "Search sounds",
+    "noResults": "No sounds match “{{query}}”.",
+    "loading": "Loading sounds…",
+    "loadFailed": "This space's sounds could not be loaded.",
+    "retry": "Try again",
+    "empty": {
+      "title": "The sound booth is empty",
+      "body": "Sounds are short clips, up to 5 seconds, that everyone in this voice channel hears when you play one. Members with the Manage Soundboard permission add them in Space Settings → Soundboard.",
+      "manage": "Add sounds"
+    },
+    "playAria": "Play {{name}}",
+    "cooldown": "Wait {{seconds}} s",
+    "restricted": "You cannot play sounds while a moderator has muted you or you are not allowed to speak in this channel.",
+    "listenerMuted": "You muted the soundboard in Voice settings, so you will not hear sounds. Others still hear the ones you play."
+  },
+  "cinema": {
+    "watchTogether": "Watch together",
+    "watchTogetherActive": "Watch party options",
+    "returnToParty": "Back to the watch party",
+    "toast": {
+      "endedBy": "{{name}} ended the watch party",
+      "ended": "The watch party has ended"
+    },
+    "reactions": {
+      "label": "Reactions",
+      "open": "React",
+      "send": "React with {{emoji}}"
+    },
+    "darkRoom": {
+      "label": "Dark room",
+      "enable": "Turn on dark room",
+      "disable": "Turn off dark room"
+    },
+    "dialog": {
+      "title": "Watch together",
+      "description": "Everyone in this voice channel plays the video in their own player, in sync, at full quality.",
+      "urlLabel": "Video link",
+      "multiUrlLabel": "Video links",
+      "urlPlaceholder": "Paste a YouTube video/playlist link or a link to a video",
+      "multiUrlPlaceholder": "Paste one or more YouTube / video links (one per line)…",
+      "addToSelection": "Add to list",
+      "clearSelection": "Clear list",
+      "removeFromSelection": "Remove link",
+      "selectedCount_one": "{{count}} video selected",
+      "selectedCount_other": "{{count}} videos selected",
+      "startQueue_one": "Start queue ({{count}} video)",
+      "startQueue_other": "Start queue ({{count}} videos)",
+      "replaceQueue_one": "Replace queue ({{count}} video)",
+      "replaceQueue_other": "Replace queue ({{count}} videos)",
+      "addBatchToQueue_one": "Add {{count}} video to queue",
+      "addBatchToQueue_other": "Add {{count}} videos to queue",
+      "invalidLinksSkipped_one": "{{count}} invalid or protected link was ignored.",
+      "invalidLinksSkipped_other": "{{count}} invalid or protected links were ignored.",
+      "batchLimitReached": "Up to {{max}} videos per batch.",
+      "youtubePlaylistBadge": "YouTube playlist",
+      "titleLabel": "Title (optional)",
+      "titlePlaceholder": "Shown above the player",
+      "sourcesHint": "YouTube videos and playlists, mp4 or webm files, and stream links from your own media server such as Jellyfin. Everyone in the channel can see the link.",
+      "replaceOrQueueNote_one": "{{count}} video in the playlist. Add this link to the playlist or replace what is playing now.",
+      "replaceOrQueueNote_other": "{{count}} videos in the playlist. Add this link to the playlist or replace what is playing now.",
+      "addToPlaylist": "Add to playlist",
+      "addedToPlaylist": "Added to the playlist.",
+      "importPlaylistLabel": "Also import the rest of this YouTube playlist",
+      "playlistDetected": "YouTube playlist detected — its videos will play in order automatically.",
+      "start": "Start",
+      "starting": "Starting…",
+      "replace": "Replace video",
+      "stop": "End watch party",
+      "noResponse": "The server hosting this channel did not answer. It may run a version without watch parties.",
+      "invalidUrl": "Enter an http or https link to a video.",
+      "unsupportedYoutube": "Only links to YouTube videos or playlists work, not channels.",
+      "notInChannel": "Join a voice channel first.",
+      "protectedTitle": "This service does not allow playback outside its own site",
+      "protectedBody": "Netflix, Max, Disney+, Prime Video and similar services protect their video, so it cannot be played here. Everyone can open the title in their own account, or someone watching can share the browser tab with its sound.",
+      "protectedBlackNote": "The picture may arrive black because of the service's protection; the sound still goes through.",
+      "protectedShareTab": "Share a tab with sound",
+      "protectedNoTabAudio": "This browser cannot share a tab's sound. Use the desktop app, or let everyone open the title in their own account."
+    },
+    "player": {
+      "play": "Play",
+      "pause": "Pause",
+      "replay": "Play again",
+      "previous": "Previous video",
+      "next": "Next video",
+      "seek": "Position in the video",
+      "volume": "Video volume",
+      "mute": "Mute video",
+      "unmute": "Unmute video",
+      "rate": "Playback speed",
+      "rateValue": "{{rate}}×",
+      "stop": "End watch party",
+      "startedBy": "Started by {{name}}",
+      "watchingTogether": "Watching together",
+      "loading": "Loading video…",
+      "clickToSync": "Click to join playback",
+      "clickToSyncHint": "Your browser blocked automatic playback and sound until you click.",
+      "ended": "The video has ended",
+      "unsupported": "Your browser can't play this video format.",
+      "loadFailed": "This video could not be loaded.",
+      "youtubeUnavailable": "YouTube could not be reached. A content blocker may be blocking youtube.com.",
+      "youtubeNotFound": "This YouTube video is private, removed or does not exist.",
+      "youtubeEmbedBlocked": "The video's owner does not allow it to be played outside YouTube.",
+      "fallbackTitle": "Watch party",
+      "stageLabel": "Watch party: {{title}}",
+      "lastAction": {
+        "play": "Resumed by {{name}}",
+        "pause": "Paused by {{name}}",
+        "seek": "{{name}} jumped to {{time}}",
+        "rate": "{{name}} set the speed to {{rate}}×",
+        "next": "{{name}} skipped to the next video",
+        "prev": "{{name}} went back to the previous video",
+        "select": "{{name}} switched the video",
+        "queueAdd": "{{name}} added to the playlist",
+        "queueRemove": "{{name}} removed a video from the playlist",
+        "queueReorder": "{{name}} reordered the playlist",
+        "queueClear": "{{name}} cleared the playlist"
+      },
+      "soundOffAction": "Sound is off — turn on",
+      "duckedNote": "Lowered while people talk"
+    },
+    "playlist": {
+      "title": "Playlist",
+      "open": "Open playlist",
+      "upNext": "Up next: {{title}}",
+      "upNextBy": "Up next: {{title}} · by {{name}}",
+      "nowPlaying": "Playing now",
+      "addedBy": "Added by {{name}}",
+      "addedByShort": "by {{name}}",
+      "youTag": "You",
+      "unknownContributor": "Participant",
+      "filterAll": "All ({{total}})",
+      "filterMine": "Mine ({{total}})",
+      "contributorsCount_one": "{{count}} person in queue",
+      "contributorsCount_other": "{{count}} people contributing",
+      "emptyMine": "You haven't added any videos yet.",
+      "collaborativeHint": "Everyone in the call can add links to this queue.",
+      "youtubeVideo": "YouTube video",
+      "directVideo": "Direct video",
+      "addPlaceholder": "Paste a video or YouTube playlist link…",
+      "addMultiPlaceholder": "Paste 1 or more links (one per line)…",
+      "stageLink": "Stage link",
+      "fullPlaceholder": "Playlist is full",
+      "add": "Add",
+      "addMany_one": "Add ({{count}})",
+      "addMany_other": "Add ({{count}})",
+      "adding": "Adding…",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove from playlist",
+      "clear": "Clear",
+      "skipToNext": "Skip to next video"
+    },
+    "audience": {
+      "label": "Cameras",
+      "you": "{{name}} (you)",
+      "show": "Show cameras",
+      "hide": "Hide cameras",
+      "moveRight": "Move cameras to the side",
+      "moveBottom": "Move cameras below",
+      "more_one": "+{{count}}",
+      "more_other": "+{{count}}",
+      "cameraOff_one": "{{count}} person with the camera off",
+      "cameraOff_other": "{{count}} people with the camera off"
+    }
+  },
+  "toasts": {
+    "micDeniedListener": "Microphone access denied. You joined as a listener — tap \"Allow microphone\" to grant access.",
+    "micNotFoundListener": "No microphone detected. You joined as a listener.",
+    "micStillDenied": "Microphone access is still blocked. Allow it in your browser or system settings, then try again.",
+    "micNotFound": "No microphone detected.",
+    "micFailed": "Could not access the microphone.",
+    "micRevoked": "Microphone permission was revoked",
+    "micDisconnectedFallback": "Microphone disconnected — switched to system default",
+    "micDisconnected": "Microphone disconnected",
+    "micNotRestored": "Microphone could not be restored",
+    "cameraSwitchFailed": "Could not switch camera",
+    "cameraUnavailable": "Camera unavailable",
+    "cameraRevoked": "Camera permission was revoked",
+    "cameraDisconnected": "Camera disconnected",
+    "displaced": "Voice disconnected — joined from another session"
+  },
+  "callUndeliverable": {
+    "remoteInstance": "the remote instance",
+    "hostInstance": "the host instance",
+    "acceptDropped": "Couldn't confirm your accept with {{label}} — the call was dropped.",
+    "rejectNotDelivered": "Couldn't notify {{labels}} that you declined. Caller may still see you as ringing briefly.",
+    "endNotDelivered": "Couldn't notify {{labels}} that you hung up. Remote participants may see the call for up to 60 seconds.",
+    "hostUnreachableGeneric": "Call ended — host instance became unreachable.",
+    "hostNoLongerPeered": "Call ended — this instance is no longer peered with {{label}}.",
+    "hostUnreachable": "Call ended — {{label}} became unreachable.",
+    "someUnreachable": "Some participants could not be reached: {{labels}}.",
+    "manyUnreachable_one": "Could not reach {{count}} instance: {{labels}}.",
+    "manyUnreachable_other": "Could not reach {{count}} instances: {{labels}}.",
+    "notPlaced": "Call could not be placed.",
+    "peerRejected": "Cannot reach {{label}} — this instance requires manual peering approval.",
+    "awaitingApproval": "Waiting for {{label}} admin to approve your instance. Calls will work once approved.",
+    "transient": "Could not reach {{label}}. Try again in a moment.",
+    "voiceUnavailable": "Voice is not configured on this instance.",
+    "noRecipient": "{{label}} couldn't ring anyone.",
+    "placeFailed": "Call to {{label}} could not be placed."
+  },
+  "view": {
+    "button": "Call layout",
+    "layoutTitle": "Arrangement",
+    "layout": {
+      "grid": {
+        "label": "Grid",
+        "description": "Everyone the same size, filling the area."
+      },
+      "speaker": {
+        "label": "Stage",
+        "description": "A screen share or whoever is talking takes the stage; the rest sit below."
+      },
+      "sidebar": {
+        "label": "Stage + column",
+        "description": "The same stage, with the rest in a column beside it."
+      }
+    },
+    "videoFit": {
+      "title": "Video framing",
+      "auto": "Smart",
+      "fill": "Fill tile",
+      "fit": "Show whole picture",
+      "autoHint": "Smart: fills the tile when the camera has the same shape, shows all of it when it does not."
+    },
+    "hideNoVideo": {
+      "label": "Video only",
+      "description": "Hide people with no camera or screen on."
+    },
+    "focus": {
+      "enter": "Focus mode (hide sidebars)",
+      "exit": "Leave focus mode",
+      "autoLabel": "Automatic focus in narrow windows",
+      "autoDescription": "In a split or narrow window, the sidebars step aside during calls."
+    }
+  },
+  "recording": {
+    "open": "Record screen",
+    "recordingTitle": "Recording · click to stop",
+    "title": "Record screen",
+    "source": {
+      "label": "What to record",
+      "screen": "Pick a screen",
+      "share": "My screen share",
+      "pickHint": "Your browser asks which screen, window or tab.",
+      "shareHint": "Records what you are sharing, at the share's quality.",
+      "needShare": "Start sharing your screen to record it here."
+    },
+    "quality": {
+      "label": "Quality",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "detail": "{{height}}p · {{fps}} fps · ~{{size}}/min"
+    },
+    "audio": {
+      "label": "Audio",
+      "system": "System or tab audio",
+      "microphone": "Microphone"
+    },
+    "privacy": "Saved on your device. Nothing is uploaded.",
+    "start": "Start recording",
+    "starting": "Starting…",
+    "saving": "Saving…",
+    "stop": "Stop and save",
+    "live": "Recording",
+    "indicator": {
+      "rec": "REC",
+      "stop": "Stop recording",
+      "size": "{{size}} recorded"
+    },
+    "unsupported": "This browser can't record the screen.",
+    "toasts": {
+      "unsupported": "This browser can't record the screen.",
+      "needShare": "Start sharing your screen first, then record it.",
+      "noFormat": "This browser has no video format to record with.",
+      "startFailed": "Couldn't start the recording.",
+      "noSystemAudio": "No system audio came through. Tick \"Share audio\" in the picker.",
+      "noMicrophone": "Microphone unavailable. Recording without it.",
+      "empty": "Nothing was recorded.",
+      "saved": "Recording saved ({{size}}).",
+      "saveAgain": "Download again",
+      "saveFailed": "Couldn't save the recording.",
+      "gone": "That recording is no longer available.",
+      "softLimit": "Recording passed {{size}}. Long takes use lots of disk space.",
+      "hardLimit": "Reached {{size}}. Recording stopped and saved."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+# ============================================================
+# Axon — Cloudflare Tunnel overlay
+# ============================================================
+# Publishes the app at the hostname configured for the tunnel in Cloudflare
+# (e.g. chat.example.com -> http://host.docker.internal:8130) with no inbound
+# ports opened on this machine. The tunnel token lives in .env as
+# CLOUDFLARE_TUNNEL_TOKEN and is never committed.
+#
+# Only HTTP(S) and WebSocket traffic crosses the tunnel, including LiveKit's
+# signalling WebSocket (e.g. lk.example.com); the WebRTC media goes straight to
+# the local LiveKit server.
+#
+# Edge connections: IPv4 over TCP (HTTP/2), not the default QUIC that prefers
+# IPv6. This host's IPv6 default route comes and goes (the router's
+# advertisements lapse for seconds at a time), and every lapse made QUIC's
+# sendmsg fail with "network is unreachable", which closes the tunnel
+# connection and every WebSocket on it at once: app sockets and LiveKit
+# signalling, so calls fell into "resuming RTC session" every few minutes. TCP
+# rides out a short loss of route with retransmits instead of failing.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.proxy.yml \
+#     -f docker-compose.cloudflare.yml -f docker-compose.axon.yml up -d
+# ============================================================
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared@sha256:a15a3b50b8dabd57ac2090e9484c0247dba9dfa1f0df4d298d4317f9d69eb2d5
+    container_name: axon-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - "TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}"
+      - "TUNNEL_EDGE_IP_VERSION=${CLOUDFLARE_TUNNEL_EDGE_IP_VERSION:-4}"
+      - "TUNNEL_TRANSPORT_PROTOCOL=${CLOUDFLARE_TUNNEL_PROTOCOL:-http2}"
+    labels:
+      projeto: axon
+      camada: borda
+    healthcheck:
+      test: ["CMD", "cloudflared", "--version"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+    # Ingress do painel inalterado (http://host.docker.internal:8130). Como no Docker Desktop, o
+    # conector roda na rede do host e o nome aponta para a porta 8130 publicada em 127.0.0.1.
+    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:127.0.0.1"

@@ -1,0 +1,53 @@
+# Porta unica do Axon portatil. O tunel da Cloudflare (se usado) aponta para
+# http://caddy:80. A sinalizacao do LiveKit vai pelo mesmo endereco em /livekit.
+{
+    servers {
+        # So o tunel (rede interna do Docker, 10.232.0.0/16 no daemon.json)
+        # pode repassar o endereco real do amigo no X-Forwarded-For. Qualquer
+        # outro cliente tem o cabecalho trocado pelo proprio endereco.
+        # (AXON_PROXIES vem do compose; no Linux/Mac a rede e outra.)
+        trusted_proxies static {$AXON_PROXIES}
+    }
+}
+
+:80 {
+    # O app manda JS/CSS/JSON sem comprimir; tudo sai pelo upload de casa do
+    # servidor ate a Cloudflare. Comprimido (uns 4x menor), a pagina abre mais
+    # rapido e sobra banda para voz e tela. Imagem e video ja vem comprimidos e
+    # passam direto.
+    encode zstd gzip
+
+    # Seguranca: o app ja manda CSP, X-Frame-Options e companhia (e manda nas
+    # dele); aqui so completa o que faltar, sem trocar nada que ele mandou, e
+    # tira os cabecalhos que contam qual software roda atras.
+    header {
+        -Server
+        -Via
+        -X-Powered-By
+        defer
+    }
+    header ?X-Content-Type-Options nosniff
+    header ?Referrer-Policy strict-origin-when-cross-origin
+    header ?Permissions-Policy "geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), interest-cohort=()"
+    # Pelo link publico (HTTPS da Cloudflare) o navegador passa a recusar HTTP.
+    @https header X-Forwarded-Proto https
+    header @https ?Strict-Transport-Security "max-age=31536000"
+
+    # Arquivos do build com hash no nome nunca mudam: o navegador guarda por um
+    # ano e quem volta nem baixa o app de novo. O index.html fica sem cache.
+    @comhash path /assets/*
+    header @comhash {
+        Cache-Control "public, max-age=31536000, immutable"
+        defer
+    }
+
+    handle_path /livekit/* {
+        reverse_proxy {$LIVEKIT_UPSTREAM}
+    }
+    # Codigo-fonte desta versao (AGPL-3.0), copiado do pacote por axon-start.sh.
+    handle_path /codigo-fonte/* {
+        root * /srv/codigo-fonte
+        file_server
+    }
+    reverse_proxy axon:3000
+}
