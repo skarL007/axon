@@ -26,13 +26,13 @@ describe('Mascot (Axo 3D)', () => {
 
     const video = container.querySelector('video[data-mascot="video"]') as HTMLVideoElement | null;
     expect(video).toBeTruthy();
-    expect(video!.getAttribute('poster')).toBe('/mascot/axo-poster.webp');
+    expect(video!.getAttribute('poster')).toBe('/mascot/axo-poster.webp?v=2');
     expect(video!.getAttribute('aria-hidden')).toBe('true');
 
     const sources = Array.from(video!.querySelectorAll('source'));
     expect(sources.map((s) => s.getAttribute('src'))).toEqual([
-      '/mascot/axo-loop.webm',
-      '/mascot/axo-loop.mp4',
+      '/mascot/axo-loop.webm?v=2',
+      '/mascot/axo-loop.mp4?v=2',
     ]);
     expect(sources.map((s) => s.getAttribute('type'))).toEqual([
       'video/webm',
@@ -47,7 +47,7 @@ describe('Mascot (Axo 3D)', () => {
     expect(container.querySelector('video[data-mascot="video"]')).toBeNull();
     const img = container.querySelector('img[data-mascot="poster"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
-    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp');
+    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=2');
     expect(img!.getAttribute('aria-hidden')).toBe('true');
   });
 

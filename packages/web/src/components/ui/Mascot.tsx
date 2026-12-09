@@ -170,7 +170,7 @@ export function Mascot({ state, className, interactive = true }: MascotProps) {
       >
         {showStatic ? (
           <img
-            src="/mascot/axo-poster.webp"
+            src="/mascot/axo-poster.webp?v=2"
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -189,7 +189,7 @@ export function Mascot({ state, className, interactive = true }: MascotProps) {
             muted
             playsInline
             preload="auto"
-            poster="/mascot/axo-poster.webp"
+            poster="/mascot/axo-poster.webp?v=2"
             aria-hidden="true"
             data-mascot="video"
             onError={() => setVideoFailed(true)}
@@ -199,8 +199,8 @@ export function Mascot({ state, className, interactive = true }: MascotProps) {
               filter: aura.filter,
             }}
           >
-            <source src="/mascot/axo-loop.webm" type="video/webm" />
-            <source src="/mascot/axo-loop.mp4" type="video/mp4" />
+            <source src="/mascot/axo-loop.webm?v=2" type="video/webm" />
+            <source src="/mascot/axo-loop.mp4?v=2" type="video/mp4" />
           </video>
         )}
       </div>
