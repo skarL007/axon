@@ -142,5 +142,9 @@
     "confirmReload": "Recarregar mesmo assim",
     "confirmSessionWarning": "Recarregar agora vai interromper sua chamada, gravação ou transferência ativa.",
     "dismiss": "Dispensar aviso de atualização"
+  },
+  "mascot": {
+    "viewerLabel": "Axo 3D interativo",
+    "resetPosition": "Resetar posição 360°"
   }
 }

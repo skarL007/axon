@@ -2,8 +2,13 @@ import { useEffect, useRef } from 'react';
 import { useThemeStore } from '../../stores/themeStore';
 import { useMotionStore } from '../../stores/motionStore';
 
+export interface CyberpunkBackdropProps {
+  /** Render inside a relative container (`position: absolute; inset: 0`) instead of fixed to viewport. */
+  contained?: boolean;
+}
+
 /** Pointer-driven light, entirely decorative. No animation loop while idle. */
-export function CyberpunkBackdrop() {
+export function CyberpunkBackdrop({ contained = false }: CyberpunkBackdropProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const theme = useThemeStore(s => s.theme);
   const reducedMotion = useMotionStore(s => s.reducedMotion);
@@ -159,6 +164,11 @@ export function CyberpunkBackdrop() {
       if (!enabled) stop();
     };
     resize(); sync();
+    let resizeObserver: ResizeObserver | null = null;
+    if (contained && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => resize());
+      resizeObserver.observe(canvas);
+    }
     motion.addEventListener('change', sync);
     pointer.addEventListener('change', sync);
     window.addEventListener('resize', resize);
@@ -166,6 +176,7 @@ export function CyberpunkBackdrop() {
     window.addEventListener('blur', stop);
     return () => {
       stop();
+      resizeObserver?.disconnect();
       window.removeEventListener('pointermove', move);
       motion.removeEventListener('change', sync);
       pointer.removeEventListener('change', sync);
@@ -173,9 +184,15 @@ export function CyberpunkBackdrop() {
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('blur', stop);
     };
-  }, [theme, reducedMotion]);
+  }, [theme, reducedMotion, contained]);
 
   return theme === 'cyberpunk' && !reducedMotion
-    ? <canvas ref={canvasRef} className="cyberpunk-backdrop" aria-hidden="true" />
+    ? (
+        <canvas
+          ref={canvasRef}
+          className={contained ? 'cyberpunk-backdrop cyberpunk-backdrop-contained' : 'cyberpunk-backdrop'}
+          aria-hidden="true"
+        />
+      )
     : null;
 }

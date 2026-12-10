@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/authStore';
@@ -12,63 +12,15 @@ import { describeError } from '../../i18n/errors';
 import { AuthHeading, AuthShell, useAuthStagePulse } from './AuthShell';
 
 function LoginAxoCompanion({ formMood }: { formMood: MascotFormMood }) {
-  const { triggerAuthPulse, pointer } = useAuthStagePulse();
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const measuredOriginRef = useRef<{ x: number; y: number } | undefined>(undefined);
-
-  const measureOrigin = useCallback(() => {
-    const el = wrapperRef.current;
-    if (!el || typeof window === 'undefined') return undefined;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return undefined;
-    const stage = el.closest('.auth-stage');
-    const stageRect = stage?.getBoundingClientRect();
-    const refLeft = stageRect && stageRect.width > 0 ? stageRect.left : 0;
-    const refTop = stageRect && stageRect.height > 0 ? stageRect.top : 0;
-    const refWidth = stageRect && stageRect.width > 0 ? stageRect.width : window.innerWidth;
-    const refHeight = stageRect && stageRect.height > 0 ? stageRect.height : window.innerHeight;
-    if (refWidth <= 0 || refHeight <= 0) return undefined;
-    const origin = {
-      x: Math.max(0, Math.min(1, (rect.left + rect.width / 2 - refLeft) / refWidth)),
-      y: Math.max(0, Math.min(1, (rect.top + rect.height / 2 - refTop) / refHeight)),
-    };
-    measuredOriginRef.current = origin;
-    return origin;
-  }, []);
-
-  useEffect(() => {
-    measureOrigin();
-    const el = wrapperRef.current;
-    const stage = el?.closest('.auth-stage') ?? null;
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(() => {
-        measureOrigin();
-      });
-      if (el) observer.observe(el);
-      if (stage) observer.observe(stage);
-    }
-    window.addEventListener('resize', measureOrigin);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', measureOrigin);
-    };
-  }, [measureOrigin]);
-
-  const handlePulse = useCallback(() => {
-    const origin = measureOrigin() ?? measuredOriginRef.current;
-    triggerAuthPulse(origin);
-  }, [measureOrigin, triggerAuthPulse]);
-
+  const { pointer } = useAuthStagePulse();
   return (
-    <div ref={wrapperRef} className="flex items-center justify-center mb-2.5">
+    <div className="flex items-center justify-center mb-1">
       <Mascot
         state={formMood === 'success' ? 'excited' : 'idle'}
         formMood={formMood}
-        className="w-36 h-36"
+        className="w-40 h-40 mb-1"
         interactive
         pointerNorm={pointer}
-        onPulse={handlePulse}
       />
     </div>
   );

@@ -1,5 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMotionStore } from '../../stores/motionStore';
+
+const LazyMascot3DCanvas = lazy(() => import('./Mascot3DCanvas'));
+
+function hasWebGLSupport(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return false;
+  return typeof WebGLRenderingContext !== 'undefined';
+}
 
 /**
  * Legacy palette map kept exported for downstream tests and accent compatibility.
@@ -196,6 +204,7 @@ export function Mascot({
 }: MascotProps) {
   const storeReducedMotion = useMotionStore((s) => s.reducedMotion);
   const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
+  const [webglFailed, setWebglFailed] = useState<boolean>(() => !hasWebGLSupport());
   const [videoFailed, setVideoFailed] = useState(false);
   const [isOpaqueMp4Fallback, setIsOpaqueMp4Fallback] = useState(false);
   const [localNorm, setLocalNorm] = useState<MascotPointerNorm | null>(null);
@@ -255,13 +264,22 @@ export function Mascot({
   }, [state]);
 
   const reducedMotion = storeReducedMotion || systemReducedMotion;
+  const useWebGL3D = interactive && !reducedMotion && !webglFailed;
   const showStatic = reducedMotion || videoFailed;
-  const canParallax = interactive && !reducedMotion;
+  const canParallax = interactive && !reducedMotion && !useWebGL3D;
   const usesExternalPointer = pointerNorm !== undefined;
 
-  // Offscreen <video> decoded into <canvas> at 60fps so browsers like Opera never attach PiP/Lucid overlays.
+  const handleWebGLFallback = useCallback(() => {
+    setWebglFailed(true);
+  }, []);
+
+  const handleWebGLDragChange = useCallback((dragging: boolean) => {
+    setIsDragging(dragging);
+  }, []);
+
+  // Offscreen <video> decoded into <canvas> at 60fps for 2D fallback (skipped when WebGL 3D is active)
   useEffect(() => {
-    if (showStatic) return;
+    if (showStatic || useWebGL3D) return;
     const video = videoRef.current as VideoWithFrameCallback | null;
     const canvas = canvasRef.current;
     if (!video) return;
@@ -450,7 +468,7 @@ export function Mascot({
         document.removeEventListener('visibilitychange', onVisibilityChange);
       }
     };
-  }, [showStatic, state]);
+  }, [showStatic, useWebGL3D, state]);
 
   const triggerJoyBurst = useCallback(() => {
     if (!interactive) return;
@@ -713,6 +731,74 @@ export function Mascot({
     }
     return { filter: effectiveFilter };
   }, [effectiveFilter, isOpaqueMp4Fallback]);
+
+  if (useWebGL3D) {
+    return (
+      <div
+        ref={containerRef}
+        role="presentation"
+        data-mascot-state={state}
+        data-mascot-focus={formMood}
+        data-mascot-dragging={isDragging ? 'true' : 'false'}
+        className={`relative select-none flex items-center justify-center ${className ?? 'w-32 h-32'}`}
+      >
+        {/* Subtle ambient aura matching state/formMood behind the transparent WebGL canvas */}
+        <div
+          aria-hidden="true"
+          data-mascot="aura"
+          className="pointer-events-none absolute -inset-4 rounded-full blur-xl opacity-80 transition-opacity duration-500"
+          style={{ background: effectiveGlow }}
+        />
+
+        {/* Soft ground shadow */}
+        <div
+          aria-hidden="true"
+          data-mascot="shadow"
+          className="pointer-events-none absolute bottom-[4%] left-1/2 -translate-x-1/2 w-[54%] h-[10%] rounded-full blur-md"
+          style={{ background: palette.shadow }}
+        />
+
+        <div className="relative z-10 w-full h-full">
+          <Suspense
+            fallback={
+              <img
+                src={MASCOT_POSTER_SRC}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                data-mascot="poster"
+                className="w-full h-full object-contain block pointer-events-none"
+                style={{ filter: effectiveFilter }}
+              />
+            }
+          >
+            <LazyMascot3DCanvas
+              state={state}
+              formMood={formMood}
+              interactive={interactive}
+              pointerNorm={pointerNorm}
+              onPulse={onPulse}
+              onFallback={handleWebGLFallback}
+              onDragChange={handleWebGLDragChange}
+            />
+          </Suspense>
+        </div>
+
+        {/* Subtle floating sleep Zs when sleeping */}
+        {state === 'sleeping' && (
+          <div
+            aria-hidden="true"
+            data-mascot="z-container"
+            className="pointer-events-none absolute -top-1 right-1 z-20 flex flex-col items-end font-display font-bold text-violet-300/80 leading-none select-none"
+          >
+            <span className="text-[13px] mascot-zzz-lg">Z</span>
+            <span className="text-[10px] mr-2 opacity-80 mascot-zzz-md">z</span>
+            <span className="text-[8px] mr-3.5 opacity-60 mascot-zzz-sm">z</span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '@backspace/shared';
 import { useSocialStore, type TaggedFriend, type TaggedFriendRequest, type TaggedUser } from '../../stores/socialStore';
@@ -16,16 +16,8 @@ import { MemberListToggleButton } from '../layout/MemberListToggleButton';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { getAvatarGradient } from '../../utils/gradients';
 import { api } from '../../api/client';
-import { Mascot } from '../ui/Mascot';
-import { AxonBrandLockup } from '../ui/AxonBrandLockup';
-import {
-  SynapticField,
-  type SynapticFieldAnchor,
-  type SynapticFieldMood,
-  type SynapticFieldPointer,
-  type SynapticFieldPulse,
-  type SynapticFieldTargetPoint,
-} from '../ui/SynapticField';
+import { Mascot, type MascotPointerNorm } from '../ui/Mascot';
+import { CyberpunkBackdrop } from '../auth/CyberpunkBackdrop';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ActivityCard, hasRichActivity, getActivityAccentClass } from '../ui/ActivityCard';
 import { getPrimaryActivity } from '@backspace/shared/src/activities.js';
@@ -120,71 +112,12 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const { t } = useTranslation(['social', 'common']);
   const [activeTab, setActiveTab] = useState<Tab>('online');
   const [pendingUnfriend, setPendingUnfriend] = useState<{ id: string; name: string } | null>(null);
-  const [loungeMood, setLoungeMood] = useState<SynapticFieldMood>('default');
-  const [loungePointer, setLoungePointer] = useState<SynapticFieldPointer | null>(null);
-  const [isLoungePointerDown, setIsLoungePointerDown] = useState(false);
-  const [loungePulse, setLoungePulse] = useState<SynapticFieldPulse>({ id: 0 });
-  const [loungeTargetPoint, setLoungeTargetPoint] = useState<SynapticFieldTargetPoint | null>(null);
-  const [loungeBrandSurgeId, setLoungeBrandSurgeId] = useState(0);
-  const [loungeAnchor, setLoungeAnchor] = useState<SynapticFieldAnchor>({ x: 0.5, y: 0.36 });
-  const loungeStageRef = useRef<HTMLDivElement>(null);
-  const loungeMascotRef = useRef<HTMLDivElement>(null);
-  const loungeAnchorRef = useRef<SynapticFieldAnchor>({ x: 0.5, y: 0.36 });
+  const [loungePointer, setLoungePointer] = useState<MascotPointerNorm | null>(null);
   const navigate = useNavigate();
 
-  const measureLoungeAnchor = useCallback(() => {
-    const stage = loungeStageRef.current;
-    const mascotBox = loungeMascotRef.current;
-    if (!stage || !mascotBox) return;
-    const stageRect = stage.getBoundingClientRect();
-    const mascotRect = mascotBox.getBoundingClientRect();
-    if (
-      stageRect.width <= 0 ||
-      stageRect.height <= 0 ||
-      mascotRect.width <= 0 ||
-      mascotRect.height <= 0
-    ) {
-      return;
-    }
-    const nextX = Number(
-      Math.max(
-        0.05,
-        Math.min(0.95, (mascotRect.left + mascotRect.width / 2 - stageRect.left) / stageRect.width),
-      ).toFixed(4),
-    );
-    const nextY = Number(
-      Math.max(
-        0.05,
-        Math.min(0.95, (mascotRect.top + mascotRect.height / 2 - stageRect.top) / stageRect.height),
-      ).toFixed(4),
-    );
-    setLoungeAnchor((prev) => {
-      if (Math.abs(prev.x - nextX) < 0.002 && Math.abs(prev.y - nextY) < 0.002) {
-        return prev;
-      }
-      const next = { x: nextX, y: nextY };
-      loungeAnchorRef.current = next;
-      return next;
-    });
-  }, []);
-
   useEffect(() => {
-    setLoungeMood('default');
     setLoungePointer(null);
-    setIsLoungePointerDown(false);
-    setLoungeTargetPoint(null);
   }, [activeTab]);
-
-  useEffect(() => {
-    if (!isLoungePointerDown) return;
-    const handleWindowPointerUp = () => setIsLoungePointerDown(false);
-    window.addEventListener('pointerup', handleWindowPointerUp);
-    window.addEventListener('pointercancel', handleWindowPointerUp);
-    return () => {
-      window.removeEventListener('pointerup', handleWindowPointerUp);
-      window.removeEventListener('pointercancel', handleWindowPointerUp);
-    };
-  }, [isLoungePointerDown]);
 
   const handleLoungePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -194,89 +127,8 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     setLoungePointer({ x, y });
   }, []);
 
-  const handleLoungePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const targetEl = e.target as HTMLElement | null;
-    if (targetEl?.closest('button, a, input, [role="button"], [data-mascot-state], [data-axon-lockup]')) {
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      const x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-      const y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-      setLoungePointer({ x, y });
-    }
-    setIsLoungePointerDown(true);
-  }, []);
-
-  const handleLoungePointerUp = useCallback(() => {
-    setIsLoungePointerDown(false);
-  }, []);
-
   const handleLoungePointerLeave = useCallback(() => {
     setLoungePointer(null);
-    setIsLoungePointerDown(false);
-  }, []);
-
-  const handleLoungeBackgroundClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const targetEl = e.target as HTMLElement | null;
-    if (targetEl?.closest('button, a, input, [role="button"], [data-mascot-state], [data-axon-lockup]')) {
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    setLoungePulse((prev) => ({
-      id: prev.id + 1,
-      x,
-      y,
-      color: 'sky',
-    }));
-  }, []);
-
-  const handleActionButtonActivate = useCallback(
-    (mood: SynapticFieldMood, e: React.SyntheticEvent<HTMLButtonElement>) => {
-      setLoungeMood(mood);
-      const btn = e.currentTarget;
-      const stage = btn.closest('[data-lounge-stage="true"]');
-      if (!stage) return;
-      const stageRect = stage.getBoundingClientRect();
-      if (stageRect.width <= 0 || stageRect.height <= 0) return;
-      const btnRect = btn.getBoundingClientRect();
-      const cx = btnRect.left + btnRect.width / 2;
-      const cy = btnRect.top + btnRect.height / 2;
-      setLoungeTargetPoint({
-        x: Math.max(0, Math.min(1, (cx - stageRect.left) / stageRect.width)),
-        y: Math.max(0, Math.min(1, (cy - stageRect.top) / stageRect.height)),
-      });
-    },
-    [],
-  );
-
-  const handleActionButtonDeactivate = useCallback(() => {
-    setLoungeMood('default');
-    setLoungeTargetPoint(null);
-  }, []);
-
-  const handleLoungePulse = useCallback((meta: { source: 'click' | 'beat' }) => {
-    const anchor = loungeAnchorRef.current;
-    setLoungePulse((prev) => ({
-      id: prev.id + 1,
-      x: anchor.x,
-      y: anchor.y,
-      color: meta.source === 'click' ? 'mint' : undefined,
-    }));
-  }, []);
-
-  const handleLoungeBrandPulse = useCallback(() => {
-    setLoungeBrandSurgeId((prev) => prev + 1);
-    setLoungePulse((prev) => ({
-      id: prev.id + 1,
-      x: 0.5,
-      y: 0.47,
-      color: 'sky',
-    }));
   }, []);
   const upsertDmCopy = useSpaceStore((s) => s.upsertDmCopy);
   const addToast = useUIStore((s) => s.addToast);
@@ -314,39 +166,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const onlineFriends = friends.filter(f => f.status !== 'offline');
   const pendingIncoming = requests.filter(r => r.status === 'pending' && r.user?.id === r.fromId);
   const pendingOutgoing = requests.filter(r => r.status === 'pending' && r.user?.id === r.toId);
-
-  const isEmptyLoungeVisible =
-    (activeTab === 'online' && onlineFriends.length === 0) ||
-    (activeTab === 'all' && friends.length === 0) ||
-    (activeTab === 'pending' && pendingIncoming.length + pendingOutgoing.length === 0);
-
-  useEffect(() => {
-    if (!isEmptyLoungeVisible) return;
-    measureLoungeAnchor();
-    let rafId: number | null = null;
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        measureLoungeAnchor();
-      });
-    }
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(() => {
-        measureLoungeAnchor();
-      });
-      if (loungeStageRef.current) observer.observe(loungeStageRef.current);
-      if (loungeMascotRef.current) observer.observe(loungeMascotRef.current);
-    }
-    window.addEventListener('resize', measureLoungeAnchor);
-    return () => {
-      if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
-        window.cancelAnimationFrame(rafId);
-      }
-      observer?.disconnect();
-      window.removeEventListener('resize', measureLoungeAnchor);
-    };
-  }, [isEmptyLoungeVisible, activeTab, mobile, measureLoungeAnchor]);
 
   const handleOpenDm = async (friendId: string, homeUserId?: string, homeInstance?: string | null) => {
     try {
@@ -448,27 +267,12 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         if (onlineFriends.length === 0) {
           return (
             <div
-              ref={loungeStageRef}
               data-lounge-stage="true"
               onPointerMove={handleLoungePointerMove}
-              onPointerDown={handleLoungePointerDown}
-              onPointerUp={handleLoungePointerUp}
-              onPointerCancel={handleLoungePointerUp}
               onPointerLeave={handleLoungePointerLeave}
-              onClick={handleLoungeBackgroundClick}
-              className="relative flex-1 overflow-hidden flex flex-col"
+              className="lounge-stage-0812 relative flex-1 overflow-hidden flex flex-col"
             >
-              <SynapticField
-                variant="lounge"
-                mood={loungeMood}
-                anchor={loungeAnchor}
-                pointer={loungePointer}
-                pointerDown={isLoungePointerDown}
-                pulse={loungePulse}
-                targetPoint={loungeTargetPoint}
-                brandSurgeId={loungeBrandSurgeId}
-                className="absolute inset-0"
-              />
+              <CyberpunkBackdrop contained />
 
               <div className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col">
                 <h2 className="text-xs font-bold text-txt-tertiary mb-2 tracking-wider px-2 flex-shrink-0">
@@ -477,22 +281,14 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
 
                 <div className="flex-1 flex flex-col items-center justify-center min-h-[380px] py-6 px-4 text-center">
                   <div className="flex flex-col items-center max-w-xl">
-                    <div ref={loungeMascotRef} data-lounge-mascot-anchor="true" className="mb-3">
+                    <div data-lounge-mascot-anchor="true" className="mb-3">
                       <Mascot
                         state="idle"
                         interactive
-                        className={mobile ? 'w-52 h-52' : 'w-64 h-64'}
+                        className={mobile ? 'w-56 h-56' : 'w-72 h-72'}
                         pointerNorm={loungePointer}
-                        onPulse={handleLoungePulse}
                       />
                     </div>
-
-                    <AxonBrandLockup
-                      size="compact"
-                      showFilament
-                      onBrandPulse={handleLoungeBrandPulse}
-                      className="mb-2"
-                    />
 
                     <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-elevated/70 border border-sky-400/20 text-xs font-medium text-sky-200/90 mb-3.5 shadow-sm backdrop-blur-md">
                       <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.8)]" aria-hidden="true" />
@@ -510,10 +306,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                       <button
                         type="button"
                         onClick={() => setActiveTab('add')}
-                        onMouseEnter={(e) => handleActionButtonActivate('add', e)}
-                        onMouseLeave={handleActionButtonDeactivate}
-                        onFocus={(e) => handleActionButtonActivate('add', e)}
-                        onBlur={handleActionButtonDeactivate}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-violet-500/30 transition-all shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md cursor-pointer"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
@@ -525,10 +317,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                       <button
                         type="button"
                         onClick={handleQuickVoiceOrSpace}
-                        onMouseEnter={(e) => handleActionButtonActivate('voice', e)}
-                        onMouseLeave={handleActionButtonDeactivate}
-                        onFocus={(e) => handleActionButtonActivate('voice', e)}
-                        onBlur={handleActionButtonDeactivate}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-emerald-400/40 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-300" aria-hidden="true">
@@ -541,10 +329,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                       <button
                         type="button"
                         onClick={handleQuickVoiceOrSpace}
-                        onMouseEnter={(e) => handleActionButtonActivate('watch', e)}
-                        onMouseLeave={handleActionButtonDeactivate}
-                        onFocus={(e) => handleActionButtonActivate('watch', e)}
-                        onBlur={handleActionButtonDeactivate}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-violet-400/45 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-violet-300" aria-hidden="true">
@@ -574,40 +358,24 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         if (friends.length === 0) {
           return (
             <div
-              ref={loungeStageRef}
               data-lounge-stage="true"
               onPointerMove={handleLoungePointerMove}
-              onPointerDown={handleLoungePointerDown}
-              onPointerUp={handleLoungePointerUp}
-              onPointerCancel={handleLoungePointerUp}
               onPointerLeave={handleLoungePointerLeave}
-              onClick={handleLoungeBackgroundClick}
-              className="relative flex-1 overflow-hidden flex flex-col"
+              className="lounge-stage-0812 relative flex-1 overflow-hidden flex flex-col"
             >
-              <SynapticField
-                variant="lounge"
-                mood={loungeMood}
-                anchor={loungeAnchor}
-                pointer={loungePointer}
-                pointerDown={isLoungePointerDown}
-                pulse={loungePulse}
-                targetPoint={loungeTargetPoint}
-                brandSurgeId={loungeBrandSurgeId}
-                className="absolute inset-0"
-              />
+              <CyberpunkBackdrop contained />
               <div className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col">
                 <h2 className="text-xs font-bold text-txt-tertiary mb-2 tracking-wider px-2 flex-shrink-0">
                   {t('social:sections.all', { n: friends.length })}
                 </h2>
                 <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-6 px-4 text-center">
                   <div className="flex flex-col items-center">
-                    <div ref={loungeMascotRef} data-lounge-mascot-anchor="true" className="mb-3">
+                    <div data-lounge-mascot-anchor="true" className="mb-3">
                       <Mascot
                         state="lonely"
                         interactive
-                        className={mobile ? 'w-48 h-48' : 'w-56 h-56'}
+                        className={mobile ? 'w-48 h-48' : 'w-60 h-60'}
                         pointerNorm={loungePointer}
-                        onPulse={handleLoungePulse}
                       />
                     </div>
                     <p className={`font-display ${mobile ? 'text-base' : 'text-lg'} font-semibold text-txt-primary text-balance max-w-md`}>
@@ -616,10 +384,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                     <button
                       type="button"
                       onClick={() => setActiveTab('add')}
-                      onMouseEnter={(e) => handleActionButtonActivate('add', e)}
-                      onMouseLeave={handleActionButtonDeactivate}
-                      onFocus={(e) => handleActionButtonActivate('add', e)}
-                      onBlur={handleActionButtonDeactivate}
                       className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
@@ -647,39 +411,24 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         if ([...pendingIncoming, ...pendingOutgoing].length === 0) {
           return (
             <div
-              ref={loungeStageRef}
               data-lounge-stage="true"
               onPointerMove={handleLoungePointerMove}
-              onPointerDown={handleLoungePointerDown}
-              onPointerUp={handleLoungePointerUp}
-              onPointerCancel={handleLoungePointerUp}
               onPointerLeave={handleLoungePointerLeave}
-              onClick={handleLoungeBackgroundClick}
-              className="relative flex-1 overflow-hidden flex flex-col"
+              className="lounge-stage-0812 relative flex-1 overflow-hidden flex flex-col"
             >
-              <SynapticField
-                variant="lounge"
-                mood="calm"
-                anchor={loungeAnchor}
-                pointer={loungePointer}
-                pointerDown={isLoungePointerDown}
-                pulse={loungePulse}
-                brandSurgeId={loungeBrandSurgeId}
-                className="absolute inset-0"
-              />
+              <CyberpunkBackdrop contained />
               <div className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col">
                 <h2 className="text-xs font-bold text-txt-tertiary mb-2 tracking-wider px-2 flex-shrink-0">
                   {t('social:sections.pending', { n: pendingIncoming.length + pendingOutgoing.length })}
                 </h2>
                 <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-6 px-4 text-center">
                   <div className="flex flex-col items-center">
-                    <div ref={loungeMascotRef} data-lounge-mascot-anchor="true" className="mb-3">
+                    <div data-lounge-mascot-anchor="true" className="mb-3">
                       <Mascot
                         state="sleeping"
                         interactive
-                        className={mobile ? 'w-48 h-48' : 'w-56 h-56'}
+                        className={mobile ? 'w-48 h-48' : 'w-60 h-60'}
                         pointerNorm={loungePointer}
-                        onPulse={handleLoungePulse}
                       />
                     </div>
                     <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>

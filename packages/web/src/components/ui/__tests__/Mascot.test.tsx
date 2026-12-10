@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { Mascot, MASCOT_PALETTES } from '../Mascot';
+import { Mascot3DCanvas } from '../Mascot3DCanvas';
 import { useMotionStore } from '../../../stores/motionStore';
 
 describe('Mascot (Axo 3D v5 — zero-PiP canvas + drag orbit + formMood)', () => {
@@ -388,5 +389,18 @@ describe('Mascot (Axo 3D v5 — zero-PiP canvas + drag orbit + formMood)', () =>
       const { unmount } = render(<Mascot state={state} />);
       unmount();
     }
+  });
+
+  it('exposes WebGL 360 telemetry attributes on Mascot3DCanvas and cleanly invokes onFallback when WebGL is unavailable in jsdom', () => {
+    const onFallback = vi.fn();
+    const { container } = render(<Mascot3DCanvas state="idle" interactive onFallback={onFallback} />);
+
+    const engineRoot = container.querySelector('[data-mascot-engine="webgl3d"]') as HTMLElement | null;
+    expect(engineRoot).toBeTruthy();
+    expect(engineRoot!.getAttribute('data-mascot-yaw')).toBe('0');
+    expect(engineRoot!.getAttribute('data-mascot-pitch')).toBe('0');
+    expect(engineRoot!.getAttribute('data-mascot-dragging')).toBe('false');
+    expect(engineRoot!.getAttribute('data-mascot-interacted')).toBe('false');
+    expect(onFallback).toHaveBeenCalledTimes(1);
   });
 });

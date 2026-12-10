@@ -76,7 +76,7 @@ describe('LoginPage (2-column Discord layout)', () => {
     expect(screen.getByRole('link', { name: /Source code/i })).toHaveAttribute('href', 'https://github.com/skarL007/axon');
   });
 
-  it('tracks field focus/submit states into w-36 Axo companion formMood and computes dynamic click pulse origin', async () => {
+  it('tracks field focus/submit states into w-40 360-degree Axo companion formMood on clean 08/12 AuthShell', async () => {
     const user = userEvent.setup();
     let resolveLogin: (() => void) | null = null;
     authState.login.mockImplementation(
@@ -95,10 +95,14 @@ describe('LoginPage (2-column Discord layout)', () => {
       </MemoryRouter>,
     );
 
+    // Clean 08/12 AuthShell: no SynapticField layer
+    expect(container.querySelector('[data-synaptic-field]')).toBeNull();
+    expect(container.querySelector('.auth-orbit')).toBeTruthy();
+
     const mascot = container.querySelector('[data-mascot-state]') as HTMLElement;
     expect(mascot).toBeTruthy();
-    expect(mascot.className).toContain('w-36');
-    expect(mascot.className).toContain('h-36');
+    expect(mascot.className).toContain('w-40');
+    expect(mascot.className).toContain('h-40');
 
     const usernameInput = screen.getByLabelText(/^Username/i, { selector: 'input' }) as HTMLInputElement;
     const passwordInput = screen.getByLabelText(/^Password/i, { selector: 'input' }) as HTMLInputElement;
@@ -115,7 +119,7 @@ describe('LoginPage (2-column Discord layout)', () => {
     fireEvent.blur(passwordInput);
     expect(mascot.getAttribute('data-mascot-focus')).toBe('idle');
 
-    // Clicking Axo measures dynamic rect without throwing
+    // Clicking Axo does not throw
     fireEvent.click(mascot);
 
     // Submitting valid form transitions to success mood
