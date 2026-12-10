@@ -120,7 +120,15 @@
     "details": "Detalhes do erro"
   },
   "app": {
-    "loading": "Carregando o Axon"
+    "loading": "Carregando o Axon",
+    "loadingStages": {
+      "authPending": "Autenticando...",
+      "authDone": "Autenticação OK",
+      "serversPending": "Sincronizando servidores...",
+      "serversDone": "Servidores OK",
+      "voicePending": "Preparando LiveKit...",
+      "voiceDone": "LiveKit pronto"
+    }
   },
   "chrome": {
     "toggleMemberList": "Mostrar/ocultar lista de membros",

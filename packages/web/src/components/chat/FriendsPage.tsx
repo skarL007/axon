@@ -17,6 +17,7 @@ import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { getAvatarGradient } from '../../utils/gradients';
 import { api } from '../../api/client';
 import { Mascot } from '../ui/Mascot';
+import { emitAxonEnvEvent, type AxonAccentKey } from '../ui/axonEnvironmentBus';
 import { CyberpunkBackdrop } from '../auth/CyberpunkBackdrop';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ActivityCard, hasRichActivity, getActivityAccentClass } from '../ui/ActivityCard';
@@ -236,6 +237,23 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     useUIStore.getState().openModal('createSpace');
   }, [navigate]);
 
+  const emitLoungeIntent = useCallback((el: HTMLElement | null, accent: AxonAccentKey) => {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    emitAxonEnvEvent({
+      type: 'ui-intent',
+      targetX: rect.left + rect.width * 0.5,
+      targetY: rect.top + rect.height * 0.5,
+      accent,
+      mood: accent === 'mint' ? 'excited' : 'curious',
+    });
+  }, []);
+
+  const clearLoungeIntent = useCallback(() => {
+    emitAxonEnvEvent({ type: 'ui-intent', mood: 'clear' });
+  }, []);
+
   const renderTabContent = () => {
     if (isLoading && friends.length === 0 && requests.length === 0) {
       return (
@@ -286,6 +304,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                       <button
                         type="button"
                         onClick={() => setActiveTab('add')}
+                        onPointerEnter={(e) => emitLoungeIntent(e.currentTarget, 'sky')}
+                        onFocus={(e) => emitLoungeIntent(e.currentTarget, 'sky')}
+                        onPointerLeave={clearLoungeIntent}
+                        onBlur={clearLoungeIntent}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-violet-500/30 transition-all shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md cursor-pointer"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
@@ -297,6 +319,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                       <button
                         type="button"
                         onClick={handleQuickVoiceOrSpace}
+                        onPointerEnter={(e) => emitLoungeIntent(e.currentTarget, 'mint')}
+                        onFocus={(e) => emitLoungeIntent(e.currentTarget, 'mint')}
+                        onPointerLeave={clearLoungeIntent}
+                        onBlur={clearLoungeIntent}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-emerald-400/40 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-300" aria-hidden="true">
@@ -309,6 +335,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                       <button
                         type="button"
                         onClick={handleQuickVoiceOrSpace}
+                        onPointerEnter={(e) => emitLoungeIntent(e.currentTarget, 'violet')}
+                        onFocus={(e) => emitLoungeIntent(e.currentTarget, 'violet')}
+                        onPointerLeave={clearLoungeIntent}
+                        onBlur={clearLoungeIntent}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-violet-400/45 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-violet-300" aria-hidden="true">
@@ -361,6 +391,10 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                     <button
                       type="button"
                       onClick={() => setActiveTab('add')}
+                      onPointerEnter={(e) => emitLoungeIntent(e.currentTarget, 'sky')}
+                      onFocus={(e) => emitLoungeIntent(e.currentTarget, 'sky')}
+                      onPointerLeave={clearLoungeIntent}
+                      onBlur={clearLoungeIntent}
                       className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">

@@ -406,7 +406,7 @@ function createWindow(): void {
         height: 32,
       },
     } : {}),
-    backgroundColor: '#313338',
+    backgroundColor: '#08080e',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

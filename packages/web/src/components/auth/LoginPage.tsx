@@ -6,6 +6,7 @@ import { api, RateLimitError } from '../../api/client';
 import type { InstanceInfoResponse } from '@backspace/shared';
 import { SourceCodeLink } from '../ui/SourceCodeLink';
 import { Mascot, type MascotFormMood } from '../ui/Mascot';
+import { emitAxonEnvEvent, type AxonAccentKey, type AxonUiIntentMood } from '../ui/axonEnvironmentBus';
 import { OfflineQrCode } from '../ui/OfflineQrCode';
 import { AxonMark } from '../ui/AxonMark';
 import { describeError } from '../../i18n/errors';
@@ -71,16 +72,35 @@ export function LoginPage() {
     return 'https://axon.local';
   }, []);
 
+  const emitControlIntent = (el: HTMLElement | null, accent: AxonAccentKey, mood: AxonUiIntentMood) => {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    emitAxonEnvEvent({
+      type: 'ui-intent',
+      targetX: rect.left + rect.width * 0.5,
+      targetY: rect.top + rect.height * 0.5,
+      accent,
+      mood,
+    });
+  };
+
+  const clearControlIntent = () => {
+    emitAxonEnvEvent({ type: 'ui-intent', mood: 'clear' });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
     if (!username.trim()) {
       setError(t('auth:validation.usernameRequired'));
+      emitAxonEnvEvent({ type: 'ui-intent', accent: 'rose', mood: 'alert' });
       return;
     }
     if (!password) {
       setError(t('auth:validation.passwordRequired'));
+      emitAxonEnvEvent({ type: 'ui-intent', accent: 'rose', mood: 'alert' });
       return;
     }
 
@@ -94,6 +114,7 @@ export function LoginPage() {
       }
     } catch (err) {
       setIsSubmitting(false);
+      emitAxonEnvEvent({ type: 'ui-intent', accent: 'rose', mood: 'alert' });
       if (err instanceof RateLimitError) {
         setRetryAfter(err.retryAfter);
         setError('');
@@ -174,7 +195,18 @@ export function LoginPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((v) => !v)}
+                  onClick={(e) => {
+                    setShowPassword((v) => !v);
+                    const r = e.currentTarget.getBoundingClientRect();
+                    emitAxonEnvEvent({
+                      type: 'mascot-pulse',
+                      x: r.left + r.width * 0.5,
+                      y: r.top + r.height * 0.5,
+                      accent: 'violet',
+                      intensity: 0.65,
+                      kind: 'wake',
+                    });
+                  }}
                   aria-label={showPassword ? t('auth:login.hidePassword') : t('auth:login.showPassword')}
                   aria-pressed={showPassword}
                   className="absolute inset-y-0 right-1.5 my-auto w-8 h-8 rounded-lg flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors cursor-pointer"
@@ -199,6 +231,10 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={isDisabled}
+              onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
+              onFocus={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
+              onPointerLeave={clearControlIntent}
+              onBlur={clearControlIntent}
               className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-sky-500 via-cyan-500 to-violet-500 hover:brightness-110 active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_10px_28px_-8px_rgba(56,189,248,0.5)] cursor-pointer"
             >
               {retryAfter > 0
@@ -248,7 +284,11 @@ export function LoginPage() {
           <LoginAxoCompanion formMood={mascotFormMood} />
 
           {/* Crisp white QR card with real quiet-zone padding for instant phone scan */}
-          <div className="bg-white p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-white/25 flex flex-col items-center">
+          <div
+            onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'sky', 'curious')}
+            onPointerLeave={clearControlIntent}
+            className="bg-white p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-white/25 flex flex-col items-center"
+          >
             <OfflineQrCode
               value={qrOrigin}
               size={144}

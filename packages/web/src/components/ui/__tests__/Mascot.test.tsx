@@ -10,11 +10,17 @@ import {
   computeSkinningMatrices,
   evaluateAxoFrame,
   evaluatePixarBlinkEnvelope,
+  type Live25DIdleAction,
   type Live25DRigManifest,
 } from '../mascot25dEngine';
+import {
+  emitAxonEnvEvent,
+  subscribeAxonEnvEvents,
+  type AxonEnvEvent,
+} from '../axonEnvironmentBus';
 import { useMotionStore } from '../../../stores/motionStore';
 
-describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)', () => {
+describe('Mascot (Axo Live25D v11 — real-time 60-144fps 34-bone WebGL engine)', () => {
   beforeEach(() => {
     useMotionStore.setState({ reducedMotion: false });
   });
@@ -66,7 +72,7 @@ describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)',
     expect(container.querySelector('video')).toBeNull();
     const img = container.querySelector('img[data-mascot="poster"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
-    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=5');
+    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=11');
     expect(img!.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -234,13 +240,13 @@ describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)',
     }
   });
 
-  it('verifies Live25D 34-bone rest hierarchy, v10 meshByteLength/assetHash cache lock, and anatomical Arm_L bounds', () => {
+  it('verifies Live25D 34-bone rest hierarchy, v11 meshByteLength/assetHash cache lock, and anatomical Arm_L bounds', () => {
     const rigPath = path.resolve(process.cwd(), 'public/mascot/live25d/rig.json');
     const meshPath = path.resolve(process.cwd(), 'public/mascot/live25d/mesh.bin');
     const manifest = JSON.parse(readFileSync(rigPath, 'utf8')) as Live25DRigManifest;
     const actualMeshBytes = readFileSync(meshPath).byteLength;
 
-    expect(manifest.version).toBe(10);
+    expect(manifest.version).toBe(11);
     expect(manifest.assetHash).toMatch(/^[a-f0-9]{12}$/);
     expect(manifest.meshByteLength).toBe(actualMeshBytes);
     expect(manifest.bones).toHaveLength(34);
@@ -302,5 +308,82 @@ describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)',
     expect(evaluatePixarBlinkEnvelope(0.8)).toBeGreaterThan(0.05);
     expect(evaluatePixarBlinkEnvelope(0.8)).toBeLessThan(0.8);
     expect(evaluatePixarBlinkEnvelope(1)).toBe(0);
+  });
+
+  it('evaluates all 6 autonomous Pixar IDLE actions and impulses within anatomical Arm_L bounds', () => {
+    const actions: Live25DIdleAction[] = [
+      'curious_peek',
+      'gill_shimmer',
+      'cozy_stretch',
+      'playful_hop',
+      'double_blink_smile',
+      'doze_nod',
+    ];
+    for (const idleAction of actions) {
+      for (const p of [0.1, 0.35, 0.55, 0.85]) {
+        const frame = evaluateAxoFrame({
+          t: 4.2 + p,
+          dt: 0.016,
+          posX: 0.25,
+          posY: -0.15,
+          velX: 0.1,
+          velY: -0.1,
+          hoverEnergy: 0.2,
+          petEnergy: 0.3,
+          blink: 0,
+          waveProgress: -1,
+          privacyBlend: 0,
+          curiousEnergy: 0.85,
+          state: 'idle',
+          mood: 'idle',
+          idleAction,
+          idleActionProgress: p,
+          clickCombo: 0.9,
+          keystrokeImpulse: 0.8,
+          alertImpulse: 0.7,
+          accentTint: [0.36, 0.94, 0.72],
+        });
+        expect(frame.stats.upperArmLZDeg).toBeGreaterThanOrEqual(-16.0);
+        expect(frame.stats.upperArmLZDeg).toBeLessThanOrEqual(-5.0);
+        expect(frame.stats.forearmLZDeg).toBeGreaterThanOrEqual(5.0);
+        expect(frame.stats.forearmLZDeg).toBeLessThanOrEqual(14.0);
+      }
+    }
+  });
+
+  it('emits mascot-pulse on click/double-click combo and responds to ui-intent over axonEnvironmentBus', () => {
+    const events: AxonEnvEvent[] = [];
+    const unsub = subscribeAxonEnvEvents((ev) => events.push(ev));
+
+    const { container } = render(<Mascot state="idle" interactive />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    vi.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue({
+      left: 400,
+      top: 300,
+      width: 200,
+      height: 200,
+      right: 600,
+      bottom: 500,
+      x: 400,
+      y: 300,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.click(wrapper);
+    expect(events.some((e) => e.type === 'mascot-pulse' && e.kind === 'click')).toBe(true);
+
+    events.length = 0;
+    fireEvent.click(wrapper);
+    expect(events.some((e) => e.type === 'mascot-pulse' && e.kind === 'combo')).toBe(true);
+
+    emitAxonEnvEvent({
+      type: 'ui-intent',
+      targetX: 1200,
+      targetY: 120,
+      accent: 'mint',
+      mood: 'excited',
+    });
+    expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(7);
+    unsub();
   });
 });

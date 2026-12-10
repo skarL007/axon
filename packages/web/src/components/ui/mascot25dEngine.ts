@@ -8,6 +8,14 @@
 
 export type Live25DState = 'idle' | 'sleeping' | 'excited' | 'lonely';
 export type Live25DMood = 'idle' | 'watching' | 'privacy' | 'success';
+export type Live25DIdleAction =
+  | 'none'
+  | 'curious_peek'
+  | 'gill_shimmer'
+  | 'cozy_stretch'
+  | 'playful_hop'
+  | 'double_blink_smile'
+  | 'doze_nod';
 
 export interface Live25DBoneDef {
   name: string;
@@ -104,6 +112,12 @@ export interface Live25DPoseParams {
   curiousEnergy: number; // 0..1 gentle autonomous idle curiosity
   state: Live25DState;
   mood: Live25DMood;
+  idleAction?: Live25DIdleAction;
+  idleActionProgress?: number; // 0..1
+  clickCombo?: number; // 0..1 double/rapid click celebration energy
+  keystrokeImpulse?: number; // 0..1 attentive micro-nod on typing
+  alertImpulse?: number; // 0..1 crisp wake/error reaction
+  accentTint?: [number, number, number] | null;
 }
 
 export interface Live25DEvaluatedFrame {
@@ -144,7 +158,7 @@ export interface RingPulse {
 }
 
 const LIVE25D_BASE_URL = '/mascot/live25d';
-const LIVE25D_CACHE_QUERY = '?v=10';
+const LIVE25D_CACHE_QUERY = '?v=11';
 const DEG2RAD = Math.PI / 180;
 
 // WebGL1/WebGL2 shared shader helpers
@@ -302,12 +316,20 @@ void main() {
   vec3 cavitySample = texture2D(uTexCavity, vUv).rgb;
   float cavityMask = cavitySample.r;
 
-  // Continuous parallax-free pupil/iris tracking with per-eye foreshortening (Eye_L 55% vs Eye_R 85%)
-  float eyeScaleX = vUv.x < 0.45 ? 0.55 : 0.85;
-  vec2 uvGaze = clamp(vUv - vec2(uGaze.x * eyeScaleX, uGaze.y * 0.85), vec2(0.001), vec2(0.999));
+  // Continuous parallax-free pupil/iris tracking with per-eye foreshortening (Eye_L 58% vs Eye_R 84%)
+  float eyeScaleX = vUv.x < 0.45 ? 0.58 : 0.84;
+  vec2 uvGaze = clamp(vUv - vec2(uGaze.x * eyeScaleX, uGaze.y * 0.82), vec2(0.001), vec2(0.999));
   vec3 albedoLin = srgbToLin(albedoSample.rgb);
   vec3 irisLin = srgbToLin(texture2D(uTexIris, uvGaze).rgb);
   vec3 skinMixed = mix(albedoLin, irisLin, cavityMask);
+
+  // Subtle wet corneal micro-glint following gaze + scene light bias inside open eyes
+  vec2 eyeCenterL = vec2(${f(lm.eyeL.u)}, ${f(lm.eyeL.v)});
+  vec2 eyeCenterR = vec2(${f(lm.eyeR.u)}, ${f(lm.eyeR.v)});
+  vec2 glintShift = uGaze * 0.45 + vec2(-0.0038 + uLightBias.x * 0.0028, 0.0046 - uLightBias.y * 0.0022);
+  vec2 dGL = (vUv - (eyeCenterL + glintShift)) / vec2(${f(lm.eyeL.ru)} * 0.26, ${f(lm.eyeL.rv)} * 0.24);
+  vec2 dGR = (vUv - (eyeCenterR + glintShift)) / vec2(${f(lm.eyeR.ru)} * 0.26, ${f(lm.eyeR.rv)} * 0.24);
+  float corneaGlint = max(exp(-dot(dGL, dGL) * 2.2), exp(-dot(dGR, dGR) * 2.2)) * cavityMask * (0.14 + 0.10 * uHappy);
 
   // Harmonic velvet eyelids + cheek-push happy eyes
   vec3 eyelidsLin = srgbToLin(texture2D(uTexEyelids, vUv).rgb);
@@ -319,6 +341,7 @@ void main() {
 
   skinMixed = mix(skinMixed, eyelidsLin, lidAlpha);
   skinMixed = mix(skinMixed, vec3(0.0056, 0.0075, 0.0212), lashAlpha); // #111528 crease
+  skinMixed += vec3(0.76, 0.93, 1.0) * (corneaGlint * (1.0 - lidAlpha));
 
   // Soft rosy cheek blush (#E879F9 in linear space)
   float blushL = evalCheekBlush(vUv, vec2(${f(lm.blushL.u)}, ${f(lm.blushL.v)}), vec2(${f(lm.blushL.ru)}, ${f(lm.blushL.rv)}));
@@ -719,6 +742,12 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     curiousEnergy,
     state,
     mood,
+    idleAction = 'none',
+    idleActionProgress = 0,
+    clickCombo = 0,
+    keystrokeImpulse = 0,
+    alertImpulse = 0,
+    accentTint = null,
   } = params;
 
   const isSleeping = state === 'sleeping';
@@ -734,21 +763,43 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const happyWave = waveActive ? smoothBump(wp, 0.12, 0.28, 0.68, 0.96) : 0;
   const waveEnv = waveActive ? smoothBump(wp, 0.18, 0.30, 0.72, 0.92) : 0;
 
+  // Autonomous Pixar IDLE micro-choreographies (attenuated automatically during privacy)
+  const ip = clamp(idleActionProgress, 0, 1);
+  const idleAtten = (1 - privacyBlend) * (waveActive ? 0.25 : 1.0);
+  const curiousIdleEnv = (idleAction === 'curious_peek' ? smoothBump(ip, 0.0, 0.22, 0.72, 1.0) : 0) * idleAtten;
+  const shimmerEnv = (idleAction === 'gill_shimmer' ? smoothBump(ip, 0.0, 0.20, 0.76, 1.0) : 0) * idleAtten;
+  const stretchEnv = (idleAction === 'cozy_stretch' ? smoothBump(ip, 0.0, 0.22, 0.74, 1.0) : 0) * idleAtten;
+  const stretchArch = (idleAction === 'cozy_stretch' ? smoothBump(ip, 0.14, 0.36, 0.66, 0.92) : 0) * idleAtten;
+  const hopAntic = (idleAction === 'playful_hop' ? smoothBump(ip, 0.0, 0.09, 0.14, 0.24) : 0) * idleAtten;
+  const hopAir = (idleAction === 'playful_hop' ? smoothBump(ip, 0.18, 0.34, 0.58, 0.84) : 0) * idleAtten;
+  const hopLand = (idleAction === 'playful_hop' ? smoothBump(ip, 0.76, 0.86, 0.90, 1.0) : 0) * idleAtten;
+  const smileIdleEnv = (idleAction === 'double_blink_smile' ? smoothBump(ip, 0.0, 0.18, 0.76, 1.0) : 0) * idleAtten;
+  const dozeEnv = (idleAction === 'doze_nod' ? smoothBump(ip, 0.0, 0.24, 0.72, 1.0) : 0) * (1 - privacyBlend);
+
+  const comboBurst = clamp(clickCombo, 0, 1);
+  const keyPulse = clamp(keystrokeImpulse, 0, 1);
+  const alertPulse = clamp(alertImpulse, 0, 1);
+
   const moodHappy = mood === 'success' ? 0.85 : state === 'excited' ? 0.38 : 0.0;
-  const happyRaw = clamp(happyWave * 0.98 + petEnergy * 0.65 + hoverEnergy * 0.14 + moodHappy * 0.6, 0, 1.0);
-  const happyEff = happyRaw * (1 - privacyBlend * 0.85) * (isSleeping ? 0.15 : 1);
+  const idleHappy = 0.56 * shimmerEnv + 0.72 * hopAir + 0.68 * smileIdleEnv + 0.24 * stretchArch;
+  const happyRaw = clamp(
+    happyWave * 0.98 + petEnergy * 0.65 + hoverEnergy * 0.14 + moodHappy * 0.6 + idleHappy + comboBurst * 0.55,
+    0,
+    1.0,
+  );
+  const happyEff = happyRaw * (1 - privacyBlend * 0.85) * (isSleeping ? 0.15 : 1) * (1 - dozeEnv * 0.65);
 
   const breath = 0.5 - 0.5 * Math.cos(t * 2.2 * speedScale);
-  const lookAtten = 1 - privacyBlend * 0.55;
+  const lookAtten = 1 - privacyBlend * 0.55 - dozeEnv * 0.45;
   const turnX = clamp(posX, -1.15, 1.15) * lookAtten;
   const pitchY = clamp(posY, -1.15, 1.15) * lookAtten;
 
   const effectiveBlink = clamp(
-    Math.max(blink, isSleeping ? 1.0 : 0.0, privacyBlend),
+    Math.max(blink, isSleeping ? 1.0 : 0.0, privacyBlend, 0.76 * stretchArch, 0.72 * dozeEnv),
     0,
     1,
   );
-  const happyEyes = happyEff * (1 - effectiveBlink);
+  const happyEyes = clamp(happyEff * (1 - effectiveBlink * 0.92), 0, 1);
 
   // 1. Spine (5 bones: Root, Pelvis, Torso, Neck, Head)
   const floatAmp = isSleeping ? 0.022 : 0.036;
@@ -757,10 +808,22 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     0.01 * Math.sin(th2 * 1.15) -
     0.022 * antic +
     0.024 * overshoot +
-    0.015 * happyWave -
+    0.015 * happyWave +
+    0.022 * stretchArch -
+    0.024 * hopAntic +
+    0.048 * hopAir -
+    0.010 * hopLand +
+    0.026 * comboBurst -
+    0.009 * dozeEnv -
     0.008 * privacyBlend;
-  const floatX = 0.009 * Math.sin(th * 0.92) + turnX * 0.008;
-  const floatZ = 0.014 * Math.cos(th * 1.3) + 0.018 * happyWave + 0.01 * overshoot;
+  const floatX = 0.009 * Math.sin(th * 0.92) + turnX * 0.008 + 0.010 * curiousIdleEnv * Math.sin(ip * Math.PI);
+  const floatZ =
+    0.014 * Math.cos(th * 1.3) +
+    0.018 * happyWave +
+    0.01 * overshoot +
+    0.016 * curiousIdleEnv +
+    0.022 * hopAir +
+    0.018 * comboBurst;
 
   const poses: Live25DBonePose[] = new Array(34);
 
@@ -769,32 +832,43 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
 
   // 1: Pelvis
   poses[1] = {
-    rx: (1.5 * Math.cos(th) + 1.4 * antic - 1.6 * happyWave + pitchY * 1.5) * DEG2RAD,
-    ry: (2.6 * Math.sin(th) + turnX * 2.6) * DEG2RAD,
+    rx: (1.5 * Math.cos(th) + 1.4 * antic - 1.6 * happyWave - 1.8 * hopAir + 1.6 * hopAntic + pitchY * 1.5) * DEG2RAD,
+    ry: (2.6 * Math.sin(th) + turnX * 2.6 + 2.2 * curiousIdleEnv) * DEG2RAD,
     rz: (2.2 * Math.sin(th + 0.3) - 1.4 * curiousEnergy + 1.8 * happyWave - turnX * 1.2) * DEG2RAD,
   };
 
   // 2: Torso (Disney squash-and-stretch + cursor parallax distribute)
   const scBase = isSleeping ? 0.014 : 0.022;
   poses[2] = {
-    rx: (1.7 * Math.cos(th) + 2.2 * antic - 2.2 * happyWave + pitchY * 3.0 + privacyBlend * 2.2) * DEG2RAD,
-    ry: (2.8 * Math.sin(th - 0.15) + turnX * 4.5 + privacyBlend * 3.5) * DEG2RAD,
-    rz: (1.8 * Math.sin(th - 0.1) + 2.0 * curiousEnergy - 1.8 * happyWave - turnX * 1.8) * DEG2RAD,
-    sx: 1 + 0.018 * (breath - 0.5) + 0.022 * antic - 0.014 * overshoot + 0.012 * happyEff,
-    sy: 1 + scBase * (breath - 0.5) - 0.022 * antic + 0.024 * overshoot + 0.014 * happyEff,
+    rx:
+      (1.7 * Math.cos(th) +
+        2.2 * antic -
+        2.2 * happyWave -
+        2.8 * stretchArch +
+        2.6 * hopAntic -
+        2.5 * hopAir +
+        1.8 * keyPulse +
+        pitchY * 3.0 +
+        privacyBlend * 2.2) *
+      DEG2RAD,
+    ry: (2.8 * Math.sin(th - 0.15) + turnX * 4.5 + 3.2 * curiousIdleEnv + privacyBlend * 3.5) * DEG2RAD,
+    rz: (1.8 * Math.sin(th - 0.1) + 2.0 * curiousEnergy - 1.8 * happyWave + 2.2 * shimmerEnv * Math.sin(t * 5.2) - turnX * 1.8) * DEG2RAD,
+    sx: 1 + 0.018 * (breath - 0.5) + 0.022 * antic - 0.014 * overshoot - 0.018 * stretchArch + 0.024 * hopAntic - 0.014 * hopAir + 0.012 * happyEff,
+    sy: 1 + scBase * (breath - 0.5) - 0.022 * antic + 0.024 * overshoot + 0.036 * stretchArch - 0.024 * hopAntic + 0.030 * hopAir + 0.014 * happyEff,
     sz: 1 + 0.032 * (breath - 0.5) + 0.012 * antic + 0.018 * happyEff,
   };
 
   // 3: Neck
   poses[3] = {
-    rx: (1.1 * Math.cos(th - 0.25) + 1.3 * antic - 1.6 * happyWave + pitchY * 4.6 + privacyBlend * 3.0) * DEG2RAD,
-    ry: (1.5 * Math.sin(th - 0.25) + turnX * 5.8 + privacyBlend * 4.2) * DEG2RAD,
-    rz: (1.3 * Math.sin(th - 0.3) + 2.0 * curiousEnergy - 1.6 * happyWave - turnX * 2.0) * DEG2RAD,
+    rx: (1.1 * Math.cos(th - 0.25) + 1.3 * antic - 1.6 * happyWave - 2.0 * stretchArch + 2.5 * dozeEnv + pitchY * 4.6 + privacyBlend * 3.0) * DEG2RAD,
+    ry: (1.5 * Math.sin(th - 0.25) + turnX * 5.8 + 3.0 * curiousIdleEnv + privacyBlend * 4.2) * DEG2RAD,
+    rz: (1.3 * Math.sin(th - 0.3) + 2.0 * curiousEnergy + 3.2 * curiousIdleEnv - 1.6 * happyWave - turnX * 2.0) * DEG2RAD,
   };
 
   // 4: Head
   const headHappyArc = waveActive ? Math.sin(Math.PI * wp) : 0;
   const petWiggleZ = petEnergy > 0.01 ? Math.sin(t * 14) * 3.2 * petEnergy : 0;
+  const alertWiggleZ = alertPulse > 0.01 ? Math.sin(t * 18) * 3.4 * alertPulse : 0;
   poses[4] = {
     rx:
       (1.8 * Math.cos(th - 0.42) +
@@ -802,19 +876,27 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
         2.4 * antic +
         1.8 * effectiveBlink -
         3.8 * happyWave -
+        4.8 * stretchArch +
+        (6.8 + 3.2 * Math.sin(ip * Math.PI * 2)) * dozeEnv +
+        2.6 * keyPulse -
+        3.8 * alertPulse -
         1.6 * overshoot +
         pitchY * 6.8 +
         (isSleeping ? 6.5 : 0) +
         privacyBlend * 7.2) *
       DEG2RAD,
-    ry: (2.2 * Math.sin(th - 0.4) - 2.0 * curiousEnergy + turnX * 7.8 + privacyBlend * 9.0) * DEG2RAD,
+    ry: (2.2 * Math.sin(th - 0.4) - 2.0 * curiousEnergy + 4.4 * curiousIdleEnv * Math.sin(ip * Math.PI * 1.3) + turnX * 7.8 + privacyBlend * 9.0) * DEG2RAD,
     rz:
       (1.8 * Math.sin(th - 0.48) +
         4.6 * curiousEnergy +
+        6.8 * curiousIdleEnv -
+        3.4 * smileIdleEnv +
+        2.2 * Math.sin(ip * Math.PI * 2) * stretchEnv +
         1.8 * antic -
         4.6 * happyWave * headHappyArc -
         turnX * 4.6 +
         petWiggleZ +
+        alertWiggleZ +
         privacyBlend * 5.2) *
       DEG2RAD,
   };
@@ -831,7 +913,9 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const uaLZRaw =
     -8.2 -
     1.5 * Math.sin(th2 + 0.15) -
-    1.8 * curiousEnergy +
+    1.8 * curiousEnergy -
+    1.4 * stretchArch -
+    2.4 * hopAir +
     1.4 * antic -
     4.2 * happyWave -
     0.8 * waveOscUa +
@@ -839,7 +923,9 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const faLZRaw =
     +7.8 +
     1.4 * Math.sin(th2 - 0.38) +
-    1.6 * curiousEnergy -
+    1.6 * curiousEnergy +
+    1.2 * stretchArch +
+    1.8 * hopAir -
     1.2 * antic +
     2.8 * happyWave +
     1.1 * waveOscFa +
@@ -849,7 +935,8 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const haLZDeg =
     +1.2 +
     3.0 * Math.sin(th2 - 0.55) -
-    1.2 * curiousEnergy +
+    1.2 * curiousEnergy -
+    2.4 * hopAir +
     1.5 * antic -
     1.6 * happyWave +
     5.4 * waveOscHa -
@@ -881,12 +968,12 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   poses[10] = {
     rx: (-2.8 * Math.cos(th2 + 1.3) + 4.0 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-5.2 * Math.sin(th2 + 1.55) - 2.4 * antic + 6.8 * happyEff - 2.6 * curiousEnergy - 6.0 * privacyBlend) * DEG2RAD,
+    rz: (-5.2 * Math.sin(th2 + 1.55) - 2.4 * antic + 6.8 * happyEff + 2.8 * hopAir - 2.6 * curiousEnergy - 6.0 * privacyBlend) * DEG2RAD,
   };
   poses[11] = {
     rx: (-3.4 * Math.cos(th2 + 1.15) + 5.5 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-6.2 * Math.sin(th2 + 1.17) + 5.8 * happyEff + 3.0 * curiousEnergy - 8.5 * privacyBlend) * DEG2RAD,
+    rz: (-6.2 * Math.sin(th2 + 1.17) + 5.8 * happyEff + 3.2 * hopAir + 3.0 * curiousEnergy - 8.5 * privacyBlend) * DEG2RAD,
   };
   poses[12] = {
     rx: (-3.8 * Math.cos(th2 + 0.95) + 4.5 * privacyBlend) * DEG2RAD,
@@ -895,7 +982,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   };
 
   // 4. Articulated Legs (13..18: Thigh/Shin/Foot L & R — anti-phase zero-G flutter)
-  const kickAmp = waveEnv * (isSleeping ? 0.2 : 1.0);
+  const kickAmp = (waveEnv + 0.85 * hopAir + 0.45 * stretchArch) * (isSleeping ? 0.2 : 1.0);
   const kickSigL = Math.sin(wavePh);
   const kickSigFaL = Math.sin(wavePh - 0.42);
   const kickSigFoL = Math.sin(wavePh - 0.65);
@@ -939,20 +1026,21 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   // 5. 3-Segment Liquid S-Wave Tail (19..21 + velocity follow-through!)
   const velTrailZ = clamp(-velX * 1.15, -7.0, 7.0);
   const velTrailX = clamp(velY * 0.9, -5.0, 5.0);
+  const hopWag = hopAir * 11.5 + comboBurst * 8.0;
   poses[19] = {
     rx: (4.2 * Math.cos(th2) + velTrailX * 0.45) * DEG2RAD,
     ry: 0,
-    rz: (11.5 * Math.sin(th2 - 0.3) + 5.0 * curiousEnergy + 5.5 * happyWave * Math.sin(th * 4.0) + velTrailZ * 0.4) * DEG2RAD,
+    rz: (11.5 * Math.sin(th2 - 0.3) + 5.0 * curiousEnergy + (5.5 * happyWave + hopWag) * Math.sin(th * 4.0) + velTrailZ * 0.4) * DEG2RAD,
   };
   poses[20] = {
     rx: (6.0 * Math.cos(th2 - 0.85) + velTrailX * 0.7) * DEG2RAD,
     ry: 0,
-    rz: (17.5 * Math.sin(th2 - 1.15) - 4.8 * curiousEnergy + 9.0 * happyWave * Math.sin(th * 4.0 - 0.85) + velTrailZ * 0.7) * DEG2RAD,
+    rz: (17.5 * Math.sin(th2 - 1.15) - 4.8 * curiousEnergy + (9.0 * happyWave + hopWag * 1.3) * Math.sin(th * 4.0 - 0.85) + velTrailZ * 0.7) * DEG2RAD,
   };
   poses[21] = {
     rx: (8.0 * Math.cos(th2 - 1.65) + velTrailX) * DEG2RAD,
     ry: 0,
-    rz: (22.5 * Math.sin(th2 - 1.95) - 7.0 * curiousEnergy + 12.0 * happyWave * Math.sin(th * 4.0 - 1.65) + velTrailZ) * DEG2RAD,
+    rz: (22.5 * Math.sin(th2 - 1.95) - 7.0 * curiousEnergy + (12.0 * happyWave + hopWag * 1.6) * Math.sin(th * 4.0 - 1.65) + velTrailZ) * DEG2RAD,
   };
 
   // 6. 6 Neural Gills (22..33: Row-staggered base + -0.82 rad tip whip lag + velocity drag!)
@@ -961,16 +1049,22 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   for (let i = 0; i < 6; i++) {
     const [liftSign, ph, baseAmp, tipAmp, happyLift] = GILL_PARAMS[i]!;
     const isLeft = i < 3;
+    const asymCurious = curiousIdleEnv * (isLeft ? 10.5 : -5.0);
+    const shimmerOsc = shimmerEnv * 7.5 * Math.sin(t * 7.8 + ph);
     const baseDeg =
       baseAmp * (0.72 * Math.sin(th2 + ph) + 0.28 * Math.sin(th + ph * 0.7)) +
-      liftSign * happyLift * happyEff -
+      liftSign * happyLift * happyEff +
+      liftSign * (9.5 * alertPulse + 5.5 * keyPulse + asymCurious - 5.0 * dozeEnv) +
+      shimmerOsc * 0.7 -
       liftSign * 3.8 * antic -
       liftSign * 4.5 * privacyBlend +
       liftSign * 4.5 * curiousEnergy * (isLeft ? 0.75 : -0.45) +
       gillInertiaZ * 0.55;
     const tipDeg =
       tipAmp * (0.75 * Math.sin(th2 + ph - 0.82) + 0.25 * Math.sin(th + ph - 0.55)) +
-      liftSign * (happyLift * 0.72) * happyEff -
+      liftSign * (happyLift * 0.72) * happyEff +
+      liftSign * (12.0 * alertPulse + 7.2 * keyPulse + asymCurious * 1.15 - 6.5 * dozeEnv) +
+      shimmerOsc -
       liftSign * 4.2 * antic -
       liftSign * 5.0 * privacyBlend +
       gillInertiaZ * 0.95;
@@ -984,12 +1078,35 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   // Morph weights [smile, handL, handR, toes]
   const wSmile = clamp(happyEff, -0.3, 1.1);
   const wHandL = clamp(
-    0.16 * (breath - 0.25) + 0.40 * curiousEnergy - 0.24 * antic + 0.92 * happyWave + 0.24 * waveOscHa + 0.3 * petEnergy,
+    0.16 * (breath - 0.25) +
+      0.40 * curiousEnergy +
+      0.48 * stretchArch +
+      0.72 * hopAir -
+      0.24 * antic +
+      0.92 * happyWave +
+      0.24 * waveOscHa +
+      0.3 * petEnergy +
+      0.32 * comboBurst,
     -0.25,
     1.2,
   );
-  const wHandR = clamp(0.12 * breath + 0.54 * happyWave + 0.16 * curiousEnergy - 0.18 * antic + 0.25 * petEnergy, -0.2, 1.1);
-  const wToes = clamp(0.20 * breath + 0.95 * happyWave + 0.24 * kickSigFoL * kickAmp, -0.2, 1.15);
+  const wHandR = clamp(
+    0.12 * breath +
+      0.54 * happyWave +
+      0.42 * stretchArch +
+      0.58 * hopAir +
+      0.16 * curiousEnergy -
+      0.18 * antic +
+      0.25 * petEnergy +
+      0.28 * comboBurst,
+    -0.2,
+    1.1,
+  );
+  const wToes = clamp(
+    0.20 * breath + 0.65 * stretchArch + 0.74 * hopAir + 0.95 * happyWave + 0.24 * kickSigFoL * kickAmp,
+    -0.2,
+    1.15,
+  );
 
   // Continuous eye gaze: posX > 0 (right) -> uGazeX > 0 (pupil right); posY < 0 (up) -> uGazeY > 0 (pupil up)
   const microX = 0.0008 * Math.sin(th * 0.9);
@@ -998,7 +1115,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const gazeY = clamp(-posY * 0.0085 * lookAtten + microY, -0.010, 0.010);
 
   // Bioluminescent tint & traveling neural pulse
-  const bioTint: [number, number, number] =
+  const baseBioTint: [number, number, number] =
     state === 'excited' || mood === 'success'
       ? [0.36, 0.94, 0.72]
       : state === 'sleeping'
@@ -1007,13 +1124,29 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
           ? [0.46, 0.72, 0.98]
           : [0.24, 0.76, 0.98];
 
-  const stateGlowGain = isSleeping ? 0.58 : state === 'excited' ? 1.22 : state === 'lonely' ? 0.82 : 1.0;
+  const bioTint: [number, number, number] = accentTint
+    ? [
+        baseBioTint[0] * 0.42 + accentTint[0] * 0.58,
+        baseBioTint[1] * 0.42 + accentTint[1] * 0.58,
+        baseBioTint[2] * 0.42 + accentTint[2] * 0.58,
+      ]
+    : dozeEnv > 0.05
+      ? [
+          baseBioTint[0] * (1 - 0.45 * dozeEnv) + 0.72 * (0.45 * dozeEnv),
+          baseBioTint[1] * (1 - 0.45 * dozeEnv) + 0.56 * (0.45 * dozeEnv),
+          baseBioTint[2] * (1 - 0.45 * dozeEnv) + 0.98 * (0.45 * dozeEnv),
+        ]
+      : baseBioTint;
+
+  const stateGlowGain =
+    (isSleeping ? 0.58 : state === 'excited' ? 1.22 : state === 'lonely' ? 0.82 : 1.0) *
+    (1 - 0.24 * dozeEnv);
   const pulseBase =
-    (0.08 + 0.13 * breath + 0.22 * happyEff + 0.08 * hoverEnergy) *
+    (0.08 + 0.13 * breath + 0.22 * happyEff + 0.08 * hoverEnergy + 0.24 * shimmerEnv + 0.22 * comboBurst) *
     stateGlowGain *
     (1 - privacyBlend * 0.35);
   const pulseAmp =
-    (0.23 + 0.10 * breath + 0.26 * happyEff + 0.07 * hoverEnergy) *
+    (0.23 + 0.10 * breath + 0.26 * happyEff + 0.07 * hoverEnergy + 0.34 * shimmerEnv + 0.26 * comboBurst) *
     stateGlowGain *
     (1 - privacyBlend * 0.45);
 
@@ -1023,15 +1156,15 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     gaze: [gazeX, gazeY],
     blink: effectiveBlink,
     happy: happyEyes,
-    blush: clamp(0.22 * happyEff + 0.14 * privacyBlend + 0.12 * petEnergy, 0, 0.38),
-    wavePhase: t * 3.1 * speedScale,
+    blush: clamp(0.22 * happyEff + 0.14 * privacyBlend + 0.12 * petEnergy + 0.16 * smileIdleEnv + 0.14 * comboBurst, 0, 0.44),
+    wavePhase: (t * (3.1 + 1.1 * shimmerEnv + 0.9 * comboBurst)) * speedScale,
     pulseBase,
     pulseAmp,
     bioTint,
     camOffset: [
       0.009 * Math.sin(th) - turnX * 0.014,
       0.007 * Math.cos(th) + pitchY * 0.010,
-      3.16 + 0.014 * Math.sin(th) - hoverEnergy * 0.03,
+      3.16 + 0.014 * Math.sin(th) - hoverEnergy * 0.03 - 0.025 * curiousIdleEnv,
     ],
     camEuler: [-0.0022 * Math.cos(th), 0.0030 * Math.sin(th)],
     stats: {
@@ -1173,6 +1306,10 @@ function linkProgram(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string): W
   return prog;
 }
 
+function isPowerOfTwo(v: number): boolean {
+  return v > 0 && (v & (v - 1)) === 0;
+}
+
 function createTexture(gl: WebGLRenderingContext, img: HTMLImageElement, unit: number): WebGLTexture {
   const tex = gl.createTexture();
   if (!tex) throw new Error('Unable to create WebGL texture');
@@ -1181,9 +1318,26 @@ function createTexture(gl: WebGLRenderingContext, img: HTMLImageElement, unit: n
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  if (isPowerOfTwo(w) && isPowerOfTwo(h)) {
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    const anisoExt =
+      gl.getExtension('EXT_texture_filter_anisotropic') ||
+      gl.getExtension('MOZ_EXT_texture_filter_anisotropic') ||
+      gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    if (anisoExt) {
+      const maxAniso = Number(gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1);
+      gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, maxAniso));
+    }
+  } else {
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  }
   return tex;
 }
 

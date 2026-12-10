@@ -1,0 +1,50 @@
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { setLanguage } from '../../../i18n';
+import { AxonLoadingScreen } from '../AxonLoadingScreen';
+
+describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
+  beforeEach(async () => {
+    await setLanguage('pt-BR');
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('renders Variation C Glass Capsule with Axo, Logo 1 emblem, progressbar, and pt-BR stage pills', () => {
+    const { container } = render(
+      <AxonLoadingScreen authReady serversReady={false} voiceReady={false} />,
+    );
+
+    const root = container.querySelector('[data-axon-loading-screen="capsule-c"]') as HTMLElement | null;
+    expect(root).toBeTruthy();
+    expect(root!.getAttribute('role')).toBe('status');
+
+    const emblem = container.querySelector('img[data-axon-emblem="true"]') as HTMLImageElement | null;
+    expect(emblem).toBeTruthy();
+    expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=1');
+
+    expect(container.querySelector('[data-mascot-engine="live25d"]')).toBeTruthy();
+
+    const bar = screen.getByRole('progressbar');
+    expect(bar.getAttribute('aria-valuenow')).toBe('64');
+
+    expect(screen.getByText('Autenticação OK')).toBeInTheDocument();
+    expect(screen.getByText('Sincronizando servidores...')).toBeInTheDocument();
+    expect(screen.getByText('Preparando LiveKit...')).toBeInTheDocument();
+  });
+
+  it('renders completed progress and English stage labels cleanly', async () => {
+    await setLanguage('en');
+    const { container } = render(<AxonLoadingScreen authReady serversReady voiceReady />);
+
+    const bar = screen.getByRole('progressbar');
+    expect(bar.getAttribute('aria-valuenow')).toBe('100');
+    expect(screen.getByText('Auth OK')).toBeInTheDocument();
+    expect(screen.getByText('Servers OK')).toBeInTheDocument();
+    expect(screen.getByText('LiveKit ready')).toBeInTheDocument();
+    expect(container.querySelector('[data-loading-stage="voice"]')?.getAttribute('data-loading-done')).toBe('true');
+  });
+});

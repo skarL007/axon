@@ -120,7 +120,15 @@
     "details": "错误详情"
   },
   "app": {
-    "loading": "正在加载 Axon"
+    "loading": "正在加载 Axon",
+    "loadingStages": {
+      "authPending": "正在验证...",
+      "authDone": "验证完成",
+      "serversPending": "同步服务器...",
+      "serversDone": "服务器就绪",
+      "voicePending": "准备 LiveKit...",
+      "voiceDone": "LiveKit 就绪"
+    }
   },
   "chrome": {
     "toggleMemberList": "切换成员列表显示",

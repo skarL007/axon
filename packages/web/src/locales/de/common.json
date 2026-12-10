@@ -120,7 +120,15 @@
     "details": "Fehlerdetails"
   },
   "app": {
-    "loading": "Axon wird geladen"
+    "loading": "Axon wird geladen",
+    "loadingStages": {
+      "authPending": "Authentifizierung...",
+      "authDone": "Anmeldung OK",
+      "serversPending": "Server synchronisieren...",
+      "serversDone": "Server OK",
+      "voicePending": "LiveKit vorbereiten...",
+      "voiceDone": "LiveKit bereit"
+    }
   },
   "chrome": {
     "toggleMemberList": "Mitgliederliste ein- oder ausblenden",

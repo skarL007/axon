@@ -6,9 +6,16 @@ import {
   getCachedLive25DAssets,
   Live25DRenderer,
   preloadLive25DAssets,
+  type Live25DIdleAction,
   type RingPulse,
   type SparkParticle,
 } from './mascot25dEngine';
+import {
+  accentToRgbTuple,
+  emitAxonEnvEvent,
+  subscribeAxonEnvEvents,
+  type AxonAccentKey,
+} from './axonEnvironmentBus';
 
 /**
  * Palette map kept exported for downstream tests and accent compatibility.
@@ -49,7 +56,7 @@ export interface MascotProps {
   onPulse?: (meta: MascotPulseMeta) => void;
 }
 
-const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=5';
+const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=11';
 const MASCOT_BASE_CANVAS_SIZE = 512;
 const MASCOT_MAX_CANVAS_SIZE = 1024;
 
@@ -62,9 +69,28 @@ const SPRING_STIFFNESS = 135;
 const SPRING_DAMPING = 15.5;
 const DRAG_THRESHOLD_PX = 6;
 const IDLE_CURIOSITY_DELAY_MS = 3500;
+const IDLE_ACTION_INITIAL_DELAY_MS = 3800;
+const IDLE_DOZE_DELAY_MS = 24000;
+const DOUBLE_CLICK_COMBO_MS = 720;
 const WAVE_DURATION_SEC = 1.15;
 const BLINK_SINGLE_DURATION_SEC = 0.255;
 const BLINK_DOUBLE_DURATION_SEC = 0.21;
+
+const IDLE_ACTION_ROTATION: ReadonlyArray<{ action: Exclude<Live25DIdleAction, 'none' | 'doze_nod'>; durationSec: number }> = [
+  { action: 'curious_peek', durationSec: 2.6 },
+  { action: 'gill_shimmer', durationSec: 2.4 },
+  { action: 'playful_hop', durationSec: 1.55 },
+  { action: 'double_blink_smile', durationSec: 2.2 },
+  { action: 'cozy_stretch', durationSec: 2.9 },
+];
+
+let nextMascotInstanceId = 1;
+
+function accentForState(s: MascotState): AxonAccentKey {
+  if (s === 'excited') return 'mint';
+  if (s === 'sleeping') return 'violet';
+  return 'sky';
+}
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -206,9 +232,12 @@ export function Mascot({
       wrapper.dataset.mascotPoseCol = String(NEUTRAL_COL);
       wrapper.dataset.mascotPoseRow = String(NEUTRAL_ROW);
       wrapper.dataset.mascotClip = 'idle';
+      wrapper.dataset.mascotIdleAction = 'none';
       wrapper.dataset.mascotWebgl = 'reduced-motion';
       return;
     }
+
+    const mascotId = `axo-${nextMascotInstanceId++}`;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -247,6 +276,31 @@ export function Mascot({
     let boxWidth = 0;
     let boxHeight = 0;
 
+    const getClientCenter = (): { cx: number; cy: number; radius: number } => {
+      const vw = typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280;
+      const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
+      return {
+        cx: boxWidth > 0 ? boxLeft + boxWidth * 0.5 : vw * 0.5,
+        cy: boxHeight > 0 ? boxTop + boxHeight * 0.5 : vh * 0.5,
+        radius: Math.max(64, (boxWidth || 160) * 0.5),
+      };
+    };
+
+    const emitAnchor = (active: boolean, energy = 0.25) => {
+      if (inJsdom) return;
+      const { cx, cy, radius } = getClientCenter();
+      emitAxonEnvEvent({
+        type: 'mascot-anchor',
+        id: mascotId,
+        x: cx,
+        y: cy,
+        radius,
+        accent: accentForState(stateRef.current),
+        energy,
+        active,
+      });
+    };
+
     const refreshRect = () => {
       const rect = wrapper.getBoundingClientRect();
       boxLeft = rect.left;
@@ -265,6 +319,7 @@ export function Mascot({
           canvas.height = targetSize;
         }
       }
+      emitAnchor(true);
     };
     refreshRect();
 
@@ -302,6 +357,7 @@ export function Mascot({
     let velX = 0;
     let velY = 0;
     let lastPointerMoveAt = performance.now();
+    let lastUserActivityAt = performance.now();
     let hasUserPointer = false;
     let watchingFollowsPointer = false;
 
@@ -313,6 +369,32 @@ export function Mascot({
     let dragStartX = 0;
     let dragStartY = 0;
     let dragMoved = false;
+
+    // Autonomous Pixar IDLE & interactive pulse state
+    let idleAction: Live25DIdleAction = 'none';
+    let idleActionElapsed = 0;
+    let idleActionDuration = 2.4;
+    let idleNextCooldown = IDLE_ACTION_INITIAL_DELAY_MS * 0.001;
+    let lastIdleRotationIdx = -1;
+    let dozeTriggeredThisIdle = false;
+
+    let clickCombo = 0;
+    let lastWaveStartedAt = -Infinity;
+    let keystrokeImpulse = 0;
+    let lastKeyPulseEmittedAt = -Infinity;
+    let lastPetFxAt = -Infinity;
+    let alertImpulse = 0;
+
+    // Environment Bus incoming cues (UI intent & ambient firefly)
+    let uiIntentActive = false;
+    let uiIntentX = 0;
+    let uiIntentY = 0;
+    let uiAccentKey: AxonAccentKey | null = null;
+    let uiAccentStrength = 0;
+    let fireflyActive = false;
+    let fireflyX = 0;
+    let fireflyY = 0;
+    let lastAnchorEmitAt = performance.now();
 
     let waveActive = false;
     let waveElapsed = 0;
@@ -331,32 +413,80 @@ export function Mascot({
     const sparks: SparkParticle[] = [];
     const rings: RingPulse[] = [];
 
-    const spawnClickFx = (excited: boolean) => {
+    const spawnClickFx = (excited: boolean, combo = false) => {
       const primary: [number, number, number] = excited ? [0.37, 0.92, 0.71] : [0.49, 0.83, 0.99];
-      const secondary: [number, number, number] = [0.77, 0.71, 0.99];
-      rings.push({ age: 0, life: 0.62, color: primary });
-      const count = 12;
+      const secondary: [number, number, number] = combo ? [0.96, 0.55, 0.99] : [0.77, 0.71, 0.99];
+      rings.push({ age: 0, life: combo ? 0.72 : 0.62, color: primary });
+      if (combo) {
+        rings.push({ age: -0.11, life: 0.78, color: secondary });
+      }
+      const count = combo ? 20 : 12;
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + (i % 2) * 0.16;
-        const speed = 0.24 + (i % 3) * 0.085;
+        const speed = (combo ? 0.30 : 0.24) + (i % 3) * 0.085;
         sparks.push({
           x: 0.5 + Math.cos(angle) * 0.06,
           y: 0.48 + Math.sin(angle) * 0.06,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.035,
-          size: i % 2 === 0 ? 1.0 : 0.75,
+          size: i % 2 === 0 ? 1.05 : 0.78,
           color: i % 2 === 0 ? primary : secondary,
           age: 0,
-          life: 0.48 + (i % 3) * 0.08,
+          life: (combo ? 0.56 : 0.48) + (i % 3) * 0.08,
         });
       }
+    };
+
+    const spawnWakeSparks = (accent: AxonAccentKey = 'sky') => {
+      const c = accentToRgbTuple(accent);
+      rings.push({ age: 0, life: 0.48, color: c });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.3;
+        sparks.push({
+          x: 0.5 + Math.cos(a) * 0.05,
+          y: 0.45 + Math.sin(a) * 0.05,
+          vx: Math.cos(a) * 0.18,
+          vy: Math.sin(a) * 0.18 - 0.04,
+          size: 0.85,
+          color: c,
+          age: 0,
+          life: 0.42,
+        });
+      }
+    };
+
+    const wakeFromDoze = (accent: AxonAccentKey = accentForState(stateRef.current)) => {
+      if (idleAction === 'doze_nod') {
+        idleAction = 'none';
+        idleActionElapsed = 0;
+        idleNextCooldown = 4.8;
+        alertImpulse = Math.max(alertImpulse, 0.85);
+        spawnWakeSparks(accent);
+        const { cx, cy } = getClientCenter();
+        emitAxonEnvEvent({
+          type: 'mascot-pulse',
+          x: cx,
+          y: cy,
+          accent,
+          intensity: 0.72,
+          kind: 'wake',
+        });
+      }
+      dozeTriggeredThisIdle = false;
+      lastUserActivityAt = performance.now();
     };
 
     let lastColStr = '';
     let lastRowStr = '';
     let lastClipStr = '';
+    let lastIdleActionStr = '';
 
-    const writeTelemetry = (col: number, row: number, clip: MascotClipName) => {
+    const writeTelemetry = (
+      col: number,
+      row: number,
+      clip: MascotClipName,
+      curIdleAction: Live25DIdleAction,
+    ) => {
       const colStr = String(col);
       const rowStr = String(row);
       if (colStr !== lastColStr) {
@@ -370,6 +500,10 @@ export function Mascot({
       if (clip !== lastClipStr) {
         wrapper.dataset.mascotClip = clip;
         lastClipStr = clip;
+      }
+      if (curIdleAction !== lastIdleActionStr) {
+        wrapper.dataset.mascotIdleAction = curIdleAction;
+        lastIdleActionStr = curIdleAction;
       }
     };
 
@@ -388,6 +522,9 @@ export function Mascot({
       }
       if (extPtr) {
         return targetFromNorm(extPtr.x, extPtr.y);
+      }
+      if (uiIntentActive) {
+        return { x: uiIntentX, y: uiIntentY };
       }
       if (hasUserPointer) {
         return { x: targetX, y: targetY };
@@ -408,7 +545,7 @@ export function Mascot({
       const srcX = inJsdom ? goal.x : posX;
       const srcY = inJsdom ? goal.y : posY;
       const { col, row } = gridIndicesFromNorm(srcX, srcY, TELEMETRY_COLS, TELEMETRY_ROWS);
-      writeTelemetry(col, row, activeClip);
+      writeTelemetry(col, row, activeClip, idleAction);
     };
 
     if (pointerNormRef.current) {
@@ -423,7 +560,7 @@ export function Mascot({
     }
     syncTelemetryNow();
 
-    const updateTargetFromClientXY = (clientX: number, clientY: number) => {
+    const clientXYToNorm = (clientX: number, clientY: number): { x: number; y: number } => {
       if (boxWidth <= 0 || boxHeight <= 0) refreshRect();
       const vw = typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280;
       const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
@@ -431,8 +568,16 @@ export function Mascot({
       const cy = boxHeight > 0 ? boxTop + boxHeight * 0.5 : vh * 0.5;
       const spanX = Math.max(220, vw * 0.34);
       const spanY = Math.max(180, vh * 0.34);
-      targetX = Math.tanh(((clientX - cx) / spanX) * 1.35);
-      targetY = Math.tanh(((clientY - cy) / spanY) * 1.35);
+      return {
+        x: Math.tanh(((clientX - cx) / spanX) * 1.35),
+        y: Math.tanh(((clientY - cy) / spanY) * 1.35),
+      };
+    };
+
+    const updateTargetFromClientXY = (clientX: number, clientY: number) => {
+      const n = clientXYToNorm(clientX, clientY);
+      targetX = n.x;
+      targetY = n.y;
       hasUserPointer = true;
       lastPointerMoveAt = performance.now();
     };
@@ -441,6 +586,7 @@ export function Mascot({
       if (disposed || !interactiveRef.current) return;
       if (pointerNormRef.current !== undefined) return;
       watchingFollowsPointer = true;
+      wakeFromDoze();
       updateTargetFromClientXY(e.clientX, e.clientY);
       if (inJsdom) {
         posX = targetX;
@@ -451,6 +597,21 @@ export function Mascot({
 
     const handleWindowKeyDown = () => {
       if (disposed || !interactiveRef.current) return;
+      wakeFromDoze();
+      const now = performance.now();
+      keystrokeImpulse = Math.min(1, keystrokeImpulse + 0.52);
+      if (now - lastKeyPulseEmittedAt >= 260) {
+        lastKeyPulseEmittedAt = now;
+        const { cx, cy } = getClientCenter();
+        emitAxonEnvEvent({
+          type: 'mascot-pulse',
+          x: cx,
+          y: cy,
+          accent: accentForState(stateRef.current),
+          intensity: 0.24,
+          kind: 'keystroke',
+        });
+      }
       if (formMoodRef.current === 'watching' && pointerNormRef.current === undefined) {
         watchingFollowsPointer = false;
         if (inJsdom) {
@@ -462,6 +623,11 @@ export function Mascot({
     };
 
     const startWaveClip = (emitPulse: boolean) => {
+      const now = performance.now();
+      const isCombo = now - lastWaveStartedAt < DOUBLE_CLICK_COMBO_MS;
+      lastWaveStartedAt = now;
+      wakeFromDoze(isCombo ? 'violet' : accentForState(stateRef.current));
+
       if (emitPulse) {
         onPulseRef.current?.({ source: 'click' });
       }
@@ -472,8 +638,23 @@ export function Mascot({
       }
       waveActive = true;
       waveElapsed = 0;
+      idleAction = 'none';
+      if (isCombo) {
+        clickCombo = 1.0;
+        uiAccentKey = 'violet';
+        uiAccentStrength = Math.max(uiAccentStrength, 0.9);
+      }
       const isExcited = formMoodRef.current === 'success' || stateRef.current === 'excited';
-      spawnClickFx(isExcited);
+      spawnClickFx(isExcited || isCombo, isCombo);
+      const { cx, cy } = getClientCenter();
+      emitAxonEnvEvent({
+        type: 'mascot-pulse',
+        x: cx,
+        y: cy,
+        accent: isCombo ? 'violet' : accentForState(stateRef.current),
+        intensity: isCombo ? 1.0 : 0.78,
+        kind: isCombo ? 'combo' : 'click',
+      });
       syncTelemetryNow();
     };
 
@@ -534,6 +715,30 @@ export function Mascot({
       addPetMotion(distPx) {
         if (distPx > 12) {
           petEnergy = Math.min(1, petEnergy + Math.min(0.24, distPx * 0.0045));
+          const now = performance.now();
+          if (now - lastPetFxAt >= 145) {
+            lastPetFxAt = now;
+            const c = accentToRgbTuple('violet');
+            sparks.push({
+              x: 0.42 + Math.random() * 0.16,
+              y: 0.38 + Math.random() * 0.12,
+              vx: (Math.random() - 0.5) * 0.12,
+              vy: -0.14 - Math.random() * 0.08,
+              size: 0.72,
+              color: c,
+              age: 0,
+              life: 0.48,
+            });
+            const { cx, cy } = getClientCenter();
+            emitAxonEnvEvent({
+              type: 'mascot-pulse',
+              x: cx,
+              y: cy,
+              accent: 'violet',
+              intensity: 0.42,
+              kind: 'pet',
+            });
+          }
         }
       },
       beginDrag(pointerId, x, y) {
@@ -624,6 +829,7 @@ export function Mascot({
         curState !== 'sleeping' &&
         extPtr === undefined &&
         dragPointerId === null &&
+        !uiIntentActive &&
         (!hasUserPointer || now - lastPointerMoveAt > IDLE_CURIOSITY_DELAY_MS);
 
       let goalX = 0;
@@ -649,12 +855,62 @@ export function Mascot({
       } else if (curState === 'sleeping') {
         goalX = Math.sin(t * 0.35) * 0.12;
         goalY = 0.22;
+      } else if (uiIntentActive) {
+        goalX = uiIntentX;
+        goalY = uiIntentY;
+      } else if (inIdleCuriosity && fireflyActive && idleAction === 'curious_peek') {
+        goalX = fireflyX;
+        goalY = fireflyY;
       } else if (inIdleCuriosity) {
         goalX = Math.sin(t * 0.52) * 0.44 + Math.sin(t * 1.12) * 0.14;
         goalY = Math.cos(t * 0.41) * 0.26 - 0.05;
       } else if (hasUserPointer) {
         goalX = targetX;
         goalY = targetY;
+      }
+
+      // Autonomous Pixar IDLE choreography scheduler (curious_peek, gill_shimmer, cozy_stretch, playful_hop, double_blink_smile, doze_nod)
+      let idleProgress = 0;
+      if (!inJsdom && curMood === 'idle' && curState !== 'sleeping' && !waveActive && dragPointerId === null && privacyPhase === 'none') {
+        const idleElapsedMs = now - lastUserActivityAt;
+        if (idleAction !== 'none') {
+          idleActionElapsed += dt;
+          if (idleActionElapsed >= idleActionDuration) {
+            idleAction = 'none';
+            idleActionElapsed = 0;
+            idleNextCooldown = 4.6 + Math.random() * 3.0;
+          } else {
+            idleProgress = clamp(idleActionElapsed / idleActionDuration, 0, 1);
+          }
+        } else if (idleElapsedMs >= IDLE_ACTION_INITIAL_DELAY_MS) {
+          idleNextCooldown -= dt;
+          if (idleNextCooldown <= 0) {
+            if (idleElapsedMs >= IDLE_DOZE_DELAY_MS && !dozeTriggeredThisIdle) {
+              idleAction = 'doze_nod';
+              idleActionDuration = 2.8;
+              idleActionElapsed = 0;
+              dozeTriggeredThisIdle = true;
+            } else {
+              let pickIdx = Math.floor(Math.random() * IDLE_ACTION_ROTATION.length);
+              if (pickIdx === lastIdleRotationIdx) {
+                pickIdx = (pickIdx + 1 + Math.floor(Math.random() * (IDLE_ACTION_ROTATION.length - 1))) % IDLE_ACTION_ROTATION.length;
+              }
+              lastIdleRotationIdx = pickIdx;
+              const chosen = IDLE_ACTION_ROTATION[pickIdx]!;
+              idleAction = chosen.action;
+              idleActionDuration = chosen.durationSec;
+              idleActionElapsed = 0;
+              if (idleAction === 'double_blink_smile' && blinkTimer <= 0 && doubleBlinkGap <= 0) {
+                blinkDuration = BLINK_DOUBLE_DURATION_SEC;
+                blinkTimer = blinkDuration;
+                pendingDoubleBlink = true;
+              }
+            }
+          }
+        }
+      } else if (idleAction !== 'none') {
+        idleAction = 'none';
+        idleActionElapsed = 0;
       }
 
       // Underdamped spring integration (substepped for stability across 30-144Hz monitors)
@@ -674,6 +930,20 @@ export function Mascot({
       hoverEnergy += ((isHovered ? 1 : 0) - hoverEnergy) * (1 - Math.exp(-dt * 8));
       petEnergy = Math.max(0, petEnergy - dt * 1.05);
       curiousEnergy += ((inIdleCuriosity ? 0.85 : 0) - curiousEnergy) * (1 - Math.exp(-dt * 2.8));
+      clickCombo = Math.max(0, clickCombo - dt * 1.15);
+      keystrokeImpulse = Math.max(0, keystrokeImpulse - dt * 4.5);
+      alertImpulse = Math.max(0, alertImpulse - dt * 1.85);
+      if (uiAccentKey && (uiIntentActive || clickCombo > 0.05 || alertImpulse > 0.05)) {
+        uiAccentStrength += (1 - uiAccentStrength) * (1 - Math.exp(-dt * 7));
+      } else {
+        uiAccentStrength = Math.max(0, uiAccentStrength - dt * 2.2);
+        if (uiAccentStrength <= 0.01) uiAccentKey = null;
+      }
+
+      if (now - lastAnchorEmitAt >= 900) {
+        lastAnchorEmitAt = now;
+        emitAnchor(true, clamp(hoverEnergy * 0.5 + petEnergy * 0.5 + clickCombo * 0.6 + 0.25, 0, 1));
+      }
 
       // Smooth privacy envelope (0 -> 1 over 0.32s, smooth reverse on exit)
       if (privacyPhase === 'entering') {
@@ -771,7 +1041,18 @@ export function Mascot({
         activeClip = 'blink';
       }
 
-      writeTelemetry(poseCol, poseRow, activeClip);
+      writeTelemetry(poseCol, poseRow, activeClip, idleAction);
+
+      let activeAccentTint: [number, number, number] | null = null;
+      if (uiAccentKey && uiAccentStrength > 0.02) {
+        const targetRgb = accentToRgbTuple(uiAccentKey);
+        const stateRgb = accentToRgbTuple(accentForState(curState));
+        activeAccentTint = [
+          stateRgb[0] + (targetRgb[0] - stateRgb[0]) * uiAccentStrength,
+          stateRgb[1] + (targetRgb[1] - stateRgb[1]) * uiAccentStrength,
+          stateRgb[2] + (targetRgb[2] - stateRgb[2]) * uiAccentStrength,
+        ];
+      }
 
       if (renderer && gl && !gl.isContextLost()) {
         renderer.render(
@@ -792,6 +1073,12 @@ export function Mascot({
             curiousEnergy,
             state: curState,
             mood: curMood,
+            idleAction,
+            idleActionProgress: idleProgress,
+            clickCombo,
+            keystrokeImpulse,
+            alertImpulse,
+            accentTint: activeAccentTint,
           },
           sparks,
           rings,
@@ -830,6 +1117,53 @@ export function Mascot({
       else startLoop();
     };
 
+    const unsubscribeEnv = subscribeAxonEnvEvents((ev) => {
+      if (disposed || !interactiveRef.current) return;
+      if (ev.type === 'env-firefly') {
+        if (ev.active) {
+          const n = clientXYToNorm(ev.x, ev.y);
+          fireflyX = n.x;
+          fireflyY = n.y;
+          fireflyActive = true;
+        } else {
+          fireflyActive = false;
+        }
+        return;
+      }
+      if (ev.type === 'ui-intent') {
+        if (ev.mood === 'clear') {
+          uiIntentActive = false;
+          return;
+        }
+        if (ev.accent) {
+          uiAccentKey = ev.accent;
+          uiAccentStrength = Math.max(uiAccentStrength, 0.75);
+        }
+        if (ev.mood === 'alert') {
+          alertImpulse = Math.max(alertImpulse, 0.92);
+          if (blinkTimer <= 0 && doubleBlinkGap <= 0) {
+            blinkDuration = BLINK_SINGLE_DURATION_SEC;
+            blinkTimer = blinkDuration;
+          }
+          spawnWakeSparks('rose');
+        }
+        if (ev.impulse) {
+          startWaveClip(false);
+        }
+        if (typeof ev.targetX === 'number' && typeof ev.targetY === 'number') {
+          const n = clientXYToNorm(ev.targetX, ev.targetY);
+          uiIntentX = n.x;
+          uiIntentY = n.y;
+          uiIntentActive = true;
+          if (inJsdom && pointerNormRef.current === undefined) {
+            posX = n.x;
+            posY = n.y;
+            syncTelemetryNow();
+          }
+        }
+      }
+    });
+
     window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
     window.addEventListener('keydown', handleWindowKeyDown, { passive: true });
     window.addEventListener('resize', refreshRect, { passive: true });
@@ -857,10 +1191,13 @@ export function Mascot({
       intersectionObserver.observe(wrapper);
     }
 
+    emitAnchor(true);
     startLoop();
 
     return () => {
       disposed = true;
+      emitAnchor(false, 0);
+      unsubscribeEnv();
       engineRef.current = null;
       stopLoop();
       canvas.removeEventListener('webglcontextlost', handleContextLost);
@@ -972,6 +1309,7 @@ export function Mascot({
       data-mascot-pose-col="4"
       data-mascot-pose-row="3"
       data-mascot-clip="idle"
+      data-mascot-idle-action="none"
       onPointerDown={interactive && !reducedMotion ? handlePointerDown : undefined}
       onPointerMove={interactive && !reducedMotion ? handlePointerMove : undefined}
       onPointerUp={interactive && !reducedMotion ? handlePointerUp : undefined}

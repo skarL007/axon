@@ -120,7 +120,15 @@
     "details": "Подробности ошибки"
   },
   "app": {
-    "loading": "Загрузка Axon"
+    "loading": "Загрузка Axon",
+    "loadingStages": {
+      "authPending": "Аутентификация...",
+      "authDone": "Вход OK",
+      "serversPending": "Серверы...",
+      "serversDone": "Серверы OK",
+      "voicePending": "Подготовка LiveKit...",
+      "voiceDone": "LiveKit готов"
+    }
   },
   "chrome": {
     "toggleMemberList": "Показать или скрыть список участников",

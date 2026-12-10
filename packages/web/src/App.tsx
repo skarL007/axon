@@ -8,6 +8,7 @@ import { SwAutoUpdate } from './components/ui/SwUpdatePrompt';
 import { TelemetryAsk } from './components/telemetry/TelemetryAsk';
 import { ScreenShareSetup } from './components/voice/ScreenShareSetup';
 import { RecordingIndicator } from './components/voice/RecordingIndicator';
+import { AxonLoadingScreen } from './components/ui/AxonLoadingScreen';
 import { useAuthStore } from './stores/authStore';
 import { isElectron } from './platform/platform';
 
@@ -96,7 +97,7 @@ export function App() {
           <Route
             path="/download"
             element={(
-              <Suspense fallback={null}>
+              <Suspense fallback={<AxonLoadingScreen authReady serversReady />}>
                 <DownloadPage />
               </Suspense>
             )}

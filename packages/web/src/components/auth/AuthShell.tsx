@@ -10,6 +10,7 @@ import React, {
 import { useTranslation } from 'react-i18next';
 import { AxonBrandLockup, type AxonBrandPulseOrigin } from '../ui/AxonBrandLockup';
 import { CyberpunkBackdrop } from './CyberpunkBackdrop';
+import { emitAxonEnvEvent, type AxonAccentKey } from '../ui/axonEnvironmentBus';
 
 export interface AuthStagePulseOrigin {
   /** Normalized horizontal origin (0..1). */
@@ -63,12 +64,47 @@ export function AuthShell(props: {
   const { t } = useTranslation(['auth', 'common']);
   const [brandSurgeId, setBrandSurgeId] = useState<number>(0);
 
-  const triggerAuthPulse = useCallback((_origin?: AuthStagePulseOrigin) => {
-    // Clean 08/12 backdrop keeps the stage calm without SynapticField shockwaves.
+  const triggerAuthPulse = useCallback((origin?: AuthStagePulseOrigin) => {
+    const vw = typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
+    const accent: AxonAccentKey =
+      origin?.color === 'mint'
+        ? 'mint'
+        : origin?.color === 'lavender' || origin?.color === 'marquee'
+          ? 'violet'
+          : 'sky';
+    emitAxonEnvEvent({
+      type: 'mascot-pulse',
+      x: (origin?.x ?? 0.5) * vw,
+      y: (origin?.y ?? 0.35) * vh,
+      accent,
+      intensity: 0.7,
+      kind: 'brand',
+    });
   }, []);
 
-  const triggerBrandSurge = useCallback((_origin?: AxonBrandPulseOrigin) => {
+  const triggerBrandSurge = useCallback((origin?: AxonBrandPulseOrigin) => {
     setBrandSurgeId((prev) => prev + 1);
+    const vw = typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight || 800 : 800;
+    const tx = (origin?.x ?? 0.5) * vw;
+    const ty = (origin?.y ?? 0.14) * vh;
+    emitAxonEnvEvent({
+      type: 'mascot-pulse',
+      x: tx,
+      y: ty,
+      accent: 'sky',
+      intensity: 0.85,
+      kind: 'brand',
+    });
+    emitAxonEnvEvent({
+      type: 'ui-intent',
+      targetX: tx,
+      targetY: ty,
+      accent: 'sky',
+      mood: 'excited',
+      impulse: true,
+    });
   }, []);
 
   const pulseContextValue = useMemo<AuthStagePulseContextValue>(
