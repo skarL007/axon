@@ -93,14 +93,16 @@ describe('AxonBrandLockup', () => {
     vi.useRealTimers();
   });
 
-  it('renders hero lockup with animated mark, shimmer wordmark, filament, and tagline', () => {
+  it('renders hero lockup with Emblema Neural Axo image, shimmer wordmark, filament, and tagline', () => {
     const { container } = render(
       <AxonBrandLockup size="hero" tagline="Your private room" showFilament />,
     );
 
-    const svg = container.querySelector('svg');
-    expect(svg!.getAttribute('height')).toBe('28');
-    expect(svg!.classList.contains('axon-mark-animated')).toBe(true);
+    const emblem = container.querySelector('img[data-axon-emblem="true"]') as HTMLImageElement | null;
+    expect(emblem).toBeTruthy();
+    expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=1');
+    expect(emblem!.classList.contains('w-11')).toBe(true);
+    expect(emblem!.classList.contains('axon-mark-animated')).toBe(true);
     expect(screen.getByText('Axon')).toHaveClass('axon-wordmark-shimmer');
     expect(screen.getByText('Your private room')).toBeInTheDocument();
     expect(container.querySelector('[data-axon-filament="true"]')).toBeTruthy();
@@ -114,9 +116,10 @@ describe('AxonBrandLockup', () => {
     );
 
     const lockup = container.querySelector('[data-axon-lockup="hero"]') as HTMLElement;
+    const emblem = container.querySelector('img[data-axon-emblem="true"]') as HTMLElement;
     fireEvent.mouseEnter(lockup);
     expect(onBrandPulse).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('svg')!.classList.contains('axon-mark-surge')).toBe(true);
+    expect(emblem.classList.contains('axon-mark-surge')).toBe(true);
     expect(screen.getByText('Axon')).toHaveClass('axon-wordmark-surge');
     expect(container.querySelector('[data-axon-filament="true"]')).toHaveClass('axon-brand-filament-surge');
 
@@ -134,18 +137,18 @@ describe('AxonBrandLockup', () => {
       <AxonBrandLockup size="compact" tagline="Ignored in compact" showFilament={false} />,
     );
 
-    const svg = container.querySelector('svg');
-    expect(svg!.getAttribute('height')).toBe('18');
+    const emblem = container.querySelector('img[data-axon-emblem="true"]') as HTMLElement;
+    expect(emblem.classList.contains('w-6')).toBe(true);
     expect(screen.getByText('Axon')).toBeInTheDocument();
     expect(screen.queryByText('Ignored in compact')).not.toBeInTheDocument();
     expect(container.querySelector('[data-axon-filament="true"]')).toBeNull();
   });
 
-  it('respects reducedMotion by removing wordmark shimmer and mark animation', () => {
+  it('respects reducedMotion by removing wordmark shimmer and emblem animation', () => {
     useMotionStore.setState({ reducedMotion: true });
     const { container } = render(<AxonBrandLockup size="hero" />);
 
-    expect(container.querySelector('svg')!.classList.contains('axon-mark-animated')).toBe(false);
+    expect(container.querySelector('img[data-axon-emblem="true"]')!.classList.contains('axon-mark-animated')).toBe(false);
     expect(screen.getByText('Axon')).not.toHaveClass('axon-wordmark-shimmer');
   });
 });

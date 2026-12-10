@@ -234,10 +234,15 @@ describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)',
     }
   });
 
-  it('verifies Live25D 34-bone rest hierarchy, identity zero-pose skinning, continuous gaze, and anatomical Arm_L bounds', () => {
+  it('verifies Live25D 34-bone rest hierarchy, v10 meshByteLength/assetHash cache lock, and anatomical Arm_L bounds', () => {
     const rigPath = path.resolve(process.cwd(), 'public/mascot/live25d/rig.json');
+    const meshPath = path.resolve(process.cwd(), 'public/mascot/live25d/mesh.bin');
     const manifest = JSON.parse(readFileSync(rigPath, 'utf8')) as Live25DRigManifest;
+    const actualMeshBytes = readFileSync(meshPath).byteLength;
 
+    expect(manifest.version).toBe(10);
+    expect(manifest.assetHash).toMatch(/^[a-f0-9]{12}$/);
+    expect(manifest.meshByteLength).toBe(actualMeshBytes);
     expect(manifest.bones).toHaveLength(34);
     const restHierarchy = buildBoneRestHierarchy(manifest.bones);
     const worldScratch = manifest.bones.map(() => new Float32Array(16));

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMotionStore } from '../../stores/motionStore';
-import { AxonMark } from './AxonMark';
 
 export interface AxonBrandPulseOrigin {
   /** Normalized horizontal coordinate (0..1) in the viewport. */
@@ -22,14 +21,15 @@ export interface AxonBrandLockupProps {
   className?: string;
 }
 
+const AXON_EMBLEM_SRC = '/brand/axon-emblem.webp?v=1';
 const BRAND_SURGE_MS = 680;
 const HOVER_COOLDOWN_MS = 420;
 
 /**
- * Animated Axon brand signature: combines the neural `AxonMark`, synchronized
- * shimmer wordmark (`common:appName`), an optional sliding-spark synaptic
- * filament, and optional hero tagline. Hovering or clicking fires an instant
- * neural surge + optional `onBrandPulse` callback. Respects reduced motion cleanly.
+ * Animated Axon brand signature (Logo Option 1 — Emblema Neural Axo): combines
+ * the circular Pixar Axo synaptic medallion emblem, synchronized geometric
+ * wordmark (`common:appName`), optional sliding-spark synaptic filament, and
+ * optional hero tagline. Respects reduced motion cleanly.
  */
 export function AxonBrandLockup({
   size = 'hero',
@@ -105,6 +105,7 @@ export function AxonBrandLockup({
       ref={lockupRef}
       data-axon-lockup={size}
       data-axon-lockup-surging={showSurgeFx ? 'true' : 'false'}
+      data-axon-surge-id={surgeId}
       onMouseEnter={handleMouseEnter}
       onClick={handleClick}
       className={`flex flex-col items-center select-none transition-transform duration-200 ${
@@ -114,17 +115,32 @@ export function AxonBrandLockup({
       <div
         className={
           isHero
-            ? 'auth-mark flex items-center gap-3'
+            ? 'auth-mark flex items-center gap-3.5'
             : 'inline-flex items-center gap-2 text-sky-300/90'
         }
       >
-        <AxonMark height={isHero ? 28 : 18} animated surgeId={surgeId} />
+        <img
+          src={AXON_EMBLEM_SRC}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          data-axon-emblem="true"
+          data-axon-animated={reducedMotion ? 'false' : 'true'}
+          className={[
+            'block object-contain shrink-0 transition-all duration-300',
+            isHero ? 'w-11 h-11 drop-shadow-[0_0_14px_rgba(56,189,248,0.35)]' : 'w-6 h-6',
+            !reducedMotion ? 'axon-mark-animated' : '',
+            showSurgeFx ? 'axon-mark-surge scale-110 drop-shadow-[0_0_20px_rgba(167,139,250,0.55)]' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        />
         <span
           className={[
-            'font-display leading-none font-semibold',
+            'font-display leading-none font-bold uppercase',
             isHero
-              ? 'text-[1.625rem] tracking-[-0.02em]'
-              : 'text-[13px] tracking-[0.04em] uppercase',
+              ? 'text-[1.7rem] tracking-[0.14em]'
+              : 'text-[13px] tracking-[0.12em]',
             reducedMotion ? 'text-txt-primary' : 'axon-wordmark-shimmer text-txt-primary',
             showSurgeFx ? 'axon-wordmark-surge' : '',
           ]

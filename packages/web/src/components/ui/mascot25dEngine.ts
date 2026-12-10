@@ -31,6 +31,8 @@ export interface Live25DSection {
 export interface Live25DRigManifest {
   version: number;
   engine: string;
+  assetHash?: string;
+  meshByteLength?: number;
   gridSubdivisions: number;
   vertexCount: number;
   indexCount: number;
@@ -142,7 +144,7 @@ export interface RingPulse {
 }
 
 const LIVE25D_BASE_URL = '/mascot/live25d';
-const LIVE25D_CACHE_QUERY = '?v=9';
+const LIVE25D_CACHE_QUERY = '?v=10';
 const DEG2RAD = Math.PI / 180;
 
 // WebGL1/WebGL2 shared shader helpers
@@ -1058,40 +1060,76 @@ export function getCachedLive25DAssets(): Live25DDecodedAssets | null {
   return sharedAssetsResolved;
 }
 
+function validateMeshBuffer(manifest: Live25DRigManifest, meshBuffer: ArrayBuffer): boolean {
+  const len = meshBuffer.byteLength;
+  if (typeof manifest.meshByteLength === 'number' && manifest.meshByteLength !== len) {
+    return false;
+  }
+  const s = manifest.sections;
+  for (const sec of [s.pos, s.normal, s.uv, s.boneIdx, s.boneWeight, s.morphDelta, s.morphSlot, s.indices]) {
+    if (!sec || sec.byteOffset < 0 || sec.byteLength <= 0 || sec.byteOffset + sec.byteLength > len) {
+      return false;
+    }
+  }
+  if (s.pos.byteLength !== manifest.vertexCount * 12) return false;
+  if (s.indices.byteLength !== manifest.indexCount * 2) return false;
+  return true;
+}
+
+async function fetchLive25DAttempt(cacheBust?: string): Promise<Live25DDecodedAssets> {
+  const manifestQuery = cacheBust ? `${LIVE25D_CACHE_QUERY}&cb=${cacheBust}` : LIVE25D_CACHE_QUERY;
+  const fetchInit: RequestInit = {
+    credentials: 'same-origin',
+    cache: cacheBust ? 'reload' : 'no-cache',
+  };
+
+  const manifestRes = await fetch(`${LIVE25D_BASE_URL}/rig.json${manifestQuery}`, fetchInit);
+  if (!manifestRes.ok) {
+    throw new Error(`rig.json HTTP ${manifestRes.status}`);
+  }
+  const manifest = (await manifestRes.json()) as Live25DRigManifest;
+
+  const baseQ = manifest.assetHash ? `?h=${encodeURIComponent(manifest.assetHash)}` : LIVE25D_CACHE_QUERY;
+  const assetQ = cacheBust ? `${baseQ}&cb=${cacheBust}` : baseQ;
+
+  const [meshRes, albedo, eyelids, iris, emission, cavity] = await Promise.all([
+    fetch(`${LIVE25D_BASE_URL}/${manifest.meshFile}${assetQ}`, fetchInit),
+    loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.albedo}${assetQ}`),
+    loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.eyelids}${assetQ}`),
+    loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.iris}${assetQ}`),
+    loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.emission}${assetQ}`),
+    loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.cavity}${assetQ}`),
+  ]);
+
+  if (!meshRes.ok) {
+    throw new Error(`${manifest.meshFile} HTTP ${meshRes.status}`);
+  }
+  const meshBuffer = await meshRes.arrayBuffer();
+
+  if (!validateMeshBuffer(manifest, meshBuffer)) {
+    throw new Error(
+      `Live25D mesh length mismatch (manifest=${manifest.meshByteLength ?? manifest.sections.indices.byteOffset + manifest.sections.indices.byteLength}, actual=${meshBuffer.byteLength})`,
+    );
+  }
+
+  return {
+    manifest,
+    meshBuffer,
+    textures: { albedo, eyelids, iris, emission, cavity },
+  };
+}
+
 export function preloadLive25DAssets(): Promise<Live25DDecodedAssets> {
   if (sharedAssetsResolved) return Promise.resolve(sharedAssetsResolved);
   if (sharedAssetsPromise) return sharedAssetsPromise;
 
   sharedAssetsPromise = (async () => {
-    const manifestRes = await fetch(`${LIVE25D_BASE_URL}/rig.json${LIVE25D_CACHE_QUERY}`, {
-      credentials: 'same-origin',
-    });
-    if (!manifestRes.ok) {
-      throw new Error(`rig.json HTTP ${manifestRes.status}`);
+    let decoded: Live25DDecodedAssets;
+    try {
+      decoded = await fetchLive25DAttempt();
+    } catch {
+      decoded = await fetchLive25DAttempt(String(Date.now()));
     }
-    const manifest = (await manifestRes.json()) as Live25DRigManifest;
-
-    const [meshRes, albedo, eyelids, iris, emission, cavity] = await Promise.all([
-      fetch(`${LIVE25D_BASE_URL}/${manifest.meshFile}${LIVE25D_CACHE_QUERY}`, {
-        credentials: 'same-origin',
-      }),
-      loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.albedo}${LIVE25D_CACHE_QUERY}`),
-      loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.eyelids}${LIVE25D_CACHE_QUERY}`),
-      loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.iris}${LIVE25D_CACHE_QUERY}`),
-      loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.emission}${LIVE25D_CACHE_QUERY}`),
-      loadImage(`${LIVE25D_BASE_URL}/${manifest.textures.cavity}${LIVE25D_CACHE_QUERY}`),
-    ]);
-
-    if (!meshRes.ok) {
-      throw new Error(`${manifest.meshFile} HTTP ${meshRes.status}`);
-    }
-    const meshBuffer = await meshRes.arrayBuffer();
-
-    const decoded: Live25DDecodedAssets = {
-      manifest,
-      meshBuffer,
-      textures: { albedo, eyelids, iris, emission, cavity },
-    };
     sharedAssetsResolved = decoded;
     return decoded;
   })().catch((err) => {
