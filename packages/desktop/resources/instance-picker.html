@@ -6,18 +6,19 @@
   <title>Axon — Connect</title>
   <style>
     :root {
-      --bg-base: #070b14;
-      --bg-card-top: rgba(16, 24, 41, 0.84);
-      --bg-card-bottom: rgba(11, 17, 30, 0.92);
-      --bg-input: #0b111e;
+      --bg-base: #08080e;
+      --bg-card-top: rgba(19, 21, 34, 0.86);
+      --bg-card-bottom: rgba(13, 15, 26, 0.94);
+      --bg-input: #0a0c15;
       --cyan: #38bdf8;
       --violet: #a78bfa;
+      --fuchsia: #e879f9;
       --emerald: #5eeab4;
       --rose: #fb7185;
-      --text-primary: #f4f7ff;
-      --text-secondary: #9aa7c2;
-      --text-muted: #6c7a96;
-      --border-soft: rgba(148, 163, 184, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-soft: rgba(255, 255, 255, 0.08);
     }
 
     *, *::before, *::after {
@@ -60,10 +61,10 @@
       position: fixed;
       inset: 0;
       background:
-        linear-gradient(rgba(120, 224, 250, 0.03) 1px, transparent 1px) 0 0 / 56px 56px,
-        linear-gradient(90deg, rgba(120, 224, 250, 0.03) 1px, transparent 1px) 0 0 / 56px 56px;
-      mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 90%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, black 35%, transparent 90%);
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 64px 64px,
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 64px 64px;
+      mask-image: radial-gradient(ellipse 90% 82% at 50% 45%, black 38%, transparent 94%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 45%, black 38%, transparent 94%);
       pointer-events: none;
       z-index: 0;
     }
@@ -128,64 +129,59 @@
       margin-bottom: 1.625rem;
     }
 
-    .brand-badge {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 0.875rem;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(124, 58, 237, 0.24));
-      border: 1px solid rgba(125, 211, 252, 0.32);
-      box-shadow: 0 10px 26px -10px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      display: flex;
+    .brand-lockup {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: #7dd3fc;
+      gap: 0.72rem;
+      margin: 0 auto 0.7rem;
       animation: axonBadgeReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
     }
 
-    .brand-badge:hover {
-      transform: translateY(-1px) scale(1.03);
-      border-color: rgba(94, 234, 180, 0.48);
-      box-shadow: 0 12px 30px -8px rgba(56, 189, 248, 0.58), 0 0 18px -4px rgba(94, 234, 180, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.48));
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
     }
 
-    .brand-badge svg {
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+    .brand-lockup:hover .brand-emblem {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.62));
     }
 
-    .brand-badge .axon-soma,
-    .brand-badge .axon-myelin-1,
-    .brand-badge .axon-myelin-2,
-    .brand-badge .axon-bouton-1,
-    .brand-badge .axon-bouton-2,
-    .brand-badge .axon-bouton-3 {
-      transform-box: fill-box;
-      transform-origin: center;
+    .brand-wordmark {
+      font-size: 1.48rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1;
     }
 
-    .brand-badge .axon-soma {
-      animation: axonPickerSoma 6.8s ease-in-out infinite;
+    .card-corner-tl,
+    .card-corner-br {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      opacity: 0.65;
     }
 
-    .brand-badge .axon-myelin-1 {
-      animation: axonPickerMyelin 6.8s ease-out 2.35s infinite;
+    .card-corner-tl {
+      top: 9px;
+      left: 9px;
+      border-top: 1px solid var(--cyan);
+      border-left: 1px solid var(--cyan);
     }
 
-    .brand-badge .axon-myelin-2 {
-      animation: axonPickerMyelin 6.8s ease-out 2.75s infinite;
-    }
-
-    .brand-badge .axon-bouton-1 {
-      animation: axonPickerBouton 6.8s ease-out 3.72s infinite;
-    }
-
-    .brand-badge .axon-bouton-2 {
-      animation: axonPickerBouton 6.8s ease-out 3.94s infinite;
-    }
-
-    .brand-badge .axon-bouton-3 {
-      animation: axonPickerBouton 6.8s ease-out 4.16s infinite;
+    .card-corner-br {
+      bottom: 9px;
+      right: 9px;
+      border-bottom: 1px solid var(--fuchsia);
+      border-right: 1px solid var(--fuchsia);
     }
 
     .brand-filament {
@@ -406,12 +402,60 @@
       margin-top: 0.175rem;
     }
 
-    /* ── Loading state ── */
+    /* ── Loading state (Glass Capsule Variation C progress strip + Axo companion) ── */
     .loading-text {
-      margin-top: 1rem;
+      margin-top: 1.05rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      background: rgba(8, 12, 24, 0.65);
       text-align: center;
       font-size: 0.825rem;
       color: var(--text-secondary);
+    }
+
+    .loading-capsule-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .loading-axo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      animation: axoBob 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+    }
+
+    .loading-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .loading-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8, #22d3ee, #a78bfa);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      animation: axonConnectSweep 1.35s ease-in-out infinite;
+    }
+
+    @keyframes axoBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes axonConnectSweep {
+      0% { transform: translateX(-85%); }
+      50% { transform: translateX(65%); }
+      100% { transform: translateX(225%); }
     }
 
     .spinner {
@@ -423,7 +467,7 @@
       border-radius: 50%;
       animation: spin 0.65s linear infinite;
       vertical-align: middle;
-      margin-right: 0.4rem;
+      margin-right: 0.3rem;
     }
 
     @keyframes spin {
@@ -456,8 +500,10 @@
 
     @media (prefers-reduced-motion: reduce) {
       .spinner,
-      .brand-badge,
-      .brand-badge *,
+      .loading-axo,
+      .loading-fill,
+      .brand-lockup,
+      .brand-emblem,
       .brand-filament,
       .brand-filament::after {
         animation: none !important;
@@ -475,34 +521,12 @@
   <div class="content">
     <div class="container">
       <div class="card">
+        <span class="card-corner-tl" aria-hidden="true"></span>
+        <span class="card-corner-br" aria-hidden="true"></span>
         <div class="header">
-          <div class="brand-badge" aria-hidden="true">
-            <svg width="32" height="22" viewBox="10 50 236 156" fill="none">
-              <path class="axon-soma" fill-rule="evenodd" d="M52 128a32 32 0 1 0 64 0a32 32 0 1 0 -64 0ZM74 128a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z" fill="currentColor" />
-              <g stroke="currentColor" stroke-width="12" stroke-linecap="round">
-                <path d="M64 104C54 92 46 80 40 62" />
-                <path d="M50 85L28 80" stroke-width="8" />
-                <path d="M54 128H22" />
-                <path d="M64 152C54 164 46 176 40 194" />
-                <path d="M50 171L28 176" stroke-width="8" />
-                <path d="M116 128H190" stroke-width="8" />
-                <path d="M186 128C202 128 210 108 224 98" />
-                <path d="M186 128H230" />
-                <path d="M186 128C202 128 210 148 224 158" />
-              </g>
-              <g fill="currentColor">
-                <circle cx="40" cy="62" r="10" />
-                <circle cx="20" cy="128" r="9" />
-                <circle cx="40" cy="194" r="10" />
-                <circle cx="26" cy="80" r="7" />
-                <circle cx="26" cy="176" r="7" />
-                <rect class="axon-myelin-1" x="124" y="117" width="26" height="22" rx="11" />
-                <rect class="axon-myelin-2" x="158" y="117" width="26" height="22" rx="11" />
-                <circle class="axon-bouton-1" cx="226" cy="97" r="11" />
-                <circle class="axon-bouton-2" cx="233" cy="128" r="11" />
-                <circle class="axon-bouton-3" cx="226" cy="159" r="11" />
-              </g>
-            </svg>
+          <div class="brand-lockup" aria-hidden="true">
+            <img class="brand-emblem" src="./axon-emblem.webp" alt="" width="44" height="44" />
+            <span class="brand-wordmark">AXON</span>
           </div>
           <h1 data-i18n="welcomeTitle">Welcome to Axon</h1>
           <p data-i18n="welcomeSubtitle">Connect to your instance</p>
@@ -536,7 +560,14 @@
         <div id="error-box" class="error-box" style="display: none;"></div>
 
         <div id="loading" class="loading-text" style="display: none;">
-          <span class="spinner"></span> <span data-i18n="connecting">Connecting…</span>
+          <div class="loading-capsule-row">
+            <img class="loading-axo" src="./axo-poster.webp" alt="" width="44" height="44" />
+            <div>
+              <span class="spinner"></span>
+              <span data-i18n="connecting">Connecting…</span>
+            </div>
+          </div>
+          <div class="loading-track" aria-hidden="true"><div class="loading-fill"></div></div>
         </div>
       </div>
     </div>

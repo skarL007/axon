@@ -29,9 +29,9 @@ export const MASCOT_PALETTES = {
 
 export type MascotState = keyof typeof MASCOT_PALETTES;
 
-export type MascotFormMood = 'idle' | 'watching' | 'privacy' | 'success';
+export type MascotFormMood = 'idle' | 'watching' | 'privacy' | 'success' | 'loading';
 
-export type MascotClipName = 'idle' | 'blink' | 'wave' | 'privacy';
+export type MascotClipName = 'idle' | 'blink' | 'wave' | 'privacy' | 'loading';
 
 export interface MascotPointerNorm {
   /** Normalized horizontal offset from center (-1..1, negative = left, positive = right). */
@@ -48,8 +48,10 @@ export interface MascotProps {
   state: MascotState;
   className?: string;
   interactive?: boolean;
-  /** Optional form interaction state (e.g. login username/password focus or submission). */
+  /** Optional form interaction state (e.g. login username/password focus, submission, or loading). */
   formMood?: MascotFormMood;
+  /** Normalized 0..1 progress when `formMood === 'loading'`. */
+  loadingProgress?: number;
   /** Optional normalized pointer (-1..1) primarily for deterministic tests or explicit control. */
   pointerNorm?: MascotPointerNorm | null;
   /** Emitted when the user clicks/taps Axo. */
@@ -137,6 +139,7 @@ export function Mascot({
   className,
   interactive = true,
   formMood = 'idle',
+  loadingProgress,
   pointerNorm,
   onPulse,
 }: MascotProps) {
@@ -150,6 +153,7 @@ export function Mascot({
   // Live prop refs so the 60-144fps WebGL loop never restarts or causes React re-renders
   const stateRef = useRef<MascotState>(state);
   const formMoodRef = useRef<MascotFormMood>(formMood);
+  const loadingProgressRef = useRef<number>(clamp(loadingProgress ?? 0, 0, 1));
   const interactiveRef = useRef<boolean>(interactive);
   const pointerNormRef = useRef<MascotPointerNorm | null | undefined>(pointerNorm);
   const onPulseRef = useRef(onPulse);
@@ -158,6 +162,7 @@ export function Mascot({
   const engineRef = useRef<{
     triggerWave: (emitPulse: boolean) => void;
     onFormMoodChange: (next: MascotFormMood, prev: MascotFormMood) => void;
+    onLoadingProgressChange: (next: number, prev: number) => void;
     onPointerNormChange: (next: MascotPointerNorm | null | undefined) => void;
     setHovered: (hovered: boolean) => void;
     addPetMotion: (distPx: number) => void;
@@ -214,6 +219,13 @@ export function Mascot({
     prevFormMoodRef.current = formMood;
     engineRef.current?.onFormMoodChange(formMood, prev);
   }, [formMood]);
+
+  useEffect(() => {
+    const prev = loadingProgressRef.current;
+    const next = clamp(loadingProgress ?? 0, 0, 1);
+    loadingProgressRef.current = next;
+    engineRef.current?.onLoadingProgressChange(next, prev);
+  }, [loadingProgress]);
 
   useEffect(() => {
     pointerNormRef.current = pointerNorm;
@@ -383,6 +395,8 @@ export function Mascot({
     let keystrokeImpulse = 0;
     let lastKeyPulseEmittedAt = -Infinity;
     let lastPetFxAt = -Infinity;
+    let lastLoadSparkAt = -Infinity;
+    let readyCelebratedForLoad = false;
     let alertImpulse = 0;
 
     // Environment Bus incoming cues (UI intent & ambient firefly)
@@ -510,6 +524,15 @@ export function Mascot({
     const computeImmediateGoal = (): { x: number; y: number } => {
       const curMood = formMoodRef.current;
       const extPtr = pointerNormRef.current;
+      if (curMood === 'loading') {
+        if (extPtr) return targetFromNorm(extPtr.x, extPtr.y);
+        const lp = loadingProgressRef.current;
+        const readyLift = clamp((lp - 0.84) / 0.14, 0, 1);
+        return {
+          x: clamp((-0.64 + lp * 1.38) * (1 - readyLift * 0.88), -1, 1),
+          y: clamp(0.34 * (1 - readyLift) - 0.04 * readyLift, -1, 1),
+        };
+      }
       if (curMood === 'watching') {
         if (extPtr) {
           const t = targetFromNorm(extPtr.x, extPtr.y);
@@ -539,9 +562,11 @@ export function Mascot({
           ? 'privacy'
           : waveActive
             ? 'wave'
-            : stateRef.current === 'sleeping' || blinkTimer > 0
-              ? 'blink'
-              : 'idle';
+            : formMoodRef.current === 'loading'
+              ? 'loading'
+              : stateRef.current === 'sleeping' || blinkTimer > 0
+                ? 'blink'
+                : 'idle';
       const srcX = inJsdom ? goal.x : posX;
       const srcY = inJsdom ? goal.y : posY;
       const { col, row } = gridIndicesFromNorm(srcX, srcY, TELEMETRY_COLS, TELEMETRY_ROWS);
@@ -554,6 +579,10 @@ export function Mascot({
       posY = initGoal.y;
       targetX = initGoal.x;
       targetY = initGoal.y;
+    } else if (formMoodRef.current === 'loading') {
+      const g = computeImmediateGoal();
+      posX = g.x;
+      posY = g.y;
     } else if (formMoodRef.current === 'watching') {
       posX = -0.68;
       posY = 0.08;
@@ -661,6 +690,9 @@ export function Mascot({
     engineRef.current = {
       triggerWave: startWaveClip,
       onFormMoodChange(next, prev) {
+        if (next === 'loading' && prev !== 'loading') {
+          readyCelebratedForLoad = false;
+        }
         if (next === 'watching') {
           watchingFollowsPointer = false;
         }
@@ -684,6 +716,25 @@ export function Mascot({
           const g = computeImmediateGoal();
           posX = g.x;
           posY = g.y;
+        }
+        syncTelemetryNow();
+      },
+      onLoadingProgressChange(next, prev) {
+        if (formMoodRef.current === 'loading') {
+          if (!inJsdom) {
+            if ((prev < 0.34 && next >= 0.34) || (prev < 0.68 && next >= 0.68)) {
+              spawnWakeSparks(next >= 0.68 ? 'violet' : 'sky');
+            }
+            if (!readyCelebratedForLoad && next >= 0.92) {
+              readyCelebratedForLoad = true;
+              startWaveClip(false);
+            }
+          }
+          if (inJsdom) {
+            const g = computeImmediateGoal();
+            posX = g.x;
+            posY = g.y;
+          }
         }
         syncTelemetryNow();
       },
@@ -834,7 +885,11 @@ export function Mascot({
 
       let goalX = 0;
       let goalY = 0;
-      if (curMood === 'watching') {
+      if (curMood === 'loading') {
+        const g = computeImmediateGoal();
+        goalX = g.x;
+        goalY = g.y;
+      } else if (curMood === 'watching') {
         if (extPtr) {
           const g = targetFromNorm(extPtr.x, extPtr.y);
           goalX = clamp(-0.68 + g.x * 0.24, -1, 1);
@@ -1005,6 +1060,29 @@ export function Mascot({
         blinkTimer = 0;
       }
 
+      // Periodic subtle orbital charge sparks while Axo is actively charging/loading
+      if (!inJsdom && curMood === 'loading' && now - lastLoadSparkAt >= 135 && sparks.length < 24) {
+        lastLoadSparkAt = now;
+        const lp = loadingProgressRef.current;
+        const angle = t * (2.6 + 1.4 * lp);
+        const orbitR = 0.24 + 0.06 * Math.sin(t * 1.9);
+        const c: [number, number, number] = lp >= 0.88
+          ? [0.36, 0.95, 0.74]
+          : lp >= 0.45
+            ? [0.64, 0.54, 1.0]
+            : [0.32, 0.82, 1.0];
+        sparks.push({
+          x: 0.5 + Math.cos(angle) * orbitR,
+          y: 0.42 + Math.sin(angle * 0.85) * 0.12,
+          vx: -Math.sin(angle) * 0.05,
+          vy: -0.10 - lp * 0.05,
+          size: 0.72 + lp * 0.22,
+          color: c,
+          age: 0,
+          life: 0.56,
+        });
+      }
+
       // Advance ephemeral GPU click sparks & expanding ring
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i]!;
@@ -1037,6 +1115,8 @@ export function Mascot({
         activeClip = 'privacy';
       } else if (waveActive) {
         activeClip = 'wave';
+      } else if (curMood === 'loading') {
+        activeClip = 'loading';
       } else if (curState === 'sleeping' || blinkTimer > 0) {
         activeClip = 'blink';
       }
@@ -1073,6 +1153,7 @@ export function Mascot({
             curiousEnergy,
             state: curState,
             mood: curMood,
+            loadingProgress: loadingProgressRef.current,
             idleAction,
             idleActionProgress: idleProgress,
             clickCombo,

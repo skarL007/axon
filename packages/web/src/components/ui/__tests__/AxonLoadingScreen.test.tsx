@@ -26,7 +26,10 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
     expect(emblem).toBeTruthy();
     expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=1');
 
-    expect(container.querySelector('[data-mascot-engine="live25d"]')).toBeTruthy();
+    const mascot = container.querySelector('[data-mascot-engine="live25d"]');
+    expect(mascot).toBeTruthy();
+    expect(mascot!.getAttribute('data-mascot-focus')).toBe('loading');
+    expect(mascot!.getAttribute('data-mascot-clip')).toBe('loading');
 
     const bar = screen.getByRole('progressbar');
     expect(bar.getAttribute('aria-valuenow')).toBe('64');
@@ -36,9 +39,13 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
     expect(screen.getByText('Preparando LiveKit...')).toBeInTheDocument();
   });
 
-  it('renders completed progress and English stage labels cleanly', async () => {
+  it('renders completed progress, English stage labels, and exiting transition cleanly', async () => {
     await setLanguage('en');
-    const { container } = render(<AxonLoadingScreen authReady serversReady voiceReady />);
+    const { container, rerender } = render(<AxonLoadingScreen authReady serversReady voiceReady />);
+
+    const root = container.querySelector('[data-axon-loading-screen="capsule-c"]') as HTMLElement;
+    expect(root.getAttribute('data-loading-exiting')).toBe('false');
+    expect(root.getAttribute('data-loading-progress')).toBe('100');
 
     const bar = screen.getByRole('progressbar');
     expect(bar.getAttribute('aria-valuenow')).toBe('100');
@@ -46,5 +53,8 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
     expect(screen.getByText('Servers OK')).toBeInTheDocument();
     expect(screen.getByText('LiveKit ready')).toBeInTheDocument();
     expect(container.querySelector('[data-loading-stage="voice"]')?.getAttribute('data-loading-done')).toBe('true');
+
+    rerender(<AxonLoadingScreen authReady serversReady voiceReady exiting />);
+    expect(root.getAttribute('data-loading-exiting')).toBe('true');
   });
 });

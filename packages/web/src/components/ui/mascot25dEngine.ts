@@ -7,7 +7,7 @@
  */
 
 export type Live25DState = 'idle' | 'sleeping' | 'excited' | 'lonely';
-export type Live25DMood = 'idle' | 'watching' | 'privacy' | 'success';
+export type Live25DMood = 'idle' | 'watching' | 'privacy' | 'success' | 'loading';
 export type Live25DIdleAction =
   | 'none'
   | 'curious_peek'
@@ -112,6 +112,7 @@ export interface Live25DPoseParams {
   curiousEnergy: number; // 0..1 gentle autonomous idle curiosity
   state: Live25DState;
   mood: Live25DMood;
+  loadingProgress?: number; // 0..1 when mood === 'loading'
   idleAction?: Live25DIdleAction;
   idleActionProgress?: number; // 0..1
   clickCombo?: number; // 0..1 double/rapid click celebration energy
@@ -742,6 +743,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     curiousEnergy,
     state,
     mood,
+    loadingProgress = 0,
     idleAction = 'none',
     idleActionProgress = 0,
     clickCombo = 0,
@@ -750,8 +752,20 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     accentTint = null,
   } = params;
 
+  const isLoading = mood === 'loading';
+  const loadP = isLoading ? clamp(loadingProgress, 0, 1) : 0;
+  const loadReady = isLoading ? smoothBump(loadP, 0.86, 0.96, 1.0, 1.05) : 0;
+
   const isSleeping = state === 'sleeping';
-  const speedScale = isSleeping ? 0.42 : state === 'excited' ? 1.24 : state === 'lonely' ? 0.78 : 1.0;
+  const speedScale = isSleeping
+    ? 0.42
+    : isLoading
+      ? 1.08 + 0.24 * loadP
+      : state === 'excited'
+        ? 1.24
+        : state === 'lonely'
+          ? 0.78
+          : 1.0;
   const th = t * 1.15 * speedScale;
   const th2 = th * 2.0;
 
@@ -780,7 +794,13 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const keyPulse = clamp(keystrokeImpulse, 0, 1);
   const alertPulse = clamp(alertImpulse, 0, 1);
 
-  const moodHappy = mood === 'success' ? 0.85 : state === 'excited' ? 0.38 : 0.0;
+  const moodHappy = mood === 'success'
+    ? 0.85
+    : isLoading
+      ? 0.22 + 0.58 * loadP + 0.25 * loadReady
+      : state === 'excited'
+        ? 0.38
+        : 0.0;
   const idleHappy = 0.56 * shimmerEnv + 0.72 * hopAir + 0.68 * smileIdleEnv + 0.24 * stretchArch;
   const happyRaw = clamp(
     happyWave * 0.98 + petEnergy * 0.65 + hoverEnergy * 0.14 + moodHappy * 0.6 + idleHappy + comboBurst * 0.55,
@@ -805,6 +825,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const floatAmp = isSleeping ? 0.022 : 0.036;
   const floatY =
     floatAmp * Math.sin(th * 1.4) +
+    (isLoading ? 0.022 * Math.sin(t * 2.4) + 0.016 * loadP + 0.024 * loadReady : 0) +
     0.01 * Math.sin(th2 * 1.15) -
     0.022 * antic +
     0.024 * overshoot +
@@ -819,6 +840,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const floatX = 0.009 * Math.sin(th * 0.92) + turnX * 0.008 + 0.010 * curiousIdleEnv * Math.sin(ip * Math.PI);
   const floatZ =
     0.014 * Math.cos(th * 1.3) +
+    (isLoading ? 0.014 * loadP + 0.018 * loadReady : 0) +
     0.018 * happyWave +
     0.01 * overshoot +
     0.016 * curiousIdleEnv +
@@ -852,10 +874,10 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
         privacyBlend * 2.2) *
       DEG2RAD,
     ry: (2.8 * Math.sin(th - 0.15) + turnX * 4.5 + 3.2 * curiousIdleEnv + privacyBlend * 3.5) * DEG2RAD,
-    rz: (1.8 * Math.sin(th - 0.1) + 2.0 * curiousEnergy - 1.8 * happyWave + 2.2 * shimmerEnv * Math.sin(t * 5.2) - turnX * 1.8) * DEG2RAD,
-    sx: 1 + 0.018 * (breath - 0.5) + 0.022 * antic - 0.014 * overshoot - 0.018 * stretchArch + 0.024 * hopAntic - 0.014 * hopAir + 0.012 * happyEff,
-    sy: 1 + scBase * (breath - 0.5) - 0.022 * antic + 0.024 * overshoot + 0.036 * stretchArch - 0.024 * hopAntic + 0.030 * hopAir + 0.014 * happyEff,
-    sz: 1 + 0.032 * (breath - 0.5) + 0.012 * antic + 0.018 * happyEff,
+    rz: (1.8 * Math.sin(th - 0.1) + 2.0 * curiousEnergy - 1.8 * happyWave + 2.2 * shimmerEnv * Math.sin(t * 5.2) + (isLoading ? 2.4 * turnX + 1.8 * Math.sin(t * 2.1) : 0) - turnX * 1.8) * DEG2RAD,
+    sx: 1 + 0.018 * (breath - 0.5) + 0.022 * antic - 0.014 * overshoot - 0.018 * stretchArch + 0.024 * hopAntic - 0.014 * hopAir + 0.012 * happyEff + 0.012 * loadP,
+    sy: 1 + scBase * (breath - 0.5) - 0.022 * antic + 0.024 * overshoot + 0.036 * stretchArch - 0.024 * hopAntic + 0.030 * hopAir + 0.014 * happyEff + 0.018 * loadP,
+    sz: 1 + 0.032 * (breath - 0.5) + 0.012 * antic + 0.018 * happyEff + 0.016 * loadP,
   };
 
   // 3: Neck
@@ -882,6 +904,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
         3.8 * alertPulse -
         1.6 * overshoot +
         pitchY * 6.8 +
+        (isLoading ? 2.6 * (1 - loadReady) - 3.6 * loadReady : 0) +
         (isSleeping ? 6.5 : 0) +
         privacyBlend * 7.2) *
       DEG2RAD,
@@ -968,12 +991,12 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   poses[10] = {
     rx: (-2.8 * Math.cos(th2 + 1.3) + 4.0 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-5.2 * Math.sin(th2 + 1.55) - 2.4 * antic + 6.8 * happyEff + 2.8 * hopAir - 2.6 * curiousEnergy - 6.0 * privacyBlend) * DEG2RAD,
+    rz: (-5.2 * Math.sin(th2 + 1.55) - 2.4 * antic + 6.8 * happyEff + 2.8 * hopAir + (isLoading ? 3.5 * loadP + 4.5 * loadReady : 0) - 2.6 * curiousEnergy - 6.0 * privacyBlend) * DEG2RAD,
   };
   poses[11] = {
     rx: (-3.4 * Math.cos(th2 + 1.15) + 5.5 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-6.2 * Math.sin(th2 + 1.17) + 5.8 * happyEff + 3.2 * hopAir + 3.0 * curiousEnergy - 8.5 * privacyBlend) * DEG2RAD,
+    rz: (-6.2 * Math.sin(th2 + 1.17) + 5.8 * happyEff + 3.2 * hopAir + (isLoading ? 3.2 * loadP + 4.2 * loadReady : 0) + 3.0 * curiousEnergy - 8.5 * privacyBlend) * DEG2RAD,
   };
   poses[12] = {
     rx: (-3.8 * Math.cos(th2 + 0.95) + 4.5 * privacyBlend) * DEG2RAD,
@@ -982,7 +1005,8 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   };
 
   // 4. Articulated Legs (13..18: Thigh/Shin/Foot L & R — anti-phase zero-G flutter)
-  const kickAmp = (waveEnv + 0.85 * hopAir + 0.45 * stretchArch) * (isSleeping ? 0.2 : 1.0);
+  const loadPaddle = isLoading ? 0.38 * (0.35 + 0.65 * loadP) : 0;
+  const kickAmp = (waveEnv + 0.85 * hopAir + 0.45 * stretchArch + loadPaddle) * (isSleeping ? 0.2 : 1.0);
   const kickSigL = Math.sin(wavePh);
   const kickSigFaL = Math.sin(wavePh - 0.42);
   const kickSigFoL = Math.sin(wavePh - 0.65);
@@ -1026,7 +1050,7 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   // 5. 3-Segment Liquid S-Wave Tail (19..21 + velocity follow-through!)
   const velTrailZ = clamp(-velX * 1.15, -7.0, 7.0);
   const velTrailX = clamp(velY * 0.9, -5.0, 5.0);
-  const hopWag = hopAir * 11.5 + comboBurst * 8.0;
+  const hopWag = hopAir * 11.5 + comboBurst * 8.0 + (isLoading ? 4.5 + 6.5 * loadP : 0);
   poses[19] = {
     rx: (4.2 * Math.cos(th2) + velTrailX * 0.45) * DEG2RAD,
     ry: 0,
@@ -1051,11 +1075,13 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     const isLeft = i < 3;
     const asymCurious = curiousIdleEnv * (isLeft ? 10.5 : -5.0);
     const shimmerOsc = shimmerEnv * 7.5 * Math.sin(t * 7.8 + ph);
+    const loadGillOsc = isLoading ? (4.5 + 5.5 * loadP) * Math.sin(t * (5.2 + 2.4 * loadP) - ph * 1.35) : 0;
     const baseDeg =
       baseAmp * (0.72 * Math.sin(th2 + ph) + 0.28 * Math.sin(th + ph * 0.7)) +
       liftSign * happyLift * happyEff +
-      liftSign * (9.5 * alertPulse + 5.5 * keyPulse + asymCurious - 5.0 * dozeEnv) +
-      shimmerOsc * 0.7 -
+      liftSign * (9.5 * alertPulse + 5.5 * keyPulse + asymCurious - 5.0 * dozeEnv + (isLoading ? 4.0 * loadP + 7.5 * loadReady : 0)) +
+      shimmerOsc * 0.7 +
+      loadGillOsc * 0.72 -
       liftSign * 3.8 * antic -
       liftSign * 4.5 * privacyBlend +
       liftSign * 4.5 * curiousEnergy * (isLeft ? 0.75 : -0.45) +
@@ -1063,8 +1089,9 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     const tipDeg =
       tipAmp * (0.75 * Math.sin(th2 + ph - 0.82) + 0.25 * Math.sin(th + ph - 0.55)) +
       liftSign * (happyLift * 0.72) * happyEff +
-      liftSign * (12.0 * alertPulse + 7.2 * keyPulse + asymCurious * 1.15 - 6.5 * dozeEnv) +
-      shimmerOsc -
+      liftSign * (12.0 * alertPulse + 7.2 * keyPulse + asymCurious * 1.15 - 6.5 * dozeEnv + (isLoading ? 5.0 * loadP + 8.5 * loadReady : 0)) +
+      shimmerOsc +
+      loadGillOsc -
       liftSign * 4.2 * antic -
       liftSign * 5.0 * privacyBlend +
       gillInertiaZ * 0.95;
@@ -1115,14 +1142,33 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   const gazeY = clamp(-posY * 0.0085 * lookAtten + microY, -0.010, 0.010);
 
   // Bioluminescent tint & traveling neural pulse
-  const baseBioTint: [number, number, number] =
-    state === 'excited' || mood === 'success'
-      ? [0.36, 0.94, 0.72]
-      : state === 'sleeping'
-        ? [0.72, 0.56, 0.98]
-        : state === 'lonely'
-          ? [0.46, 0.72, 0.98]
-          : [0.24, 0.76, 0.98];
+  let baseBioTint: [number, number, number];
+  if (isLoading) {
+    // Ice cyan -> synaptic violet -> ready mint-cyan gradient synchronized to progress
+    if (loadP <= 0.58) {
+      const k = loadP / 0.58;
+      baseBioTint = [
+        0.24 + (0.64 - 0.24) * k,
+        0.78 + (0.54 - 0.78) * k,
+        1.0,
+      ];
+    } else {
+      const k = (loadP - 0.58) / 0.42;
+      baseBioTint = [
+        0.64 + (0.36 - 0.64) * k,
+        0.54 + (0.95 - 0.54) * k,
+        1.0 + (0.74 - 1.0) * k,
+      ];
+    }
+  } else if (state === 'excited' || mood === 'success') {
+    baseBioTint = [0.36, 0.94, 0.72];
+  } else if (state === 'sleeping') {
+    baseBioTint = [0.72, 0.56, 0.98];
+  } else if (state === 'lonely') {
+    baseBioTint = [0.46, 0.72, 0.98];
+  } else {
+    baseBioTint = [0.24, 0.76, 0.98];
+  }
 
   const bioTint: [number, number, number] = accentTint
     ? [
@@ -1142,11 +1188,11 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     (isSleeping ? 0.58 : state === 'excited' ? 1.22 : state === 'lonely' ? 0.82 : 1.0) *
     (1 - 0.24 * dozeEnv);
   const pulseBase =
-    (0.08 + 0.13 * breath + 0.22 * happyEff + 0.08 * hoverEnergy + 0.24 * shimmerEnv + 0.22 * comboBurst) *
+    (0.08 + 0.13 * breath + 0.22 * happyEff + 0.08 * hoverEnergy + 0.24 * shimmerEnv + 0.22 * comboBurst + (isLoading ? 0.10 + 0.16 * loadP + 0.14 * loadReady : 0)) *
     stateGlowGain *
     (1 - privacyBlend * 0.35);
   const pulseAmp =
-    (0.23 + 0.10 * breath + 0.26 * happyEff + 0.07 * hoverEnergy + 0.34 * shimmerEnv + 0.26 * comboBurst) *
+    (0.23 + 0.10 * breath + 0.26 * happyEff + 0.07 * hoverEnergy + 0.34 * shimmerEnv + 0.26 * comboBurst + (isLoading ? 0.14 + 0.22 * loadP + 0.16 * loadReady : 0)) *
     stateGlowGain *
     (1 - privacyBlend * 0.45);
 
@@ -1156,8 +1202,8 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     gaze: [gazeX, gazeY],
     blink: effectiveBlink,
     happy: happyEyes,
-    blush: clamp(0.22 * happyEff + 0.14 * privacyBlend + 0.12 * petEnergy + 0.16 * smileIdleEnv + 0.14 * comboBurst, 0, 0.44),
-    wavePhase: (t * (3.1 + 1.1 * shimmerEnv + 0.9 * comboBurst)) * speedScale,
+    blush: clamp(0.22 * happyEff + 0.14 * privacyBlend + 0.12 * petEnergy + 0.16 * smileIdleEnv + 0.14 * comboBurst + 0.14 * loadReady, 0, 0.44),
+    wavePhase: (t * (3.1 + 1.1 * shimmerEnv + 0.9 * comboBurst + (isLoading ? 1.8 * loadP : 0))) * speedScale,
     pulseBase,
     pulseAmp,
     bioTint,

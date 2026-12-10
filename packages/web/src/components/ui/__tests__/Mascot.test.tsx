@@ -386,4 +386,49 @@ describe('Mascot (Axo Live25D v11 — real-time 60-144fps 34-bone WebGL engine)'
     expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(7);
     unsub();
   });
+
+  it('evaluates dedicated Pixar loading animation safely within Arm_L bounds and tracks loading progress bar left-to-right', () => {
+    const frames = [0, 0.25, 0.5, 0.75, 0.95, 1.0].map((lp) => {
+      const f = evaluateAxoFrame({
+        t: 1.5 + lp,
+        dt: 0.016,
+        posX: -0.5 + lp,
+        posY: 0.2,
+        velX: 0.1,
+        velY: 0,
+        hoverEnergy: 0,
+        petEnergy: 0,
+        blink: 0,
+        waveProgress: -1,
+        privacyBlend: 0,
+        curiousEnergy: 0,
+        state: lp >= 0.92 ? 'excited' : 'idle',
+        mood: 'loading',
+        loadingProgress: lp,
+      });
+      expect(f.stats.upperArmLZDeg).toBeGreaterThanOrEqual(-16.0);
+      expect(f.stats.upperArmLZDeg).toBeLessThanOrEqual(-5.0);
+      expect(f.stats.forearmLZDeg).toBeGreaterThanOrEqual(5.0);
+      expect(f.stats.forearmLZDeg).toBeLessThanOrEqual(14.0);
+      return f;
+    });
+
+    // Bioluminescence ramps upward and shifts toward ready mint-cyan at 100%
+    expect(frames[5]!.pulseBase).toBeGreaterThan(frames[0]!.pulseBase);
+    expect(frames[5]!.bioTint[1]).toBeGreaterThan(frames[2]!.bioTint[1]);
+
+    // DOM telemetry tracks loadingProgress horizontally with data-mascot-clip="loading"
+    const { container, rerender } = render(
+      <Mascot state="idle" formMood="loading" loadingProgress={0.1} interactive={false} />,
+    );
+    const wrapper = container.firstElementChild as HTMLElement;
+    expect(wrapper.getAttribute('data-mascot-focus')).toBe('loading');
+    expect(wrapper.getAttribute('data-mascot-clip')).toBe('loading');
+    const colStart = Number(wrapper.getAttribute('data-mascot-pose-col'));
+    expect(colStart).toBeLessThanOrEqual(3);
+
+    rerender(<Mascot state="idle" formMood="loading" loadingProgress={0.82} interactive={false} />);
+    const colEnd = Number(wrapper.getAttribute('data-mascot-pose-col'));
+    expect(colEnd).toBeGreaterThanOrEqual(6);
+  });
 });

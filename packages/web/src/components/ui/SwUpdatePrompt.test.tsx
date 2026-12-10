@@ -752,4 +752,93 @@ describe('SwAutoUpdate: extended protected activities and discreet pill', () => 
       meta.remove();
     }
   });
+
+  it('reloads via fallback timer when Update now is clicked and controllerchange never fires', async () => {
+    vi.useFakeTimers();
+    container.controller = fakeWorker('old');
+    render(<SwAutoUpdate />);
+    fireEvent.keyDown(window, { key: 'a' });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      pwa.setNeedRefresh?.(true);
+    });
+    const pill = screen.getByTestId('sw-update-pill');
+    const actionBtn = pill.querySelector('button')!;
+    fireEvent.click(actionBtn);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(pwa.updateServiceWorker).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+
+    await act(async () => {
+      vi.advanceTimersByTime(1250);
+      await Promise.resolve();
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads immediately when Update now is clicked and swRegistration has no waiting/installing worker', async () => {
+    container.controller = fakeWorker('old');
+    render(<SwAutoUpdate />);
+    await act(async () => {
+      pwa.options?.onRegisteredSW?.('/sw.js', {
+        waiting: null,
+        installing: null,
+        update: vi.fn().mockResolvedValue(undefined),
+      } as unknown as ServiceWorkerRegistration);
+    });
+    fireEvent.keyDown(window, { key: 'a' });
+    await flush();
+
+    await raiseNeedRefresh();
+    const actionBtn = screen.getByTestId('sw-update-pill').querySelector('button')!;
+    fireEvent.click(actionBtn);
+    await flush();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('posts SKIP_WAITING to waiting worker on Update now and reloads once on controllerchange without double reload', async () => {
+    vi.useFakeTimers();
+    const postMessage = vi.fn();
+    container.controller = fakeWorker('old');
+    render(<SwAutoUpdate />);
+    await act(async () => {
+      pwa.options?.onRegisteredSW?.('/sw.js', {
+        waiting: { postMessage },
+        installing: null,
+        update: vi.fn().mockResolvedValue(undefined),
+      } as unknown as ServiceWorkerRegistration);
+    });
+    fireEvent.keyDown(window, { key: 'a' });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      pwa.setNeedRefresh?.(true);
+    });
+    const actionBtn = screen.getByTestId('sw-update-pill').querySelector('button')!;
+    fireEvent.click(actionBtn);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    await act(async () => {
+      container.controller = fakeWorker('new');
+      container.dispatchEvent(new Event('controllerchange'));
+      await Promise.resolve();
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+      await Promise.resolve();
+    });
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
 });

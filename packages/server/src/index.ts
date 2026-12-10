@@ -182,6 +182,9 @@ async function main(): Promise<void> {
     done(null, payload);
   });
 
+  const STATIC_ASSET_RATE_LIMIT_BYPASS_RE =
+    /^\/(?:(?:assets|fonts|icons|brand|mascot|sounds)\/|sw\.js$|sw-rollover\.js$|workbox-[\w.-]+\.js$|manifest\.webmanifest$|version\.json$)/;
+
   await app.register(rateLimit, {
     max: 200,
     timeWindow: '1 minute',
@@ -196,8 +199,19 @@ async function main(): Promise<void> {
     // its own. See docs/systems/api.md, "Rate limiting".
     keyGenerator: (request: FastifyRequest) => request.ip,
     // Test harnesses set DISABLE_RATE_LIMITS=1 to bypass per-IP exhaustion when
-    // many tests share the loopback IP. Default unset; production unchanged.
-    allowList: () => process.env.DISABLE_RATE_LIMITS === '1' || process.env.DISABLE_RATE_LIMITS === 'true',
+    // many tests share the loopback IP. Static public web/SW precache GETs are
+    // also exempted so a single Workbox precache burst never starves API/auth
+    // budgets or triggers HTTP 429 during SW "Update now" reloads.
+    allowList: (request: FastifyRequest) => {
+      if (process.env.DISABLE_RATE_LIMITS === '1' || process.env.DISABLE_RATE_LIMITS === 'true') {
+        return true;
+      }
+      if (request.method === 'GET' || request.method === 'HEAD') {
+        const pathname = request.url.split('?')[0] ?? '/';
+        if (STATIC_ASSET_RATE_LIMIT_BYPASS_RE.test(pathname)) return true;
+      }
+      return false;
+    },
     // The shared error shape (see localization.md) plus `retryAfter` in
     // seconds; the plugin sets the Retry-After header itself. One builder
     // covers every per-route override too, so a route that tightens its own

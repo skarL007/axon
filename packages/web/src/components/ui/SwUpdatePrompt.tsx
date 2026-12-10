@@ -1,5 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { usePortalContainer } from '../../hooks/usePortalContainer';
@@ -9,6 +9,7 @@ import { holdVoiceSessionLock, runWhenNoVoiceSession } from '../../utils/voiceSe
 const UPDATE_CHECK_INTERVAL_MS = 60_000;
 const VISIBILITY_CHECK_THROTTLE_MS = 15_000;
 const USER_IDLE_GRACE_MS = 15_000;
+const MANUAL_RELOAD_FALLBACK_MS = 1_200;
 const BUILD_ID_RE = /^[a-f0-9]{6,64}$/i;
 
 function isInsideUpdatePill(target: EventTarget | null): boolean {
@@ -68,13 +69,32 @@ export function SwAutoUpdate() {
   const [waitingForOtherTab, setWaitingForOtherTab] = useState(false);
   const [pillDismissed, setPillDismissed] = useState(false);
   const [confirmingForceReload, setConfirmingForceReload] = useState(false);
+  const [isApplyingUpdate, setIsApplyingUpdate] = useState(false);
   const [runningBuildState, setRunningBuildState] = useState<'unknown' | 'checking' | 'current' | 'stale'>('unknown');
 
   const initialBuildIdRef = useRef<string | null>(getRunningBuildId());
   const lastCheckAtRef = useRef<number>(0);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const manualReloadFallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didReloadRef = useRef(false);
   const updatePendingRef = useRef(false);
   const manualReloadRequestedRef = useRef(false);
+
+  const clearManualFallbackTimer = useCallback(() => {
+    if (manualReloadFallbackTimerRef.current !== null) {
+      clearTimeout(manualReloadFallbackTimerRef.current);
+      manualReloadFallbackTimerRef.current = null;
+    }
+  }, []);
+
+  const performReload = useCallback(() => {
+    if (didReloadRef.current) return;
+    didReloadRef.current = true;
+    clearManualFallbackTimer();
+    window.location.reload();
+  }, [clearManualFallbackTimer]);
+
+  useEffect(() => clearManualFallbackTimer, [clearManualFallbackTimer]);
 
   const {
     needRefresh: [needRefresh],
@@ -133,10 +153,13 @@ export function SwAutoUpdate() {
     if (!hasUpdate) {
       setPillDismissed(false);
       setConfirmingForceReload(false);
+      setIsApplyingUpdate(false);
       setWaitingForOtherTab(false);
       manualReloadRequestedRef.current = false;
+      didReloadRef.current = false;
+      clearManualFallbackTimer();
     }
-  }, [hasUpdate]);
+  }, [hasUpdate, clearManualFallbackTimer]);
 
   useEffect(() => {
     if (!inProtectedActivity) setConfirmingForceReload(false);
@@ -151,7 +174,7 @@ export function SwAutoUpdate() {
     const onControllerChange = () => {
       if (manualReloadRequestedRef.current) {
         previousController = container.controller;
-        window.location.reload();
+        performReload();
         return;
       }
       const hadPrevious = previousController !== null;
@@ -179,7 +202,7 @@ export function SwAutoUpdate() {
       disposed = true;
       container.removeEventListener('controllerchange', onControllerChange);
     };
-  }, []);
+  }, [performReload]);
 
   // Poll for updates cleanly (with unmount cleanup, error swallowing,
   // visibilitychange & online triggers, plus /version.json fallback).
@@ -288,14 +311,14 @@ export function SwAutoUpdate() {
   // Auto-apply / auto-reload once neither this tab nor any sibling tab is busy.
   useEffect(() => {
     if (manualReloadRequestedRef.current && (reloadPending || versionUpdateAvailable)) {
-      window.location.reload();
+      performReload();
       return;
     }
     if (inProtectedActivity) return;
     const alreadyOnCurrentBuild = runningBuildState === 'current' && !reloadPending && !versionUpdateAvailable;
     if (userBusy && !alreadyOnCurrentBuild) return;
     if (reloadPending || versionUpdateAvailable) {
-      window.location.reload();
+      performReload();
       return;
     }
     if (!needRefresh) return;
@@ -329,7 +352,7 @@ export function SwAutoUpdate() {
       clearTimeout(waitHint);
       controller.abort();
     };
-  }, [inProtectedActivity, userBusy, runningBuildState, reloadPending, versionUpdateAvailable, needRefresh, updateServiceWorker]);
+  }, [inProtectedActivity, userBusy, runningBuildState, reloadPending, versionUpdateAvailable, needRefresh, updateServiceWorker, performReload]);
 
   const applyNow = useCallback(async () => {
     if (inProtectedActivity && !confirmingForceReload) {
@@ -337,18 +360,66 @@ export function SwAutoUpdate() {
       return;
     }
     setConfirmingForceReload(false);
+    setIsApplyingUpdate(true);
     manualReloadRequestedRef.current = true;
+
+    // Purge cached HTML navigation entry on a best-effort basis so a hard reload
+    // always fetches the freshest index.html and asset hashes.
+    if (typeof window !== 'undefined' && 'caches' in window && typeof window.caches?.delete === 'function') {
+      void window.caches.delete('axon-html-nav').catch(() => {});
+    }
+
     if (reloadPending || versionUpdateAvailable || !needRefresh) {
-      window.location.reload();
+      performReload();
       return;
     }
+
+    // Guarantee a deterministic reload even if the waiting SW was already
+    // promoted, became redundant, or fails to emit controllerchange.
+    clearManualFallbackTimer();
+    manualReloadFallbackTimerRef.current = setTimeout(() => {
+      manualReloadFallbackTimerRef.current = null;
+      performReload();
+    }, MANUAL_RELOAD_FALLBACK_MS);
+
     try {
       await updateServiceWorker();
+
+      let reg = swRegistration;
+      if (
+        !reg
+        && typeof navigator !== 'undefined'
+        && navigator.serviceWorker
+        && typeof navigator.serviceWorker.getRegistration === 'function'
+      ) {
+        reg = (await navigator.serviceWorker.getRegistration().catch(() => undefined)) ?? null;
+      }
+
+      if (reg?.waiting) {
+        try {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        } catch {
+          // Fallback timer above will reload cleanly.
+        }
+      } else if (reg && !reg.waiting && !reg.installing) {
+        // Waiting worker already promoted or gone — reload onto the fresh bundle now.
+        performReload();
+      }
     } catch (error: unknown) {
       console.error('[SwAutoUpdate] Manual service worker update failed', error);
-      window.location.reload();
+      performReload();
     }
-  }, [inProtectedActivity, confirmingForceReload, reloadPending, versionUpdateAvailable, needRefresh, updateServiceWorker]);
+  }, [
+    inProtectedActivity,
+    confirmingForceReload,
+    reloadPending,
+    versionUpdateAvailable,
+    needRefresh,
+    updateServiceWorker,
+    swRegistration,
+    performReload,
+    clearManualFallbackTimer,
+  ]);
 
   const suppressPillForCurrentBuild = !reloadPending && !versionUpdateAvailable
     && (runningBuildState === 'checking' || runningBuildState === 'current');
@@ -370,15 +441,17 @@ export function SwAutoUpdate() {
       data-testid="sw-update-pill"
       role="status"
       aria-live="polite"
-      className="fixed top-[calc(var(--titlebar-inset)+var(--safe-top)+0.75rem)] left-1/2 -translate-x-1/2 desktop:top-[calc(var(--titlebar-inset)+3.75rem)] desktop:right-5 desktop:left-auto desktop:bottom-auto desktop:translate-x-0 z-[290] max-w-[calc(100*var(--app-vw)-2rem)]"
+      style={{ WebkitAppRegion: 'no-drag' } as CSSProperties}
+      className="pointer-events-auto fixed top-[calc(var(--titlebar-inset)+var(--safe-top)+0.75rem)] left-1/2 -translate-x-1/2 desktop:top-[calc(var(--titlebar-inset)+3.75rem)] desktop:right-5 desktop:left-auto desktop:bottom-auto desktop:translate-x-0 z-[290] max-w-[calc(100*var(--app-vw)-2rem)]"
     >
       <div className="glass-bubble inline-flex flex-wrap items-center gap-2.5 rounded-full pl-3.5 pr-2 py-1.5 text-xs text-txt-primary shadow-lg">
         <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-accent-mint" />
         <span className="text-txt-secondary">{message}</span>
         <button
           type="button"
+          disabled={isApplyingUpdate}
           onClick={() => void applyNow()}
-          className="rounded-full bg-accent-primary/20 px-2.5 py-1 text-xs font-medium text-txt-primary hover:bg-accent-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors"
+          className="cursor-pointer disabled:opacity-60 disabled:cursor-wait rounded-full bg-accent-primary/20 px-2.5 py-1 text-xs font-medium text-txt-primary hover:bg-accent-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors"
         >
           {confirmingForceReload ? t('swUpdate.confirmReload') : t('swUpdate.reloadNow')}
         </button>

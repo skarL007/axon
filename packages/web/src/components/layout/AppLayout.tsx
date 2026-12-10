@@ -1,7 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { isMobileViewport } from '../../platform/interfaceScale';
 import { useParams, useNavigate } from 'react-router-dom';
 import i18n from '../../i18n';
+import { useAuthStore } from '../../stores/authStore';
+import { useMotionStore } from '../../stores/motionStore';
 import { SpaceSidebar } from './SpaceSidebar';
 import { ChannelSidebar } from './ChannelSidebar';
 import { MainContent } from './MainContent';
@@ -54,6 +56,23 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
 import { useDarkRoomDocumentFlag } from '../../hooks/useDarkRoomDocumentFlag';
 import { AxonLoadingScreen } from '../ui/AxonLoadingScreen';
+
+type BootCeremonyStep = 'auth' | 'servers' | 'voice' | 'ready' | 'exiting' | 'done';
+
+const BOOT_STAGE_MIN_MS = {
+  servers: 700,
+  voice: 1450,
+  ready: 2150,
+  exiting: 2580,
+  done: 2860,
+} as const;
+
+let bootCeremonyCompletedForToken: string | null = null;
+useAuthStore.subscribe((state) => {
+  if (!state.token) {
+    bootCeremonyCompletedForToken = null;
+  }
+});
 
 export function AppLayout() {
   const { spaceId, channelId } = useParams<{ spaceId?: string; channelId?: string }>();
@@ -230,7 +249,66 @@ export function AppLayout() {
   }, []);
 
   const { user, isLoading } = useAuth();
+  const token = useAuthStore((s) => s.token);
+  const reducedMotion = useMotionStore((s) => s.reducedMotion);
   const showBootSkeleton = useDelayedLoading(isLoading);
+
+  const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+  const shouldSkipCeremony =
+    isJsdom ||
+    reducedMotion ||
+    Boolean(token && bootCeremonyCompletedForToken === token);
+
+  const [ceremonyStep, setCeremonyStep] = useState<BootCeremonyStep>(() =>
+    shouldSkipCeremony ? 'done' : 'auth',
+  );
+  const ceremonyStartRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    if (shouldSkipCeremony) {
+      if (ceremonyStep !== 'done') setCeremonyStep('done');
+      return;
+    }
+    if (ceremonyStep === 'done') return;
+
+    const elapsed = Date.now() - ceremonyStartRef.current;
+
+    if (ceremonyStep === 'auth') {
+      if (!user) return;
+      const wait = Math.max(0, BOOT_STAGE_MIN_MS.servers - elapsed);
+      const t = setTimeout(() => setCeremonyStep('servers'), wait);
+      return () => clearTimeout(t);
+    }
+
+    if (ceremonyStep === 'servers') {
+      if (!user || isLoading) return;
+      const wait = Math.max(0, BOOT_STAGE_MIN_MS.voice - elapsed);
+      const t = setTimeout(() => setCeremonyStep('voice'), wait);
+      return () => clearTimeout(t);
+    }
+
+    if (ceremonyStep === 'voice') {
+      if (!user || showBootSkeleton) return;
+      const wait = Math.max(0, BOOT_STAGE_MIN_MS.ready - elapsed);
+      const t = setTimeout(() => setCeremonyStep('ready'), wait);
+      return () => clearTimeout(t);
+    }
+
+    if (ceremonyStep === 'ready') {
+      const wait = Math.max(0, BOOT_STAGE_MIN_MS.exiting - elapsed);
+      const t = setTimeout(() => setCeremonyStep('exiting'), wait);
+      return () => clearTimeout(t);
+    }
+
+    if (ceremonyStep === 'exiting') {
+      const wait = Math.max(0, BOOT_STAGE_MIN_MS.done - elapsed);
+      const t = setTimeout(() => {
+        bootCeremonyCompletedForToken = token ?? '__ready__';
+        setCeremonyStep('done');
+      }, wait);
+      return () => clearTimeout(t);
+    }
+  }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, token]);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const loadSpaceDetail = useSpaceStore((s) => s.loadSpaceDetail);
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);
@@ -368,6 +446,22 @@ export function AppLayout() {
     );
   }
 
+  const bootCeremonyOverlay =
+    ceremonyStep !== 'done' ? (
+      <div className="fixed inset-0 z-[250]">
+        <AxonLoadingScreen
+          authReady={ceremonyStep !== 'auth'}
+          serversReady={
+            ceremonyStep === 'voice' ||
+            ceremonyStep === 'ready' ||
+            ceremonyStep === 'exiting'
+          }
+          voiceReady={ceremonyStep === 'ready' || ceremonyStep === 'exiting'}
+          exiting={ceremonyStep === 'exiting'}
+        />
+      </div>
+    ) : null;
+
   // ── Mobile layout ──
   if (isMobile) {
     return (
@@ -410,6 +504,7 @@ export function AppLayout() {
         <InstanceUpdateToast />
         <ToastContainer />
         <ContextMenuRenderer />
+        {bootCeremonyOverlay}
       </>
     );
   }
@@ -494,6 +589,7 @@ export function AppLayout() {
       <InstanceUpdateToast />
       <ToastContainer />
       <ContextMenuRenderer />
+      {bootCeremonyOverlay}
     </div>
   );
 }

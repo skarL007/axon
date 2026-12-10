@@ -401,7 +401,7 @@ function createWindow(): void {
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     ...(process.platform !== 'darwin' ? {
       titleBarOverlay: {
-        color: '#0b0b10',
+        color: '#08080e',
         symbolColor: '#d8d8de',
         height: 32,
       },
@@ -700,7 +700,7 @@ function callMiniWindowOptions(owner: BrowserWindow): Electron.BrowserWindowCons
     minimizable: false,
     maximizable: false,
     fullscreenable: false,
-    backgroundColor: '#13131a',
+    backgroundColor: '#08080e',
     title: 'Axon',
   };
 }

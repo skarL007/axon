@@ -6,24 +6,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root {
-      --primary: #7c6cf6;
-      --primary-hover: #6b5ce0;
+      --primary: #0ea5e9;
+      --primary-hover: #38bdf8;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
-      background: #13131a;
-      color: #efefef;
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #08080e;
+      color: #f1f5f9;
+      font-family: 'Inter', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     }
-    body { display: flex; flex-direction: column; }
+    body {
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(ellipse 55% 45% at 18% 8%, rgba(56, 189, 248, 0.11), transparent 70%),
+        radial-gradient(ellipse 50% 42% at 86% 92%, rgba(167, 139, 250, 0.10), transparent 70%);
+    }
 
     .titlebar {
       height: 32px;
       min-height: 32px;
-      background: #0b0b10;
+      background: transparent;
       -webkit-app-region: drag;
       position: relative;
       z-index: 100;
@@ -44,10 +50,34 @@
     }
 
     .card {
-      background: #1a1a23;
-      border-radius: 8px;
+      position: relative;
+      background: linear-gradient(180deg, rgba(19, 21, 34, 0.86), rgba(13, 15, 26, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
       padding: 2rem;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 28px 72px -24px rgba(0, 0, 0, 0.85);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .brand-row img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+    }
+
+    .brand-row span {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f1f5f9;
     }
 
     h1 {
@@ -87,8 +117,13 @@
     }
     button.action:hover:not(:disabled) { background: #34343f; }
     button.action:disabled { opacity: 0.5; cursor: default; }
-    button.action.primary { background: var(--primary); border-color: transparent; }
-    button.action.primary:hover { background: var(--primary-hover); }
+    button.action.primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 45%, #7c3aed 100%);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.action.primary:hover { filter: brightness(1.08); }
     button.action.subtle {
       background: transparent;
       color: #a0a0aa;
@@ -132,6 +167,10 @@
   <div class="content">
     <div class="container">
       <div class="card">
+        <div class="brand-row" aria-hidden="true">
+          <img src="./axon-emblem.webp" alt="" width="34" height="34" />
+          <span>AXON</span>
+        </div>
         <h1 data-i18n="title">Axon couldn't load.</h1>
         <p class="hint" id="hint" data-i18n="loading">Loading…</p>
 
