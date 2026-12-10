@@ -76,7 +76,7 @@ describe('LoginPage (2-column Discord layout)', () => {
     expect(screen.getByRole('link', { name: /Source code/i })).toHaveAttribute('href', 'https://github.com/skarL007/axon');
   });
 
-  it('tracks field focus/submit states into w-40 360-degree Axo companion formMood on clean 08/12 AuthShell', async () => {
+  it('tracks field focus/submit states into w-40 cursor-rig Axo on clean 08/12 AuthShell with zero pointermove rerenders', async () => {
     const user = userEvent.setup();
     let resolveLogin: (() => void) | null = null;
     authState.login.mockImplementation(
@@ -95,11 +95,13 @@ describe('LoginPage (2-column Discord layout)', () => {
       </MemoryRouter>,
     );
 
-    // Clean 08/12 AuthShell: no SynapticField layer
+    // Clean 08/12 AuthShell: no SynapticField layer, no video/aura blobs
     expect(container.querySelector('[data-synaptic-field]')).toBeNull();
     expect(container.querySelector('.auth-orbit')).toBeTruthy();
+    expect(container.querySelector('video')).toBeNull();
+    expect(container.querySelector('[data-mascot="aura"]')).toBeNull();
 
-    const mascot = container.querySelector('[data-mascot-state]') as HTMLElement;
+    const mascot = container.querySelector('[data-mascot-engine="cursor-rig"]') as HTMLElement;
     expect(mascot).toBeTruthy();
     expect(mascot.className).toContain('w-40');
     expect(mascot.className).toContain('h-40');
@@ -107,28 +109,32 @@ describe('LoginPage (2-column Discord layout)', () => {
     const usernameInput = screen.getByLabelText(/^Username/i, { selector: 'input' }) as HTMLInputElement;
     const passwordInput = screen.getByLabelText(/^Password/i, { selector: 'input' }) as HTMLInputElement;
 
-    // autoFocus on username starts watching
+    // autoFocus on username starts watching (looks gently left toward form)
     fireEvent.focus(usernameInput);
     expect(mascot.getAttribute('data-mascot-focus')).toBe('watching');
+    expect(Number(mascot.getAttribute('data-mascot-pose-col'))).toBeLessThan(3);
 
-    // Focusing hidden password enters privacy mood
+    // Focusing hidden password enters privacy clip
     fireEvent.focus(passwordInput);
     expect(mascot.getAttribute('data-mascot-focus')).toBe('privacy');
+    expect(mascot.getAttribute('data-mascot-clip')).toBe('privacy');
 
     // Blurring returns to idle
     fireEvent.blur(passwordInput);
     expect(mascot.getAttribute('data-mascot-focus')).toBe('idle');
 
-    // Clicking Axo does not throw
+    // Clicking Axo triggers wave clip cleanly
     fireEvent.click(mascot);
+    expect(mascot.getAttribute('data-mascot-clip')).toBe('wave');
 
-    // Submitting valid form transitions to success mood
+    // Submitting valid form transitions to success mood + wave celebration
     await user.type(usernameInput, 'alice');
     await user.type(passwordInput, 'secret-pass');
     await user.click(screen.getByRole('button', { name: 'Log In' }));
 
     expect(mascot.getAttribute('data-mascot-focus')).toBe('success');
     expect(mascot.getAttribute('data-mascot-state')).toBe('excited');
+    expect(mascot.getAttribute('data-mascot-clip')).toBe('wave');
 
     resolveLogin?.();
     await waitFor(() => {

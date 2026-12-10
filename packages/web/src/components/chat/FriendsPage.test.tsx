@@ -661,29 +661,30 @@ describe('FriendsPage', () => {
       expect(openModal).toHaveBeenCalledWith('createSpace');
     });
 
-    it('renders clean 08/12 lounge stage without SynapticField or stacked lockup, with hero Axo (w-72 desktop / w-56 mobile)', () => {
+    it('renders clean 08/12 lounge stage without SynapticField, video, or aura blobs, with cursor-rig hero Axo (w-72 desktop / w-56 mobile)', () => {
       useSocialStore.setState({ friends: [], requests: [] });
       const { container, unmount } = renderFriendsPage();
 
       const stage = container.querySelector('[data-lounge-stage="true"]') as HTMLElement;
       const mascotAnchor = container.querySelector('[data-lounge-mascot-anchor="true"]') as HTMLElement;
-      const mascot = container.querySelector('[data-mascot-state="idle"]') as HTMLElement;
+      const mascot = container.querySelector('[data-mascot-engine="cursor-rig"]') as HTMLElement;
 
       expect(stage).toBeTruthy();
       expect(stage.className).toContain('lounge-stage-0812');
       expect(stage.className).not.toContain('p-4');
       expect(container.querySelector('[data-synaptic-field]')).toBeNull();
       expect(container.querySelector('[data-axon-lockup]')).toBeNull();
+      expect(container.querySelector('video')).toBeNull();
+      expect(container.querySelector('[data-mascot="aura"]')).toBeNull();
+      expect(container.querySelector('[data-mascot="rim-spotlight"]')).toBeNull();
       expect(mascotAnchor).toBeTruthy();
       expect(mascotAnchor.contains(mascot)).toBe(true);
       expect(mascot.className).toContain('w-72');
       expect(mascot.className).toContain('h-72');
 
-      vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({
-        left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600, x: 0, y: 0, toJSON: () => ({}),
-      });
-      fireEvent.pointerMove(stage, { clientX: 600, clientY: 150 });
-      fireEvent.pointerLeave(stage);
+      // Moving pointer updates cursor-rig telemetry directly without throwing
+      fireEvent(window, new MouseEvent('pointermove', { clientX: 1100, clientY: 120 }));
+      expect(Number(mascot.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(6);
 
       unmount();
 
@@ -692,7 +693,7 @@ describe('FriendsPage', () => {
           <FriendsPage mobile />
         </MemoryRouter>,
       );
-      const mobileMascot = mobileContainer.querySelector('[data-mascot-state="idle"]') as HTMLElement;
+      const mobileMascot = mobileContainer.querySelector('[data-mascot-engine="cursor-rig"]') as HTMLElement;
       expect(mobileMascot.className).toContain('w-56');
       expect(mobileMascot.className).toContain('h-56');
     });

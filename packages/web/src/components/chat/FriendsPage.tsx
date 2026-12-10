@@ -16,7 +16,7 @@ import { MemberListToggleButton } from '../layout/MemberListToggleButton';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { getAvatarGradient } from '../../utils/gradients';
 import { api } from '../../api/client';
-import { Mascot, type MascotPointerNorm } from '../ui/Mascot';
+import { Mascot } from '../ui/Mascot';
 import { CyberpunkBackdrop } from '../auth/CyberpunkBackdrop';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ActivityCard, hasRichActivity, getActivityAccentClass } from '../ui/ActivityCard';
@@ -112,24 +112,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const { t } = useTranslation(['social', 'common']);
   const [activeTab, setActiveTab] = useState<Tab>('online');
   const [pendingUnfriend, setPendingUnfriend] = useState<{ id: string; name: string } | null>(null);
-  const [loungePointer, setLoungePointer] = useState<MascotPointerNorm | null>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    setLoungePointer(null);
-  }, [activeTab]);
-
-  const handleLoungePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-    const y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-    setLoungePointer({ x, y });
-  }, []);
-
-  const handleLoungePointerLeave = useCallback(() => {
-    setLoungePointer(null);
-  }, []);
   const upsertDmCopy = useSpaceStore((s) => s.upsertDmCopy);
   const addToast = useUIStore((s) => s.addToast);
 
@@ -268,8 +251,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
           return (
             <div
               data-lounge-stage="true"
-              onPointerMove={handleLoungePointerMove}
-              onPointerLeave={handleLoungePointerLeave}
               className="lounge-stage-0812 relative flex-1 overflow-hidden flex flex-col"
             >
               <CyberpunkBackdrop contained />
@@ -286,7 +267,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                         state="idle"
                         interactive
                         className={mobile ? 'w-56 h-56' : 'w-72 h-72'}
-                        pointerNorm={loungePointer}
                       />
                     </div>
 
@@ -359,8 +339,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
           return (
             <div
               data-lounge-stage="true"
-              onPointerMove={handleLoungePointerMove}
-              onPointerLeave={handleLoungePointerLeave}
               className="lounge-stage-0812 relative flex-1 overflow-hidden flex flex-col"
             >
               <CyberpunkBackdrop contained />
@@ -375,7 +353,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                         state="lonely"
                         interactive
                         className={mobile ? 'w-48 h-48' : 'w-60 h-60'}
-                        pointerNorm={loungePointer}
                       />
                     </div>
                     <p className={`font-display ${mobile ? 'text-base' : 'text-lg'} font-semibold text-txt-primary text-balance max-w-md`}>
@@ -412,8 +389,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
           return (
             <div
               data-lounge-stage="true"
-              onPointerMove={handleLoungePointerMove}
-              onPointerLeave={handleLoungePointerLeave}
               className="lounge-stage-0812 relative flex-1 overflow-hidden flex flex-col"
             >
               <CyberpunkBackdrop contained />
@@ -428,7 +403,6 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                         state="sleeping"
                         interactive
                         className={mobile ? 'w-48 h-48' : 'w-60 h-60'}
-                        pointerNorm={loungePointer}
                       />
                     </div>
                     <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>

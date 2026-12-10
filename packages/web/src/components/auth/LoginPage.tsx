@@ -9,10 +9,9 @@ import { Mascot, type MascotFormMood } from '../ui/Mascot';
 import { OfflineQrCode } from '../ui/OfflineQrCode';
 import { AxonMark } from '../ui/AxonMark';
 import { describeError } from '../../i18n/errors';
-import { AuthHeading, AuthShell, useAuthStagePulse } from './AuthShell';
+import { AuthHeading, AuthShell } from './AuthShell';
 
 function LoginAxoCompanion({ formMood }: { formMood: MascotFormMood }) {
-  const { pointer } = useAuthStagePulse();
   return (
     <div className="flex items-center justify-center mb-1">
       <Mascot
@@ -20,7 +19,6 @@ function LoginAxoCompanion({ formMood }: { formMood: MascotFormMood }) {
         formMood={formMood}
         className="w-40 h-40 mb-1"
         interactive
-        pointerNorm={pointer}
       />
     </div>
   );

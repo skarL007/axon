@@ -11,13 +11,6 @@ import { useTranslation } from 'react-i18next';
 import { AxonBrandLockup, type AxonBrandPulseOrigin } from '../ui/AxonBrandLockup';
 import { CyberpunkBackdrop } from './CyberpunkBackdrop';
 
-export interface AuthStagePointer {
-  /** Normalized horizontal offset from center (-1..1). */
-  x: number;
-  /** Normalized vertical offset from center (-1..1). */
-  y: number;
-}
-
 export interface AuthStagePulseOrigin {
   /** Normalized horizontal origin (0..1). */
   x?: number;
@@ -34,15 +27,12 @@ export interface AuthStagePulseContextValue {
   triggerBrandSurge: (origin?: AxonBrandPulseOrigin) => void;
   /** Monotonic counter of triggered brand surges. */
   brandSurgeId: number;
-  /** Stage-wide normalized pointer offset (-1..1), or null when outside. */
-  pointer: AuthStagePointer | null;
 }
 
 export const AuthStagePulseContext = createContext<AuthStagePulseContextValue>({
   triggerAuthPulse: () => {},
   triggerBrandSurge: () => {},
   brandSurgeId: 0,
-  pointer: null,
 });
 
 export function useAuthStagePulse(): AuthStagePulseContextValue {
@@ -71,20 +61,7 @@ export function AuthShell(props: {
 }): JSX.Element {
   const { children, after, cardClassName = '', bare = false, wide = false } = props;
   const { t } = useTranslation(['auth', 'common']);
-  const [pointer, setPointer] = useState<AuthStagePointer | null>(null);
   const [brandSurgeId, setBrandSurgeId] = useState<number>(0);
-
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-    const y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-    setPointer({ x, y });
-  }, []);
-
-  const handlePointerLeave = useCallback(() => {
-    setPointer(null);
-  }, []);
 
   const triggerAuthPulse = useCallback((_origin?: AuthStagePulseOrigin) => {
     // Clean 08/12 backdrop keeps the stage calm without SynapticField shockwaves.
@@ -95,16 +72,12 @@ export function AuthShell(props: {
   }, []);
 
   const pulseContextValue = useMemo<AuthStagePulseContextValue>(
-    () => ({ triggerAuthPulse, triggerBrandSurge, brandSurgeId, pointer }),
-    [triggerAuthPulse, triggerBrandSurge, brandSurgeId, pointer],
+    () => ({ triggerAuthPulse, triggerBrandSurge, brandSurgeId }),
+    [triggerAuthPulse, triggerBrandSurge, brandSurgeId],
   );
 
   return (
-    <div
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="auth-stage h-full overflow-y-auto"
-    >
+    <div className="auth-stage h-full overflow-y-auto">
       <CyberpunkBackdrop />
       <div className="auth-orbit" aria-hidden="true" />
 
