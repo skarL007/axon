@@ -11,14 +11,15 @@ import { OfflineQrCode } from '../ui/OfflineQrCode';
 import { AxonMark } from '../ui/AxonMark';
 import { describeError } from '../../i18n/errors';
 import { AuthHeading, AuthShell } from './AuthShell';
+import { isElectron } from '../../platform/platform';
 
-function LoginAxoCompanion({ formMood }: { formMood: MascotFormMood }) {
+function LoginAxoCompanion({ formMood, compact = false }: { formMood: MascotFormMood; compact?: boolean }) {
   return (
-    <div className="flex items-center justify-center mb-1">
+    <div className={`flex items-center justify-center ${compact ? 'mb-0.5' : 'mb-1'}`}>
       <Mascot
         state={formMood === 'success' ? 'excited' : 'idle'}
         formMood={formMood}
-        className="w-40 h-40 mb-1"
+        className={compact ? 'w-36 h-36 mb-0.5' : 'w-40 h-40 mb-1'}
         interactive
       />
     </div>
@@ -135,12 +136,45 @@ export function LoginPage() {
           : 'idle';
   const instanceLabel = instanceInfo?.name?.trim() || t('common:appName');
   const instanceVersion = instanceInfo?.version ? `v${instanceInfo.version}` : null;
+  const inLauncher = isElectron();
+  const showRegisterPrompt = instanceInfo?.registrationOpen !== false;
 
   return (
     <AuthShell wide cardClassName="p-0">
-      <div className="grid grid-cols-1 md:grid-cols-[1.35fr_auto_1fr] items-stretch">
-        {/* Left column (~58%): Credentials form */}
-        <div className="p-6 sm:p-8 md:p-9 flex flex-col justify-center">
+      <div
+        className={
+          inLauncher
+            ? 'min-h-full flex-1 grid grid-cols-1 md:grid-cols-[1.28fr_auto_1fr] items-stretch'
+            : 'grid grid-cols-1 md:grid-cols-[1.35fr_auto_1fr] items-stretch'
+        }
+      >
+        {/* Left column: Credentials form */}
+        <div
+          className={
+            inLauncher
+              ? 'px-8 py-6 flex flex-col justify-center'
+              : 'p-6 sm:p-8 md:p-9 flex flex-col justify-center'
+          }
+        >
+          {inLauncher && (
+            <div className="flex items-center gap-2.5 mb-3">
+              <img
+                src="/brand/axon-emblem.webp?v=1"
+                alt=""
+                aria-hidden="true"
+                className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.45)]"
+              />
+              <div className="flex flex-col">
+                <span className="font-display text-sm font-bold tracking-[0.16em] uppercase text-txt-primary leading-none">
+                  {t('common:appName')}
+                </span>
+                <span className="text-[10px] tracking-[0.14em] uppercase text-sky-300/75 mt-1">
+                  {t('auth:brand.tagline')}
+                </span>
+              </div>
+            </div>
+          )}
+
           <AuthHeading
             align="left"
             title={t('auth:login.title')}
@@ -244,31 +278,46 @@ export function LoginPage() {
                   : t('common:actions.logIn')}
             </button>
 
-            <div className="mt-5 flex flex-col gap-2 text-sm">
-              <p className="text-txt-secondary">
-                <Trans
-                  t={t}
-                  i18nKey="auth:login.registerPrompt"
-                  components={{
-                    actionLink: (
-                      <Link
-                        to={`/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
-                        className="text-txt-link hover:underline font-medium"
-                      />
-                    ),
-                  }}
-                />
-              </p>
+            <div className="mt-4 flex flex-col gap-2 text-sm">
+              {showRegisterPrompt && (
+                <p className="text-txt-secondary">
+                  <Trans
+                    t={t}
+                    i18nKey="auth:login.registerPrompt"
+                    components={{
+                      actionLink: (
+                        <Link
+                          to={`/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+                          className="text-txt-link hover:underline font-medium"
+                        />
+                      ),
+                    }}
+                  />
+                </p>
+              )}
 
-              <Link
-                to="/download"
-                className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
-                </svg>
-                <span>{t('auth:login.downloadDesktop')}</span>
-              </Link>
+              {inLauncher ? (
+                <button
+                  type="button"
+                  onClick={() => void window.backspace?.clearInstanceUrl?.()}
+                  className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit cursor-pointer"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+                  </svg>
+                  <span>{t('auth:login.switchInstance')}</span>
+                </button>
+              ) : (
+                <Link
+                  to="/download"
+                  className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+                  </svg>
+                  <span>{t('auth:login.downloadDesktop')}</span>
+                </Link>
+              )}
             </div>
           </form>
         </div>
@@ -276,12 +325,16 @@ export function LoginPage() {
         {/* Vertical translucent divider (desktop) */}
         <div
           aria-hidden="true"
-          className="hidden md:block w-px my-7 bg-gradient-to-b from-transparent via-slate-400/20 to-transparent"
+          className={`hidden md:block w-px ${inLauncher ? 'my-5' : 'my-7'} bg-gradient-to-b from-transparent via-slate-400/20 to-transparent`}
         />
 
         {/* Right column (~42%): Axo companion + Offline Mobile QR Code + Live status */}
-        <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 bg-surface-base/40 border-t md:border-t-0 border-white/[0.08]">
-          <LoginAxoCompanion formMood={mascotFormMood} />
+        <div
+          className={`flex flex-col items-center justify-center text-center ${
+            inLauncher ? 'p-6 bg-surface-base/30' : 'p-6 sm:p-8 bg-surface-base/40'
+          } border-t md:border-t-0 border-white/[0.08]`}
+        >
+          <LoginAxoCompanion formMood={mascotFormMood} compact={inLauncher} />
 
           {/* Crisp white QR card with real quiet-zone padding for instant phone scan */}
           <div
@@ -291,7 +344,7 @@ export function LoginPage() {
           >
             <OfflineQrCode
               value={qrOrigin}
-              size={144}
+              size={inLauncher ? 128 : 144}
               quietZone={3}
               ariaLabel={t('auth:login.mobileQr.ariaLabel')}
             />
@@ -301,15 +354,15 @@ export function LoginPage() {
             </div>
           </div>
 
-          <h2 className="font-display text-base font-semibold text-txt-primary mt-4">
+          <h2 className="font-display text-base font-semibold text-txt-primary mt-3">
             {t('auth:login.mobileQr.title')}
           </h2>
-          <p className="text-xs text-txt-secondary leading-relaxed mt-1.5 max-w-[230px] text-balance">
+          <p className="text-xs text-txt-secondary leading-relaxed mt-1 max-w-[230px] text-balance">
             {t('auth:login.mobileQr.subtitle')}
           </p>
 
           {/* Discreet live instance status pill */}
-          <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/70 border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
+          <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/70 border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
             <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.85)]" aria-hidden="true" />
             <span>
               {instanceLabel} · {t('auth:login.instanceOnline')}
@@ -318,7 +371,7 @@ export function LoginPage() {
           </div>
 
           {instanceInfo && (
-            <div className="mt-4 pt-3.5 w-full border-t border-beam/[0.08] flex justify-center">
+            <div className="mt-3 pt-3 w-full border-t border-beam/[0.08] flex justify-center">
               <SourceCodeLink
                 sourceCodeUrl={instanceInfo.sourceCodeUrl}
                 version={instanceInfo.version}

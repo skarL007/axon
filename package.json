@@ -1,6 +1,6 @@
 {
   "name": "axon",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "private": true,
   "description": "Axon — Open, self-hosted communication platform (text, voice, video, watch party, and federation)",
   "license": "AGPL-3.0-only",

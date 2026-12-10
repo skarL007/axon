@@ -150,6 +150,8 @@ interface BackspaceElectronAPI {
   minimize: () => void;
   maximize: () => void;
   close: () => void;
+  /** Resize/center main Electron window between compact auth window ('auth') and main workspace ('app'). */
+  setWindowMode?: (mode: 'auth' | 'app') => void;
   /**
    * Restore, show and focus the main window. Optional because an older desktop
    * app does not expose it; callers fall back to `window.focus()`.

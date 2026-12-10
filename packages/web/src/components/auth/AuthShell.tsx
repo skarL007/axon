@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { AxonBrandLockup, type AxonBrandPulseOrigin } from '../ui/AxonBrandLockup';
 import { CyberpunkBackdrop } from './CyberpunkBackdrop';
 import { emitAxonEnvEvent, type AxonAccentKey } from '../ui/axonEnvironmentBus';
+import { isElectron } from '../../platform/platform';
 
 export interface AuthStagePulseOrigin {
   /** Normalized horizontal origin (0..1). */
@@ -111,6 +112,67 @@ export function AuthShell(props: {
     () => ({ triggerAuthPulse, triggerBrandSurge, brandSurgeId }),
     [triggerAuthPulse, triggerBrandSurge, brandSurgeId],
   );
+
+  const isLauncherWindow = isElectron() && !bare;
+
+  if (isLauncherWindow) {
+    return (
+      <div
+        data-launcher-window="true"
+        className="h-full w-full flex flex-col relative overflow-hidden auth-stage auth-launcher-window select-none"
+      >
+        <CyberpunkBackdrop contained />
+
+        {/* Subtle synaptic corner accents framed inside the native launcher window */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-sky-400/55 z-20"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-fuchsia-400/55 z-20"
+        />
+
+        {/* Integrated obsidian drag titlebar clearing Windows native caption controls */}
+        <header className="relative z-20 h-8 shrink-0 titlebar-drag flex items-center justify-between pl-4 pr-36 border-b border-white/[0.06] bg-[#08080e]/70 backdrop-blur-md">
+          <div
+            onMouseEnter={() => triggerBrandSurge({ x: 0.12, y: 0.04 })}
+            className="titlebar-no-drag flex items-center gap-2 cursor-default"
+          >
+            <img
+              src="/brand/axon-emblem.webp?v=1"
+              alt=""
+              aria-hidden="true"
+              data-axon-emblem="true"
+              className="w-4 h-4 object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.55)]"
+            />
+            <span className="font-display text-[11px] font-bold tracking-[0.18em] uppercase text-txt-primary/90">
+              {t('common:appName')}
+            </span>
+          </div>
+        </header>
+
+        <AuthStagePulseContext.Provider value={pulseContextValue}>
+          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col">
+            {wide ? (
+              <div className="min-h-full w-full flex flex-col flex-1">{children}</div>
+            ) : (
+              <main className="min-h-full flex flex-col items-center justify-center px-6 py-5">
+                <div
+                  className={`auth-card w-full max-w-[440px] ${
+                    cardClassName.includes('p-0') ? '' : 'p-6'
+                  } overflow-hidden ${cardClassName}`}
+                >
+                  {children}
+                </div>
+                {after}
+              </main>
+            )}
+          </div>
+        </AuthStagePulseContext.Provider>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-stage h-full overflow-y-auto">

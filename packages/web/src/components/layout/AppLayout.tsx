@@ -60,11 +60,11 @@ import { AxonLoadingScreen } from '../ui/AxonLoadingScreen';
 type BootCeremonyStep = 'auth' | 'servers' | 'voice' | 'ready' | 'exiting' | 'done';
 
 const BOOT_STAGE_MIN_MS = {
-  servers: 700,
-  voice: 1450,
-  ready: 2150,
-  exiting: 2580,
-  done: 2860,
+  servers: 780,
+  voice: 1620,
+  ready: 2420,
+  exiting: 2880,
+  done: 3180,
 } as const;
 
 let bootCeremonyCompletedForToken: string | null = null;

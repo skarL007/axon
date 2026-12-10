@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('backspace', {
   close: () => {
     ipcRenderer.send('close-window');
   },
+  setWindowMode: (mode: 'auth' | 'app') => {
+    ipcRenderer.send('set-window-mode', mode);
+  },
   // This build lets window.open('about:blank', 'backspace-call-mini') through
   // as an always-on-top call mini window (see main.ts callMiniWindowOptions).
   supportsCallMiniWindow: true,

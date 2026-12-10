@@ -1992,7 +1992,10 @@
 :root[data-motion="reduced"] .axon-wordmark-surge,
 :root[data-motion="reduced"] .axon-brand-filament,
 :root[data-motion="reduced"] .axon-brand-filament::after,
-:root[data-motion="reduced"] .axon-brand-filament-surge::after {
+:root[data-motion="reduced"] .axon-brand-filament-surge::after,
+:root[data-motion="reduced"] .axon-orbit-cw,
+:root[data-motion="reduced"] .axon-orbit-ccw,
+:root[data-motion="reduced"] .axon-bar-shimmer {
   animation: none !important;
 }
 
@@ -2023,7 +2026,10 @@
   .axon-wordmark-surge,
   .axon-brand-filament,
   .axon-brand-filament::after,
-  .axon-brand-filament-surge::after { animation: none !important; }
+  .axon-brand-filament-surge::after,
+  .axon-orbit-cw,
+  .axon-orbit-ccw,
+  .axon-bar-shimmer { animation: none !important; }
   .axon-wordmark-shimmer {
     background-image: none;
     color: rgb(var(--text-primary));
@@ -2359,3 +2365,37 @@ html[data-dark-room] .cinema-room {
 /* ── Electron window drag regions ── */
 .titlebar-drag { -webkit-app-region: drag; }
 .titlebar-no-drag { -webkit-app-region: no-drag; }
+
+/* ── Axon 3-Act Loading Stage & Desktop Launcher Auth Window ── */
+@keyframes axonOrbitCw {
+  to { transform: rotate(360deg); }
+}
+@keyframes axonOrbitCcw {
+  to { transform: rotate(-360deg); }
+}
+@keyframes axonBarShimmer {
+  0% { transform: translateX(-120%); opacity: 0; }
+  35% { opacity: 0.7; }
+  100% { transform: translateX(220%); opacity: 0; }
+}
+.axon-orbit-cw {
+  transform-origin: 104px 104px;
+  animation: axonOrbitCw 14s linear infinite;
+}
+.axon-orbit-ccw {
+  transform-origin: 104px 104px;
+  animation: axonOrbitCcw 19s linear infinite;
+}
+.axon-bar-shimmer {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: axonBarShimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.auth-launcher-window {
+  background:
+    radial-gradient(ellipse 62% 48% at 16% 8%, rgb(var(--accent-sky) / 0.13), transparent 70%),
+    radial-gradient(ellipse 56% 44% at 86% 92%, rgb(var(--marquee) / 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(var(--bg-elevated) / 0.92), rgb(var(--bg-base) / 0.98));
+}

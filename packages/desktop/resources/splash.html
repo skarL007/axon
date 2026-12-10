@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axon</title>
+  <style>
+    :root {
+      --bg: #08080e;
+      --cyan: #38bdf8;
+      --cyan-bright: #22d3ee;
+      --violet: #a78bfa;
+      --mint: #5eeab4;
+      --fuchsia: #e879f9;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'DM Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .splash-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 28px 24px;
+      background:
+        radial-gradient(ellipse 68% 54% at 22% 12%, rgba(56, 189, 248, 0.16), transparent 68%),
+        radial-gradient(ellipse 60% 48% at 84% 88%, rgba(167, 139, 250, 0.16), transparent 68%),
+        radial-gradient(ellipse 46% 36% at 50% 44%, rgba(14, 165, 233, 0.08), transparent 74%),
+        var(--bg);
+      -webkit-app-region: drag;
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px) 0 0 / 56px 56px,
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px) 0 0 / 56px 56px;
+      mask-image: radial-gradient(ellipse 88% 82% at 50% 46%, black 38%, transparent 94%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 46%, black 38%, transparent 94%);
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(19, 21, 34, 0.88), rgba(11, 13, 24, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 26px 64px -20px rgba(0, 0, 0, 0.88),
+        0 0 48px -18px rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 26px;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.78), rgba(167, 139, 250, 0.78), transparent);
+      pointer-events: none;
+    }
+
+    .corner-tl, .corner-br {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .corner-tl {
+      top: 10px;
+      left: 10px;
+      border-top: 1px solid var(--cyan);
+      border-left: 1px solid var(--cyan);
+    }
+    .corner-br {
+      bottom: 10px;
+      right: 10px;
+      border-bottom: 1px solid var(--fuchsia);
+      border-right: 1px solid var(--fuchsia);
+    }
+
+    .stage {
+      position: relative;
+      width: 188px;
+      height: 188px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .halo-glow {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(167, 139, 250, 0.14) 55%, transparent 74%);
+      filter: blur(12px);
+      animation: haloBreath 2.6s ease-in-out infinite;
+    }
+
+    .halo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .ring-cw {
+      transform-origin: 94px 94px;
+      animation: spinCw 11s linear infinite;
+    }
+    .ring-ccw {
+      transform-origin: 94px 94px;
+      animation: spinCcw 16s linear infinite;
+    }
+
+    canvas#sparks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .axo-img {
+      position: relative;
+      z-index: 3;
+      width: 146px;
+      height: 146px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 22px rgba(56, 189, 248, 0.34));
+      animation: axoFloat 2.8s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .brand-emblem {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
+    }
+
+    .brand-name {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: relative;
+      width: 14%;
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #38bdf8, #22d3ee, #a78bfa);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+      transition: width 160ms linear;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: barShimmer 1.3s ease-in-out infinite;
+    }
+
+    .progress-pct {
+      width: 36px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #bae6fd;
+    }
+
+    .status-pill {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 9999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes spinCw { to { transform: rotate(360deg); } }
+    @keyframes spinCcw { to { transform: rotate(-360deg); } }
+    @keyframes haloBreath {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes axoFloat {
+      0%, 100% { transform: translate3d(0, 0px, 0) rotate(-1.6deg) scale(1); }
+      35% { transform: translate3d(2px, -5px, 0) rotate(1.4deg) scale(1.02); }
+      70% { transform: translate3d(-2px, -3px, 0) rotate(-0.8deg) scale(1.01); }
+    }
+    @keyframes barShimmer {
+      0% { transform: translateX(-120%); opacity: 0; }
+      40% { opacity: 0.85; }
+      100% { transform: translateX(240%); opacity: 0; }
+    }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .halo-glow, .ring-cw, .ring-ccw, .axo-img, .progress-fill::after, .status-dot {
+        animation: none !important;
+      }
+      .progress-fill::after { opacity: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-shell">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="card" role="status" aria-live="polite" data-launcher-splash="true">
+      <span class="corner-tl" aria-hidden="true"></span>
+      <span class="corner-br" aria-hidden="true"></span>
+
+      <div class="stage">
+        <div class="halo-glow" aria-hidden="true"></div>
+        <svg class="halo-svg" viewBox="0 0 188 188" aria-hidden="true">
+          <defs>
+            <linearGradient id="splashRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="55%" stop-color="#818cf8" />
+              <stop offset="100%" stop-color="#5eeab4" />
+            </linearGradient>
+          </defs>
+          <circle
+            class="ring-cw"
+            cx="94" cy="94" r="88"
+            fill="none"
+            stroke="rgba(56,189,248,0.24)"
+            stroke-width="1.2"
+            stroke-dasharray="7 10"
+          />
+          <circle
+            class="ring-ccw"
+            cx="94" cy="94" r="76"
+            fill="none"
+            stroke="rgba(167,139,250,0.28)"
+            stroke-width="1.2"
+            stroke-dasharray="4 13"
+          />
+          <circle
+            cx="94" cy="94" r="82"
+            fill="none"
+            stroke="rgba(255,255,255,0.06)"
+            stroke-width="2.4"
+          />
+          <circle
+            id="ring-arc"
+            cx="94" cy="94" r="82"
+            fill="none"
+            stroke="url(#splashRingGrad)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-dasharray="515.22"
+            stroke-dashoffset="430"
+            transform="rotate(-90 94 94)"
+          />
+        </svg>
+        <canvas id="sparks" width="376" height="376" aria-hidden="true"></canvas>
+        <img class="axo-img" src="./axo-poster.webp" alt="Axo" />
+      </div>
+
+      <div class="brand">
+        <img class="brand-emblem" src="./axon-emblem.webp" alt="" width="30" height="30" />
+        <span class="brand-name">AXON</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-pct" id="progress-pct">16%</span>
+      </div>
+
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-label">Starting Axon…</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STRINGS = {
+        en: ['Starting Axon…', 'Connecting to server…', 'Preparing interface…'],
+        'pt-BR': ['Iniciando o Axon…', 'Conectando ao servidor…', 'Preparando interface…'],
+        ru: ['Запуск Axon…', 'Подключение к серверу…', 'Подготовка интерфейса…'],
+        de: ['Axon wird gestartet…', 'Verbindung zum Server…', 'Oberfläche wird vorbereitet…'],
+        zh: ['正在启动 Axon…', '正在连接服务器…', '正在准备界面…'],
+      };
+      var lang = new URLSearchParams(window.location.search).get('lang') || 'en';
+      var labels = STRINGS[lang] || STRINGS.en;
+      var statusEl = document.getElementById('status-label');
+      var fillEl = document.getElementById('progress-fill');
+      var pctEl = document.getElementById('progress-pct');
+      var arcEl = document.getElementById('ring-arc');
+      var circ = 2 * Math.PI * 82;
+
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('sparks');
+      var ctx = !reduced && canvas ? canvas.getContext('2d') : null;
+      var particles = [];
+      for (var i = 0; i < 14; i++) {
+        particles.push({
+          ang: (i / 14) * Math.PI * 2,
+          spd: 0.9 + (i % 4) * 0.25,
+          rad: 112 + (i % 3) * 20,
+          size: 2.2 + (i % 3) * 1.1,
+          col: i % 3 === 0 ? '56,189,248' : i % 3 === 1 ? '167,139,250' : '94,234,180',
+        });
+      }
+
+      var started = performance.now();
+      function frame(now) {
+        var elapsed = (now - started) * 0.001;
+        // Smooth asymptotic climb toward 94% until mainWindow reveals
+        var pct = Math.min(94, Math.round(16 + 78 * (1 - Math.exp(-elapsed * 1.15))));
+        if (fillEl) fillEl.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (arcEl) arcEl.setAttribute('stroke-dashoffset', String(circ * (1 - pct / 100)));
+        if (statusEl) {
+          statusEl.textContent = pct < 42 ? labels[0] : pct < 74 ? labels[1] : labels[2];
+        }
+
+        if (ctx && canvas) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          var cx = canvas.width * 0.5;
+          var cy = canvas.height * 0.5;
+          for (var j = 0; j < particles.length; j++) {
+            var p = particles[j];
+            var a = p.ang + elapsed * p.spd;
+            var x = cx + Math.cos(a) * p.rad;
+            var y = cy + Math.sin(a * 0.92) * (p.rad * 0.86);
+            var alpha = 0.42 + 0.38 * Math.sin(elapsed * 2.8 + j);
+            ctx.fillStyle = 'rgba(' + p.col + ',' + alpha.toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(x, y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        if (!reduced) {
+          requestAnimationFrame(frame);
+        }
+      }
+
+      if (reduced) {
+        if (fillEl) fillEl.style.width = '58%';
+        if (pctEl) pctEl.textContent = '58%';
+        if (arcEl) arcEl.setAttribute('stroke-dashoffset', String(circ * 0.42));
+        if (statusEl) statusEl.textContent = labels[1];
+      } else {
+        requestAnimationFrame(frame);
+      }
+    })();
+  </script>
+</body>
+</html>

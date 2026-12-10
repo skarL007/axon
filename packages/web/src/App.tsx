@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
 import { AppLayout } from './components/layout/AppLayout';
@@ -52,11 +52,21 @@ export function App() {
     }
   }, []);
 
+  const location = useLocation();
+  const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
+  const usesLauncherAuthShell =
+    isAuthRoute || location.pathname === '/download' || location.pathname.startsWith('/join/');
+
+  useEffect(() => {
+    if (!isElectron()) return;
+    window.backspace?.setWindowMode?.(isAuthRoute ? 'auth' : 'app');
+  }, [isAuthRoute]);
+
   const showTitleBar = isElectron();
 
   return (
     <div className={`flex flex-col ${showTitleBar ? 'h-screen' : 'contents'}`}>
-      {showTitleBar && (
+      {showTitleBar && !usesLauncherAuthShell && (
         <div className="flex-shrink-0 bg-surface-base border-b border-border-hard titlebar-drag"
           style={{ height: 'var(--titlebar-inset)', borderBottomWidth: 'calc(1px / var(--interface-scale))' }} />
       )}

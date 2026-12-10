@@ -529,8 +529,8 @@ export function Mascot({
         const lp = loadingProgressRef.current;
         const readyLift = clamp((lp - 0.84) / 0.14, 0, 1);
         return {
-          x: clamp((-0.64 + lp * 1.38) * (1 - readyLift * 0.88), -1, 1),
-          y: clamp(0.34 * (1 - readyLift) - 0.04 * readyLift, -1, 1),
+          x: clamp((-0.74 + lp * 1.46) * (1 - readyLift * 0.92), -1, 1),
+          y: clamp(0.36 * (1 - readyLift) - 0.08 * readyLift, -1, 1),
         };
       }
       if (curMood === 'watching') {
@@ -722,11 +722,21 @@ export function Mascot({
       onLoadingProgressChange(next, prev) {
         if (formMoodRef.current === 'loading') {
           if (!inJsdom) {
-            if ((prev < 0.34 && next >= 0.34) || (prev < 0.68 && next >= 0.68)) {
-              spawnWakeSparks(next >= 0.68 ? 'violet' : 'sky');
+            if (prev < 0.34 && next >= 0.34) {
+              spawnWakeSparks('sky');
+              const { cx, cy } = getClientCenter();
+              emitAxonEnvEvent({ type: 'mascot-pulse', x: cx, y: cy, accent: 'sky', intensity: 0.56, kind: 'wake' });
+            } else if (prev < 0.68 && next >= 0.68) {
+              spawnWakeSparks('violet');
+              const { cx, cy } = getClientCenter();
+              emitAxonEnvEvent({ type: 'mascot-pulse', x: cx, y: cy, accent: 'violet', intensity: 0.72, kind: 'wake' });
             }
-            if (!readyCelebratedForLoad && next >= 0.92) {
+            if (!readyCelebratedForLoad && next >= 0.90) {
               readyCelebratedForLoad = true;
+              clickCombo = Math.max(clickCombo, 0.85);
+              spawnClickFx(true, true);
+              const { cx, cy } = getClientCenter();
+              emitAxonEnvEvent({ type: 'mascot-pulse', x: cx, y: cy, accent: 'mint', intensity: 0.95, kind: 'combo' });
               startWaveClip(false);
             }
           }
@@ -1061,25 +1071,25 @@ export function Mascot({
       }
 
       // Periodic subtle orbital charge sparks while Axo is actively charging/loading
-      if (!inJsdom && curMood === 'loading' && now - lastLoadSparkAt >= 135 && sparks.length < 24) {
+      if (!inJsdom && curMood === 'loading' && now - lastLoadSparkAt >= 95 && sparks.length < 28) {
         lastLoadSparkAt = now;
         const lp = loadingProgressRef.current;
-        const angle = t * (2.6 + 1.4 * lp);
-        const orbitR = 0.24 + 0.06 * Math.sin(t * 1.9);
+        const angle = t * (2.9 + 1.6 * lp);
+        const orbitR = 0.25 + 0.06 * Math.sin(t * 2.1);
         const c: [number, number, number] = lp >= 0.88
-          ? [0.36, 0.95, 0.74]
+          ? [0.34, 0.96, 0.74]
           : lp >= 0.45
-            ? [0.64, 0.54, 1.0]
-            : [0.32, 0.82, 1.0];
+            ? [0.68, 0.52, 1.0]
+            : [0.28, 0.84, 1.0];
         sparks.push({
           x: 0.5 + Math.cos(angle) * orbitR,
-          y: 0.42 + Math.sin(angle * 0.85) * 0.12,
-          vx: -Math.sin(angle) * 0.05,
-          vy: -0.10 - lp * 0.05,
-          size: 0.72 + lp * 0.22,
+          y: 0.43 + Math.sin(angle * 0.85) * 0.13,
+          vx: -Math.sin(angle) * 0.06,
+          vy: -0.11 - lp * 0.06,
+          size: 0.76 + lp * 0.26,
           color: c,
           age: 0,
-          life: 0.56,
+          life: 0.62,
         });
       }
 

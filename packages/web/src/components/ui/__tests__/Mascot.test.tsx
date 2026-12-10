@@ -387,8 +387,8 @@ describe('Mascot (Axo Live25D v11 — real-time 60-144fps 34-bone WebGL engine)'
     unsub();
   });
 
-  it('evaluates dedicated Pixar loading animation safely within Arm_L bounds and tracks loading progress bar left-to-right', () => {
-    const frames = [0, 0.25, 0.5, 0.75, 0.95, 1.0].map((lp) => {
+  it('evaluates dedicated 3-act Pixar loading animation safely within Arm_L bounds and tracks loading progress bar left-to-right', () => {
+    const frames = [0, 0.25, 0.5, 0.85, 0.95, 1.0].map((lp) => {
       const f = evaluateAxoFrame({
         t: 1.5 + lp,
         dt: 0.016,
@@ -402,7 +402,7 @@ describe('Mascot (Axo Live25D v11 — real-time 60-144fps 34-bone WebGL engine)'
         waveProgress: -1,
         privacyBlend: 0,
         curiousEnergy: 0,
-        state: lp >= 0.92 ? 'excited' : 'idle',
+        state: lp >= 0.90 ? 'excited' : 'idle',
         mood: 'loading',
         loadingProgress: lp,
       });

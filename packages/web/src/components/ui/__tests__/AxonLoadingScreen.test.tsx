@@ -30,6 +30,8 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
     expect(mascot).toBeTruthy();
     expect(mascot!.getAttribute('data-mascot-focus')).toBe('loading');
     expect(mascot!.getAttribute('data-mascot-clip')).toBe('loading');
+    expect(container.querySelector('[data-loading-halo="true"]')).toBeTruthy();
+    expect(container.querySelector('[data-loading-percent="true"]')?.textContent).toBe('64%');
 
     const bar = screen.getByRole('progressbar');
     expect(bar.getAttribute('aria-valuenow')).toBe('64');
@@ -49,6 +51,7 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
 
     const bar = screen.getByRole('progressbar');
     expect(bar.getAttribute('aria-valuenow')).toBe('100');
+    expect(container.querySelector('[data-loading-percent="true"]')?.textContent).toBe('100%');
     expect(screen.getByText('Auth OK')).toBeInTheDocument();
     expect(screen.getByText('Servers OK')).toBeInTheDocument();
     expect(screen.getByText('LiveKit ready')).toBeInTheDocument();

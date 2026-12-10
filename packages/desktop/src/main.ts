@@ -81,6 +81,14 @@ import {
 } from './screenSharePolicy';
 import { getDesktopLanguage, isDesktopLanguage, saveStoredLanguage, translateDesktop } from './l10n';
 import { SystemAudioLoopback, type SystemAudioStartResult } from './systemAudioLoopback';
+import {
+  APP_WINDOW_MIN_SIZE,
+  AUTH_WINDOW_SIZE,
+  SPLASH_WINDOW_SIZE,
+  computeCenteredBounds,
+  isValidWindowMode,
+  type DesktopWindowMode,
+} from './windowMode';
 import { createLocalServer, createWslExecutor } from './localServer';
 import { createLocalServerIpc, createNativeConfirm, type LocalServerCaller } from './localServerIpc';
 
@@ -109,6 +117,16 @@ app.setName('Axon');
 }
 
 let mainWindow: BrowserWindow | null = null;
+let splashWindow: BrowserWindow | null = null;
+let splashMinTimer: ReturnType<typeof setTimeout> | null = null;
+let splashFailsafeTimer: ReturnType<typeof setTimeout> | null = null;
+let mainWindowRevealed = false;
+let mainReadyToShow = false;
+let rendererReadyForReveal = false;
+let splashMinElapsed = false;
+let launchHiddenFlag = false;
+let currentWindowMode: DesktopWindowMode = 'app';
+let savedAppWindowState: WindowState | null = null;
 const keybindManager = new KeybindManager();
 let tray: Tray | null = null;
 let isQuitting = false;
@@ -214,6 +232,7 @@ function validateWindowBounds(state: WindowState): WindowState {
 }
 
 function saveWindowState(win: BrowserWindow): void {
+  if (currentWindowMode !== 'app') return;
   try {
     const isMaximized = win.isMaximized();
     // Use the bounds from before maximize, to restore the un-maximized size
@@ -385,8 +404,144 @@ function loadTrayIcon(): Electron.NativeImage {
 
 // ─── Window & Tray Creation ─────────────────────────────────────────────────
 
+function clearSplashTimers(): void {
+  if (splashMinTimer) {
+    clearTimeout(splashMinTimer);
+    splashMinTimer = null;
+  }
+  if (splashFailsafeTimer) {
+    clearTimeout(splashFailsafeTimer);
+    splashFailsafeTimer = null;
+  }
+}
+
+function closeSplashWindow(): void {
+  clearSplashTimers();
+  if (splashWindow && !splashWindow.isDestroyed()) {
+    splashWindow.destroy();
+  }
+  splashWindow = null;
+}
+
+function getSplashPath(): string {
+  return path.join(__dirname, '..', 'resources', 'splash.html');
+}
+
+function tryRevealMainWindow(): void {
+  if (mainWindowRevealed || !mainWindow || mainWindow.isDestroyed()) return;
+  if (!mainReadyToShow) return;
+  if (launchHiddenFlag) {
+    mainWindowRevealed = true;
+    closeSplashWindow();
+    return;
+  }
+
+  const splashAlive = Boolean(splashWindow && !splashWindow.isDestroyed());
+  if (splashAlive && (!rendererReadyForReveal || !splashMinElapsed)) return;
+
+  mainWindowRevealed = true;
+  if (currentWindowMode === 'app' && savedAppWindowState?.isMaximized) {
+    mainWindow.maximize();
+  }
+  mainWindow.show();
+  mainWindow.focus();
+  closeSplashWindow();
+}
+
+function createSplashWindow(): void {
+  closeSplashWindow();
+  splashWindow = new BrowserWindow({
+    width: SPLASH_WINDOW_SIZE.width,
+    height: SPLASH_WINDOW_SIZE.height,
+    frame: false,
+    resizable: false,
+    movable: true,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    center: true,
+    show: false,
+    title: 'Axon',
+    icon: path.join(__dirname, '..', 'build', 'icon.png'),
+    backgroundColor: '#08080e',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  splashWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  splashWindow.webContents.on('will-navigate', (event) => event.preventDefault());
+  splashWindow.once('ready-to-show', () => {
+    if (splashWindow && !splashWindow.isDestroyed()) {
+      splashWindow.show();
+    }
+  });
+  splashWindow.on('closed', () => {
+    splashWindow = null;
+  });
+  splashWindow.loadFile(getSplashPath(), { query: { lang: getDesktopLanguage() } });
+
+  splashMinTimer = setTimeout(() => {
+    splashMinTimer = null;
+    splashMinElapsed = true;
+    tryRevealMainWindow();
+  }, 950);
+
+  splashFailsafeTimer = setTimeout(() => {
+    splashFailsafeTimer = null;
+    rendererReadyForReveal = true;
+    splashMinElapsed = true;
+    tryRevealMainWindow();
+  }, 3600);
+}
+
+function applyWindowMode(mode: DesktopWindowMode): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mode === currentWindowMode) return;
+  if (mode === 'auth') {
+    if (mainWindow.isVisible()) {
+      saveWindowState(mainWindow);
+      savedAppWindowState = validateWindowBounds(loadWindowState());
+    } else if (!savedAppWindowState) {
+      savedAppWindowState = validateWindowBounds(loadWindowState());
+    }
+    currentWindowMode = 'auth';
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    mainWindow.setMinimumSize(AUTH_WINDOW_SIZE.minWidth, AUTH_WINDOW_SIZE.minHeight);
+    const display = screen.getDisplayMatching(mainWindow.getBounds());
+    mainWindow.setBounds(computeCenteredBounds(display.workArea, AUTH_WINDOW_SIZE.width, AUTH_WINDOW_SIZE.height));
+  } else {
+    currentWindowMode = 'app';
+    mainWindow.setMinimumSize(APP_WINDOW_MIN_SIZE.minWidth, APP_WINDOW_MIN_SIZE.minHeight);
+    const target = validateWindowBounds(savedAppWindowState ?? loadWindowState());
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    mainWindow.setBounds({
+      width: target.width,
+      height: target.height,
+      ...(target.x !== undefined && target.y !== undefined ? { x: target.x, y: target.y } : {}),
+    });
+    if (target.x === undefined || target.y === undefined) {
+      mainWindow.center();
+    }
+    if (target.isMaximized && mainWindow.isVisible()) {
+      mainWindow.maximize();
+    }
+  }
+}
+
 function createWindow(): void {
   const savedState = validateWindowBounds(loadWindowState());
+  savedAppWindowState = { ...savedState };
+  currentWindowMode = 'app';
+  mainWindowRevealed = false;
+  mainReadyToShow = false;
+  rendererReadyForReveal = false;
+  splashMinElapsed = false;
+  launchHiddenFlag =
+    process.argv.includes('--hidden') ||
+    (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAsHidden);
 
   mainWindow = new BrowserWindow({
     width: savedState.width,
@@ -427,38 +582,42 @@ function createWindow(): void {
   mainWindow.webContents.on('destroyed', () => systemAudioLoopback.stopAll());
   keybindManager.setWindow(mainWindow);
 
-  if (savedState.isMaximized) {
-    mainWindow.maximize();
-  }
-
   // URL resolution priority:
   // 1. BACKSPACE_URL env var (managed deployments — validated http/https)
   // 2. Saved instance URL from picker
   // 3. No URL → show instance picker
   const envUrl = validateInstanceUrl(process.env.BACKSPACE_URL);
-  if (envUrl) {
-    mainWindow.loadURL(envUrl);
-  } else {
-    const savedUrl = loadInstanceUrl();
-    if (savedUrl) {
-      mainWindow.loadURL(savedUrl);
-    } else {
-      mainWindow.loadFile(getPickerPath(), { query: { lang: getDesktopLanguage() } });
+  const initialInstanceUrl = envUrl ?? loadInstanceUrl();
+  if (initialInstanceUrl) {
+    if (!launchHiddenFlag) {
+      createSplashWindow();
     }
+    mainWindow.loadURL(initialInstanceUrl);
+  } else {
+    mainWindow.loadFile(getPickerPath(), { query: { lang: getDesktopLanguage() } });
   }
 
-  mainWindow.once('ready-to-show', () => {
-    // Hidden-launch detection. We pass `args: ['--hidden']` on all three platforms
-    // (see applyLoginItemSettings), so the argv check is the primary signal. On
-    // macOS we also honour `wasOpenedAsHidden` as a fallback for the legacy
-    // openAsHidden path on macOS < 13.
-    const launchedHidden =
-      process.argv.includes('--hidden') ||
-      (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAsHidden);
-
-    if (!launchedHidden) {
-      mainWindow?.show();
+  mainWindow.webContents.on('did-fail-load', (_e, errorCode, _desc, _url, isMainFrame) => {
+    if (isMainFrame && errorCode !== -3) {
+      closeSplashWindow();
+      rendererReadyForReveal = true;
+      splashMinElapsed = true;
+      tryRevealMainWindow();
     }
+  });
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    const curUrl = mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.getURL() : '';
+    if (curUrl.startsWith('file://')) {
+      rendererReadyForReveal = true;
+      splashMinElapsed = true;
+      tryRevealMainWindow();
+    }
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    mainReadyToShow = true;
+    tryRevealMainWindow();
 
     // Send any pending deep link that launched the app
     if (pendingDeepLink && mainWindow) {
@@ -494,6 +653,7 @@ function createWindow(): void {
   });
 
   mainWindow.on('closed', () => {
+    closeSplashWindow();
     setMainWindow(null);
     mainWindow = null;
     // Clear recovery state so macOS dock-activate (which calls createWindow again)
@@ -768,6 +928,12 @@ function registerIpcHandlers(): void {
 
   ipcMain.on('close-window', () => {
     mainWindow?.close();
+  });
+
+  ipcMain.on('set-window-mode', (event, mode: unknown) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    if (!isValidWindowMode(mode)) return;
+    applyWindowMode(mode);
   });
 
   // Connected-origins sync — renderer pushes the current set of instance origins
@@ -1128,6 +1294,8 @@ function registerIpcHandlers(): void {
   ipcMain.on('renderer-ready', (event) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     handleRendererReady();
+    rendererReadyForReveal = true;
+    tryRevealMainWindow();
   });
 
   ipcMain.on('recovery-action', (event, action: unknown) => {
@@ -1854,6 +2022,7 @@ if (!gotTheLock) {
 
   app.on('before-quit', () => {
     isQuitting = true;
+    closeSplashWindow();
     stopActivityDetection();
     keybindManager.stop();
     systemAudioLoopback.killAll();

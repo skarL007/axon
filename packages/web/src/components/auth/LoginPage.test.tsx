@@ -149,4 +149,45 @@ describe('LoginPage (2-column Discord layout)', () => {
       expect(screen.getByText('Home')).toBeInTheDocument();
     });
   });
+
+  it('adapts edge-to-edge launcher window in Electron, hides desktop download, offers switch instance, and hides register when registrationOpen=false', async () => {
+    const clearInstanceUrl = vi.fn().mockResolvedValue(undefined);
+    (window as unknown as { backspace?: unknown }).backspace = {
+      platform: 'win32',
+      clearInstanceUrl,
+    };
+    mockInfo.mockResolvedValue({
+      name: 'Axon Private',
+      version: '1.8.4',
+      commit: 'deadbeef',
+      sourceCodeUrl: 'https://github.com/skarL007/axon',
+      registrationOpen: false,
+    });
+
+    try {
+      await setLanguage('pt-BR');
+      const user = userEvent.setup();
+      const { container } = render(
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      expect(container.querySelector('[data-launcher-window="true"]')).toBeTruthy();
+      expect(screen.queryByRole('link', { name: /Baixar app para computador/i })).toBeNull();
+
+      await waitFor(() => {
+        expect(screen.getByText(/Axon Private · Online · v1\.8\.4/)).toBeInTheDocument();
+      });
+      expect(screen.queryByRole('link', { name: /Cadastre-se/i })).toBeNull();
+
+      const switchBtn = screen.getByRole('button', { name: /Trocar de servidor/i });
+      await user.click(switchBtn);
+      expect(clearInstanceUrl).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (window as unknown as { backspace?: unknown }).backspace;
+    }
+  });
 });
