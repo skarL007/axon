@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMotionStore } from '../../stores/motionStore';
+import {
+  createWebGLContext,
+  evaluatePixarBlinkEnvelope,
+  getCachedLive25DAssets,
+  Live25DRenderer,
+  preloadLive25DAssets,
+  type RingPulse,
+  type SparkParticle,
+} from './mascot25dEngine';
 
 /**
  * Palette map kept exported for downstream tests and accent compatibility.
@@ -40,163 +49,22 @@ export interface MascotProps {
   onPulse?: (meta: MascotPulseMeta) => void;
 }
 
-interface RigGridSpec {
-  src: string;
-  cols: number;
-  rows: number;
-  yawSteps: number[];
-  pitchSteps: number[];
-  neutralCol: number;
-  neutralRow: number;
-}
-
-interface RigClipSpec {
-  src: string;
-  cols: number;
-  rows: number;
-  frames: number;
-  fps: number;
-  holdLastFrame?: boolean;
-  reverseOnExit?: boolean;
-}
-
-interface CursorRigManifest {
-  version: number;
-  cellSize: number;
-  poseGrid: RigGridSpec;
-  blinkGrid: RigGridSpec;
-  clips: {
-    wave: RigClipSpec;
-    privacy: RigClipSpec;
-  };
-}
-
-interface CanvasSpark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  color: string;
-  age: number;
-  life: number;
-}
-
-interface CanvasPulseRing {
-  age: number;
-  life: number;
-  color: string;
-}
-
-const RIG_BASE_URL = '/mascot/rig';
-const RIG_CACHE_QUERY = '?v=8';
 const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=5';
-const MASCOT_CANVAS_SIZE = 512;
+const MASCOT_BASE_CANVAS_SIZE = 512;
+const MASCOT_MAX_CANVAS_SIZE = 1024;
 
-const SPRING_STIFFNESS = 140;
-const SPRING_DAMPING = 15;
+const TELEMETRY_COLS = 9;
+const TELEMETRY_ROWS = 7;
+const NEUTRAL_COL = 4;
+const NEUTRAL_ROW = 3;
+
+const SPRING_STIFFNESS = 135;
+const SPRING_DAMPING = 15.5;
 const DRAG_THRESHOLD_PX = 6;
 const IDLE_CURIOSITY_DELAY_MS = 3500;
-
-const DEFAULT_RIG_MANIFEST: CursorRigManifest = {
-  version: 8,
-  cellSize: 384,
-  poseGrid: {
-    src: 'pose_grid.webp',
-    cols: 9,
-    rows: 7,
-    yawSteps: [-24, -18, -12, -6, 0, 6, 12, 18, 24],
-    pitchSteps: [-18, -12, -6, 0, 6, 12, 18],
-    neutralCol: 4,
-    neutralRow: 3,
-  },
-  blinkGrid: {
-    src: 'blink_grid.webp',
-    cols: 3,
-    rows: 3,
-    yawSteps: [-20, 0, 20],
-    pitchSteps: [-15, 0, 15],
-    neutralCol: 1,
-    neutralRow: 1,
-  },
-  clips: {
-    wave: {
-      src: 'wave_strip.webp',
-      cols: 6,
-      rows: 4,
-      frames: 24,
-      fps: 30,
-      holdLastFrame: false,
-    },
-    privacy: {
-      src: 'privacy_strip.webp',
-      cols: 5,
-      rows: 2,
-      frames: 10,
-      fps: 24,
-      holdLastFrame: true,
-      reverseOnExit: true,
-    },
-  },
-};
-
-// Shared module-level decoded image cache so switching tabs/routes reuses loaded WebP atlases.
-const sharedImageCache = new Map<string, HTMLImageElement>();
-let sharedManifestPromise: Promise<CursorRigManifest> | null = null;
-let sharedManifestCache: CursorRigManifest = DEFAULT_RIG_MANIFEST;
-
-function loadCachedImage(url: string): HTMLImageElement | null {
-  if (typeof Image !== 'function') return null;
-  const existing = sharedImageCache.get(url);
-  if (existing) return existing;
-  const img = new Image();
-  img.decoding = 'async';
-  img.src = url;
-  sharedImageCache.set(url, img);
-  return img;
-}
-
-function isImageReady(img: HTMLImageElement | null | undefined): img is HTMLImageElement {
-  return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
-}
-
-function loadRigManifest(): Promise<CursorRigManifest> {
-  if (sharedManifestPromise) return sharedManifestPromise;
-  if (typeof fetch !== 'function') {
-    return Promise.resolve(DEFAULT_RIG_MANIFEST);
-  }
-  sharedManifestPromise = fetch(`${RIG_BASE_URL}/rig.json${RIG_CACHE_QUERY}`, {
-    credentials: 'same-origin',
-  })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data: unknown) => {
-      if (
-        data &&
-        typeof data === 'object' &&
-        'cellSize' in data &&
-        'poseGrid' in data &&
-        'blinkGrid' in data &&
-        'clips' in data
-      ) {
-        const parsed = data as CursorRigManifest;
-        if (
-          typeof parsed.cellSize === 'number' &&
-          parsed.poseGrid?.cols > 0 &&
-          parsed.poseGrid?.rows > 0 &&
-          parsed.blinkGrid?.cols > 0 &&
-          parsed.blinkGrid?.rows > 0 &&
-          parsed.clips?.wave?.frames > 0 &&
-          parsed.clips?.privacy?.frames > 0
-        ) {
-          sharedManifestCache = parsed;
-          return parsed;
-        }
-      }
-      return DEFAULT_RIG_MANIFEST;
-    })
-    .catch(() => DEFAULT_RIG_MANIFEST);
-  return sharedManifestPromise;
-}
+const WAVE_DURATION_SEC = 1.15;
+const BLINK_SINGLE_DURATION_SEC = 0.255;
+const BLINK_DOUBLE_DURATION_SEC = 0.21;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -231,21 +99,7 @@ function gridIndicesFromNorm(
   };
 }
 
-function nearestStepIndex(value: number, steps: number[]): number {
-  let bestIdx = 0;
-  let bestDist = Infinity;
-  for (let i = 0; i < steps.length; i++) {
-    const dist = Math.abs(value - (steps[i] ?? 0));
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestIdx = i;
-    }
-  }
-  return bestIdx;
-}
-
 function targetFromNorm(nx: number, ny: number): { x: number; y: number } {
-  // Smooth tanh saturation tuned so full [-1, 1] reaches outer grid cells cleanly
   return {
     x: Math.tanh(clamp(nx, -1, 1) * 1.65),
     y: Math.tanh(clamp(ny, -1, 1) * 1.65),
@@ -265,8 +119,9 @@ export function Mascot({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fallbackImgRef = useRef<HTMLImageElement>(null);
 
-  // Live prop refs so the 60-144fps canvas loop never restarts or causes React re-renders
+  // Live prop refs so the 60-144fps WebGL loop never restarts or causes React re-renders
   const stateRef = useRef<MascotState>(state);
   const formMoodRef = useRef<MascotFormMood>(formMood);
   const interactiveRef = useRef<boolean>(interactive);
@@ -342,15 +197,16 @@ export function Mascot({
   const reducedMotion = storeReducedMotion || systemReducedMotion;
   const palette = MASCOT_PALETTES[state];
 
-  // Main Cursor-Rig v8 60-144fps Canvas engine (zero React setState on pointermove or frame tick)
+  // Main Live25D 60-144fps WebGL skeletal engine (zero React setState on pointermove or frame tick)
   useEffect(() => {
     const wrapper = containerRef.current;
     if (!wrapper) return;
 
     if (reducedMotion) {
-      wrapper.dataset.mascotPoseCol = String(DEFAULT_RIG_MANIFEST.poseGrid.neutralCol);
-      wrapper.dataset.mascotPoseRow = String(DEFAULT_RIG_MANIFEST.poseGrid.neutralRow);
+      wrapper.dataset.mascotPoseCol = String(NEUTRAL_COL);
+      wrapper.dataset.mascotPoseRow = String(NEUTRAL_ROW);
       wrapper.dataset.mascotClip = 'idle';
+      wrapper.dataset.mascotWebgl = 'reduced-motion';
       return;
     }
 
@@ -358,41 +214,34 @@ export function Mascot({
     if (!canvas) return;
 
     const inJsdom = isJsdomEnv();
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext('2d');
-    } catch {
-      ctx = null;
-    }
-
+    const gl = !inJsdom ? createWebGLContext(canvas) : null;
+    let renderer: Live25DRenderer | null = null;
     let disposed = false;
-    let manifest: CursorRigManifest = sharedManifestCache;
 
-    // Preload poster for instant Frame-0 paint + 4 WebP atlases
-    const posterImg = !inJsdom ? loadCachedImage(MASCOT_POSTER_SRC) : null;
-    let poseImg: HTMLImageElement | null = null;
-    let blinkImg: HTMLImageElement | null = null;
-    let waveImg: HTMLImageElement | null = null;
-    let privacyImg: HTMLImageElement | null = null;
-
-    const bindAtlasImages = (m: CursorRigManifest) => {
-      if (inJsdom) return;
-      poseImg = loadCachedImage(`${RIG_BASE_URL}/${m.poseGrid.src}${RIG_CACHE_QUERY}`);
-      blinkImg = loadCachedImage(`${RIG_BASE_URL}/${m.blinkGrid.src}${RIG_CACHE_QUERY}`);
-      waveImg = loadCachedImage(`${RIG_BASE_URL}/${m.clips.wave.src}${RIG_CACHE_QUERY}`);
-      privacyImg = loadCachedImage(`${RIG_BASE_URL}/${m.clips.privacy.src}${RIG_CACHE_QUERY}`);
+    const showFallbackPoster = () => {
+      if (fallbackImgRef.current) {
+        fallbackImgRef.current.style.display = 'block';
+      }
+      canvas.style.opacity = '0';
     };
-    bindAtlasImages(manifest);
 
-    if (!inJsdom) {
-      void loadRigManifest().then((loaded) => {
-        if (disposed) return;
-        manifest = loaded;
-        bindAtlasImages(loaded);
-      });
+    const showLiveWebGL = () => {
+      if (fallbackImgRef.current) {
+        fallbackImgRef.current.style.display = 'none';
+      }
+      canvas.style.opacity = '1';
+      wrapper.dataset.mascotWebgl = 'ready';
+    };
+
+    if (!gl) {
+      wrapper.dataset.mascotWebgl = 'fallback';
+      showFallbackPoster();
+    } else {
+      wrapper.dataset.mascotWebgl = 'pending';
+      canvas.style.opacity = '0';
     }
 
-    // Cached bounding rect updated via ResizeObserver + resize + scroll (zero layout thrash in RAF)
+    // Cached bounding rect & HiDPI buffer size (updated only on ResizeObserver/resize/scroll)
     let boxLeft = 0;
     let boxTop = 0;
     let boxWidth = 0;
@@ -404,10 +253,48 @@ export function Mascot({
       boxTop = rect.top;
       boxWidth = rect.width;
       boxHeight = rect.height;
+
+      if (gl && rect.width > 0) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetSize = Math.max(
+          MASCOT_BASE_CANVAS_SIZE,
+          Math.min(MASCOT_MAX_CANVAS_SIZE, Math.round(rect.width * dpr)),
+        );
+        if (canvas.width !== targetSize || canvas.height !== targetSize) {
+          canvas.width = targetSize;
+          canvas.height = targetSize;
+        }
+      }
     };
     refreshRect();
 
-    // Spring state for smooth cursor tracking
+    const initRendererWithAssets = () => {
+      if (!gl || disposed) return;
+      const cached = getCachedLive25DAssets();
+      if (cached) {
+        try {
+          renderer = new Live25DRenderer(gl, cached);
+        } catch {
+          wrapper.dataset.mascotWebgl = 'fallback';
+          showFallbackPoster();
+        }
+        return;
+      }
+      void preloadLive25DAssets()
+        .then((assets) => {
+          if (disposed || !gl || gl.isContextLost()) return;
+          renderer = new Live25DRenderer(gl, assets);
+        })
+        .catch(() => {
+          if (disposed) return;
+          wrapper.dataset.mascotWebgl = 'fallback';
+          showFallbackPoster();
+        });
+    };
+
+    initRendererWithAssets();
+
+    // Spring & interactive choreography state (zero React state allocations inside RAF)
     let targetX = 0;
     let targetY = 0;
     let posX = 0;
@@ -417,55 +304,53 @@ export function Mascot({
     let lastPointerMoveAt = performance.now();
     let hasUserPointer = false;
 
-    // Interactive state (all mutable refs inside closure — zero React re-renders)
     let isHovered = false;
     let hoverEnergy = 0;
     let petEnergy = 0;
+    let curiousEnergy = 0;
     let dragPointerId: number | null = null;
     let dragStartX = 0;
     let dragStartY = 0;
     let dragMoved = false;
 
-    // Clip playback state
     let waveActive = false;
     let waveElapsed = 0;
     let privacyPhase: 'none' | 'entering' | 'holding' | 'exiting' =
       formMoodRef.current === 'privacy' ? 'entering' : 'none';
-    let privacyFrameFloat = 0;
+    let privacyBlend = formMoodRef.current === 'privacy' ? 1 : 0;
 
-    // Blink scheduler (2.8–4.8s + occasional double-blink)
-    let blinkCooldown = 2.6 + Math.random() * 1.4;
+    // Blink scheduler (2.6–4.8s + occasional cute double-blink)
+    let blinkCooldown = 2.4 + Math.random() * 1.6;
     let blinkTimer = 0;
-    let blinkDuration = 0.135;
+    let blinkDuration = BLINK_SINGLE_DURATION_SEC;
     let pendingDoubleBlink = false;
     let doubleBlinkGap = 0;
 
-    // Ephemeral click sparks & ring drawn on canvas (0 particles at rest)
-    const sparks: CanvasSpark[] = [];
-    const pulseRings: CanvasPulseRing[] = [];
+    // Ephemeral GPU sparkles & soft ring pulses (0 vertices at rest)
+    const sparks: SparkParticle[] = [];
+    const rings: RingPulse[] = [];
 
-    const spawnClickFx = (accentColor: string) => {
-      const cx = MASCOT_CANVAS_SIZE * 0.5;
-      const cy = MASCOT_CANVAS_SIZE * 0.48;
-      pulseRings.push({ age: 0, life: 0.56, color: accentColor });
-      const count = 10;
+    const spawnClickFx = (excited: boolean) => {
+      const primary: [number, number, number] = excited ? [0.37, 0.92, 0.71] : [0.49, 0.83, 0.99];
+      const secondary: [number, number, number] = [0.77, 0.71, 0.99];
+      rings.push({ age: 0, life: 0.62, color: primary });
+      const count = 12;
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2 + (i % 2) * 0.16;
-        const speed = 125 + (i % 3) * 42;
+        const speed = 0.24 + (i % 3) * 0.085;
         sparks.push({
-          x: cx + Math.cos(angle) * 28,
-          y: cy + Math.sin(angle) * 28,
+          x: 0.5 + Math.cos(angle) * 0.06,
+          y: 0.48 + Math.sin(angle) * 0.06,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 18,
-          radius: i % 2 === 0 ? 4.2 : 3.2,
-          color: i % 2 === 0 ? accentColor : '#c4b5fd',
+          vy: Math.sin(angle) * speed - 0.035,
+          size: i % 2 === 0 ? 1.0 : 0.75,
+          color: i % 2 === 0 ? primary : secondary,
           age: 0,
-          life: 0.46 + (i % 3) * 0.08,
+          life: 0.48 + (i % 3) * 0.08,
         });
       }
     };
 
-    // Telemetry DOM write guard (writes dataset ONLY when discrete value changes)
     let lastColStr = '';
     let lastRowStr = '';
     let lastClipStr = '';
@@ -518,16 +403,10 @@ export function Mascot({
               : 'idle';
       const srcX = inJsdom ? goal.x : posX;
       const srcY = inJsdom ? goal.y : posY;
-      const { col, row } = gridIndicesFromNorm(
-        srcX,
-        srcY,
-        manifest.poseGrid.cols,
-        manifest.poseGrid.rows,
-      );
+      const { col, row } = gridIndicesFromNorm(srcX, srcY, TELEMETRY_COLS, TELEMETRY_ROWS);
       writeTelemetry(col, row, activeClip);
     };
 
-    // Initialize telemetry immediately on mount
     if (pointerNormRef.current) {
       const initGoal = targetFromNorm(pointerNormRef.current.x, pointerNormRef.current.y);
       posX = initGoal.x;
@@ -540,7 +419,6 @@ export function Mascot({
     }
     syncTelemetryNow();
 
-    // Update target from a viewport pointer coordinate using smooth Math.tanh saturation
     const updateTargetFromClientXY = (clientX: number, clientY: number) => {
       if (boxWidth <= 0 || boxHeight <= 0) refreshRect();
       const vw = typeof window !== 'undefined' ? window.innerWidth || 1280 : 1280;
@@ -573,16 +451,12 @@ export function Mascot({
       if (privacyPhase === 'entering' || privacyPhase === 'holding') return;
       if (privacyPhase === 'exiting') {
         privacyPhase = 'none';
-        privacyFrameFloat = 0;
+        privacyBlend = 0;
       }
       waveActive = true;
       waveElapsed = 0;
-      const curState = stateRef.current;
-      const fxColor =
-        formMoodRef.current === 'success' || curState === 'excited'
-          ? '#5eeab4'
-          : '#7dd3fc';
-      spawnClickFx(fxColor);
+      const isExcited = formMoodRef.current === 'success' || stateRef.current === 'excited';
+      spawnClickFx(isExcited);
       syncTelemetryNow();
     };
 
@@ -595,14 +469,14 @@ export function Mascot({
         } else if (prev === 'privacy' && privacyPhase !== 'none') {
           if (inJsdom) {
             privacyPhase = 'none';
-            privacyFrameFloat = 0;
+            privacyBlend = 0;
           } else {
             privacyPhase = 'exiting';
           }
         }
         if (next === 'success' && prev !== 'success') {
           privacyPhase = 'none';
-          privacyFrameFloat = 0;
+          privacyBlend = 0;
           startWaveClip(false);
         }
         if (inJsdom) {
@@ -669,7 +543,6 @@ export function Mascot({
         dragPointerId = null;
         dragMoved = false;
         if (wasDrag) {
-          // Suppress browser-synthesized click following a drag gesture (>= 6px)
           dragSuppressClickRef.current = true;
           if (suppressClickTimerRef.current !== null) clearTimeout(suppressClickTimerRef.current);
           suppressClickTimerRef.current = setTimeout(() => {
@@ -689,23 +562,26 @@ export function Mascot({
       syncTelemetryNow,
     };
 
-    const drawCell = (
-      context: CanvasRenderingContext2D,
-      atlas: HTMLImageElement,
-      col: number,
-      row: number,
-      cellSize: number,
-    ) => {
-      const sx = col * cellSize;
-      const sy = row * cellSize;
-      const drawSize = MASCOT_CANVAS_SIZE * 0.96;
-      const offset = -drawSize * 0.5;
-      context.drawImage(atlas, sx, sy, cellSize, cellSize, offset, offset, drawSize, drawSize);
+    const handleContextLost = (ev: Event) => {
+      ev.preventDefault();
+      wrapper.dataset.mascotWebgl = 'fallback';
+      showFallbackPoster();
     };
+    const handleContextRestored = () => {
+      if (disposed || !gl) return;
+      renderer?.dispose();
+      renderer = null;
+      wrapper.dataset.mascotWebgl = 'pending';
+      initRendererWithAssets();
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
 
     let rafId = 0;
     let isIntersecting = true;
     let lastNow = performance.now();
+    let hasPaintedFirstWebGL = false;
 
     const renderFrame = (now: number) => {
       rafId = 0;
@@ -722,7 +598,13 @@ export function Mascot({
       const curMood = formMoodRef.current;
       const extPtr = pointerNormRef.current;
 
-      // Determine spring goal (watching bias, external pointerNorm, user mouse, or autonomous idle curiosity)
+      const inIdleCuriosity =
+        curMood === 'idle' &&
+        curState !== 'sleeping' &&
+        extPtr === undefined &&
+        dragPointerId === null &&
+        (!hasUserPointer || now - lastPointerMoveAt > IDLE_CURIOSITY_DELAY_MS);
+
       let goalX = 0;
       let goalY = 0;
       if (curMood === 'watching') {
@@ -739,12 +621,7 @@ export function Mascot({
       } else if (curState === 'sleeping') {
         goalX = Math.sin(t * 0.35) * 0.12;
         goalY = 0.22;
-      } else if (
-        curMood === 'idle' &&
-        dragPointerId === null &&
-        (!hasUserPointer || now - lastPointerMoveAt > IDLE_CURIOSITY_DELAY_MS)
-      ) {
-        // Gentle autonomous curious gaze after 3.5s without mouse movement
+      } else if (inIdleCuriosity) {
         goalX = Math.sin(t * 0.52) * 0.44 + Math.sin(t * 1.12) * 0.14;
         goalY = Math.cos(t * 0.41) * 0.26 - 0.05;
       } else if (hasUserPointer) {
@@ -752,7 +629,7 @@ export function Mascot({
         goalY = targetY;
       }
 
-      // Underdamped spring integration (substepped for stability at all refresh rates 30-144Hz)
+      // Underdamped spring integration (substepped for stability across 30-144Hz monitors)
       const subSteps = dt > 0.02 ? 2 : 1;
       const stepDt = dt / subSteps;
       for (let s = 0; s < subSteps; s++) {
@@ -766,46 +643,36 @@ export function Mascot({
       posX = clamp(posX, -1.15, 1.15);
       posY = clamp(posY, -1.15, 1.15);
 
-      // Hover liveliness & petting energy decay
       hoverEnergy += ((isHovered ? 1 : 0) - hoverEnergy) * (1 - Math.exp(-dt * 8));
       petEnergy = Math.max(0, petEnergy - dt * 1.05);
+      curiousEnergy += ((inIdleCuriosity ? 0.85 : 0) - curiousEnergy) * (1 - Math.exp(-dt * 2.8));
 
-      // Advance privacy clip (forward to hold last frame; smooth reverse on exit)
-      const privacySpec = manifest.clips.privacy;
-      const privacyMaxIdx = Math.max(0, privacySpec.frames - 1);
+      // Smooth privacy envelope (0 -> 1 over 0.32s, smooth reverse on exit)
       if (privacyPhase === 'entering') {
-        privacyFrameFloat += dt * privacySpec.fps;
-        if (privacyFrameFloat >= privacyMaxIdx) {
-          privacyFrameFloat = privacyMaxIdx;
-          privacyPhase = 'holding';
-        }
+        privacyBlend = Math.min(1, privacyBlend + dt / 0.32);
+        if (privacyBlend >= 1) privacyPhase = 'holding';
       } else if (privacyPhase === 'exiting') {
-        privacyFrameFloat -= dt * privacySpec.fps;
-        if (privacyFrameFloat <= 0) {
-          privacyFrameFloat = 0;
-          privacyPhase = 'none';
-        }
+        privacyBlend = Math.max(0, privacyBlend - dt / 0.34);
+        if (privacyBlend <= 0) privacyPhase = 'none';
       }
 
-      // Advance click wave clip (24f @ 30fps)
-      const waveSpec = manifest.clips.wave;
-      let waveFrameIdx = 0;
-      let waveProgress = 0;
+      // Continuous 60-144fps wave progression
+      let waveProgress = -1;
       if (waveActive && privacyPhase === 'none') {
         waveElapsed += dt;
-        const exactFrame = waveElapsed * waveSpec.fps;
-        if (exactFrame >= waveSpec.frames) {
+        if (waveElapsed >= WAVE_DURATION_SEC) {
           waveActive = false;
           waveElapsed = 0;
         } else {
-          waveFrameIdx = Math.min(waveSpec.frames - 1, Math.floor(exactFrame));
-          waveProgress = exactFrame / waveSpec.frames;
+          waveProgress = waveElapsed / WAVE_DURATION_SEC;
         }
       }
 
-      // Organic blink scheduler (2.8–4.8s + occasional double blink)
+      // Continuous asymmetric Pixar blink scheduler
+      let blinkAmount = 0;
       if (curState === 'sleeping') {
         blinkTimer = 0.1;
+        blinkAmount = 1;
       } else if (privacyPhase === 'none' && !waveActive) {
         if (blinkTimer > 0) {
           blinkTimer -= dt;
@@ -815,20 +682,23 @@ export function Mascot({
               pendingDoubleBlink = false;
               doubleBlinkGap = 0.13;
             } else {
-              blinkCooldown = 2.8 + Math.random() * 2.0;
+              blinkCooldown = 2.6 + Math.random() * 2.2;
             }
+          } else {
+            const p = 1 - blinkTimer / blinkDuration;
+            blinkAmount = evaluatePixarBlinkEnvelope(p);
           }
         } else if (doubleBlinkGap > 0) {
           doubleBlinkGap -= dt;
           if (doubleBlinkGap <= 0) {
             doubleBlinkGap = 0;
-            blinkDuration = 0.115;
+            blinkDuration = BLINK_DOUBLE_DURATION_SEC;
             blinkTimer = blinkDuration;
           }
         } else {
           blinkCooldown -= dt;
           if (blinkCooldown <= 0) {
-            blinkDuration = 0.135;
+            blinkDuration = BLINK_SINGLE_DURATION_SEC;
             blinkTimer = blinkDuration;
             pendingDoubleBlink = Math.random() < 0.22;
           }
@@ -837,12 +707,31 @@ export function Mascot({
         blinkTimer = 0;
       }
 
-      // Compute discrete pose grid cell (NEVER cross-fade two cells — crisp single-cell cut!)
+      // Advance ephemeral GPU click sparks & expanding ring
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i]!;
+        r.age += dt;
+        if (r.age >= r.life) rings.splice(i, 1);
+      }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i]!;
+        sp.age += dt;
+        if (sp.age >= sp.life) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        const damp = Math.pow(0.92, dt * 60);
+        sp.vx *= damp;
+        sp.vy *= damp;
+      }
+
       const { col: poseCol, row: poseRow } = gridIndicesFromNorm(
         posX,
         posY,
-        manifest.poseGrid.cols,
-        manifest.poseGrid.rows,
+        TELEMETRY_COLS,
+        TELEMETRY_ROWS,
       );
 
       let activeClip: MascotClipName = 'idle';
@@ -856,101 +745,32 @@ export function Mascot({
 
       writeTelemetry(poseCol, poseRow, activeClip);
 
-      // Paint onto 512x512 canvas
-      if (ctx) {
-        ctx.clearRect(0, 0, MASCOT_CANVAS_SIZE, MASCOT_CANVAS_SIZE);
-
-        // Continuous zero-G float (±4.5px) + micro-breathing (1 ± 0.01) + petting wiggle + smooth wave hop
-        const floatY = Math.sin(t * 1.65) * 4.5;
-        const waveHopY = waveActive ? -Math.sin(waveProgress * Math.PI) * 7.5 : 0;
-        const petSwayX = petEnergy > 0.01 ? Math.sin(t * 14) * 5.0 * petEnergy : 0;
-        const petRot = petEnergy > 0.01 ? Math.sin(t * 18) * 0.05 * petEnergy : 0;
-        const breathAmp = 0.01 + hoverEnergy * 0.003;
-        const scaleX = 1 + Math.sin(t * 2.05) * breathAmp + hoverEnergy * 0.014;
-        const scaleY = 1 + Math.sin(t * 2.05 + 0.45) * breathAmp + hoverEnergy * 0.014;
-
-        ctx.save();
-        ctx.translate(MASCOT_CANVAS_SIZE * 0.5 + petSwayX, MASCOT_CANVAS_SIZE * 0.5 + floatY + waveHopY);
-        if (petRot !== 0) ctx.rotate(petRot);
-        ctx.scale(scaleX, scaleY);
-
-        let drewAtlas = false;
-        const cellSize = manifest.cellSize;
-
-        if (activeClip === 'privacy' && isImageReady(privacyImg)) {
-          const idx = Math.max(0, Math.min(privacyMaxIdx, Math.round(privacyFrameFloat)));
-          const c = idx % privacySpec.cols;
-          const r = Math.floor(idx / privacySpec.cols);
-          drawCell(ctx, privacyImg, c, r, cellSize);
-          drewAtlas = true;
-        } else if (activeClip === 'wave' && isImageReady(waveImg)) {
-          const c = waveFrameIdx % waveSpec.cols;
-          const r = Math.floor(waveFrameIdx / waveSpec.cols);
-          drawCell(ctx, waveImg, c, r, cellSize);
-          drewAtlas = true;
-        } else if (activeClip === 'blink' && isImageReady(blinkImg)) {
-          const yawSteps = manifest.poseGrid.yawSteps;
-          const pitchSteps = manifest.poseGrid.pitchSteps;
-          const curYawDeg = yawSteps[poseCol] ?? 0;
-          const curPitchDeg = pitchSteps[poseRow] ?? 0;
-          const bCol = nearestStepIndex(curYawDeg, manifest.blinkGrid.yawSteps);
-          const bRow = nearestStepIndex(curPitchDeg, manifest.blinkGrid.pitchSteps);
-          drawCell(ctx, blinkImg, bCol, bRow, cellSize);
-          drewAtlas = true;
-        } else if (isImageReady(poseImg)) {
-          drawCell(ctx, poseImg, poseCol, poseRow, cellSize);
-          drewAtlas = true;
-        }
-
-        // Frame-0 instant poster fallback while WebP atlases finish streaming
-        if (!drewAtlas && isImageReady(posterImg)) {
-          const drawSize = MASCOT_CANVAS_SIZE * 0.96;
-          ctx.drawImage(posterImg, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
-        }
-
-        ctx.restore();
-
-        // Ephemeral click pulse ring & sparks drawn directly on canvas (ZERO particles at rest)
-        for (let i = pulseRings.length - 1; i >= 0; i--) {
-          const ring = pulseRings[i]!;
-          ring.age += dt;
-          if (ring.age >= ring.life) {
-            pulseRings.splice(i, 1);
-            continue;
-          }
-          const p = ring.age / ring.life;
-          const eased = 1 - Math.pow(1 - p, 3);
-          const radius = 92 + eased * 135;
-          ctx.save();
-          ctx.globalAlpha = (1 - p) * 0.48;
-          ctx.strokeStyle = ring.color;
-          ctx.lineWidth = 2.5 * (1 - p * 0.5);
-          ctx.beginPath();
-          ctx.arc(MASCOT_CANVAS_SIZE * 0.5, MASCOT_CANVAS_SIZE * 0.5, radius, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i]!;
-          sp.age += dt;
-          if (sp.age >= sp.life) {
-            sparks.splice(i, 1);
-            continue;
-          }
-          const p = sp.age / sp.life;
-          sp.x += sp.vx * dt;
-          sp.y += sp.vy * dt;
-          const damp = Math.pow(0.92, dt * 60);
-          sp.vx *= damp;
-          sp.vy *= damp;
-          ctx.save();
-          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
-          ctx.fillStyle = sp.color;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, sp.radius * (1 - p * 0.45), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+      if (renderer && gl && !gl.isContextLost()) {
+        renderer.render(
+          canvas.width,
+          canvas.height,
+          {
+            t,
+            dt,
+            posX,
+            posY,
+            velX,
+            velY,
+            hoverEnergy,
+            petEnergy,
+            blink: blinkAmount,
+            waveProgress,
+            privacyBlend,
+            curiousEnergy,
+            state: curState,
+            mood: curMood,
+          },
+          sparks,
+          rings,
+        );
+        if (!hasPaintedFirstWebGL) {
+          hasPaintedFirstWebGL = true;
+          showLiveWebGL();
         }
       }
 
@@ -1014,6 +834,10 @@ export function Mascot({
       disposed = true;
       engineRef.current = null;
       stopLoop();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      renderer?.dispose();
+      renderer = null;
       window.removeEventListener('pointermove', handleWindowPointerMove);
       window.removeEventListener('resize', refreshRect);
       window.removeEventListener('scroll', refreshRect, true);
@@ -1111,7 +935,8 @@ export function Mascot({
     <div
       ref={containerRef}
       role="presentation"
-      data-mascot-engine="cursor-rig"
+      data-mascot-engine="live25d"
+      data-mascot-webgl={reducedMotion ? 'reduced-motion' : 'pending'}
       data-mascot-state={state}
       data-mascot-focus={formMood}
       data-mascot-pose-col="4"
@@ -1146,14 +971,25 @@ export function Mascot({
           className="relative z-10 w-full h-full object-contain block pointer-events-none"
         />
       ) : (
-        <canvas
-          ref={canvasRef}
-          width={MASCOT_CANVAS_SIZE}
-          height={MASCOT_CANVAS_SIZE}
-          aria-hidden="true"
-          data-mascot="canvas"
-          className="relative z-10 w-full h-full object-contain block pointer-events-none"
-        />
+        <>
+          <img
+            ref={fallbackImgRef}
+            src={MASCOT_POSTER_SRC}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            data-mascot="poster-fallback"
+            className="absolute inset-0 z-10 w-full h-full object-contain block pointer-events-none"
+          />
+          <canvas
+            ref={canvasRef}
+            width={MASCOT_BASE_CANVAS_SIZE}
+            height={MASCOT_BASE_CANVAS_SIZE}
+            aria-hidden="true"
+            data-mascot="canvas"
+            className="relative z-10 w-full h-full object-contain block pointer-events-none"
+          />
+        </>
       )}
 
       {/* Subtle floating sleep Zs when sleeping */}

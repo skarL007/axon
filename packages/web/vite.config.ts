@@ -137,7 +137,7 @@ export default defineConfig({
           '**/camera-effects/**',
           '**/mascot/*.mp4',
           '**/mascot/*.webm',
-          '**/mascot/rig/**',
+          '**/mascot/live25d/**',
           'version.json',
           '**/DesktopDownloadPanel*',
         ],

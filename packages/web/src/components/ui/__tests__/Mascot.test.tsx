@@ -1,11 +1,20 @@
 // packages/web/src/components/ui/__tests__/Mascot.test.tsx
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { Mascot, MASCOT_PALETTES } from '../Mascot';
+import {
+  buildBoneRestHierarchy,
+  computeSkinningMatrices,
+  evaluateAxoFrame,
+  evaluatePixarBlinkEnvelope,
+  type Live25DRigManifest,
+} from '../mascot25dEngine';
 import { useMotionStore } from '../../../stores/motionStore';
 
-describe('Mascot (Axo Cursor-Rig v8 — zero-bug canvas engine)', () => {
+describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)', () => {
   beforeEach(() => {
     useMotionStore.setState({ reducedMotion: false });
   });
@@ -21,12 +30,12 @@ describe('Mascot (Axo Cursor-Rig v8 — zero-bug canvas engine)', () => {
     expect(Object.keys(MASCOT_PALETTES).sort()).toEqual(['excited', 'idle', 'lonely', 'sleeping']);
   });
 
-  it('renders cursor-rig 512x512 canvas with zero <video>, zero aura/rim blobs, and zero flat CSS 3D warp', () => {
+  it('renders live25d 512x512 canvas with zero <video>, zero aura/rim blobs, and zero flat CSS 3D warp', () => {
     const { container } = render(<Mascot state="idle" />);
     const wrapper = container.firstElementChild as HTMLElement;
 
     expect(wrapper.getAttribute('role')).toBe('presentation');
-    expect(wrapper.getAttribute('data-mascot-engine')).toBe('cursor-rig');
+    expect(wrapper.getAttribute('data-mascot-engine')).toBe('live25d');
     expect(wrapper.getAttribute('data-mascot-state')).toBe('idle');
     expect(wrapper.getAttribute('data-mascot-focus')).toBe('idle');
     expect(wrapper.getAttribute('data-mascot-pose-col')).toBe('4');
@@ -114,17 +123,14 @@ describe('Mascot (Axo Cursor-Rig v8 — zero-bug canvas engine)', () => {
     expect(wrapper.getAttribute('data-mascot-pose-col')).toBe('4');
     expect(wrapper.getAttribute('data-mascot-pose-row')).toBe('3');
 
-    // Move cursor far right & top
     fireEvent(window, new MouseEvent('pointermove', { clientX: 1200, clientY: 0 }));
     expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(7);
     expect(Number(wrapper.getAttribute('data-mascot-pose-row'))).toBeLessThanOrEqual(1);
 
-    // Move cursor far left & bottom
     fireEvent(window, new MouseEvent('pointermove', { clientX: 0, clientY: 900 }));
     expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeLessThanOrEqual(1);
     expect(Number(wrapper.getAttribute('data-mascot-pose-row'))).toBeGreaterThanOrEqual(5);
 
-    // Zero React re-renders triggered by pointermove
     expect(renderCount).toBe(initialRenders);
   });
 
@@ -181,13 +187,11 @@ describe('Mascot (Axo Cursor-Rig v8 — zero-bug canvas engine)', () => {
       toJSON: () => ({}),
     });
 
-    // Direct click triggers wave & onPulse once
     fireEvent.click(wrapper);
     expect(onPulse).toHaveBeenCalledTimes(1);
     expect(onPulse).toHaveBeenCalledWith({ source: 'click' });
     expect(wrapper.getAttribute('data-mascot-clip')).toBe('wave');
 
-    // Drag gesture >= 6px guides gaze without triggering onPulse (including follow-up synthesized click)
     onPulse.mockClear();
     fireEvent.pointerDown(wrapper, { pointerId: 1, button: 0, clientX: 500, clientY: 400 });
     fireEvent.pointerMove(wrapper, { pointerId: 1, clientX: 1100, clientY: 50 });
@@ -209,5 +213,70 @@ describe('Mascot (Axo Cursor-Rig v8 — zero-bug canvas engine)', () => {
       const { unmount } = render(<Mascot state={state} />);
       unmount();
     }
+  });
+
+  it('verifies Live25D 34-bone rest hierarchy, identity zero-pose skinning, continuous gaze, and anatomical Arm_L bounds', () => {
+    const rigPath = path.resolve(process.cwd(), 'public/mascot/live25d/rig.json');
+    const manifest = JSON.parse(readFileSync(rigPath, 'utf8')) as Live25DRigManifest;
+
+    expect(manifest.bones).toHaveLength(34);
+    const restHierarchy = buildBoneRestHierarchy(manifest.bones);
+    const worldScratch = manifest.bones.map(() => new Float32Array(16));
+    const boneRows = new Float32Array(34 * 12);
+
+    // Zero poses must produce exact identity skinning matrices across all 34 bones
+    const zeroPoses = manifest.bones.map(() => ({ rx: 0, ry: 0, rz: 0 }));
+    computeSkinningMatrices(restHierarchy, zeroPoses, worldScratch, boneRows);
+    for (let i = 0; i < 34; i++) {
+      const o = i * 12;
+      expect(boneRows[o]).toBeCloseTo(1, 4);
+      expect(boneRows[o + 1]).toBeCloseTo(0, 4);
+      expect(boneRows[o + 3]).toBeCloseTo(0, 4);
+      expect(boneRows[o + 5]).toBeCloseTo(1, 4);
+      expect(boneRows[o + 10]).toBeCloseTo(1, 4);
+    }
+
+    // Continuous evaluation across idle/wave/privacy maintains anatomical Arm_L counter-curve
+    for (let step = 0; step <= 40; step++) {
+      const wp = step / 40;
+      const frame = evaluateAxoFrame({
+        t: step * 0.05,
+        dt: 0.016,
+        posX: Math.sin(step * 0.2),
+        posY: Math.cos(step * 0.15),
+        velX: 0.3,
+        velY: -0.2,
+        hoverEnergy: 0.5,
+        petEnergy: 0.4,
+        blink: 0,
+        waveProgress: wp,
+        privacyBlend: step === 40 ? 1 : 0,
+        curiousEnergy: 0.2,
+        state: 'idle',
+        mood: 'idle',
+      });
+      expect(frame.stats.upperArmLZDeg).toBeGreaterThanOrEqual(-16.0);
+      expect(frame.stats.upperArmLZDeg).toBeLessThanOrEqual(-5.0);
+      expect(frame.stats.forearmLZDeg).toBeGreaterThanOrEqual(5.0);
+      expect(frame.stats.forearmLZDeg).toBeLessThanOrEqual(14.0);
+    }
+
+    // Gaze direction: cursor right/up shifts iris right (+x) and up (+y)
+    const lookRightUp = evaluateAxoFrame({
+      t: 1, dt: 0.016, posX: 0.9, posY: -0.9, velX: 0, velY: 0,
+      hoverEnergy: 0, petEnergy: 0, blink: 0, waveProgress: -1,
+      privacyBlend: 0, curiousEnergy: 0, state: 'idle', mood: 'idle',
+    });
+    expect(lookRightUp.gaze[0]).toBeGreaterThan(0.008);
+    expect(lookRightUp.gaze[1]).toBeGreaterThan(0.005);
+
+    // Smooth Pixar blink curve has continuous intermediate eyelid values (zero 1-frame snap)
+    expect(evaluatePixarBlinkEnvelope(0)).toBe(0);
+    expect(evaluatePixarBlinkEnvelope(0.18)).toBeGreaterThan(0.2);
+    expect(evaluatePixarBlinkEnvelope(0.18)).toBeLessThan(0.95);
+    expect(evaluatePixarBlinkEnvelope(0.42)).toBe(1);
+    expect(evaluatePixarBlinkEnvelope(0.8)).toBeGreaterThan(0.05);
+    expect(evaluatePixarBlinkEnvelope(0.8)).toBeLessThan(0.8);
+    expect(evaluatePixarBlinkEnvelope(1)).toBe(0);
   });
 });

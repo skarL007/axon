@@ -76,7 +76,7 @@ describe('LoginPage (2-column Discord layout)', () => {
     expect(screen.getByRole('link', { name: /Source code/i })).toHaveAttribute('href', 'https://github.com/skarL007/axon');
   });
 
-  it('tracks field focus/submit states into w-40 cursor-rig Axo on clean 08/12 AuthShell with zero pointermove rerenders', async () => {
+  it('tracks field focus/submit states into w-40 live25d Axo on clean 08/12 AuthShell with zero pointermove rerenders', async () => {
     const user = userEvent.setup();
     let resolveLogin: (() => void) | null = null;
     authState.login.mockImplementation(
@@ -101,7 +101,7 @@ describe('LoginPage (2-column Discord layout)', () => {
     expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('[data-mascot="aura"]')).toBeNull();
 
-    const mascot = container.querySelector('[data-mascot-engine="cursor-rig"]') as HTMLElement;
+    const mascot = container.querySelector('[data-mascot-engine="live25d"]') as HTMLElement;
     expect(mascot).toBeTruthy();
     expect(mascot.className).toContain('w-40');
     expect(mascot.className).toContain('h-40');
