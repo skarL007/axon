@@ -1,26 +1,76 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/authStore';
 import { api, RateLimitError } from '../../api/client';
 import type { InstanceInfoResponse } from '@backspace/shared';
 import { SourceCodeLink } from '../ui/SourceCodeLink';
-import { Mascot } from '../ui/Mascot';
+import { Mascot, type MascotFormMood } from '../ui/Mascot';
 import { OfflineQrCode } from '../ui/OfflineQrCode';
 import { AxonMark } from '../ui/AxonMark';
 import { describeError } from '../../i18n/errors';
 import { AuthHeading, AuthShell, useAuthStagePulse } from './AuthShell';
 
-function LoginAxoCompanion() {
+function LoginAxoCompanion({ formMood }: { formMood: MascotFormMood }) {
   const { triggerAuthPulse, pointer } = useAuthStagePulse();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const measuredOriginRef = useRef<{ x: number; y: number } | undefined>(undefined);
+
+  const measureOrigin = useCallback(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return undefined;
+    const stage = el.closest('.auth-stage');
+    const stageRect = stage?.getBoundingClientRect();
+    const refLeft = stageRect && stageRect.width > 0 ? stageRect.left : 0;
+    const refTop = stageRect && stageRect.height > 0 ? stageRect.top : 0;
+    const refWidth = stageRect && stageRect.width > 0 ? stageRect.width : window.innerWidth;
+    const refHeight = stageRect && stageRect.height > 0 ? stageRect.height : window.innerHeight;
+    if (refWidth <= 0 || refHeight <= 0) return undefined;
+    const origin = {
+      x: Math.max(0, Math.min(1, (rect.left + rect.width / 2 - refLeft) / refWidth)),
+      y: Math.max(0, Math.min(1, (rect.top + rect.height / 2 - refTop) / refHeight)),
+    };
+    measuredOriginRef.current = origin;
+    return origin;
+  }, []);
+
+  useEffect(() => {
+    measureOrigin();
+    const el = wrapperRef.current;
+    const stage = el?.closest('.auth-stage') ?? null;
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        measureOrigin();
+      });
+      if (el) observer.observe(el);
+      if (stage) observer.observe(stage);
+    }
+    window.addEventListener('resize', measureOrigin);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measureOrigin);
+    };
+  }, [measureOrigin]);
+
+  const handlePulse = useCallback(() => {
+    const origin = measureOrigin() ?? measuredOriginRef.current;
+    triggerAuthPulse(origin);
+  }, [measureOrigin, triggerAuthPulse]);
+
   return (
-    <Mascot
-      state="idle"
-      className="w-24 h-24 mb-1.5"
-      interactive
-      pointerNorm={pointer}
-      onPulse={() => triggerAuthPulse({ x: 0.68, y: 0.38 })}
-    />
+    <div ref={wrapperRef} className="flex items-center justify-center mb-2.5">
+      <Mascot
+        state={formMood === 'success' ? 'excited' : 'idle'}
+        formMood={formMood}
+        className="w-36 h-36"
+        interactive
+        pointerNorm={pointer}
+        onPulse={handlePulse}
+      />
+    </div>
   );
 }
 
@@ -29,6 +79,8 @@ export function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState<'username' | 'password' | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [retryAfter, setRetryAfter] = useState(0);
   const login = useAuthStore((s) => s.login);
@@ -83,6 +135,7 @@ export function LoginPage() {
     }
 
     try {
+      setIsSubmitting(true);
       await login(username.trim(), password);
       if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
         navigate(redirect);
@@ -90,6 +143,7 @@ export function LoginPage() {
         navigate('/channels/@me');
       }
     } catch (err) {
+      setIsSubmitting(false);
       if (err instanceof RateLimitError) {
         setRetryAfter(err.retryAfter);
         setError('');
@@ -100,6 +154,14 @@ export function LoginPage() {
   };
 
   const isDisabled = isLoading || retryAfter > 0;
+  const mascotFormMood: MascotFormMood =
+    isSubmitting || isLoading
+      ? 'success'
+      : focusedField === 'password' && !showPassword
+        ? 'privacy'
+        : focusedField === 'username' || (focusedField === 'password' && showPassword)
+          ? 'watching'
+          : 'idle';
   const instanceLabel = instanceInfo?.name?.trim() || t('common:appName');
   const instanceVersion = instanceInfo?.version ? `v${instanceInfo.version}` : null;
 
@@ -137,6 +199,8 @@ export function LoginPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                onFocus={() => setFocusedField('username')}
+                onBlur={() => setFocusedField((cur) => (cur === 'username' ? null : cur))}
                 className="input-standard w-full py-2.5 px-3.5 rounded-xl bg-surface-input/90 border border-white/[0.09] focus:border-sky-400/55"
                 autoFocus
                 autoComplete="username"
@@ -153,6 +217,8 @@ export function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  onFocus={() => setFocusedField('password')}
+                  onBlur={() => setFocusedField((cur) => (cur === 'password' ? null : cur))}
                   className="input-standard w-full py-2.5 pl-3.5 pr-11 rounded-xl bg-surface-input/90 border border-white/[0.09] focus:border-sky-400/55"
                   autoComplete="current-password"
                 />
@@ -229,7 +295,7 @@ export function LoginPage() {
 
         {/* Right column (~42%): Axo companion + Offline Mobile QR Code + Live status */}
         <div className="flex flex-col items-center justify-center text-center p-6 sm:p-8 bg-surface-base/40 border-t md:border-t-0 border-white/[0.08]">
-          <LoginAxoCompanion />
+          <LoginAxoCompanion formMood={mascotFormMood} />
 
           {/* Crisp white QR card with real quiet-zone padding for instant phone scan */}
           <div className="bg-white p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-white/25 flex flex-col items-center">

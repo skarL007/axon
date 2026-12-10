@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { getSpaceGradient } from '../../utils/gradients';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import type { Channel } from '@backspace/shared';
-import { Mascot } from '../ui/Mascot';
+import { AxonMark } from '../ui/AxonMark';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { TransferOwnershipModal } from '../modals/TransferOwnershipModal';
 import { MobileFolderSheet } from './MobileFolderSheet';
@@ -1008,7 +1008,7 @@ export function MobileSpacesScreen() {
                   never flashes during the pre-skeleton load window. */}
               {isSpaceSettledEmpty && (
                 <div className="flex flex-col items-center justify-center h-32 opacity-80">
-                  <Mascot state="idle" className="w-20 h-20 mb-2" />
+                  <AxonMark height={26} className="mb-2 text-txt-tertiary/70" />
                   <p className="text-txt-tertiary text-sm">{t('spaces:channels.empty')}</p>
                 </div>
               )}

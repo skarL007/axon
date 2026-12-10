@@ -13,6 +13,8 @@ export const MASCOT_PALETTES = {
 
 export type MascotState = keyof typeof MASCOT_PALETTES;
 
+export type MascotFormMood = 'idle' | 'watching' | 'privacy' | 'success';
+
 export interface MascotPointerNorm {
   /** Normalized horizontal offset from center (-1..1). */
   x: number;
@@ -28,9 +30,11 @@ export interface MascotProps {
   state: MascotState;
   className?: string;
   interactive?: boolean;
+  /** Optional form interaction state (e.g. login username/password focus or submission). */
+  formMood?: MascotFormMood;
   /** Optional page/container-wide normalized pointer (-1..1). Falls back to local hover when omitted. */
   pointerNorm?: MascotPointerNorm | null;
-  /** Emitted when the user clicks/taps/drags Axo or when the loop hits its 3D brand-ignition beat (3.15s). */
+  /** Emitted when the user clicks/taps/drags Axo or when the loop hits its 3D brand-ignition beat (3.73s). */
   onPulse?: (meta: MascotPulseMeta) => void;
 }
 
@@ -68,7 +72,7 @@ const STATE_AURA: Record<MascotState, { glow: string; filter: string; ring: stri
 /**
  * Wide soft radial mask + lighten blend applied ONLY when a browser (such as
  * Safari without VP9 alpha) falls back to the opaque H.264 `.mp4` track.
- * Native VP9 `yuva420p` `.webm?v=4` and RGBA `.webp?v=4` render unmasked with
+ * Native VP9 `yuva420p` `.webm?v=5` and RGBA `.webp?v=5` render unmasked with
  * genuine alpha transparency so Axo's full 3D silhouette & glow never clip.
  */
 const MP4_FALLBACK_STYLE: React.CSSProperties = {
@@ -79,12 +83,12 @@ const MP4_FALLBACK_STYLE: React.CSSProperties = {
     'radial-gradient(circle at 50% 50%, black 58%, rgba(0, 0, 0, 0.85) 72%, transparent 88%)',
 };
 
-const MASCOT_WEBM_SRC = '/mascot/axo-loop.webm?v=4';
-const MASCOT_MP4_SRC = '/mascot/axo-loop.mp4?v=4';
-const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=4';
+const MASCOT_WEBM_SRC = '/mascot/axo-loop.webm?v=5';
+const MASCOT_MP4_SRC = '/mascot/axo-loop.mp4?v=5';
+const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=5';
 const MASCOT_CANVAS_SIZE = 512;
 
-const BEAT_TRIGGER_SECONDS = 3.15;
+const BEAT_TRIGGER_SECONDS = 3.73;
 const BEAT_RESET_SECONDS = 1.0;
 const CLICK_BOUNCE_MS = 550;
 const PULSE_RING_MS = 720;
@@ -108,6 +112,42 @@ interface TiltState {
 }
 
 const NEUTRAL_TILT: TiltState = { rx: 0, ry: 0, tx: 0, ty: 0 };
+
+const FORM_MOOD_VISUALS: Record<
+  MascotFormMood,
+  {
+    tiltBias: TiltState;
+    scale: number;
+    glowOverride?: string;
+    filterOverride?: string;
+  }
+> = {
+  idle: {
+    tiltBias: NEUTRAL_TILT,
+    scale: 1,
+  },
+  watching: {
+    tiltBias: { rx: 2, ry: -7, tx: -4, ty: 0 },
+    scale: 1.02,
+    glowOverride:
+      'radial-gradient(circle at 44% 48%, rgba(56,189,248,0.38) 0%, rgba(120,224,250,0.22) 44%, transparent 74%)',
+    filterOverride: 'brightness(1.03) saturate(1.06) drop-shadow(0 16px 30px rgba(56,189,248,0.30))',
+  },
+  privacy: {
+    tiltBias: { rx: -5, ry: 15, tx: 6, ty: 2 },
+    scale: 0.96,
+    glowOverride:
+      'radial-gradient(circle at 56% 50%, rgba(167,139,250,0.30) 0%, rgba(124,92,210,0.18) 46%, transparent 74%)',
+    filterOverride: 'brightness(0.88) saturate(0.85) drop-shadow(0 12px 24px rgba(167,139,250,0.26))',
+  },
+  success: {
+    tiltBias: { rx: 4, ry: 0, tx: 0, ty: -4 },
+    scale: 1.04,
+    glowOverride:
+      'radial-gradient(circle at 50% 46%, rgba(94,234,180,0.40) 0%, rgba(56,189,248,0.26) 46%, transparent 76%)',
+    filterOverride: 'brightness(1.08) saturate(1.15) drop-shadow(0 16px 32px rgba(94,234,180,0.34))',
+  },
+};
 
 function clampNorm(v: number): number {
   return Math.max(-1, Math.min(1, v));
@@ -150,6 +190,7 @@ export function Mascot({
   state,
   className,
   interactive = true,
+  formMood = 'idle',
   pointerNorm,
   onPulse,
 }: MascotProps) {
@@ -617,17 +658,30 @@ export function Mascot({
     return localNorm;
   }, [canParallax, isDragging, dragNorm, usesExternalPointer, pointerNorm, localNorm]);
 
+  const moodVisual = FORM_MOOD_VISUALS[formMood];
+
   const effectiveTilt = useMemo<TiltState>(() => {
     if (!canParallax) return NEUTRAL_TILT;
     if (isDragging && dragNorm) return dragTiltFromNorm(dragNorm.x, dragNorm.y);
-    if (!activeNorm) return NEUTRAL_TILT;
-    return tiltFromNorm(activeNorm.x, activeNorm.y);
-  }, [canParallax, isDragging, dragNorm, activeNorm]);
+    const baseTilt = activeNorm ? tiltFromNorm(activeNorm.x, activeNorm.y) : NEUTRAL_TILT;
+    if (formMood === 'idle') return baseTilt;
+    const bias = moodVisual.tiltBias;
+    if (!activeNorm) return bias;
+    return {
+      rx: Number(Math.max(-22, Math.min(22, baseTilt.rx + bias.rx * 0.45)).toFixed(2)),
+      ry: Number(Math.max(-26, Math.min(26, baseTilt.ry + bias.ry * 0.45)).toFixed(2)),
+      tx: Number(Math.max(-20, Math.min(20, baseTilt.tx + bias.tx * 0.5)).toFixed(2)),
+      ty: Number(Math.max(-20, Math.min(20, baseTilt.ty + bias.ty * 0.5)).toFixed(2)),
+    };
+  }, [canParallax, isDragging, dragNorm, activeNorm, formMood, moodVisual.tiltBias]);
 
   const aura = STATE_AURA[state];
+  const effectiveGlow = moodVisual.glowOverride ?? aura.glow;
+  const effectiveFilter = moodVisual.filterOverride ?? aura.filter;
   const palette = MASCOT_PALETTES[state];
+  const scaleSuffix = !isDragging && moodVisual.scale !== 1 ? ` scale3d(${moodVisual.scale}, ${moodVisual.scale}, 1)` : '';
   const stageTransform = canParallax
-    ? `perspective(700px) rotateX(${effectiveTilt.rx}deg) rotateY(${effectiveTilt.ry}deg) translate3d(${effectiveTilt.tx}px, ${effectiveTilt.ty}px, 0)`
+    ? `perspective(700px) rotateX(${effectiveTilt.rx}deg) rotateY(${effectiveTilt.ry}deg) translate3d(${effectiveTilt.tx}px, ${effectiveTilt.ty}px, 0)${scaleSuffix}`
     : undefined;
 
   const stageTransition = isDragging
@@ -654,17 +708,18 @@ export function Mascot({
     if (isOpaqueMp4Fallback) {
       return {
         ...MP4_FALLBACK_STYLE,
-        filter: aura.filter,
+        filter: effectiveFilter,
       };
     }
-    return { filter: aura.filter };
-  }, [aura.filter, isOpaqueMp4Fallback]);
+    return { filter: effectiveFilter };
+  }, [effectiveFilter, isOpaqueMp4Fallback]);
 
   return (
     <div
       ref={containerRef}
       role="presentation"
       data-mascot-state={state}
+      data-mascot-focus={formMood}
       data-mascot-dragging={isDragging ? 'true' : 'false'}
       onPointerDown={canParallax ? handlePointerDown : undefined}
       onPointerMove={canParallax ? handlePointerMove : undefined}
@@ -709,7 +764,7 @@ export function Mascot({
         aria-hidden="true"
         data-mascot="aura"
         className="pointer-events-none absolute -inset-4 rounded-full blur-xl opacity-90 transition-opacity duration-500"
-        style={{ background: aura.glow }}
+        style={{ background: effectiveGlow }}
       />
 
       {/* Directional rim spotlight tracking cursor proximity & drag angle */}
@@ -770,7 +825,7 @@ export function Mascot({
           !reducedMotion && state === 'idle' && !isDragging ? 'mascot-float' : ''
         }`}
       >
-        {/* 3D Parallax & Drag-Orbit stage with real Z-depth orbital planes */}
+        {/* 3D Parallax & Drag-Orbit stage */}
         <div
           data-mascot="stage"
           className="relative w-full h-full"
@@ -781,14 +836,6 @@ export function Mascot({
             willChange: canParallax ? 'transform' : undefined,
           }}
         >
-          {/* Back orbital ring plane at translateZ(-32px) */}
-          <div
-            aria-hidden="true"
-            data-mascot="orbit-back"
-            className="mascot-orbit-back pointer-events-none absolute -inset-2 rounded-full"
-            style={{ borderTopColor: aura.rim }}
-          />
-
           <div
             ref={bounceRef}
             data-mascot="bounce"
@@ -803,7 +850,7 @@ export function Mascot({
                 draggable={false}
                 data-mascot="poster"
                 className="w-full h-full object-contain block pointer-events-none"
-                style={{ filter: aura.filter }}
+                style={{ filter: effectiveFilter }}
               />
             ) : (
               <canvas
@@ -818,14 +865,6 @@ export function Mascot({
               />
             )}
           </div>
-
-          {/* Front orbital ring plane at translateZ(34px) */}
-          <div
-            aria-hidden="true"
-            data-mascot="orbit-front"
-            className="mascot-orbit-front pointer-events-none absolute inset-1 rounded-full"
-            style={{ borderBottomColor: aura.ring }}
-          />
         </div>
       </div>
 

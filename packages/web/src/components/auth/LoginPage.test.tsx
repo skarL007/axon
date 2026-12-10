@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { setLanguage } from '../../i18n';
@@ -74,5 +74,61 @@ describe('LoginPage (2-column Discord layout)', () => {
       expect(screen.getByText(/Axon HQ · Online · v1\.8\.3/)).toBeInTheDocument();
     });
     expect(screen.getByRole('link', { name: /Source code/i })).toHaveAttribute('href', 'https://github.com/skarL007/axon');
+  });
+
+  it('tracks field focus/submit states into w-36 Axo companion formMood and computes dynamic click pulse origin', async () => {
+    const user = userEvent.setup();
+    let resolveLogin: (() => void) | null = null;
+    authState.login.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveLogin = resolve;
+        }),
+    );
+
+    const { container } = render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/channels/@me" element={<div>Home</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const mascot = container.querySelector('[data-mascot-state]') as HTMLElement;
+    expect(mascot).toBeTruthy();
+    expect(mascot.className).toContain('w-36');
+    expect(mascot.className).toContain('h-36');
+
+    const usernameInput = screen.getByLabelText(/^Username/i, { selector: 'input' }) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/^Password/i, { selector: 'input' }) as HTMLInputElement;
+
+    // autoFocus on username starts watching
+    fireEvent.focus(usernameInput);
+    expect(mascot.getAttribute('data-mascot-focus')).toBe('watching');
+
+    // Focusing hidden password enters privacy mood
+    fireEvent.focus(passwordInput);
+    expect(mascot.getAttribute('data-mascot-focus')).toBe('privacy');
+
+    // Blurring returns to idle
+    fireEvent.blur(passwordInput);
+    expect(mascot.getAttribute('data-mascot-focus')).toBe('idle');
+
+    // Clicking Axo measures dynamic rect without throwing
+    fireEvent.click(mascot);
+
+    // Submitting valid form transitions to success mood
+    await user.type(usernameInput, 'alice');
+    await user.type(passwordInput, 'secret-pass');
+    await user.click(screen.getByRole('button', { name: 'Log In' }));
+
+    expect(mascot.getAttribute('data-mascot-focus')).toBe('success');
+    expect(mascot.getAttribute('data-mascot-state')).toBe('excited');
+
+    resolveLogin?.();
+    await waitFor(() => {
+      expect(screen.getByText('Home')).toBeInTheDocument();
+    });
   });
 });

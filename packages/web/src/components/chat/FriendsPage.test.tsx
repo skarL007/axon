@@ -699,11 +699,14 @@ describe('FriendsPage', () => {
 
       const stage = container.querySelector('[data-lounge-stage="true"]') as HTMLElement;
       const field = container.querySelector('[data-synaptic-field="lounge"]') as HTMLElement;
+      const mascotAnchor = container.querySelector('[data-lounge-mascot-anchor="true"]') as HTMLElement;
       const mascot = container.querySelector('[data-mascot-state="idle"]') as HTMLElement;
 
       expect(stage.className).not.toContain('p-4');
       expect(field.className).toContain('absolute');
       expect(field.className).toContain('inset-0');
+      expect(mascotAnchor).toBeTruthy();
+      expect(mascotAnchor.contains(mascot)).toBe(true);
       expect(mascot.className).toContain('w-64');
       expect(mascot.className).toContain('h-64');
 

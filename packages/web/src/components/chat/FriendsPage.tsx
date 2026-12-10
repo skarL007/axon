@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { User } from '@backspace/shared';
 import { useSocialStore, type TaggedFriend, type TaggedFriendRequest, type TaggedUser } from '../../stores/socialStore';
@@ -20,6 +20,7 @@ import { Mascot } from '../ui/Mascot';
 import { AxonBrandLockup } from '../ui/AxonBrandLockup';
 import {
   SynapticField,
+  type SynapticFieldAnchor,
   type SynapticFieldMood,
   type SynapticFieldPointer,
   type SynapticFieldPulse,
@@ -125,7 +126,47 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const [loungePulse, setLoungePulse] = useState<SynapticFieldPulse>({ id: 0 });
   const [loungeTargetPoint, setLoungeTargetPoint] = useState<SynapticFieldTargetPoint | null>(null);
   const [loungeBrandSurgeId, setLoungeBrandSurgeId] = useState(0);
+  const [loungeAnchor, setLoungeAnchor] = useState<SynapticFieldAnchor>({ x: 0.5, y: 0.36 });
+  const loungeStageRef = useRef<HTMLDivElement>(null);
+  const loungeMascotRef = useRef<HTMLDivElement>(null);
+  const loungeAnchorRef = useRef<SynapticFieldAnchor>({ x: 0.5, y: 0.36 });
   const navigate = useNavigate();
+
+  const measureLoungeAnchor = useCallback(() => {
+    const stage = loungeStageRef.current;
+    const mascotBox = loungeMascotRef.current;
+    if (!stage || !mascotBox) return;
+    const stageRect = stage.getBoundingClientRect();
+    const mascotRect = mascotBox.getBoundingClientRect();
+    if (
+      stageRect.width <= 0 ||
+      stageRect.height <= 0 ||
+      mascotRect.width <= 0 ||
+      mascotRect.height <= 0
+    ) {
+      return;
+    }
+    const nextX = Number(
+      Math.max(
+        0.05,
+        Math.min(0.95, (mascotRect.left + mascotRect.width / 2 - stageRect.left) / stageRect.width),
+      ).toFixed(4),
+    );
+    const nextY = Number(
+      Math.max(
+        0.05,
+        Math.min(0.95, (mascotRect.top + mascotRect.height / 2 - stageRect.top) / stageRect.height),
+      ).toFixed(4),
+    );
+    setLoungeAnchor((prev) => {
+      if (Math.abs(prev.x - nextX) < 0.002 && Math.abs(prev.y - nextY) < 0.002) {
+        return prev;
+      }
+      const next = { x: nextX, y: nextY };
+      loungeAnchorRef.current = next;
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     setLoungeMood('default');
@@ -219,10 +260,11 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   }, []);
 
   const handleLoungePulse = useCallback((meta: { source: 'click' | 'beat' }) => {
+    const anchor = loungeAnchorRef.current;
     setLoungePulse((prev) => ({
       id: prev.id + 1,
-      x: 0.5,
-      y: 0.34,
+      x: anchor.x,
+      y: anchor.y,
       color: meta.source === 'click' ? 'mint' : undefined,
     }));
   }, []);
@@ -272,6 +314,39 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const onlineFriends = friends.filter(f => f.status !== 'offline');
   const pendingIncoming = requests.filter(r => r.status === 'pending' && r.user?.id === r.fromId);
   const pendingOutgoing = requests.filter(r => r.status === 'pending' && r.user?.id === r.toId);
+
+  const isEmptyLoungeVisible =
+    (activeTab === 'online' && onlineFriends.length === 0) ||
+    (activeTab === 'all' && friends.length === 0) ||
+    (activeTab === 'pending' && pendingIncoming.length + pendingOutgoing.length === 0);
+
+  useEffect(() => {
+    if (!isEmptyLoungeVisible) return;
+    measureLoungeAnchor();
+    let rafId: number | null = null;
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        measureLoungeAnchor();
+      });
+    }
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        measureLoungeAnchor();
+      });
+      if (loungeStageRef.current) observer.observe(loungeStageRef.current);
+      if (loungeMascotRef.current) observer.observe(loungeMascotRef.current);
+    }
+    window.addEventListener('resize', measureLoungeAnchor);
+    return () => {
+      if (rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(rafId);
+      }
+      observer?.disconnect();
+      window.removeEventListener('resize', measureLoungeAnchor);
+    };
+  }, [isEmptyLoungeVisible, activeTab, mobile, measureLoungeAnchor]);
 
   const handleOpenDm = async (friendId: string, homeUserId?: string, homeInstance?: string | null) => {
     try {
@@ -373,6 +448,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         if (onlineFriends.length === 0) {
           return (
             <div
+              ref={loungeStageRef}
               data-lounge-stage="true"
               onPointerMove={handleLoungePointerMove}
               onPointerDown={handleLoungePointerDown}
@@ -385,7 +461,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               <SynapticField
                 variant="lounge"
                 mood={loungeMood}
-                anchor={{ x: 0.5, y: 0.36 }}
+                anchor={loungeAnchor}
                 pointer={loungePointer}
                 pointerDown={isLoungePointerDown}
                 pulse={loungePulse}
@@ -401,12 +477,15 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
 
                 <div className="flex-1 flex flex-col items-center justify-center min-h-[380px] py-6 px-4 text-center">
                   <div className="flex flex-col items-center max-w-xl">
-                    <Mascot
-                      state="idle"
-                      className={mobile ? 'w-52 h-52 mb-3' : 'w-64 h-64 mb-3'}
-                      pointerNorm={loungePointer}
-                      onPulse={handleLoungePulse}
-                    />
+                    <div ref={loungeMascotRef} data-lounge-mascot-anchor="true" className="mb-3">
+                      <Mascot
+                        state="idle"
+                        interactive
+                        className={mobile ? 'w-52 h-52' : 'w-64 h-64'}
+                        pointerNorm={loungePointer}
+                        onPulse={handleLoungePulse}
+                      />
+                    </div>
 
                     <AxonBrandLockup
                       size="compact"
@@ -495,6 +574,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         if (friends.length === 0) {
           return (
             <div
+              ref={loungeStageRef}
               data-lounge-stage="true"
               onPointerMove={handleLoungePointerMove}
               onPointerDown={handleLoungePointerDown}
@@ -507,7 +587,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               <SynapticField
                 variant="lounge"
                 mood={loungeMood}
-                anchor={{ x: 0.5, y: 0.38 }}
+                anchor={loungeAnchor}
                 pointer={loungePointer}
                 pointerDown={isLoungePointerDown}
                 pulse={loungePulse}
@@ -521,12 +601,15 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                 </h2>
                 <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-6 px-4 text-center">
                   <div className="flex flex-col items-center">
-                    <Mascot
-                      state="lonely"
-                      className={mobile ? 'w-48 h-48 mb-3' : 'w-56 h-56 mb-3'}
-                      pointerNorm={loungePointer}
-                      onPulse={handleLoungePulse}
-                    />
+                    <div ref={loungeMascotRef} data-lounge-mascot-anchor="true" className="mb-3">
+                      <Mascot
+                        state="lonely"
+                        interactive
+                        className={mobile ? 'w-48 h-48' : 'w-56 h-56'}
+                        pointerNorm={loungePointer}
+                        onPulse={handleLoungePulse}
+                      />
+                    </div>
                     <p className={`font-display ${mobile ? 'text-base' : 'text-lg'} font-semibold text-txt-primary text-balance max-w-md`}>
                       {t('social:empty.all')}
                     </p>
@@ -564,6 +647,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
         if ([...pendingIncoming, ...pendingOutgoing].length === 0) {
           return (
             <div
+              ref={loungeStageRef}
               data-lounge-stage="true"
               onPointerMove={handleLoungePointerMove}
               onPointerDown={handleLoungePointerDown}
@@ -576,7 +660,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               <SynapticField
                 variant="lounge"
                 mood="calm"
-                anchor={{ x: 0.5, y: 0.40 }}
+                anchor={loungeAnchor}
                 pointer={loungePointer}
                 pointerDown={isLoungePointerDown}
                 pulse={loungePulse}
@@ -589,12 +673,15 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                 </h2>
                 <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-6 px-4 text-center">
                   <div className="flex flex-col items-center">
-                    <Mascot
-                      state="sleeping"
-                      className={mobile ? 'w-48 h-48 mb-3' : 'w-56 h-56 mb-3'}
-                      pointerNorm={loungePointer}
-                      onPulse={handleLoungePulse}
-                    />
+                    <div ref={loungeMascotRef} data-lounge-mascot-anchor="true" className="mb-3">
+                      <Mascot
+                        state="sleeping"
+                        interactive
+                        className={mobile ? 'w-48 h-48' : 'w-56 h-56'}
+                        pointerNorm={loungePointer}
+                        onPulse={handleLoungePulse}
+                      />
+                    </div>
                     <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>
                   </div>
                 </div>

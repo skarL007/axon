@@ -9,7 +9,7 @@ import { useSocialStore } from '../../stores/socialStore';
 import { useContextMenuStore } from '../../stores/contextMenuStore';
 import { Avatar } from '../ui/Avatar';
 import { AvatarStack } from '../ui/AvatarStack';
-import { Mascot } from '../ui/Mascot';
+import { AxonMark } from '../ui/AxonMark';
 import { resolveAssetUrl } from '../../utils/assetUrls';
 import { useNavigate } from 'react-router-dom';
 import { parseFederatedUsername, isFederationGlobeApplicable, isSelf, userDisplayName } from '../../utils/identity';
@@ -299,7 +299,7 @@ export function MobileDmsScreen() {
 
         {sortedDms.length === 0 && (
           <div className="flex flex-col items-center justify-center h-40 opacity-80">
-            <Mascot state="sleeping" className="w-20 h-20 mb-2" />
+            <AxonMark height={26} className="mb-2 text-txt-tertiary/70" />
             <p className="text-txt-tertiary text-sm">{t('dm:list.empty')}</p>
           </div>
         )}

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { Mascot, MASCOT_PALETTES } from '../Mascot';
 import { useMotionStore } from '../../../stores/motionStore';
 
-describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
+describe('Mascot (Axo 3D v5 — zero-PiP canvas + drag orbit + formMood)', () => {
   beforeEach(() => {
     useMotionStore.setState({ reducedMotion: false });
   });
@@ -20,11 +20,12 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     expect(Object.keys(MASCOT_PALETTES).sort()).toEqual(['excited', 'idle', 'lonely', 'sleeping']);
   });
 
-  it('renders hidden offscreen zero-PiP video decoder + visible 512x512 alpha canvas and v4 sources', () => {
+  it('renders hidden offscreen zero-PiP video decoder + visible 512x512 alpha canvas and v5 sources', () => {
     const { container } = render(<Mascot state="idle" />);
     const wrapper = container.firstElementChild as HTMLElement;
     expect(wrapper.getAttribute('role')).toBe('presentation');
     expect(wrapper.getAttribute('data-mascot-state')).toBe('idle');
+    expect(wrapper.getAttribute('data-mascot-focus')).toBe('idle');
     expect(wrapper.getAttribute('data-mascot-dragging')).toBe('false');
 
     const video = container.querySelector('video[data-mascot="video"]') as HTMLVideoElement | null;
@@ -38,14 +39,14 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     expect(video!.className).toContain('-top-[9999px]');
     expect(video!.className).toContain('-left-[9999px]');
     expect(video!.className).toContain('opacity-0');
-    expect(video!.getAttribute('poster')).toBe('/mascot/axo-poster.webp?v=4');
+    expect(video!.getAttribute('poster')).toBe('/mascot/axo-poster.webp?v=5');
     expect(video!.getAttribute('aria-hidden')).toBe('true');
     expect(video!.getAttribute('data-mascot-mp4-fallback')).toBe('false');
 
     const sources = Array.from(video!.querySelectorAll('source'));
     expect(sources.map((s) => s.getAttribute('src'))).toEqual([
-      '/mascot/axo-loop.webm?v=4',
-      '/mascot/axo-loop.mp4?v=4',
+      '/mascot/axo-loop.webm?v=5',
+      '/mascot/axo-loop.mp4?v=5',
     ]);
     expect(sources.map((s) => s.getAttribute('type'))).toEqual([
       'video/webm',
@@ -117,7 +118,7 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     const canvas = container.querySelector('canvas[data-mascot="canvas"]') as HTMLCanvasElement;
 
     Object.defineProperty(video, 'currentSrc', {
-      value: 'https://axon.example.com/mascot/axo-loop.mp4?v=4',
+      value: 'https://axon.example.com/mascot/axo-loop.mp4?v=5',
       configurable: true,
     });
     fireEvent.loadedMetadata(video);
@@ -127,7 +128,7 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     expect(canvas.style.mixBlendMode).toBe('lighten');
   });
 
-  it('falls back to static v4 RGBA WebP poster when reducedMotion store preference is enabled', () => {
+  it('falls back to static v5 RGBA WebP poster when reducedMotion store preference is enabled', () => {
     useMotionStore.setState({ reducedMotion: true });
     const { container } = render(<Mascot state="idle" />);
 
@@ -135,12 +136,12 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     expect(container.querySelector('canvas[data-mascot="canvas"]')).toBeNull();
     const img = container.querySelector('img[data-mascot="poster"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
-    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=4');
+    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=5');
     expect(img!.getAttribute('aria-hidden')).toBe('true');
     expect(img!.style.maskImage).toBe('');
   });
 
-  it('falls back to static v4 WebP poster when video errors out', () => {
+  it('falls back to static v5 WebP poster when video errors out', () => {
     const { container } = render(<Mascot state="idle" />);
     const video = container.querySelector('video[data-mascot="video"]')!;
     fireEvent.error(video);
@@ -149,7 +150,7 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     expect(container.querySelector('canvas[data-mascot="canvas"]')).toBeNull();
     const img = container.querySelector('img[data-mascot="poster"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
-    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=4');
+    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=5');
   });
 
   it('renders floating Z indicators only for sleeping state', () => {
@@ -162,7 +163,7 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     }
   });
 
-  it('renders ground shadow, radial aura, directional rim spotlight, and preserve-3d orbital Z planes', () => {
+  it('renders clean stage with shadow, aura, and rim spotlight without spinning CSS orbit rings', () => {
     const { container } = render(<Mascot state="idle" />);
     expect(container.querySelector('[data-mascot="shadow"]')).toBeTruthy();
     expect(container.querySelector('[data-mascot="aura"]')).toBeTruthy();
@@ -170,8 +171,34 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
 
     const stage = container.querySelector('[data-mascot="stage"]') as HTMLElement;
     expect(stage.style.transformStyle).toBe('preserve-3d');
-    expect(stage.querySelector('[data-mascot="orbit-back"].mascot-orbit-back')).toBeTruthy();
-    expect(stage.querySelector('[data-mascot="orbit-front"].mascot-orbit-front')).toBeTruthy();
+    expect(container.querySelector('[data-mascot="orbit-back"]')).toBeNull();
+    expect(container.querySelector('[data-mascot="orbit-front"]')).toBeNull();
+  });
+
+  it('reflects formMood via data-mascot-focus and applies subtle posture and aura reactions', () => {
+    const { container, rerender } = render(<Mascot state="idle" formMood="idle" />);
+    const wrapper = container.firstElementChild as HTMLElement;
+    const stage = container.querySelector('[data-mascot="stage"]') as HTMLElement;
+    const canvas = container.querySelector('canvas[data-mascot="canvas"]') as HTMLCanvasElement;
+
+    expect(wrapper.getAttribute('data-mascot-focus')).toBe('idle');
+    expect(stage.style.transform).toContain('rotateX(0deg) rotateY(0deg)');
+
+    rerender(<Mascot state="idle" formMood="watching" />);
+    expect(wrapper.getAttribute('data-mascot-focus')).toBe('watching');
+    expect(stage.style.transform).toContain('rotateY(-7deg)');
+    expect(stage.style.transform).toContain('scale3d(1.02, 1.02, 1)');
+
+    rerender(<Mascot state="idle" formMood="privacy" />);
+    expect(wrapper.getAttribute('data-mascot-focus')).toBe('privacy');
+    expect(stage.style.transform).toContain('rotateY(15deg)');
+    expect(stage.style.transform).toContain('scale3d(0.96, 0.96, 1)');
+    expect(canvas.style.filter).toContain('brightness(0.88)');
+
+    rerender(<Mascot state="idle" formMood="success" />);
+    expect(wrapper.getAttribute('data-mascot-focus')).toBe('success');
+    expect(stage.style.transform).toContain('scale3d(1.04, 1.04, 1)');
+    expect(canvas.style.filter).toContain('brightness(1.08)');
   });
 
   it('applies custom className replacing default w-32 h-32', () => {
@@ -328,29 +355,29 @@ describe('Mascot (Axo 3D v4 — zero-PiP canvas + drag orbit)', () => {
     expect(onPulse).not.toHaveBeenCalled();
   });
 
-  it('emits onPulse({ source: "beat" }) once per video loop at currentTime >= 3.15 and resets below 1.0', () => {
+  it('emits onPulse({ source: "beat" }) once per video loop at currentTime >= 3.73 and resets below 1.0', () => {
     const onPulse = vi.fn();
     const { container } = render(<Mascot state="idle" onPulse={onPulse} />);
     const video = container.querySelector('video[data-mascot="video"]') as HTMLVideoElement;
 
-    Object.defineProperty(video, 'currentTime', { value: 2.0, writable: true, configurable: true });
+    Object.defineProperty(video, 'currentTime', { value: 3.2, writable: true, configurable: true });
     fireEvent.timeUpdate(video);
     expect(onPulse).not.toHaveBeenCalled();
 
-    video.currentTime = 3.15;
+    video.currentTime = 3.73;
     fireEvent.timeUpdate(video);
     expect(onPulse).toHaveBeenCalledTimes(1);
     expect(onPulse).toHaveBeenCalledWith({ source: 'beat' });
 
     // Further updates within the same loop do not re-trigger
-    video.currentTime = 4.4;
+    video.currentTime = 4.5;
     fireEvent.timeUpdate(video);
     expect(onPulse).toHaveBeenCalledTimes(1);
 
-    // Loop wraps below 1.0 -> latch resets -> next crossing of 3.15 fires again
+    // Loop wraps below 1.0 -> latch resets -> next crossing of 3.73 fires again
     video.currentTime = 0.2;
     fireEvent.timeUpdate(video);
-    video.currentTime = 3.2;
+    video.currentTime = 3.8;
     fireEvent.timeUpdate(video);
     expect(onPulse).toHaveBeenCalledTimes(2);
     expect(onPulse).toHaveBeenLastCalledWith({ source: 'beat' });
