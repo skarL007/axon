@@ -215,7 +215,6 @@ export function AxonLoadingScreen({
                 filter: isReadyPeak
                   ? 'drop-shadow(0 0 8px rgba(94,234,180,0.72))'
                   : 'drop-shadow(0 0 8px rgba(56,189,248,0.62))',
-                transition: reducedMotion ? undefined : 'stroke-dashoffset 140ms linear',
               }}
             />
           </svg>
@@ -255,7 +254,7 @@ export function AxonLoadingScreen({
                 isReadyPeak
                   ? 'bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 shadow-[0_0_14px_rgba(94,234,180,0.7)]'
                   : 'bg-gradient-to-r from-sky-400 via-cyan-400 to-violet-400 shadow-[0_0_12px_rgba(56,189,248,0.65)]'
-              } ${!reducedMotion ? 'transition-[width,background] duration-200 ease-out' : ''}`}
+              } ${!reducedMotion ? 'transition-colors duration-300' : ''}`}
               style={{ width: `${displayProgress}%` }}
             >
               {!reducedMotion && (
