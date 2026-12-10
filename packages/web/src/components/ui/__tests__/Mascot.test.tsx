@@ -151,22 +151,41 @@ describe('Mascot (Axo Live25D v9 — real-time 60-144fps 34-bone WebGL engine)',
     expect(wrapper.getAttribute('data-mascot-pose-row')).toBe('3');
   });
 
-  it('reacts to formMood (watching looks left, privacy enters privacy clip, success triggers wave clip)', () => {
-    const { container, rerender } = render(<Mascot state="idle" formMood="idle" />);
+  it('reacts to formMood (watching looks left, mouse follow works without blur, keydown glances back)', () => {
+    const { container, rerender } = render(<Mascot state="idle" interactive formMood="idle" />);
     const wrapper = container.firstElementChild as HTMLElement;
+    vi.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue({
+      left: 400,
+      top: 300,
+      width: 200,
+      height: 200,
+      right: 600,
+      bottom: 500,
+      x: 400,
+      y: 300,
+      toJSON: () => ({}),
+    });
     expect(wrapper.getAttribute('data-mascot-focus')).toBe('idle');
     expect(wrapper.getAttribute('data-mascot-pose-col')).toBe('4');
     expect(wrapper.getAttribute('data-mascot-clip')).toBe('idle');
 
-    rerender(<Mascot state="idle" formMood="watching" />);
+    rerender(<Mascot state="idle" interactive formMood="watching" />);
     expect(wrapper.getAttribute('data-mascot-focus')).toBe('watching');
     expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeLessThan(3);
 
-    rerender(<Mascot state="idle" formMood="privacy" />);
+    // Moving mouse right while STILL focused (formMood='watching') immediately tracks cursor right!
+    fireEvent(window, new MouseEvent('pointermove', { clientX: 1200, clientY: 120 }));
+    expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(7);
+
+    // Typing a key while focused on input glances gently back toward the input
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(Number(wrapper.getAttribute('data-mascot-pose-col'))).toBeLessThan(3);
+
+    rerender(<Mascot state="idle" interactive formMood="privacy" />);
     expect(wrapper.getAttribute('data-mascot-focus')).toBe('privacy');
     expect(wrapper.getAttribute('data-mascot-clip')).toBe('privacy');
 
-    rerender(<Mascot state="excited" formMood="success" />);
+    rerender(<Mascot state="excited" interactive formMood="success" />);
     expect(wrapper.getAttribute('data-mascot-focus')).toBe('success');
     expect(wrapper.getAttribute('data-mascot-clip')).toBe('wave');
   });

@@ -300,8 +300,9 @@ void main() {
   vec3 cavitySample = texture2D(uTexCavity, vUv).rgb;
   float cavityMask = cavitySample.r;
 
-  // Continuous parallax-free pupil/iris tracking inside eye cavity
-  vec2 uvGaze = clamp(vUv - uGaze, vec2(0.001), vec2(0.999));
+  // Continuous parallax-free pupil/iris tracking with per-eye foreshortening (Eye_L 55% vs Eye_R 85%)
+  float eyeScaleX = vUv.x < 0.45 ? 0.55 : 0.85;
+  vec2 uvGaze = clamp(vUv - vec2(uGaze.x * eyeScaleX, uGaze.y * 0.85), vec2(0.001), vec2(0.999));
   vec3 albedoLin = srgbToLin(albedoSample.rgb);
   vec3 irisLin = srgbToLin(texture2D(uTexIris, uvGaze).rgb);
   vec3 skinMixed = mix(albedoLin, irisLin, cavityMask);
@@ -338,7 +339,7 @@ void main() {
   vec3 baseLit = skinMixed * 0.93
     + skinMixed * (vec3(0.08, 0.22, 0.32) * diffCyan + vec3(0.20, 0.14, 0.30) * diffViolet) * 0.22
     + vec3(0.55, 0.88, 1.0) * (spec * 0.055 * smoothstep(0.2, 0.8, baseAlpha))
-    + uBioTint * (fresnel * 0.085 * smoothstep(0.15, 0.75, baseAlpha));
+    + uBioTint * (fresnel * 0.085 * smoothstep(0.25, 0.85, baseAlpha));
 
   // Traveling radial neural bioluminescent wave: Chest_Core -> 6 waving gills & tail fin
   vec3 emitTexLin = srgbToLin(texture2D(uTexEmission, vUv).rgb);

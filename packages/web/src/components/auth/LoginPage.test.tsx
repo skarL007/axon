@@ -114,6 +114,14 @@ describe('LoginPage (2-column Discord layout)', () => {
     expect(mascot.getAttribute('data-mascot-focus')).toBe('watching');
     expect(Number(mascot.getAttribute('data-mascot-pose-col'))).toBeLessThan(3);
 
+    // Moving cursor across Login WITHOUT clicking to blur still guides Axo to the mouse!
+    fireEvent(window, new MouseEvent('pointermove', { clientX: 1200, clientY: 120 }));
+    expect(Number(mascot.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(7);
+
+    // Typing glances back left toward username field
+    fireEvent.keyDown(window, { key: 'a' });
+    expect(Number(mascot.getAttribute('data-mascot-pose-col'))).toBeLessThan(3);
+
     // Focusing hidden password enters privacy clip
     fireEvent.focus(passwordInput);
     expect(mascot.getAttribute('data-mascot-focus')).toBe('privacy');

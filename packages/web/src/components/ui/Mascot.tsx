@@ -303,6 +303,7 @@ export function Mascot({
     let velY = 0;
     let lastPointerMoveAt = performance.now();
     let hasUserPointer = false;
+    let watchingFollowsPointer = false;
 
     let isHovered = false;
     let hoverEnergy = 0;
@@ -380,6 +381,9 @@ export function Mascot({
           const t = targetFromNorm(extPtr.x, extPtr.y);
           return { x: clamp(-0.68 + t.x * 0.25, -1, 1), y: clamp(0.08 + t.y * 0.25, -1, 1) };
         }
+        if (watchingFollowsPointer && hasUserPointer) {
+          return { x: targetX, y: targetY };
+        }
         return { x: -0.68, y: 0.08 };
       }
       if (extPtr) {
@@ -436,10 +440,23 @@ export function Mascot({
     const handleWindowPointerMove = (e: PointerEvent) => {
       if (disposed || !interactiveRef.current) return;
       if (pointerNormRef.current !== undefined) return;
+      watchingFollowsPointer = true;
       updateTargetFromClientXY(e.clientX, e.clientY);
       if (inJsdom) {
         posX = targetX;
         posY = targetY;
+        syncTelemetryNow();
+      }
+    };
+
+    const handleWindowKeyDown = () => {
+      if (disposed || !interactiveRef.current) return;
+      if (formMoodRef.current === 'watching' && pointerNormRef.current === undefined) {
+        watchingFollowsPointer = false;
+        if (inJsdom) {
+          posX = -0.68;
+          posY = 0.08;
+        }
         syncTelemetryNow();
       }
     };
@@ -463,6 +480,9 @@ export function Mascot({
     engineRef.current = {
       triggerWave: startWaveClip,
       onFormMoodChange(next, prev) {
+        if (next === 'watching') {
+          watchingFollowsPointer = false;
+        }
         if (next === 'privacy') {
           waveActive = false;
           privacyPhase = 'entering';
@@ -528,6 +548,7 @@ export function Mascot({
           dragMoved = true;
         }
         if (dragMoved) {
+          watchingFollowsPointer = true;
           updateTargetFromClientXY(x, y);
           if (inJsdom) {
             posX = targetX;
@@ -608,10 +629,17 @@ export function Mascot({
       let goalX = 0;
       let goalY = 0;
       if (curMood === 'watching') {
-        const ptrX = extPtr ? targetFromNorm(extPtr.x, extPtr.y).x : hasUserPointer ? targetX : 0;
-        const ptrY = extPtr ? targetFromNorm(extPtr.x, extPtr.y).y : hasUserPointer ? targetY : 0;
-        goalX = clamp(-0.68 + ptrX * 0.24, -1, 1);
-        goalY = clamp(0.08 + ptrY * 0.24, -1, 1);
+        if (extPtr) {
+          const g = targetFromNorm(extPtr.x, extPtr.y);
+          goalX = clamp(-0.68 + g.x * 0.24, -1, 1);
+          goalY = clamp(0.08 + g.y * 0.24, -1, 1);
+        } else if (watchingFollowsPointer && hasUserPointer) {
+          goalX = targetX;
+          goalY = targetY;
+        } else {
+          goalX = -0.68;
+          goalY = 0.08;
+        }
       } else if (extPtr !== undefined) {
         if (extPtr) {
           const g = targetFromNorm(extPtr.x, extPtr.y);
@@ -803,6 +831,7 @@ export function Mascot({
     };
 
     window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+    window.addEventListener('keydown', handleWindowKeyDown, { passive: true });
     window.addEventListener('resize', refreshRect, { passive: true });
     window.addEventListener('scroll', refreshRect, { passive: true, capture: true });
     if (typeof document !== 'undefined') {
@@ -839,6 +868,7 @@ export function Mascot({
       renderer?.dispose();
       renderer = null;
       window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('keydown', handleWindowKeyDown);
       window.removeEventListener('resize', refreshRect);
       window.removeEventListener('scroll', refreshRect, true);
       if (typeof document !== 'undefined') {
