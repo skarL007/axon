@@ -8,10 +8,17 @@ export interface WindowSizeSpec {
 }
 
 export const AUTH_WINDOW_SIZE: WindowSizeSpec = {
-  width: 860,
-  height: 596,
-  minWidth: 780,
-  minHeight: 540,
+  width: 920,
+  height: 640,
+  minWidth: 820,
+  minHeight: 580,
+};
+
+export const PICKER_WINDOW_SIZE: WindowSizeSpec = {
+  width: 520,
+  height: 590,
+  minWidth: 460,
+  minHeight: 520,
 };
 
 export const APP_WINDOW_MIN_SIZE = {
@@ -20,8 +27,8 @@ export const APP_WINDOW_MIN_SIZE = {
 } as const;
 
 export const SPLASH_WINDOW_SIZE = {
-  width: 380,
-  height: 450,
+  width: 356,
+  height: 428,
 } as const;
 
 export function isValidWindowMode(value: unknown): value is DesktopWindowMode {

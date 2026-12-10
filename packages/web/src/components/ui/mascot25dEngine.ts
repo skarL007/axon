@@ -159,7 +159,7 @@ export interface RingPulse {
 }
 
 const LIVE25D_BASE_URL = '/mascot/live25d';
-const LIVE25D_CACHE_QUERY = '?v=11';
+const LIVE25D_CACHE_QUERY = '?v=12';
 const DEG2RAD = Math.PI / 180;
 
 // WebGL1/WebGL2 shared shader helpers
@@ -324,13 +324,13 @@ void main() {
   vec3 irisLin = srgbToLin(texture2D(uTexIris, uvGaze).rgb);
   vec3 skinMixed = mix(albedoLin, irisLin, cavityMask);
 
-  // Subtle wet corneal micro-glint following gaze + scene light bias inside open eyes
+  // Crisp micro corneal catchlight glint following gaze + scene light bias inside open eyes
   vec2 eyeCenterL = vec2(${f(lm.eyeL.u)}, ${f(lm.eyeL.v)});
   vec2 eyeCenterR = vec2(${f(lm.eyeR.u)}, ${f(lm.eyeR.v)});
-  vec2 glintShift = uGaze * 0.45 + vec2(-0.0038 + uLightBias.x * 0.0028, 0.0046 - uLightBias.y * 0.0022);
-  vec2 dGL = (vUv - (eyeCenterL + glintShift)) / vec2(${f(lm.eyeL.ru)} * 0.26, ${f(lm.eyeL.rv)} * 0.24);
-  vec2 dGR = (vUv - (eyeCenterR + glintShift)) / vec2(${f(lm.eyeR.ru)} * 0.26, ${f(lm.eyeR.rv)} * 0.24);
-  float corneaGlint = max(exp(-dot(dGL, dGL) * 2.2), exp(-dot(dGR, dGR) * 2.2)) * cavityMask * (0.14 + 0.10 * uHappy);
+  vec2 glintShift = uGaze * 0.42 + vec2(-0.0046 + uLightBias.x * 0.0022, 0.0052 - uLightBias.y * 0.0018);
+  vec2 dGL = (vUv - (eyeCenterL + glintShift)) / vec2(${f(lm.eyeL.ru)} * 0.16, ${f(lm.eyeL.rv)} * 0.15);
+  vec2 dGR = (vUv - (eyeCenterR + glintShift)) / vec2(${f(lm.eyeR.ru)} * 0.16, ${f(lm.eyeR.rv)} * 0.15);
+  float corneaGlint = max(exp(-dot(dGL, dGL) * 4.2), exp(-dot(dGR, dGR) * 4.2)) * cavityMask * (0.09 + 0.07 * uHappy);
 
   // Harmonic velvet eyelids + cheek-push happy eyes
   vec3 eyelidsLin = srgbToLin(texture2D(uTexEyelids, vUv).rgb);
@@ -359,13 +359,13 @@ void main() {
 
   float diffCyan = max(dot(N, L1), 0.0);
   float diffViolet = max(dot(N, L2), 0.0);
-  float spec = pow(max(dot(N, H1), 0.0), 34.0);
-  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+  float spec = pow(max(dot(N, H1), 0.0), 42.0);
+  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
 
-  vec3 baseLit = skinMixed * 0.93
-    + skinMixed * (vec3(0.08, 0.22, 0.32) * diffCyan + vec3(0.20, 0.14, 0.30) * diffViolet) * 0.22
-    + vec3(0.55, 0.88, 1.0) * (spec * 0.055 * smoothstep(0.2, 0.8, baseAlpha))
-    + uBioTint * (fresnel * 0.085 * smoothstep(0.25, 0.85, baseAlpha));
+  vec3 baseLit = skinMixed * 0.96
+    + skinMixed * (vec3(0.06, 0.18, 0.26) * diffCyan + vec3(0.16, 0.11, 0.24) * diffViolet) * 0.16
+    + vec3(0.55, 0.88, 1.0) * (spec * 0.032 * smoothstep(0.25, 0.85, baseAlpha))
+    + uBioTint * (fresnel * 0.070 * smoothstep(0.25, 0.85, baseAlpha));
 
   // Traveling radial neural bioluminescent wave: Chest_Core -> 6 waving gills & tail fin
   vec3 emitTexLin = srgbToLin(texture2D(uTexEmission, vUv).rgb);
@@ -715,12 +715,12 @@ function buildViewProjMatrix(
 
 const GILL_PARAMS: ReadonlyArray<readonly [number, number, number, number, number]> = [
   // [liftSign, phase, baseAmpDeg, tipAmpDeg, happyLiftDeg]
-  [-1, 0.00, 14.5, 22.0, 12.5], // Gill_L1 (22,23)
-  [-1, 0.88, 16.0, 24.0, 11.5], // Gill_L2 (24,25)
-  [-1, 1.78, 14.5, 22.0, 10.5], // Gill_L3 (26,27)
-  [+1, 0.46, 15.0, 22.5, 13.0], // Gill_R1 (28,29)
-  [+1, 1.38, 16.5, 24.5, 12.0], // Gill_R2 (30,31)
-  [+1, 2.24, 15.5, 23.0, 11.5], // Gill_R3 (32,33)
+  [-1, 0.00, 9.5, 14.5, 7.5], // Gill_L1 (22,23)
+  [-1, 0.88, 10.5, 15.5, 7.0], // Gill_L2 (24,25)
+  [-1, 1.78, 9.0, 14.0, 6.5], // Gill_L3 (26,27)
+  [+1, 0.46, 9.5, 14.5, 7.5], // Gill_R1 (28,29)
+  [+1, 1.38, 10.5, 15.5, 7.0], // Gill_R2 (30,31)
+  [+1, 2.24, 9.0, 14.0, 6.5], // Gill_R3 (32,33)
 ];
 
 /**
@@ -859,28 +859,28 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
 
   // 1: Pelvis
   poses[1] = {
-    rx: (1.5 * Math.cos(th) + 1.4 * antic - 1.6 * happyWave - 1.8 * hopAir + 1.6 * hopAntic + pitchY * 1.5) * DEG2RAD,
-    ry: (2.6 * Math.sin(th) + turnX * 2.6 + 2.2 * curiousIdleEnv) * DEG2RAD,
-    rz: (2.2 * Math.sin(th + 0.3) - 1.4 * curiousEnergy + 1.8 * happyWave - turnX * 1.2) * DEG2RAD,
+    rx: (1.4 * Math.cos(th) + 1.3 * antic - 1.5 * happyWave - 1.6 * hopAir + 1.5 * hopAntic + pitchY * 1.4) * DEG2RAD,
+    ry: (1.8 * Math.sin(th) + turnX * 1.8 + 1.6 * curiousIdleEnv) * DEG2RAD,
+    rz: (2.0 * Math.sin(th + 0.3) - 1.2 * curiousEnergy + 1.6 * happyWave - turnX * 1.0) * DEG2RAD,
   };
 
   // 2: Torso (Disney squash-and-stretch + cursor parallax distribute)
   const scBase = isSleeping ? 0.014 : 0.022;
   poses[2] = {
     rx:
-      (1.7 * Math.cos(th) +
-        2.2 * antic -
-        2.2 * happyWave -
-        2.8 * stretchArch +
-        2.6 * hopAntic -
-        2.5 * hopAir +
-        1.8 * keyPulse +
-        pitchY * 3.0 +
-        (isLoading ? 2.6 * loadAntic - 3.2 * loadReady : 0) +
-        privacyBlend * 2.2) *
+      (1.6 * Math.cos(th) +
+        2.0 * antic -
+        2.0 * happyWave -
+        2.6 * stretchArch +
+        2.4 * hopAntic -
+        2.3 * hopAir +
+        1.6 * keyPulse +
+        pitchY * 2.6 +
+        (isLoading ? 2.4 * loadAntic - 3.0 * loadReady : 0) +
+        privacyBlend * 2.0) *
       DEG2RAD,
-    ry: (2.8 * Math.sin(th - 0.15) + turnX * 4.5 + 3.2 * curiousIdleEnv + privacyBlend * 3.5) * DEG2RAD,
-    rz: (1.8 * Math.sin(th - 0.1) + 2.0 * curiousEnergy - 1.8 * happyWave + 2.2 * shimmerEnv * Math.sin(t * 5.2) + (isLoading ? 3.8 * turnX + 2.6 * Math.sin(t * 2.1) : 0) - turnX * 1.8) * DEG2RAD,
+    ry: (2.0 * Math.sin(th - 0.15) + turnX * 3.0 + 2.4 * curiousIdleEnv + privacyBlend * 2.4) * DEG2RAD,
+    rz: (1.7 * Math.sin(th - 0.1) + 1.8 * curiousEnergy - 1.6 * happyWave + 2.0 * shimmerEnv * Math.sin(t * 5.2) + (isLoading ? 3.2 * turnX + 2.2 * Math.sin(t * 2.1) : 0) - turnX * 1.4) * DEG2RAD,
     sx: 1 + 0.018 * (breath - 0.5) + 0.022 * antic - 0.014 * overshoot - 0.018 * stretchArch + 0.024 * hopAntic - 0.014 * hopAir + 0.012 * happyEff + (isLoading ? 0.018 * loadP + 0.024 * loadAntic - 0.016 * loadReady : 0),
     sy: 1 + scBase * (breath - 0.5) - 0.022 * antic + 0.024 * overshoot + 0.036 * stretchArch - 0.024 * hopAntic + 0.030 * hopAir + 0.014 * happyEff + (isLoading ? 0.024 * loadP - 0.028 * loadAntic + 0.040 * loadReady : 0),
     sz: 1 + 0.032 * (breath - 0.5) + 0.012 * antic + 0.018 * happyEff + (isLoading ? 0.022 * loadP + 0.020 * loadReady : 0),
@@ -888,46 +888,46 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
 
   // 3: Neck
   poses[3] = {
-    rx: (1.1 * Math.cos(th - 0.25) + 1.3 * antic - 1.6 * happyWave - 2.0 * stretchArch + 2.5 * dozeEnv + pitchY * 4.6 + privacyBlend * 3.0) * DEG2RAD,
-    ry: (1.5 * Math.sin(th - 0.25) + turnX * 5.8 + 3.0 * curiousIdleEnv + privacyBlend * 4.2) * DEG2RAD,
-    rz: (1.3 * Math.sin(th - 0.3) + 2.0 * curiousEnergy + 3.2 * curiousIdleEnv - 1.6 * happyWave - turnX * 2.0) * DEG2RAD,
+    rx: (1.0 * Math.cos(th - 0.25) + 1.2 * antic - 1.5 * happyWave - 1.8 * stretchArch + 2.2 * dozeEnv + pitchY * 3.8 + privacyBlend * 2.6) * DEG2RAD,
+    ry: (1.2 * Math.sin(th - 0.25) + turnX * 4.0 + 2.2 * curiousIdleEnv + privacyBlend * 2.8) * DEG2RAD,
+    rz: (1.2 * Math.sin(th - 0.3) + 1.8 * curiousEnergy + 2.8 * curiousIdleEnv - 1.5 * happyWave - turnX * 1.6) * DEG2RAD,
   };
 
-  // 4: Head
+  // 4: Head (calibrated 2.5D yaw preserves full round Pixar silhouette with zero cheek folding)
   const headHappyArc = waveActive ? Math.sin(Math.PI * wp) : 0;
   const petWiggleZ = petEnergy > 0.01 ? Math.sin(t * 14) * 3.2 * petEnergy : 0;
   const alertWiggleZ = alertPulse > 0.01 ? Math.sin(t * 18) * 3.4 * alertPulse : 0;
   poses[4] = {
     rx:
-      (1.8 * Math.cos(th - 0.42) +
-        2.0 * curiousEnergy +
-        2.4 * antic +
-        1.8 * effectiveBlink -
-        3.8 * happyWave -
-        4.8 * stretchArch +
-        (6.8 + 3.2 * Math.sin(ip * Math.PI * 2)) * dozeEnv +
-        2.6 * keyPulse -
-        3.8 * alertPulse -
-        1.6 * overshoot +
-        pitchY * 6.8 +
-        (isLoading ? 2.8 * (1 - loadReady) + 3.2 * loadAntic - 5.5 * loadReady : 0) +
-        (isSleeping ? 6.5 : 0) +
-        privacyBlend * 7.2) *
+      (1.7 * Math.cos(th - 0.42) +
+        1.8 * curiousEnergy +
+        2.2 * antic +
+        1.6 * effectiveBlink -
+        3.5 * happyWave -
+        4.4 * stretchArch +
+        (6.2 + 2.8 * Math.sin(ip * Math.PI * 2)) * dozeEnv +
+        2.4 * keyPulse -
+        3.4 * alertPulse -
+        1.5 * overshoot +
+        pitchY * 5.8 +
+        (isLoading ? 2.4 * (1 - loadReady) + 2.8 * loadAntic - 4.8 * loadReady : 0) +
+        (isSleeping ? 6.0 : 0) +
+        privacyBlend * 6.2) *
       DEG2RAD,
-    ry: (2.2 * Math.sin(th - 0.4) - 2.0 * curiousEnergy + 4.4 * curiousIdleEnv * Math.sin(ip * Math.PI * 1.3) + turnX * 7.8 + privacyBlend * 9.0) * DEG2RAD,
+    ry: (1.6 * Math.sin(th - 0.4) - 1.5 * curiousEnergy + 3.2 * curiousIdleEnv * Math.sin(ip * Math.PI * 1.3) + turnX * 5.6 + privacyBlend * 5.8) * DEG2RAD,
     rz:
-      (1.8 * Math.sin(th - 0.48) +
-        4.6 * curiousEnergy +
-        6.8 * curiousIdleEnv -
-        3.4 * smileIdleEnv +
-        2.2 * Math.sin(ip * Math.PI * 2) * stretchEnv +
-        1.8 * antic -
-        4.6 * happyWave * headHappyArc +
-        (isLoading ? 5.8 * Math.sin(t * 1.8) * (1 - loadReady) : 0) -
-        turnX * 4.6 +
+      (1.7 * Math.sin(th - 0.48) +
+        4.2 * curiousEnergy +
+        6.2 * curiousIdleEnv -
+        3.2 * smileIdleEnv +
+        2.0 * Math.sin(ip * Math.PI * 2) * stretchEnv +
+        1.6 * antic -
+        4.2 * happyWave * headHappyArc +
+        (isLoading ? 5.2 * Math.sin(t * 1.8) * (1 - loadReady) : 0) -
+        turnX * 4.2 +
         petWiggleZ +
         alertWiggleZ +
-        privacyBlend * 5.2) *
+        privacyBlend * 4.6) *
       DEG2RAD,
   };
 
@@ -1076,35 +1076,37 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
     rz: (22.5 * Math.sin(th2 - 1.95) - 7.0 * curiousEnergy + (12.0 * happyWave + hopWag * 1.6) * Math.sin(th * 4.0 - 1.65) + velTrailZ) * DEG2RAD,
   };
 
-  // 6. 6 Neural Gills (22..33: Row-staggered base + -0.82 rad tip whip lag + velocity drag!)
-  const gillInertiaZ = clamp(-velX * 0.85, -5.5, 5.5);
-  const gillInertiaX = clamp(-velY * 0.65, -4.5, 4.5);
+  // 6. 6 Neural Gills (22..33: Row-staggered base + -0.82 rad tip whip lag + velocity drag, safely clamped so gills never collide or fold into cheeks!)
+  const gillInertiaZ = clamp(-velX * 0.65, -4.0, 4.0);
+  const gillInertiaX = clamp(-velY * 0.50, -3.5, 3.5);
   for (let i = 0; i < 6; i++) {
     const [liftSign, ph, baseAmp, tipAmp, happyLift] = GILL_PARAMS[i]!;
     const isLeft = i < 3;
-    const asymCurious = curiousIdleEnv * (isLeft ? 10.5 : -5.0);
-    const shimmerOsc = shimmerEnv * 7.5 * Math.sin(t * 7.8 + ph);
-    const loadGillOsc = isLoading ? (6.8 + 7.5 * loadP) * Math.sin(t * (5.6 + 2.8 * loadP) - ph * 1.45) : 0;
-    const baseDeg =
+    const asymCurious = curiousIdleEnv * (isLeft ? 7.0 : -3.5);
+    const shimmerOsc = shimmerEnv * 5.5 * Math.sin(t * 7.4 + ph);
+    const loadGillOsc = isLoading ? (4.8 + 5.2 * loadP) * Math.sin(t * (5.2 + 2.2 * loadP) - ph * 1.45) : 0;
+    const baseDegRaw =
       baseAmp * (0.72 * Math.sin(th2 + ph) + 0.28 * Math.sin(th + ph * 0.7)) +
       liftSign * happyLift * happyEff +
-      liftSign * (9.5 * alertPulse + 5.5 * keyPulse + asymCurious - 5.0 * dozeEnv + (isLoading ? 4.0 * loadP + 9.5 * loadReady : 0)) +
-      shimmerOsc * 0.7 +
-      loadGillOsc * 0.72 -
-      liftSign * 3.8 * antic -
-      liftSign * 4.5 * privacyBlend +
-      liftSign * 4.5 * curiousEnergy * (isLeft ? 0.75 : -0.45) +
-      gillInertiaZ * 0.55;
-    const tipDeg =
+      liftSign * (6.5 * alertPulse + 3.8 * keyPulse + asymCurious - 3.5 * dozeEnv + (isLoading ? 2.8 * loadP + 6.0 * loadReady : 0)) +
+      shimmerOsc * 0.65 +
+      loadGillOsc * 0.68 -
+      liftSign * 2.8 * antic -
+      liftSign * 3.5 * privacyBlend +
+      liftSign * 3.2 * curiousEnergy * (isLeft ? 0.75 : -0.45) +
+      gillInertiaZ * 0.45;
+    const tipDegRaw =
       tipAmp * (0.75 * Math.sin(th2 + ph - 0.82) + 0.25 * Math.sin(th + ph - 0.55)) +
       liftSign * (happyLift * 0.72) * happyEff +
-      liftSign * (12.0 * alertPulse + 7.2 * keyPulse + asymCurious * 1.15 - 6.5 * dozeEnv + (isLoading ? 5.0 * loadP + 11.5 * loadReady : 0)) +
+      liftSign * (8.2 * alertPulse + 5.0 * keyPulse + asymCurious * 1.1 - 4.5 * dozeEnv + (isLoading ? 3.5 * loadP + 7.5 * loadReady : 0)) +
       shimmerOsc +
       loadGillOsc -
-      liftSign * 4.2 * antic -
-      liftSign * 5.0 * privacyBlend +
-      gillInertiaZ * 0.95;
-    const depthDeg = 7.0 * Math.cos(th2 + ph + 0.4) + gillInertiaX;
+      liftSign * 3.2 * antic -
+      liftSign * 3.8 * privacyBlend +
+      gillInertiaZ * 0.80;
+    const baseDeg = clamp(baseDegRaw, -16.0, 16.0);
+    const tipDeg = clamp(tipDegRaw, -22.0, 22.0);
+    const depthDeg = clamp(5.0 * Math.cos(th2 + ph + 0.4) + gillInertiaX, -8.0, 8.0);
 
     const boneBaseIdx = 22 + i * 2;
     poses[boneBaseIdx] = { rx: depthDeg * 0.55 * DEG2RAD, ry: 0, rz: baseDeg * DEG2RAD };
@@ -1559,7 +1561,9 @@ export class Live25DRenderer {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
+    gl.frontFace(gl.CCW);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 

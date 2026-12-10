@@ -36,31 +36,36 @@ function AuthRedirect({ children }: { children: React.ReactNode }) {
 }
 
 export function App() {
-  // Boot-completion ping — disarms the main-process boot timer.
-  // MUST be first hook on the unconditional render path. Single fire on
-  // first commit; main owns "armed once" gating so duplicate calls (e.g.
-  // ErrorBoundary path) are idempotent. Semantic: "renderer survived
-  // render," NOT "data loaded." A spinner on screen counts as boot success.
-  //
-  // Gated on VITE_FORCE_BOOT_STALL so the smoke-test harness can build a
-  // variant that intentionally never pings, exercising the renderer-stalled
-  // recovery path without hand-editing source. Set 'true' / '1' to force stall.
+  const location = useLocation();
+  const token = useAuthStore((s) => s.token);
+  const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
+  const willRedirectToAuth =
+    !token &&
+    (location.pathname === '/' ||
+      location.pathname.startsWith('/channels') ||
+      location.pathname === '/explore' ||
+      location.pathname === '/study' ||
+      location.pathname === '/backspace');
+  const isAuthWindowMode = isAuthRoute || willRedirectToAuth;
+  const usesLauncherAuthShell =
+    isAuthRoute || location.pathname === '/download' || location.pathname.startsWith('/join/');
+
+  // Sync window mode BEFORE firing rendererReady so Electron resizes/centers the
+  // hidden window to its exact auth/app dimensions before reveal (zero resize jump).
+  useEffect(() => {
+    if (!isElectron()) return;
+    window.backspace?.setWindowMode?.(isAuthWindowMode ? 'auth' : 'app');
+  }, [isAuthWindowMode]);
+
+  // Boot-completion ping — disarms the main-process boot timer and reveals the
+  // main window from behind the native launcher splash. Single fire on first commit.
+  // Gated on VITE_FORCE_BOOT_STALL for the recovery smoke harness.
   useEffect(() => {
     if (import.meta.env.VITE_FORCE_BOOT_STALL) return;
     if (typeof window.backspace?.rendererReady === 'function') {
       window.backspace.rendererReady();
     }
   }, []);
-
-  const location = useLocation();
-  const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
-  const usesLauncherAuthShell =
-    isAuthRoute || location.pathname === '/download' || location.pathname.startsWith('/join/');
-
-  useEffect(() => {
-    if (!isElectron()) return;
-    window.backspace?.setWindowMode?.(isAuthRoute ? 'auth' : 'app');
-  }, [isAuthRoute]);
 
   const showTitleBar = isElectron();
 

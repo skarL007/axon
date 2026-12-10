@@ -15,11 +15,15 @@ import { isElectron } from '../../platform/platform';
 
 function LoginAxoCompanion({ formMood, compact = false }: { formMood: MascotFormMood; compact?: boolean }) {
   return (
-    <div className={`flex items-center justify-center ${compact ? 'mb-0.5' : 'mb-1'}`}>
+    <div className={`relative flex items-center justify-center ${compact ? 'mb-1.5' : 'mb-1'}`}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-4 rounded-full bg-radial from-sky-400/20 via-violet-500/10 to-transparent blur-2xl"
+      />
       <Mascot
         state={formMood === 'success' ? 'excited' : 'idle'}
         formMood={formMood}
-        className={compact ? 'w-36 h-36 mb-0.5' : 'w-40 h-40 mb-1'}
+        className="w-40 h-40 relative z-10"
         interactive
       />
     </div>
@@ -144,7 +148,7 @@ export function LoginPage() {
       <div
         className={
           inLauncher
-            ? 'min-h-full flex-1 grid grid-cols-1 md:grid-cols-[1.28fr_auto_1fr] items-stretch'
+            ? 'min-h-full flex-1 grid grid-cols-1 md:grid-cols-[1.16fr_1px_0.84fr] items-stretch'
             : 'grid grid-cols-1 md:grid-cols-[1.35fr_auto_1fr] items-stretch'
         }
       >
@@ -152,135 +156,173 @@ export function LoginPage() {
         <div
           className={
             inLauncher
-              ? 'px-8 py-6 flex flex-col justify-center'
+              ? 'px-11 pt-12 pb-8 flex flex-col justify-between'
               : 'p-6 sm:p-8 md:p-9 flex flex-col justify-center'
           }
         >
-          {inLauncher && (
-            <div className="flex items-center gap-2.5 mb-3">
-              <img
-                src="/brand/axon-emblem.webp?v=1"
-                alt=""
-                aria-hidden="true"
-                className="w-8 h-8 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.45)]"
-              />
-              <div className="flex flex-col">
-                <span className="font-display text-sm font-bold tracking-[0.16em] uppercase text-txt-primary leading-none">
-                  {t('common:appName')}
-                </span>
-                <span className="text-[10px] tracking-[0.14em] uppercase text-sky-300/75 mt-1">
-                  {t('auth:brand.tagline')}
-                </span>
-              </div>
-            </div>
-          )}
-
-          <AuthHeading
-            align="left"
-            title={t('auth:login.title')}
-            subtitle={t('auth:login.subtitle')}
-          />
-
-          <form onSubmit={handleSubmit}>
-            {retryAfter > 0 && (
-              <div className="mb-5 p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-xl text-sm">
-                <p className="font-medium text-accent-amber">{t('auth:login.rateLimited.title')}</p>
-                <p className="text-txt-secondary mt-0.5">{t('auth:login.rateLimited.retryIn', { seconds: retryAfter })}</p>
+          <div className={inLauncher ? 'my-auto py-2' : undefined}>
+            {inLauncher && (
+              <div className="flex items-center gap-3 mb-7">
+                <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-10px_rgba(56,189,248,0.35)] flex items-center justify-center shrink-0">
+                  <img
+                    src="/brand/axon-emblem.webp?v=1"
+                    alt=""
+                    aria-hidden="true"
+                    data-axon-emblem="true"
+                    className="w-7 h-7 object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.45)]"
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-display text-sm font-bold tracking-[0.2em] uppercase text-txt-primary leading-none">
+                    {t('common:appName')}
+                  </span>
+                  <span className="text-[10.5px] tracking-[0.12em] uppercase text-sky-300/75 mt-1.5">
+                    {t('auth:brand.tagline')}
+                  </span>
+                </div>
               </div>
             )}
 
-            {error && (
-              <div role="alert" className="mb-5 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-xl text-txt-danger text-sm">
-                {error}
-              </div>
-            )}
+            <AuthHeading
+              align="left"
+              title={t('auth:login.title')}
+              subtitle={t('auth:login.subtitle')}
+            />
 
-            <div className="mb-4">
-              <label htmlFor="login-username" className="field-label">
-                {t('common:labels.username')} <span className="text-txt-danger">*</span>
-              </label>
-              <input
-                id="login-username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                onFocus={() => setFocusedField('username')}
-                onBlur={() => setFocusedField((cur) => (cur === 'username' ? null : cur))}
-                className="input-standard w-full py-2.5 px-3.5 rounded-xl bg-surface-input/90 border border-white/[0.09] focus:border-sky-400/55"
-                autoFocus
-                autoComplete="username"
-              />
-            </div>
+            <form onSubmit={handleSubmit}>
+              {retryAfter > 0 && (
+                <div className="mb-5 p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-xl text-sm">
+                  <p className="font-medium text-accent-amber">{t('auth:login.rateLimited.title')}</p>
+                  <p className="text-txt-secondary mt-0.5">{t('auth:login.rateLimited.retryIn', { seconds: retryAfter })}</p>
+                </div>
+              )}
 
-            <div className="mb-6">
-              <label htmlFor="login-password" className="field-label">
-                {t('common:labels.password')} <span className="text-txt-danger">*</span>
-              </label>
-              <div className="relative">
+              {error && (
+                <div role="alert" className="mb-5 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-xl text-txt-danger text-sm">
+                  {error}
+                </div>
+              )}
+
+              <div className="mb-4">
+                <label htmlFor="login-username" className="field-label">
+                  {t('common:labels.username')} <span className="text-txt-danger">*</span>
+                </label>
                 <input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField((cur) => (cur === 'password' ? null : cur))}
-                  className="input-standard w-full py-2.5 pl-3.5 pr-11 rounded-xl bg-surface-input/90 border border-white/[0.09] focus:border-sky-400/55"
-                  autoComplete="current-password"
+                  id="login-username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  onFocus={() => setFocusedField('username')}
+                  onBlur={() => setFocusedField((cur) => (cur === 'username' ? null : cur))}
+                  className="input-standard w-full h-11 px-3.5 rounded-xl bg-[#070a14]/90 border border-white/[0.10] focus:border-sky-400/60"
+                  autoFocus
+                  autoComplete="username"
                 />
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    setShowPassword((v) => !v);
-                    const r = e.currentTarget.getBoundingClientRect();
-                    emitAxonEnvEvent({
-                      type: 'mascot-pulse',
-                      x: r.left + r.width * 0.5,
-                      y: r.top + r.height * 0.5,
-                      accent: 'violet',
-                      intensity: 0.65,
-                      kind: 'wake',
-                    });
-                  }}
-                  aria-label={showPassword ? t('auth:login.hidePassword') : t('auth:login.showPassword')}
-                  aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-1.5 my-auto w-8 h-8 rounded-lg flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors cursor-pointer"
-                >
-                  {showPassword ? (
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
-                      <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
-                      <path d="M14.12 14.12a3 3 0 11-4.24-4.24" />
-                      <line x1="1" y1="1" x2="23" y2="23" />
-                    </svg>
-                  ) : (
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  )}
-                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={isDisabled}
-              onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
-              onFocus={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
-              onPointerLeave={clearControlIntent}
-              onBlur={clearControlIntent}
-              className="w-full py-3 px-4 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-sky-500 via-cyan-500 to-violet-500 hover:brightness-110 active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_10px_28px_-8px_rgba(56,189,248,0.5)] cursor-pointer"
-            >
-              {retryAfter > 0
-                ? t('auth:login.rateLimited.retryIn', { seconds: retryAfter })
-                : isLoading
-                  ? t('auth:login.submitting')
-                  : t('common:actions.logIn')}
-            </button>
+              <div className="mb-6">
+                <label htmlFor="login-password" className="field-label">
+                  {t('common:labels.password')} <span className="text-txt-danger">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setFocusedField('password')}
+                    onBlur={() => setFocusedField((cur) => (cur === 'password' ? null : cur))}
+                    className="input-standard w-full h-11 pl-3.5 pr-11 rounded-xl bg-[#070a14]/90 border border-white/[0.10] focus:border-sky-400/60"
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      setShowPassword((v) => !v);
+                      const r = e.currentTarget.getBoundingClientRect();
+                      emitAxonEnvEvent({
+                        type: 'mascot-pulse',
+                        x: r.left + r.width * 0.5,
+                        y: r.top + r.height * 0.5,
+                        accent: 'violet',
+                        intensity: 0.65,
+                        kind: 'wake',
+                      });
+                    }}
+                    aria-label={showPassword ? t('auth:login.hidePassword') : t('auth:login.showPassword')}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-1.5 my-auto w-8 h-8 rounded-lg flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.06] transition-colors cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94" />
+                        <path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19" />
+                        <path d="M14.12 14.12a3 3 0 11-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              </div>
 
-            <div className="mt-4 flex flex-col gap-2 text-sm">
-              {showRegisterPrompt && (
-                <p className="text-txt-secondary">
+              <button
+                type="submit"
+                disabled={isDisabled}
+                onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
+                onFocus={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
+                onPointerLeave={clearControlIntent}
+                onBlur={clearControlIntent}
+                className="w-full h-11 px-4 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-sky-500 via-cyan-500 to-violet-600 hover:brightness-110 active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_12px_28px_-10px_rgba(56,189,248,0.52)] cursor-pointer"
+              >
+                {retryAfter > 0
+                  ? t('auth:login.rateLimited.retryIn', { seconds: retryAfter })
+                  : isLoading
+                    ? t('auth:login.submitting')
+                    : t('common:actions.logIn')}
+              </button>
+
+              {!inLauncher && (
+                <div className="mt-4 flex flex-col gap-2 text-sm">
+                  {showRegisterPrompt && (
+                    <p className="text-txt-secondary">
+                      <Trans
+                        t={t}
+                        i18nKey="auth:login.registerPrompt"
+                        components={{
+                          actionLink: (
+                            <Link
+                              to={`/register${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+                              className="text-txt-link hover:underline font-medium"
+                            />
+                          ),
+                        }}
+                      />
+                    </p>
+                  )}
+
+                  <Link
+                    to="/download"
+                    className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+                    </svg>
+                    <span>{t('auth:login.downloadDesktop')}</span>
+                  </Link>
+                </div>
+              )}
+            </form>
+          </div>
+
+          {inLauncher && (
+            <div className="pt-4 mt-2 border-t border-white/[0.06] min-h-[58px] flex items-center justify-between gap-3">
+              {showRegisterPrompt ? (
+                <p className="text-xs text-txt-secondary">
                   <Trans
                     t={t}
                     i18nKey="auth:login.registerPrompt"
@@ -294,91 +336,90 @@ export function LoginPage() {
                     }}
                   />
                 </p>
+              ) : (
+                <span className="text-[11px] text-txt-tertiary/70 font-mono truncate max-w-[200px]">
+                  {qrOrigin.replace(/^https?:\/\//i, '')}
+                </span>
               )}
 
-              {inLauncher ? (
-                <button
-                  type="button"
-                  onClick={() => void window.backspace?.clearInstanceUrl?.()}
-                  className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit cursor-pointer"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-                  </svg>
-                  <span>{t('auth:login.switchInstance')}</span>
-                </button>
-              ) : (
-                <Link
-                  to="/download"
-                  className="inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors w-fit"
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
-                  </svg>
-                  <span>{t('auth:login.downloadDesktop')}</span>
-                </Link>
-              )}
+              <button
+                type="button"
+                onClick={() => void window.backspace?.clearInstanceUrl?.()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] hover:border-white/[0.16] text-xs font-medium text-txt-secondary hover:text-txt-primary transition-all cursor-pointer shrink-0"
+              >
+                <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                <span>{t('auth:login.switchInstance')}</span>
+              </button>
             </div>
-          </form>
+          )}
         </div>
 
         {/* Vertical translucent divider (desktop) */}
         <div
           aria-hidden="true"
-          className={`hidden md:block w-px ${inLauncher ? 'my-5' : 'my-7'} bg-gradient-to-b from-transparent via-slate-400/20 to-transparent`}
+          className={`hidden md:block w-px ${inLauncher ? 'my-0' : 'my-7'} bg-gradient-to-b from-transparent via-white/[0.08] to-transparent`}
         />
 
-        {/* Right column (~42%): Axo companion + Offline Mobile QR Code + Live status */}
+        {/* Right column: Axo companion + Offline Mobile QR Code + Live status */}
         <div
-          className={`flex flex-col items-center justify-center text-center ${
-            inLauncher ? 'p-6 bg-surface-base/30' : 'p-6 sm:p-8 bg-surface-base/40'
+          className={`flex flex-col items-center text-center ${
+            inLauncher
+              ? 'px-8 pt-12 pb-8 justify-between bg-[#050811]/55'
+              : 'p-6 sm:p-8 justify-center bg-surface-base/40'
           } border-t md:border-t-0 border-white/[0.08]`}
         >
-          <LoginAxoCompanion formMood={mascotFormMood} compact={inLauncher} />
+          <div className={inLauncher ? 'my-auto flex flex-col items-center' : 'flex flex-col items-center'}>
+            <LoginAxoCompanion formMood={mascotFormMood} compact={inLauncher} />
 
-          {/* Crisp white QR card with real quiet-zone padding for instant phone scan */}
-          <div
-            onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'sky', 'curious')}
-            onPointerLeave={clearControlIntent}
-            className="bg-white p-2.5 rounded-2xl shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-white/25 flex flex-col items-center"
-          >
-            <OfflineQrCode
-              value={qrOrigin}
-              size={inLauncher ? 128 : 144}
-              quietZone={3}
-              ariaLabel={t('auth:login.mobileQr.ariaLabel')}
-            />
-            <div className="mt-1.5 flex items-center gap-1 text-[10px] font-display font-bold tracking-wider uppercase text-slate-700">
-              <AxonMark height={11} className="text-sky-600" />
-              <span>{t('common:appName')}</span>
-            </div>
-          </div>
-
-          <h2 className="font-display text-base font-semibold text-txt-primary mt-3">
-            {t('auth:login.mobileQr.title')}
-          </h2>
-          <p className="text-xs text-txt-secondary leading-relaxed mt-1 max-w-[230px] text-balance">
-            {t('auth:login.mobileQr.subtitle')}
-          </p>
-
-          {/* Discreet live instance status pill */}
-          <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-elevated/70 border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
-            <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.85)]" aria-hidden="true" />
-            <span>
-              {instanceLabel} · {t('auth:login.instanceOnline')}
-              {instanceVersion ? ` · ${instanceVersion}` : ''}
-            </span>
-          </div>
-
-          {instanceInfo && (
-            <div className="mt-3 pt-3 w-full border-t border-beam/[0.08] flex justify-center">
-              <SourceCodeLink
-                sourceCodeUrl={instanceInfo.sourceCodeUrl}
-                version={instanceInfo.version}
-                commit={instanceInfo.commit}
+            {/* Crisp elevated QR card with quiet-zone padding for instant phone scan */}
+            <div
+              onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'sky', 'curious')}
+              onPointerLeave={clearControlIntent}
+              className="bg-white/[0.97] p-2.5 rounded-2xl shadow-[0_18px_40px_-14px_rgba(0,0,0,0.72),0_0_26px_-10px_rgba(56,189,248,0.22)] ring-1 ring-sky-200/20 flex flex-col items-center"
+            >
+              <OfflineQrCode
+                value={qrOrigin}
+                size={inLauncher ? 124 : 144}
+                quietZone={3}
+                ariaLabel={t('auth:login.mobileQr.ariaLabel')}
               />
+              <div className="mt-1.5 flex items-center gap-1 text-[10px] font-display font-bold tracking-wider uppercase text-slate-700">
+                <AxonMark height={11} className="text-sky-600" />
+                <span>{t('common:appName')}</span>
+              </div>
             </div>
-          )}
+
+            <h2 className="font-display text-[15px] font-semibold text-txt-primary mt-3.5">
+              {t('auth:login.mobileQr.title')}
+            </h2>
+            <p className="text-xs text-txt-secondary/90 leading-relaxed mt-1 max-w-[232px] text-balance">
+              {t('auth:login.mobileQr.subtitle')}
+            </p>
+          </div>
+
+          <div className={`w-full flex flex-col items-center justify-center ${inLauncher ? 'pt-4 mt-2 border-t border-white/[0.06] min-h-[58px] gap-2' : 'mt-3.5 gap-3'}`}>
+            {/* Discreet live instance status pill */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
+              <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.85)]" aria-hidden="true" />
+              <span>
+                {instanceLabel} · {t('auth:login.instanceOnline')}
+                {instanceVersion ? ` · ${instanceVersion}` : ''}
+              </span>
+            </div>
+
+            {instanceInfo && (
+              <div className={inLauncher ? 'max-w-full flex justify-center' : 'pt-3 w-full border-t border-beam/[0.08] flex justify-center'}>
+                <SourceCodeLink
+                  sourceCodeUrl={instanceInfo.sourceCodeUrl}
+                  version={instanceInfo.version}
+                  commit={instanceInfo.commit}
+                  className={inLauncher ? 'text-[11px] text-txt-tertiary/75 max-w-[270px]' : undefined}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </AuthShell>

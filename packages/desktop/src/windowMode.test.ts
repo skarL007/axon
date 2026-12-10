@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_WINDOW_MIN_SIZE,
   AUTH_WINDOW_SIZE,
+  PICKER_WINDOW_SIZE,
   SPLASH_WINDOW_SIZE,
   computeCenteredBounds,
   isValidWindowMode,
@@ -17,54 +18,60 @@ describe('windowMode', () => {
     expect(isValidWindowMode(42)).toBe(false);
   });
 
-  it('defines compact auth, spacious app, and compact splash dimensions', () => {
+  it('defines refined auth, picker, spacious app, and compact splash dimensions', () => {
     expect(AUTH_WINDOW_SIZE).toEqual({
-      width: 860,
-      height: 596,
-      minWidth: 780,
-      minHeight: 540,
+      width: 920,
+      height: 640,
+      minWidth: 820,
+      minHeight: 580,
+    });
+    expect(PICKER_WINDOW_SIZE).toEqual({
+      width: 520,
+      height: 590,
+      minWidth: 460,
+      minHeight: 520,
     });
     expect(APP_WINDOW_MIN_SIZE).toEqual({
       minWidth: 940,
       minHeight: 500,
     });
     expect(SPLASH_WINDOW_SIZE).toEqual({
-      width: 380,
-      height: 450,
+      width: 356,
+      height: 428,
     });
   });
 
   it('centers bounds cleanly inside a standard desktop workArea', () => {
     const centered = computeCenteredBounds(
       { x: 0, y: 0, width: 1920, height: 1040 },
-      860,
-      596,
+      AUTH_WINDOW_SIZE.width,
+      AUTH_WINDOW_SIZE.height,
     );
     expect(centered).toEqual({
-      x: 530,
-      y: 222,
-      width: 860,
-      height: 596,
+      x: 500,
+      y: 200,
+      width: 920,
+      height: 640,
     });
   });
 
   it('respects secondary monitor offset and clamps cleanly on small displays', () => {
     const offsetMonitor = computeCenteredBounds(
       { x: 1920, y: 40, width: 1280, height: 800 },
-      860,
-      596,
+      AUTH_WINDOW_SIZE.width,
+      AUTH_WINDOW_SIZE.height,
     );
     expect(offsetMonitor).toEqual({
-      x: 2130,
-      y: 142,
-      width: 860,
-      height: 596,
+      x: 2100,
+      y: 120,
+      width: 920,
+      height: 640,
     });
 
     const smallScreen = computeCenteredBounds(
       { x: 0, y: 0, width: 800, height: 560 },
-      860,
-      596,
+      AUTH_WINDOW_SIZE.width,
+      AUTH_WINDOW_SIZE.height,
     );
     expect(smallScreen.width).toBeLessThanOrEqual(800);
     expect(smallScreen.height).toBeLessThanOrEqual(560);

@@ -123,41 +123,24 @@ export function AuthShell(props: {
       >
         <CyberpunkBackdrop contained />
 
-        {/* Subtle synaptic corner accents framed inside the native launcher window */}
+        {/* Subtle top synaptic light beam framing the native edge-to-edge window */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-sky-400/55 z-20"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-fuchsia-400/55 z-20"
+          className="pointer-events-none absolute top-0 left-[10%] right-[10%] h-px z-40 bg-gradient-to-r from-transparent via-sky-400/75 to-transparent opacity-80"
         />
 
-        {/* Integrated obsidian drag titlebar clearing Windows native caption controls */}
-        <header className="relative z-20 h-8 shrink-0 titlebar-drag flex items-center justify-between pl-4 pr-36 border-b border-white/[0.06] bg-[#08080e]/70 backdrop-blur-md">
-          <div
-            onMouseEnter={() => triggerBrandSurge({ x: 0.12, y: 0.04 })}
-            className="titlebar-no-drag flex items-center gap-2 cursor-default"
-          >
-            <img
-              src="/brand/axon-emblem.webp?v=1"
-              alt=""
-              aria-hidden="true"
-              data-axon-emblem="true"
-              className="w-4 h-4 object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.55)]"
-            />
-            <span className="font-display text-[11px] font-bold tracking-[0.18em] uppercase text-txt-primary/90">
-              {t('common:appName')}
-            </span>
-          </div>
-        </header>
+        {/* Seamless transparent top drag strip clearing native Windows controls */}
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-8 z-30 titlebar-drag"
+        />
 
         <AuthStagePulseContext.Provider value={pulseContextValue}>
           <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col">
             {wide ? (
               <div className="min-h-full w-full flex flex-col flex-1">{children}</div>
             ) : (
-              <main className="min-h-full flex flex-col items-center justify-center px-6 py-5">
+              <main className="min-h-full flex flex-col items-center justify-center px-6 pt-11 pb-6">
                 <div
                   className={`auth-card w-full max-w-[440px] ${
                     cardClassName.includes('p-0') ? '' : 'p-6'

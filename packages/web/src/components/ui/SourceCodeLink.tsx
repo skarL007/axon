@@ -35,7 +35,7 @@ export function SourceCodeLink({ sourceCodeUrl, version, commit, className }: So
       className={`inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors${
         className ? ` ${className}` : ''
       }`}
-      title={t('sourceCode.title')}
+      title={`${t('sourceCode.title')}${build ? ` — ${build}` : ''}`}
     >
       <svg
         width="12"
@@ -52,7 +52,7 @@ export function SourceCodeLink({ sourceCodeUrl, version, commit, className }: So
         <polyline points="16 18 22 12 16 6" />
         <polyline points="8 6 2 12 8 18" />
       </svg>
-      <span>{label}</span>
+      <span className="truncate">{label}</span>
     </a>
   );
 }

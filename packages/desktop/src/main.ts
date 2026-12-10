@@ -84,6 +84,7 @@ import { SystemAudioLoopback, type SystemAudioStartResult } from './systemAudioL
 import {
   APP_WINDOW_MIN_SIZE,
   AUTH_WINDOW_SIZE,
+  PICKER_WINDOW_SIZE,
   SPLASH_WINDOW_SIZE,
   computeCenteredBounds,
   isValidWindowMode,
@@ -120,12 +121,13 @@ let mainWindow: BrowserWindow | null = null;
 let splashWindow: BrowserWindow | null = null;
 let splashMinTimer: ReturnType<typeof setTimeout> | null = null;
 let splashFailsafeTimer: ReturnType<typeof setTimeout> | null = null;
+let splashRevealTimer: ReturnType<typeof setTimeout> | null = null;
 let mainWindowRevealed = false;
 let mainReadyToShow = false;
 let rendererReadyForReveal = false;
 let splashMinElapsed = false;
 let launchHiddenFlag = false;
-let currentWindowMode: DesktopWindowMode = 'app';
+let currentWindowMode: DesktopWindowMode | 'picker' = 'app';
 let savedAppWindowState: WindowState | null = null;
 const keybindManager = new KeybindManager();
 let tray: Tray | null = null;
@@ -413,6 +415,10 @@ function clearSplashTimers(): void {
     clearTimeout(splashFailsafeTimer);
     splashFailsafeTimer = null;
   }
+  if (splashRevealTimer) {
+    clearTimeout(splashRevealTimer);
+    splashRevealTimer = null;
+  }
 }
 
 function closeSplashWindow(): void {
@@ -421,6 +427,16 @@ function closeSplashWindow(): void {
     splashWindow.destroy();
   }
   splashWindow = null;
+}
+
+function pushSplashProgress(pct: number, stageIdx: number, exiting = false): void {
+  if (!splashWindow || splashWindow.isDestroyed()) return;
+  const safePct = Math.max(0, Math.min(100, Math.round(pct)));
+  const safeStage = Math.max(0, Math.min(3, Math.round(stageIdx)));
+  const safeExiting = exiting ? 'true' : 'false';
+  splashWindow.webContents
+    .executeJavaScript(`window.__setSplashState && window.__setSplashState(${safePct}, ${safeStage}, ${safeExiting})`)
+    .catch(() => { /* splash may still be initializing or closing */ });
 }
 
 function getSplashPath(): string {
@@ -440,16 +456,34 @@ function tryRevealMainWindow(): void {
   if (splashAlive && (!rendererReadyForReveal || !splashMinElapsed)) return;
 
   mainWindowRevealed = true;
+  if (splashAlive) {
+    pushSplashProgress(100, 3, false);
+    splashRevealTimer = setTimeout(() => {
+      pushSplashProgress(100, 3, true);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (currentWindowMode === 'app' && savedAppWindowState?.isMaximized) {
+          mainWindow.maximize();
+        }
+        mainWindow.show();
+        mainWindow.focus();
+      }
+      splashRevealTimer = setTimeout(() => {
+        closeSplashWindow();
+      }, 140);
+    }, 180);
+    return;
+  }
+
   if (currentWindowMode === 'app' && savedAppWindowState?.isMaximized) {
     mainWindow.maximize();
   }
   mainWindow.show();
   mainWindow.focus();
-  closeSplashWindow();
 }
 
 function createSplashWindow(): void {
   closeSplashWindow();
+  splashMinElapsed = false;
   splashWindow = new BrowserWindow({
     width: SPLASH_WINDOW_SIZE.width,
     height: SPLASH_WINDOW_SIZE.height,
@@ -463,7 +497,7 @@ function createSplashWindow(): void {
     show: false,
     title: 'Axon',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    backgroundColor: '#08080e',
+    backgroundColor: '#06080f',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -476,6 +510,7 @@ function createSplashWindow(): void {
   splashWindow.once('ready-to-show', () => {
     if (splashWindow && !splashWindow.isDestroyed()) {
       splashWindow.show();
+      pushSplashProgress(22, 0);
     }
   });
   splashWindow.on('closed', () => {
@@ -487,31 +522,32 @@ function createSplashWindow(): void {
     splashMinTimer = null;
     splashMinElapsed = true;
     tryRevealMainWindow();
-  }, 950);
+  }, 850);
 
   splashFailsafeTimer = setTimeout(() => {
     splashFailsafeTimer = null;
     rendererReadyForReveal = true;
     splashMinElapsed = true;
     tryRevealMainWindow();
-  }, 3600);
+  }, 4200);
 }
 
-function applyWindowMode(mode: DesktopWindowMode): void {
+function applyWindowMode(mode: DesktopWindowMode | 'picker'): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (mode === currentWindowMode) return;
-  if (mode === 'auth') {
-    if (mainWindow.isVisible()) {
+  if (mode === 'auth' || mode === 'picker') {
+    if (currentWindowMode === 'app' && mainWindow.isVisible()) {
       saveWindowState(mainWindow);
       savedAppWindowState = validateWindowBounds(loadWindowState());
     } else if (!savedAppWindowState) {
       savedAppWindowState = validateWindowBounds(loadWindowState());
     }
-    currentWindowMode = 'auth';
+    currentWindowMode = mode;
+    const spec = mode === 'picker' ? PICKER_WINDOW_SIZE : AUTH_WINDOW_SIZE;
     if (mainWindow.isMaximized()) mainWindow.unmaximize();
-    mainWindow.setMinimumSize(AUTH_WINDOW_SIZE.minWidth, AUTH_WINDOW_SIZE.minHeight);
+    mainWindow.setMinimumSize(spec.minWidth, spec.minHeight);
     const display = screen.getDisplayMatching(mainWindow.getBounds());
-    mainWindow.setBounds(computeCenteredBounds(display.workArea, AUTH_WINDOW_SIZE.width, AUTH_WINDOW_SIZE.height));
+    mainWindow.setBounds(computeCenteredBounds(display.workArea, spec.width, spec.height));
   } else {
     currentWindowMode = 'app';
     mainWindow.setMinimumSize(APP_WINDOW_MIN_SIZE.minWidth, APP_WINDOW_MIN_SIZE.minHeight);
@@ -556,12 +592,12 @@ function createWindow(): void {
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'hidden',
     ...(process.platform !== 'darwin' ? {
       titleBarOverlay: {
-        color: '#08080e',
-        symbolColor: '#d8d8de',
+        color: '#00000000',
+        symbolColor: '#cbd5e1',
         height: 32,
       },
     } : {}),
-    backgroundColor: '#08080e',
+    backgroundColor: '#06080f',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -594,8 +630,17 @@ function createWindow(): void {
     }
     mainWindow.loadURL(initialInstanceUrl);
   } else {
+    applyWindowMode('picker');
     mainWindow.loadFile(getPickerPath(), { query: { lang: getDesktopLanguage() } });
   }
+
+  mainWindow.webContents.on('did-start-loading', () => {
+    pushSplashProgress(44, 1);
+  });
+
+  mainWindow.webContents.on('dom-ready', () => {
+    pushSplashProgress(76, 2);
+  });
 
   mainWindow.webContents.on('did-fail-load', (_e, errorCode, _desc, _url, isMainFrame) => {
     if (isMainFrame && errorCode !== -3) {
@@ -609,6 +654,9 @@ function createWindow(): void {
   mainWindow.webContents.on('did-finish-load', () => {
     const curUrl = mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.getURL() : '';
     if (curUrl.startsWith('file://')) {
+      if (curUrl.includes('instance-picker.html')) {
+        applyWindowMode('picker');
+      }
       rendererReadyForReveal = true;
       splashMinElapsed = true;
       tryRevealMainWindow();
@@ -964,16 +1012,13 @@ function registerIpcHandlers(): void {
       return false;
     }
     saveInstanceUrl(validated);
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindowRevealed = false;
+      mainReadyToShow = true;
+      rendererReadyForReveal = false;
+      mainWindow.hide();
+      createSplashWindow();
       mainWindow.loadURL(validated);
-      // Force Electron to re-evaluate drag regions after navigation
-      mainWindow.webContents.once('did-finish-load', () => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          const bounds = mainWindow.getBounds();
-          mainWindow.setSize(bounds.width + 1, bounds.height);
-          mainWindow.setSize(bounds.width, bounds.height);
-        }
-      });
     }
     return true;
   });
@@ -981,16 +1026,10 @@ function registerIpcHandlers(): void {
   ipcMain.handle('clear-instance-url', (event) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     clearInstanceUrl();
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      closeSplashWindow();
+      applyWindowMode('picker');
       mainWindow.loadFile(getPickerPath(), { query: { lang: getDesktopLanguage() } });
-      // Force Electron to re-evaluate drag regions after navigation
-      mainWindow.webContents.once('did-finish-load', () => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          const bounds = mainWindow.getBounds();
-          mainWindow.setSize(bounds.width + 1, bounds.height);
-          mainWindow.setSize(bounds.width, bounds.height);
-        }
-      });
     }
   });
 
@@ -1294,6 +1333,7 @@ function registerIpcHandlers(): void {
   ipcMain.on('renderer-ready', (event) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     handleRendererReady();
+    pushSplashProgress(96, 2);
     rendererReadyForReveal = true;
     tryRevealMainWindow();
   });

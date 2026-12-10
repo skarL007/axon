@@ -101,12 +101,12 @@ export function AxonLoadingScreen({
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [shouldEaseProgress, computedProgress]);
+  }, [shouldEaseProgress]);
 
   const displayProgress = shouldEaseProgress ? easedProgress : computedProgress;
   const roundedProgress = Math.max(0, Math.min(100, Math.round(displayProgress)));
   const isReadyPeak = roundedProgress >= 90;
-  const haloCircumference = 2 * Math.PI * 92;
+  const haloCircumference = 2 * Math.PI * 91;
   const haloOffset = haloCircumference * (1 - displayProgress / 100);
 
   const stages = [
@@ -154,15 +154,15 @@ export function AxonLoadingScreen({
     >
       <CyberpunkBackdrop contained />
 
-      <div className="auth-card relative z-10 w-full max-w-[448px] px-8 py-9 flex flex-col items-center text-center">
-        {/* Orbital synaptic stage framing Axo's 3-act loading choreography */}
+      <div className="auth-card relative z-10 w-full max-w-[436px] px-8 py-9 flex flex-col items-center text-center">
+        {/* Refined orbital synaptic stage framing Axo's 3-act loading choreography */}
         <div
           data-loading-halo="true"
-          className="relative w-52 h-52 flex items-center justify-center mb-2"
+          className="relative w-52 h-52 flex items-center justify-center mb-3"
         >
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-5 rounded-full blur-2xl transition-colors duration-500 ${
+            className={`pointer-events-none absolute inset-6 rounded-full blur-2xl transition-colors duration-500 ${
               isReadyPeak
                 ? 'bg-emerald-400/20'
                 : roundedProgress >= 55
@@ -187,44 +187,34 @@ export function AxonLoadingScreen({
               cy="104"
               r="98"
               fill="none"
-              stroke="rgba(56,189,248,0.18)"
+              stroke="rgba(56,189,248,0.16)"
               strokeWidth="1"
-              strokeDasharray="6 10"
+              strokeDasharray="5 11"
               className={!reducedMotion ? 'axon-orbit-cw' : undefined}
             />
             <circle
               cx="104"
               cy="104"
-              r="83"
-              fill="none"
-              stroke="rgba(167,139,250,0.22)"
-              strokeWidth="1"
-              strokeDasharray="3 14"
-              className={!reducedMotion ? 'axon-orbit-ccw' : undefined}
-            />
-            <circle
-              cx="104"
-              cy="104"
-              r="92"
+              r="91"
               fill="none"
               stroke="rgba(255,255,255,0.06)"
-              strokeWidth="2.5"
+              strokeWidth="2.2"
             />
             <circle
               cx="104"
               cy="104"
-              r="92"
+              r="91"
               fill="none"
               stroke="url(#axonLoadingHaloGrad)"
-              strokeWidth="2.5"
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeDasharray={haloCircumference}
               strokeDashoffset={haloOffset}
               transform="rotate(-90 104 104)"
               style={{
                 filter: isReadyPeak
-                  ? 'drop-shadow(0 0 8px rgba(94,234,180,0.75))'
-                  : 'drop-shadow(0 0 8px rgba(56,189,248,0.65))',
+                  ? 'drop-shadow(0 0 8px rgba(94,234,180,0.72))'
+                  : 'drop-shadow(0 0 8px rgba(56,189,248,0.62))',
                 transition: reducedMotion ? undefined : 'stroke-dashoffset 140ms linear',
               }}
             />
@@ -238,15 +228,15 @@ export function AxonLoadingScreen({
           />
         </div>
 
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-2.5">
           <img
             src="/brand/axon-emblem.webp?v=1"
             alt=""
             aria-hidden="true"
             data-axon-emblem="true"
-            className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]"
+            className="w-8 h-8 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]"
           />
-          <span className="font-display text-2xl font-bold tracking-[0.16em] uppercase text-txt-primary">
+          <span className="font-display text-[1.35rem] font-bold tracking-[0.16em] uppercase text-txt-primary">
             {t('common:appName')}
           </span>
         </div>
@@ -258,7 +248,7 @@ export function AxonLoadingScreen({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={t('common:app.loading')}
-            className="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden"
+            className="flex-1 h-1.5 rounded-full bg-white/[0.08] overflow-hidden"
           >
             <div
               className={`relative h-full rounded-full overflow-hidden ${

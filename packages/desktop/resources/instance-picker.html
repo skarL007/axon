@@ -6,19 +6,17 @@
   <title>Axon — Connect</title>
   <style>
     :root {
-      --bg-base: #08080e;
-      --bg-card-top: rgba(19, 21, 34, 0.86);
-      --bg-card-bottom: rgba(13, 15, 26, 0.94);
-      --bg-input: #0a0c15;
+      --bg-base: #070911;
+      --bg-elevated: #0d111e;
+      --bg-input: rgba(8, 11, 20, 0.92);
       --cyan: #38bdf8;
       --violet: #a78bfa;
-      --fuchsia: #e879f9;
       --emerald: #5eeab4;
       --rose: #fb7185;
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
-      --border-soft: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.09);
     }
 
     *, *::before, *::after {
@@ -34,42 +32,54 @@
 
     body {
       font-family: 'Inter', 'DM Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      background: var(--bg-base);
+      background: linear-gradient(180deg, #0d101d 0%, #080a13 55%, #06080f 100%);
       color: var(--text-primary);
       display: flex;
       flex-direction: column;
       user-select: none;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      position: relative;
     }
 
-    /* Ambient obsidian cyan-violet auroras matching Axon Login */
+    /* Subtle top synaptic hairline */
     body::before {
       content: '';
       position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 60% 48% at 18% 10%, rgba(56, 189, 248, 0.16), transparent 68%),
-        radial-gradient(ellipse 56% 46% at 86% 90%, rgba(167, 139, 250, 0.16), transparent 68%),
-        radial-gradient(ellipse 40% 30% at 50% 45%, rgba(14, 165, 233, 0.08), transparent 72%);
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.72), rgba(167, 139, 250, 0.72), transparent);
       pointer-events: none;
-      z-index: 0;
+      z-index: 200;
     }
 
-    body::after {
-      content: '';
+    /* Ambient obsidian auroras + delicate architectural grid */
+    .ambient-layer {
       position: fixed;
       inset: 0;
       background:
-        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 64px 64px,
-        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 64px 64px;
-      mask-image: radial-gradient(ellipse 90% 82% at 50% 45%, black 38%, transparent 94%);
-      -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 45%, black 38%, transparent 94%);
+        radial-gradient(ellipse 68% 48% at 16% 6%, rgba(56, 189, 248, 0.16), transparent 68%),
+        radial-gradient(ellipse 62% 46% at 88% 94%, rgba(167, 139, 250, 0.16), transparent 68%),
+        radial-gradient(ellipse 42% 32% at 50% 34%, rgba(14, 165, 233, 0.07), transparent 72%);
       pointer-events: none;
       z-index: 0;
     }
 
-    /* ── Titlebar drag strip ── */
+    .grid-layer {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(56, 189, 248, 0.036) 1px, transparent 1px) 0 0 / 56px 56px,
+        linear-gradient(90deg, rgba(56, 189, 248, 0.036) 1px, transparent 1px) 0 0 / 56px 56px;
+      mask-image: radial-gradient(ellipse 88% 82% at 50% 42%, black 30%, transparent 92%);
+      -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 42%, black 30%, transparent 92%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Seamless transparent titlebar drag strip clearing Windows controls */
     .titlebar {
       height: 32px;
       min-height: 32px;
@@ -77,9 +87,10 @@
       -webkit-app-region: drag;
       position: relative;
       z-index: 100;
+      flex-shrink: 0;
     }
 
-    /* ── Main content area ── */
+    /* Edge-to-edge centered native dialog canvas */
     .content {
       flex: 1;
       display: flex;
@@ -87,55 +98,45 @@
       justify-content: center;
       position: relative;
       z-index: 1;
-      padding: 0 1.75rem 2rem;
+      padding: 0.75rem 2.75rem 2.25rem;
     }
 
     .container {
       -webkit-app-region: no-drag;
       width: 100%;
-      max-width: 452px;
+      max-width: 400px;
     }
 
-    /* ── Obsidian frosted-glass card ── */
-    .card {
-      position: relative;
-      background: linear-gradient(180deg, var(--bg-card-top), var(--bg-card-bottom));
-      -webkit-backdrop-filter: blur(24px) saturate(135%);
-      backdrop-filter: blur(24px) saturate(135%);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 2rem;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.07),
-        0 28px 72px -24px rgba(0, 0, 0, 0.85),
-        0 0 56px -22px rgba(56, 189, 248, 0.22);
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.72), rgba(167, 139, 250, 0.72), transparent);
-      pointer-events: none;
-    }
-
-    /* ── Header ── */
+    /* Header */
     .header {
       text-align: center;
-      margin-bottom: 1.625rem;
+      margin-bottom: 2rem;
     }
 
     .brand-lockup {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.72rem;
-      margin: 0 auto 0.7rem;
-      animation: axonBadgeReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      gap: 0.65rem;
+      margin: 0 auto 1.15rem;
+      animation: axonBadgeReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .brand-icon-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 14px 32px -12px rgba(0, 0, 0, 0.75),
+        0 0 28px -10px rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .brand-emblem {
@@ -143,118 +144,74 @@
       height: 44px;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.48));
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
+      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .brand-lockup:hover .brand-emblem {
       transform: scale(1.06);
-      filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.62));
     }
 
     .brand-wordmark {
-      font-size: 1.48rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: var(--text-primary);
+      color: #bae6fd;
+      opacity: 0.9;
       line-height: 1;
-    }
-
-    .card-corner-tl,
-    .card-corner-br {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      pointer-events: none;
-      opacity: 0.65;
-    }
-
-    .card-corner-tl {
-      top: 9px;
-      left: 9px;
-      border-top: 1px solid var(--cyan);
-      border-left: 1px solid var(--cyan);
-    }
-
-    .card-corner-br {
-      bottom: 9px;
-      right: 9px;
-      border-bottom: 1px solid var(--fuchsia);
-      border-right: 1px solid var(--fuchsia);
     }
 
     .brand-filament {
       position: relative;
-      width: 92px;
+      width: 84px;
       height: 1px;
-      margin: 0.65rem auto 0;
+      margin: 1rem auto 0;
       border-radius: 9999px;
       overflow: hidden;
       background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.32) 28%, rgba(167, 139, 250, 0.32) 72%, transparent);
-      animation: axonFilamentReveal 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .brand-filament::after {
       content: '';
       position: absolute;
       inset: 0;
-      width: 38%;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.94), rgba(94, 234, 180, 0.88), transparent);
-      animation: axonPickerFilamentSpark 6.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.92), rgba(94, 234, 180, 0.85), transparent);
+      animation: axonPickerFilamentSpark 6.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
 
     @keyframes axonBadgeReveal {
-      0%   { opacity: 0.45; transform: scale(0.94); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes axonFilamentReveal {
-      0%   { opacity: 0; transform: scaleX(0.45); }
-      100% { opacity: 1; transform: scaleX(1); }
-    }
-
-    @keyframes axonPickerSoma {
-      0%, 22%, 41%, 100% { transform: scale(1); filter: none; }
-      30%                { transform: scale(1.06); filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.88)); }
-    }
-
-    @keyframes axonPickerMyelin {
-      0%, 100% { transform: scale(1); filter: none; }
-      4.5%     { transform: scale(1.14); filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.92)); }
-      10.5%    { transform: scale(1); filter: none; }
-    }
-
-    @keyframes axonPickerBouton {
-      0%, 100% { transform: scale(1); fill: currentColor; filter: none; }
-      5%       { transform: scale(1.2); fill: var(--emerald); filter: drop-shadow(0 0 8px rgba(94, 234, 180, 0.92)); }
-      12%      { transform: scale(1); fill: currentColor; filter: none; }
+      0%   { opacity: 0.4; transform: translateY(4px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes axonPickerFilamentSpark {
       0%, 42%   { transform: translate3d(-120%, 0, 0); opacity: 0; }
-      49%       { opacity: 0.92; }
-      68%       { opacity: 0.82; }
+      50%       { opacity: 0.9; }
+      68%       { opacity: 0.8; }
       76%, 100% { transform: translate3d(320%, 0, 0); opacity: 0; }
     }
 
     .header h1 {
-      font-size: 1.45rem;
+      font-size: 1.55rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.022em;
       color: var(--text-primary);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.45rem;
     }
 
     .header p {
       font-size: 0.875rem;
       color: var(--text-secondary);
-      line-height: 1.45;
+      line-height: 1.5;
+      max-width: 330px;
+      margin: 0 auto;
     }
 
-    /* ── Form field ── */
+    /* Form */
     .field {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.35rem;
     }
 
     .field label {
@@ -263,22 +220,23 @@
       font-weight: 700;
       color: var(--text-secondary);
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 0.5rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.55rem;
     }
 
     .field input {
       width: 100%;
-      padding: 0.7rem 0.875rem;
+      height: 46px;
+      padding: 0 0.95rem;
       background: var(--bg-input);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       outline: none;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-      transition: box-shadow 0.16s ease, border-color 0.16s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.42);
+      transition: box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
 
     .field input::placeholder {
@@ -286,38 +244,40 @@
     }
 
     .field input:focus {
-      border-color: rgba(56, 189, 248, 0.65);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      border-color: rgba(56, 189, 248, 0.62);
+      background: rgba(9, 13, 24, 0.98);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16), inset 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .field input:disabled {
       opacity: 0.55;
     }
 
-    /* ── Buttons ── */
+    /* Buttons */
     .connect-btn {
       width: 100%;
-      padding: 0.72rem 1rem;
-      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 45%, #7c3aed 100%);
+      height: 46px;
+      padding: 0 1rem;
+      background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 46%, #7c3aed 100%);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 600;
       letter-spacing: -0.005em;
       cursor: pointer;
-      box-shadow: 0 10px 26px -8px rgba(56, 189, 248, 0.5);
+      box-shadow: 0 12px 26px -10px rgba(56, 189, 248, 0.48);
       transition: filter 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
     }
 
     .connect-btn:hover:not(:disabled) {
-      filter: brightness(1.09);
+      filter: brightness(1.08);
     }
 
     .connect-btn:active:not(:disabled) {
       transform: translateY(0.5px);
-      filter: brightness(0.97);
+      filter: brightness(0.96);
     }
 
     .connect-btn:disabled {
@@ -327,12 +287,13 @@
 
     .cancel-btn {
       width: 100%;
-      margin-top: 0.625rem;
-      padding: 0.65rem 1rem;
+      height: 42px;
+      margin-top: 0.65rem;
+      padding: 0 1rem;
       background: rgba(255, 255, 255, 0.03);
       color: var(--text-secondary);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
       font-family: inherit;
       font-size: 0.875rem;
       font-weight: 500;
@@ -342,7 +303,7 @@
 
     .cancel-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(148, 163, 184, 0.28);
+      border-color: rgba(255, 255, 255, 0.18);
       color: var(--text-primary);
     }
 
@@ -351,26 +312,26 @@
       cursor: not-allowed;
     }
 
-    /* ── Error display ── */
+    /* Error display */
     .error-box {
-      margin-top: 1rem;
-      padding: 0.75rem 0.875rem;
-      background: rgba(251, 113, 133, 0.12);
-      border: 1px solid rgba(251, 113, 133, 0.32);
-      border-radius: 10px;
+      margin-top: 1.1rem;
+      padding: 0.78rem 0.95rem;
+      background: rgba(251, 113, 133, 0.11);
+      border: 1px solid rgba(251, 113, 133, 0.30);
+      border-radius: 12px;
       color: #fda4af;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
-    /* ── Instance info — connected mint status badge ── */
+    /* Connected badge */
     .instance-info {
-      margin-top: 1rem;
-      padding: 0.75rem 0.875rem;
-      background: rgba(94, 234, 180, 0.10);
-      border: 1px solid rgba(94, 234, 180, 0.30);
-      border-radius: 10px;
+      margin-top: 1.1rem;
+      padding: 0.78rem 0.95rem;
+      background: rgba(94, 234, 180, 0.09);
+      border: 1px solid rgba(94, 234, 180, 0.28);
+      border-radius: 12px;
       text-align: center;
     }
 
@@ -402,30 +363,30 @@
       margin-top: 0.175rem;
     }
 
-    /* ── Loading state (Glass Capsule Variation C progress strip + Axo companion) ── */
+    /* Glass Capsule connecting strip (no redundant double spinner) */
     .loading-text {
-      margin-top: 1.05rem;
-      padding: 0.75rem 0.9rem;
-      border-radius: 12px;
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      background: rgba(8, 12, 24, 0.65);
+      margin-top: 1.1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.20);
+      background: rgba(11, 15, 28, 0.72);
       text-align: center;
-      font-size: 0.825rem;
-      color: var(--text-secondary);
+      font-size: 0.83rem;
+      color: #bae6fd;
     }
 
     .loading-capsule-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.75rem;
+      gap: 0.7rem;
       margin-bottom: 0.65rem;
     }
 
     .loading-axo-stage {
       position: relative;
-      width: 52px;
-      height: 52px;
+      width: 46px;
+      height: 46px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -437,39 +398,39 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      animation: spin 4.2s linear infinite;
+      animation: spin 5.2s linear infinite;
     }
 
     .loading-axo {
       position: relative;
       z-index: 1;
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       object-fit: contain;
-      animation: axoBob 2.2s ease-in-out infinite;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.35));
+      animation: axoBob 2.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
     }
 
     .loading-track {
       width: 100%;
-      height: 5px;
+      height: 4px;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
 
     .loading-fill {
-      width: 45%;
+      width: 42%;
       height: 100%;
       border-radius: 9999px;
       background: linear-gradient(90deg, #38bdf8, #22d3ee, #a78bfa);
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
       animation: axonConnectSweep 1.35s ease-in-out infinite;
     }
 
     @keyframes axoBob {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-3px); }
+      50% { transform: translateY(-2.5px); }
     }
 
     @keyframes axonConnectSweep {
@@ -478,54 +439,29 @@
       100% { transform: translateX(225%); }
     }
 
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(56, 189, 248, 0.25);
-      border-top-color: var(--cyan);
-      border-radius: 50%;
-      animation: spin 0.65s linear infinite;
-      vertical-align: middle;
-      margin-right: 0.3rem;
-    }
-
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
-    /* ── Autofill dark theme ── */
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
       -webkit-text-fill-color: var(--text-primary);
-      -webkit-box-shadow: 0 0 0px 1000px var(--bg-input) inset;
+      -webkit-box-shadow: 0 0 0px 1000px #080b14 inset;
       transition: background-color 5000s ease-in-out 0s;
     }
 
-    /* ── Selection ── */
     ::selection {
       background: rgba(56, 189, 248, 0.28);
       color: var(--text-primary);
     }
 
-    /* ── Accessibility ── */
-    @media (prefers-reduced-transparency: reduce) {
-      .card {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background: #101829;
-      }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .spinner,
       .loading-axo,
       .loading-halo-ring,
       .loading-fill,
       .brand-lockup,
       .brand-emblem,
-      .brand-filament,
       .brand-filament::after {
         animation: none !important;
         transition: none !important;
@@ -537,72 +473,66 @@
   </style>
 </head>
 <body>
+  <div class="ambient-layer" aria-hidden="true"></div>
+  <div class="grid-layer" aria-hidden="true"></div>
   <div class="titlebar"></div>
 
   <div class="content">
     <div class="container">
-      <div class="card">
-        <span class="card-corner-tl" aria-hidden="true"></span>
-        <span class="card-corner-br" aria-hidden="true"></span>
-        <div class="header">
-          <div class="brand-lockup" aria-hidden="true">
+      <div class="header">
+        <div class="brand-lockup" aria-hidden="true">
+          <div class="brand-icon-wrap">
             <img class="brand-emblem" src="./axon-emblem.webp" alt="" width="44" height="44" />
-            <span class="brand-wordmark">AXON</span>
           </div>
-          <h1 data-i18n="welcomeTitle">Welcome to Axon</h1>
-          <p data-i18n="welcomeSubtitle">Connect to your instance</p>
-          <div class="brand-filament" aria-hidden="true"></div>
+          <span class="brand-wordmark">AXON</span>
         </div>
+        <h1 data-i18n="welcomeTitle">Welcome to Axon</h1>
+        <p data-i18n="welcomeSubtitle">Connect to your instance</p>
+        <div class="brand-filament" aria-hidden="true"></div>
+      </div>
 
-        <form id="picker-form">
-          <div class="field">
-            <label for="url-input" data-i18n="urlLabel">Instance URL</label>
-            <input
-              id="url-input"
-              type="text"
-              placeholder="axon.example.com"
-              autocomplete="off"
-              spellcheck="false"
-              autofocus
-            />
-          </div>
-          <button type="submit" class="connect-btn" id="connect-btn" data-i18n="connect">Connect</button>
-          <button type="button" class="cancel-btn" id="cancel-btn" style="display: none;" data-i18n="cancel">Cancel</button>
-        </form>
-
-        <div id="instance-info" class="instance-info" style="display: none;">
-          <div class="status-row">
-            <span class="status-dot" aria-hidden="true"></span>
-            <div class="name" id="instance-name"></div>
-          </div>
-          <div class="version" id="instance-version"></div>
+      <form id="picker-form">
+        <div class="field">
+          <label for="url-input" data-i18n="urlLabel">Instance URL</label>
+          <input
+            id="url-input"
+            type="text"
+            placeholder="axon.example.com"
+            autocomplete="off"
+            spellcheck="false"
+            autofocus
+          />
         </div>
+        <button type="submit" class="connect-btn" id="connect-btn" data-i18n="connect">Connect</button>
+        <button type="button" class="cancel-btn" id="cancel-btn" style="display: none;" data-i18n="cancel">Cancel</button>
+      </form>
 
-        <div id="error-box" class="error-box" style="display: none;"></div>
-
-        <div id="loading" class="loading-text" style="display: none;">
-          <div class="loading-capsule-row">
-            <div class="loading-axo-stage">
-              <svg class="loading-halo-ring" viewBox="0 0 52 52" aria-hidden="true">
-                <circle cx="26" cy="26" r="24" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.3" stroke-dasharray="6 7" />
-              </svg>
-              <img class="loading-axo" src="./axo-poster.webp" alt="" width="40" height="40" />
-            </div>
-            <div>
-              <span class="spinner"></span>
-              <span data-i18n="connecting">Connecting…</span>
-            </div>
-          </div>
-          <div class="loading-track" aria-hidden="true"><div class="loading-fill"></div></div>
+      <div id="instance-info" class="instance-info" style="display: none;">
+        <div class="status-row">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="name" id="instance-name"></div>
         </div>
+        <div class="version" id="instance-version"></div>
+      </div>
+
+      <div id="error-box" class="error-box" style="display: none;"></div>
+
+      <div id="loading" class="loading-text" style="display: none;">
+        <div class="loading-capsule-row">
+          <div class="loading-axo-stage">
+            <svg class="loading-halo-ring" viewBox="0 0 46 46" aria-hidden="true">
+              <circle cx="23" cy="23" r="21" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.3" stroke-dasharray="6 7" />
+            </svg>
+            <img class="loading-axo" src="./axo-poster.webp" alt="" width="36" height="36" />
+          </div>
+          <span data-i18n="connecting">Connecting…</span>
+        </div>
+        <div class="loading-track" aria-hidden="true"><div class="loading-fill"></div></div>
       </div>
     </div>
   </div>
 
   <script>
-    // Strings for all shipped languages. The main process passes the language
-    // as ?lang= when it loads this page; before the renderer has ever run, that
-    // is the OS locale. Keep in step with packages/desktop/src/l10n.ts.
     const STRINGS = {
       en: {
         welcomeTitle: 'Welcome to Axon',
@@ -675,7 +605,7 @@
       'pt-BR': {
         welcomeTitle: 'Boas-vindas ao Axon',
         welcomeSubtitle: 'Conecte-se à sua instância',
-        switchTitle: 'Trocar de instância',
+        switchTitle: 'Trocar de servidor',
         switchSubtitle: 'Conecte-se a outro servidor Axon ou cancele para continuar na atual.',
         urlLabel: 'URL da instância',
         urlPlaceholder: 'axon.exemplo.com',
@@ -719,9 +649,7 @@
     function normalizeUrl(raw) {
       let url = raw.trim();
       if (!url) return '';
-      // Strip trailing slashes
       url = url.replace(/\/+$/, '');
-      // Prepend https:// if no protocol
       if (!/^https?:\/\//i.test(url)) {
         url = 'https://' + url;
       }
@@ -763,8 +691,6 @@
       if (savedUrl) {
         input.value = savedUrl;
         cancelBtn.style.display = 'block';
-        // Update header copy to reflect the "switch" intent rather than the
-        // first-run "welcome" framing.
         document.querySelector('.header h1').textContent = t('switchTitle');
         document.querySelector('.header p').textContent = t('switchSubtitle');
       }
@@ -814,13 +740,11 @@
           throw Object.assign(new Error('Not an Axon instance'), { pickerReason: 'not-axon' });
         }
 
-        // Show instance info
         nameEl.textContent = data.name;
         versionEl.textContent = data.version ? 'v' + data.version : '';
         infoEl.style.display = 'block';
         loadingEl.style.display = 'none';
 
-        // Save and navigate
         const bridge = getDesktopBridge();
         if (bridge && typeof bridge.setInstanceUrl === 'function') {
           await bridge.setInstanceUrl(url);

@@ -2395,7 +2395,7 @@ html[data-dark-room] .cinema-room {
 }
 .auth-launcher-window {
   background:
-    radial-gradient(ellipse 62% 48% at 16% 8%, rgb(var(--accent-sky) / 0.13), transparent 70%),
-    radial-gradient(ellipse 56% 44% at 86% 92%, rgb(var(--marquee) / 0.12), transparent 70%),
-    linear-gradient(180deg, rgb(var(--bg-elevated) / 0.92), rgb(var(--bg-base) / 0.98));
+    radial-gradient(ellipse 58% 46% at 14% 6%, rgb(var(--accent-sky) / 0.14), transparent 68%),
+    radial-gradient(ellipse 54% 44% at 88% 92%, rgb(var(--marquee) / 0.13), transparent 68%),
+    linear-gradient(180deg, #0d101d 0%, #080a13 56%, #06080f 100%);
 }

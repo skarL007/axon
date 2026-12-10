@@ -14,6 +14,7 @@ import { useFederationStore } from '../../stores/federationStore';
 import { Avatar } from '../ui/Avatar';
 import { MemberListToggleButton } from '../layout/MemberListToggleButton';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { getAvatarGradient } from '../../utils/gradients';
 import { api } from '../../api/client';
 import { Mascot } from '../ui/Mascot';
@@ -254,11 +255,13 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     emitAxonEnvEvent({ type: 'ui-intent', mood: 'clear' });
   }, []);
 
+  const showFriendsSpinner = useDelayedLoading(isLoading && friends.length === 0 && requests.length === 0, { threshold: 450 });
+
   const renderTabContent = () => {
     if (isLoading && friends.length === 0 && requests.length === 0) {
       return (
-        <div className="flex-1 flex items-center justify-center">
-          <LoadingSpinner />
+        <div className="lounge-stage-0812 flex-1 flex items-center justify-center">
+          {showFriendsSpinner ? <LoadingSpinner /> : null}
         </div>
       );
     }

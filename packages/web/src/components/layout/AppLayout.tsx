@@ -56,6 +56,8 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { AudioManager } from '../../audio/AudioManager';
 import { useDarkRoomDocumentFlag } from '../../hooks/useDarkRoomDocumentFlag';
 import { AxonLoadingScreen } from '../ui/AxonLoadingScreen';
+import { useSocialStore } from '../../stores/socialStore';
+import { isElectron } from '../../platform/platform';
 
 type BootCeremonyStep = 'auth' | 'servers' | 'voice' | 'ready' | 'exiting' | 'done';
 
@@ -250,6 +252,7 @@ export function AppLayout() {
 
   const { user, isLoading } = useAuth();
   const token = useAuthStore((s) => s.token);
+  const socialLoading = useSocialStore((s) => s.isLoading);
   const reducedMotion = useMotionStore((s) => s.reducedMotion);
   const showBootSkeleton = useDelayedLoading(isLoading);
 
@@ -289,6 +292,11 @@ export function AppLayout() {
 
     if (ceremonyStep === 'voice') {
       if (!user || showBootSkeleton) return;
+      if (socialLoading && elapsed < BOOT_STAGE_MIN_MS.ready + 1400) {
+        const capWait = Math.max(80, BOOT_STAGE_MIN_MS.ready + 1400 - elapsed);
+        const t = setTimeout(() => setCeremonyStep('ready'), capWait);
+        return () => clearTimeout(t);
+      }
       const wait = Math.max(0, BOOT_STAGE_MIN_MS.ready - elapsed);
       const t = setTimeout(() => setCeremonyStep('ready'), wait);
       return () => clearTimeout(t);
@@ -308,7 +316,7 @@ export function AppLayout() {
       }, wait);
       return () => clearTimeout(t);
     }
-  }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, token]);
+  }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, socialLoading, token]);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const loadSpaceDetail = useSpaceStore((s) => s.loadSpaceDetail);
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);
@@ -436,81 +444,66 @@ export function AppLayout() {
     }
   }, [spaceId, channelId, channels, navigate]);
 
-  if (!user || showBootSkeleton) {
-    return (
+  const isBootHydrating = !user || showBootSkeleton;
+  const showCeremonyOverlay = isBootHydrating || ceremonyStep !== 'done';
+
+  // Single persistent AxonLoadingScreen instance in a stable sibling slot so
+  // WebGL Live25D Axo never remounts and progress never resets when user hydrates.
+  const bootCeremonyOverlay = showCeremonyOverlay ? (
+    <div
+      key="axon-boot-ceremony"
+      className={`fixed inset-x-0 bottom-0 z-[250] ${
+        isElectron() ? 'top-[var(--titlebar-inset)]' : 'top-0'
+      }`}
+    >
       <AxonLoadingScreen
-        authReady={Boolean(user)}
-        serversReady={Boolean(user) && hasSpacesOrLoaded}
-        voiceReady={false}
+        authReady={isBootHydrating ? Boolean(user) : ceremonyStep !== 'auth'}
+        serversReady={
+          isBootHydrating
+            ? Boolean(user) && hasSpacesOrLoaded
+            : ceremonyStep === 'voice' ||
+              ceremonyStep === 'ready' ||
+              ceremonyStep === 'exiting'
+        }
+        voiceReady={!isBootHydrating && (ceremonyStep === 'ready' || ceremonyStep === 'exiting')}
+        exiting={!isBootHydrating && ceremonyStep === 'exiting'}
       />
-    );
-  }
+    </div>
+  ) : null;
 
-  const bootCeremonyOverlay =
-    ceremonyStep !== 'done' ? (
-      <div className="fixed inset-0 z-[250]">
-        <AxonLoadingScreen
-          authReady={ceremonyStep !== 'auth'}
-          serversReady={
-            ceremonyStep === 'voice' ||
-            ceremonyStep === 'ready' ||
-            ceremonyStep === 'exiting'
-          }
-          voiceReady={ceremonyStep === 'ready' || ceremonyStep === 'exiting'}
-          exiting={ceremonyStep === 'exiting'}
-        />
-      </div>
-    ) : null;
-
-  // ── Mobile layout ──
-  if (isMobile) {
-    return (
-      <>
-        <MobileShell />
-        {/* Modals still render globally for both mobile and desktop */}
-        <CreateSpaceModal />
-        <JoinSpaceModal />
-        <CreateChannelModal />
-        <CreateCategoryModal />
-        <InviteModal />
-        {/* UserSettings is a pushed screen on mobile (MobileSettingsScreen), not a modal */}
-        <SpaceSettingsModal />
-        <ChannelSettingsModal />
-        <CategorySettingsModal />
-        <NewDmModal />
-        <AddDmMemberModal />
-        <GroupDmSettings />
-        <UserProfileModal />
-        <ConnectAndJoinModal />
-        <SpaceEventsModal />
-        <SpaceEventEditorModal />
-        {/* MemberRolesModal is desktop-only: it opens from the profile card's
-            Edit Roles, and its two-pane layout has no mobile form. */}
-        <IncomingCallModal />
-        <ImagePreview />
-        {/* PictureInPicture is desktop-only. Mobile has its own purpose-built
-            voice chrome (MobileVoiceMiniBar + MobileVoiceFullScreen) mounted
-            inside MobileShell. Mounting PiP here too caused a "PiP-style grey
-            view" to appear on top of the mobile shell whenever a voice call
-            was connected but the voice-full screen was not on the stack
-            (e.g. immediately after Join, or after popping voice-full back to
-            the root). */}
-        <SoundController />
-        <SoundboardPreloader />
-        <GlobalAudioRenderer />
-        <StudyController />
-        <NotificationController />
-        <UpdateToast />
-        <InstanceUpdateToast />
-        <ToastContainer />
-        <ContextMenuRenderer />
-        {bootCeremonyOverlay}
-      </>
-    );
-  }
-
-  // ── Desktop layout ──
-  return (
+  const workspaceBody = isBootHydrating ? (
+    <div className="h-full w-full bg-surface-base" />
+  ) : isMobile ? (
+    <>
+      <MobileShell />
+      <CreateSpaceModal />
+      <JoinSpaceModal />
+      <CreateChannelModal />
+      <CreateCategoryModal />
+      <InviteModal />
+      <SpaceSettingsModal />
+      <ChannelSettingsModal />
+      <CategorySettingsModal />
+      <NewDmModal />
+      <AddDmMemberModal />
+      <GroupDmSettings />
+      <UserProfileModal />
+      <ConnectAndJoinModal />
+      <SpaceEventsModal />
+      <SpaceEventEditorModal />
+      <IncomingCallModal />
+      <ImagePreview />
+      <SoundController />
+      <SoundboardPreloader />
+      <GlobalAudioRenderer />
+      <StudyController />
+      <NotificationController />
+      <UpdateToast />
+      <InstanceUpdateToast />
+      <ToastContainer />
+      <ContextMenuRenderer />
+    </>
+  ) : (
     <div
       className={`h-full flex flex-col desktop:grid ${voiceFocus ? 'desktop:grid-cols-[0px_1fr]' : 'desktop:grid-cols-[312px_1fr]'} desktop:grid-rows-[minmax(0,1fr)] desktop:transition-[grid-template-columns] desktop:duration-300 desktop:ease-out motion-reduce:transition-none bg-surface-base overflow-hidden`}
       data-voice-focus={voiceFocus ? '' : undefined}
@@ -583,13 +576,17 @@ export function AppLayout() {
         </>
       )}
 
-      {/* Federation toasts render through ToastContainer below (raised by the
-          useFederationToasts() hook above); this also mounts the instance
-          update toast. */}
+      {/* Federation toasts render through ToastContainer below */}
       <InstanceUpdateToast />
       <ToastContainer />
       <ContextMenuRenderer />
-      {bootCeremonyOverlay}
     </div>
+  );
+
+  return (
+    <>
+      {workspaceBody}
+      {bootCeremonyOverlay}
+    </>
   );
 }

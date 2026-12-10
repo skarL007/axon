@@ -58,7 +58,7 @@ export interface MascotProps {
   onPulse?: (meta: MascotPulseMeta) => void;
 }
 
-const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=11';
+const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=12';
 const MASCOT_BASE_CANVAS_SIZE = 512;
 const MASCOT_MAX_CANVAS_SIZE = 1024;
 
