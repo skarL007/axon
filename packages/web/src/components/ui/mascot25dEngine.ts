@@ -1605,6 +1605,7 @@ export class Live25DRenderer {
 
       for (let i = 0; i < rings.length; i++) {
         const ring = rings[i]!;
+        if (ring.age < 0) continue;
         const p = ring.age / ring.life;
         const eased = 1 - Math.pow(1 - p, 3);
         const radNorm = 0.17 + eased * 0.26;

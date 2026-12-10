@@ -232,19 +232,19 @@ export function CyberpunkBackdrop({ contained = false }: CyberpunkBackdropProps 
 
         while (trail.length && now - trail[0]!.time > 850) trail.shift();
         for (const point of trail) {
-          const age = (now - point.time) / 850;
+          const age = Math.max(0, Math.min(1, (now - point.time) / 850));
           ctx.strokeStyle = `rgba(${pink},${(1 - age) * 0.3 * energy})`;
           ctx.beginPath();
-          ctx.arc(point.x, point.y, 8 + age * 70, 0, Math.PI * 2);
+          ctx.arc(point.x, point.y, Math.max(1, 8 + age * 70), 0, Math.PI * 2);
           ctx.stroke();
         }
       }
 
       // 4. Expanding synaptic grid shockwaves from mascot clicks, combos, wake & brand surges
       for (const sw of shockwaves) {
-        const p = Math.min(1, (now - sw.bornAt) / sw.lifeMs);
+        const p = Math.max(0, Math.min(1, (now - sw.bornAt) / sw.lifeMs));
         const eased = 1 - Math.pow(1 - p, 3);
-        const r = 24 + eased * (360 + 110 * sw.intensity);
+        const r = Math.max(1, 24 + eased * (360 + 110 * sw.intensity));
         const fade = (1 - p) * (0.28 + 0.22 * sw.intensity);
 
         ctx.strokeStyle = `rgba(${sw.color},${fade})`;
