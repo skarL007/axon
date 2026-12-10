@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { AxonMark } from './AxonMark';
 import { AxonBrandLockup } from './AxonBrandLockup';
 import { useMotionStore } from '../../stores/motionStore';
@@ -13,6 +13,7 @@ describe('AxonMark', () => {
   afterEach(() => {
     cleanup();
     useMotionStore.setState({ reducedMotion: false });
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -28,7 +29,7 @@ describe('AxonMark', () => {
     expect(container.querySelector('.axon-soma')).toBeNull();
   });
 
-  it('adds semantic neural classes and glow layers when animated={true}', () => {
+  it('adds kinetic neural classes (dendrite flow, soma ring, myelin jump, bouton ripples) when animated={true}', () => {
     const { container } = render(<AxonMark height={28} animated />);
     const svg = container.querySelector('svg');
     expect(svg).toBeTruthy();
@@ -37,22 +38,45 @@ describe('AxonMark', () => {
 
     expect(container.querySelectorAll('.axon-dendrite-tip').length).toBe(5);
     expect(container.querySelectorAll('.axon-dendrite-path').length).toBe(5);
+    expect(container.querySelectorAll('.axon-dendrite-flow').length).toBe(5);
     expect(container.querySelector('.axon-soma')).toBeTruthy();
+    expect(container.querySelector('.axon-soma-ring')).toBeTruthy();
     expect(container.querySelector('.axon-myelin-1')).toBeTruthy();
     expect(container.querySelector('.axon-myelin-2')).toBeTruthy();
     expect(container.querySelectorAll('.axon-terminal-path').length).toBe(4);
     expect(container.querySelector('.axon-bouton-1')).toBeTruthy();
     expect(container.querySelector('.axon-bouton-2')).toBeTruthy();
     expect(container.querySelector('.axon-bouton-3')).toBeTruthy();
+    expect(container.querySelectorAll('.axon-bouton-ripple').length).toBe(3);
   });
 
-  it('disables neural animation when reducedMotion is enabled in motionStore', () => {
+  it('triggers immediate neural overload (.axon-mark-surge) when surgeId increments and clears after timeout', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(<AxonMark height={28} animated surgeId={0} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg.classList.contains('axon-mark-surge')).toBe(false);
+
+    rerender(<AxonMark height={28} animated surgeId={1} />);
+    expect(svg.classList.contains('axon-mark-surge')).toBe(true);
+    expect(svg.getAttribute('data-axon-surging')).toBe('true');
+    expect(container.querySelector('[data-axon-surge="true"]')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(svg.classList.contains('axon-mark-surge')).toBe(false);
+    expect(container.querySelector('[data-axon-surge="true"]')).toBeNull();
+  });
+
+  it('disables neural animation and surges when reducedMotion is enabled in motionStore', () => {
     useMotionStore.setState({ reducedMotion: true });
-    const { container } = render(<AxonMark height={28} animated />);
+    const { container, rerender } = render(<AxonMark height={28} animated surgeId={0} />);
+    rerender(<AxonMark height={28} animated surgeId={1} />);
     const svg = container.querySelector('svg');
     expect(svg).toBeTruthy();
     expect(svg!.getAttribute('data-axon-animated')).toBe('false');
     expect(svg!.classList.contains('axon-mark-animated')).toBe(false);
+    expect(svg!.classList.contains('axon-mark-surge')).toBe(false);
     expect(container.querySelector('.axon-myelin-1')).toBeNull();
   });
 });
@@ -66,6 +90,7 @@ describe('AxonBrandLockup', () => {
   afterEach(() => {
     cleanup();
     useMotionStore.setState({ reducedMotion: false });
+    vi.useRealTimers();
   });
 
   it('renders hero lockup with animated mark, shimmer wordmark, filament, and tagline', () => {
@@ -79,6 +104,29 @@ describe('AxonBrandLockup', () => {
     expect(screen.getByText('Axon')).toHaveClass('axon-wordmark-shimmer');
     expect(screen.getByText('Your private room')).toBeInTheDocument();
     expect(container.querySelector('[data-axon-filament="true"]')).toBeTruthy();
+  });
+
+  it('fires onBrandPulse and kinetic surge classes on hover and click', () => {
+    vi.useFakeTimers();
+    const onBrandPulse = vi.fn();
+    const { container } = render(
+      <AxonBrandLockup size="hero" showFilament onBrandPulse={onBrandPulse} />,
+    );
+
+    const lockup = container.querySelector('[data-axon-lockup="hero"]') as HTMLElement;
+    fireEvent.mouseEnter(lockup);
+    expect(onBrandPulse).toHaveBeenCalledTimes(1);
+    expect(container.querySelector('svg')!.classList.contains('axon-mark-surge')).toBe(true);
+    expect(screen.getByText('Axon')).toHaveClass('axon-wordmark-surge');
+    expect(container.querySelector('[data-axon-filament="true"]')).toHaveClass('axon-brand-filament-surge');
+
+    fireEvent.click(lockup);
+    expect(onBrandPulse).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(lockup.getAttribute('data-axon-lockup-surging')).toBe('false');
   });
 
   it('renders compact lockup without tagline and honors showFilament={false}', () => {

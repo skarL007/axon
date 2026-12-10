@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState, type JSX } from 'react';
+import React, { useEffect, useId, useRef, useState, type JSX } from 'react';
 import { useMotionStore } from '../../stores/motionStore';
 
 function readSystemReducedMotion(): boolean {
@@ -12,11 +12,15 @@ function readSystemReducedMotion(): boolean {
   }
 }
 
+const SURGE_DURATION_MS = 680;
+
 export interface AxonMarkProps {
   height?: number;
   className?: string;
   /** Enable the looping left-to-right neural action-potential animation. Defaults to false. */
   animated?: boolean;
+  /** Increment to fire an immediate cyan-to-mint neural overload without interrupting the continuous loop. */
+  surgeId?: number;
 }
 
 /**
@@ -27,9 +31,12 @@ export interface AxonMarkProps {
  * label next to it names the product.
  */
 export function AxonMark(props: AxonMarkProps): JSX.Element {
-  const { height = 24, className, animated = false } = props;
+  const { height = 24, className, animated = false, surgeId = 0 } = props;
   const storeReducedMotion = useMotionStore((s) => s.reducedMotion);
   const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
+  const [activeSurgeKey, setActiveSurgeKey] = useState<number>(0);
+  const lastSurgeIdRef = useRef<number>(surgeId);
+  const surgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const uid = useId();
 
   useEffect(() => {
@@ -50,15 +57,49 @@ export function AxonMark(props: AxonMarkProps): JSX.Element {
     return undefined;
   }, [animated]);
 
+  useEffect(() => {
+    return () => {
+      if (surgeTimerRef.current !== null) clearTimeout(surgeTimerRef.current);
+    };
+  }, []);
+
   const isAnimated = Boolean(animated && !storeReducedMotion && !systemReducedMotion);
+
+  useEffect(() => {
+    if (!isAnimated) {
+      if (surgeTimerRef.current !== null) {
+        clearTimeout(surgeTimerRef.current);
+        surgeTimerRef.current = null;
+      }
+      setActiveSurgeKey(0);
+      lastSurgeIdRef.current = surgeId;
+      return;
+    }
+    if (surgeId > 0 && surgeId !== lastSurgeIdRef.current) {
+      lastSurgeIdRef.current = surgeId;
+      setActiveSurgeKey(surgeId);
+      if (surgeTimerRef.current !== null) clearTimeout(surgeTimerRef.current);
+      surgeTimerRef.current = setTimeout(() => {
+        setActiveSurgeKey(0);
+        surgeTimerRef.current = null;
+      }, SURGE_DURATION_MS);
+    }
+  }, [isAnimated, surgeId]);
+
+  const isSurging = isAnimated && activeSurgeKey > 0;
   // The artwork spans 236 x 156 units of the 256 master.
   const width = Math.round((height * 236) / 156);
-  const svgClassName = [isAnimated ? 'axon-mark-animated' : '', className ?? '']
+  const svgClassName = [
+    isAnimated ? 'axon-mark-animated' : '',
+    isSurging ? 'axon-mark-surge' : '',
+    className ?? '',
+  ]
     .filter(Boolean)
     .join(' ') || undefined;
 
   const somaGlowId = `axon-soma-glow-${uid}`;
   const impulseGradId = `axon-impulse-grad-${uid}`;
+  const dendriteGradId = `axon-dendrite-grad-${uid}`;
 
   return (
     <svg
@@ -68,31 +109,47 @@ export function AxonMark(props: AxonMarkProps): JSX.Element {
       fill="none"
       aria-hidden="true"
       data-axon-animated={isAnimated ? 'true' : 'false'}
+      data-axon-surging={isSurging ? 'true' : 'false'}
       className={svgClassName}
     >
       {isAnimated && (
         <defs>
           <radialGradient id={somaGlowId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgb(var(--accent-sky))" stopOpacity="0.82" />
-            <stop offset="52%" stopColor="rgb(var(--accent-lavender))" stopOpacity="0.34" />
+            <stop offset="0%" stopColor="rgb(var(--accent-sky))" stopOpacity="0.92" />
+            <stop offset="48%" stopColor="rgb(var(--accent-lavender))" stopOpacity="0.42" />
             <stop offset="100%" stopColor="rgb(var(--accent-sky))" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id={dendriteGradId} x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor="rgb(var(--accent-lavender))" />
+            <stop offset="100%" stopColor="rgb(var(--accent-sky))" />
+          </linearGradient>
           <linearGradient id={impulseGradId} x1="0%" y1="50%" x2="100%" y2="50%">
             <stop offset="0%" stopColor="rgb(var(--accent-sky))" />
-            <stop offset="55%" stopColor="rgb(var(--accent-lavender))" />
+            <stop offset="52%" stopColor="rgb(var(--accent-lavender))" />
             <stop offset="100%" stopColor="rgb(var(--accent-mint))" />
           </linearGradient>
         </defs>
       )}
 
       {isAnimated && (
-        <circle
-          cx="84"
-          cy="128"
-          r="42"
-          fill={`url(#${somaGlowId})`}
-          className="axon-soma-halo"
-        />
+        <>
+          <circle
+            cx="84"
+            cy="128"
+            r="44"
+            fill={`url(#${somaGlowId})`}
+            className="axon-soma-halo"
+          />
+          <circle
+            cx="84"
+            cy="128"
+            r="34"
+            stroke="rgb(var(--accent-sky))"
+            strokeWidth="3.5"
+            fill="none"
+            className="axon-soma-ring"
+          />
+        </>
       )}
 
       <path
@@ -106,7 +163,7 @@ export function AxonMark(props: AxonMarkProps): JSX.Element {
         <circle
           cx="84"
           cy="128"
-          r="7.5"
+          r="8"
           fill="rgb(var(--accent-sky))"
           className="axon-nucleus-core"
         />
@@ -125,12 +182,53 @@ export function AxonMark(props: AxonMarkProps): JSX.Element {
       </g>
 
       {isAnimated && (
-        <g stroke={`url(#${impulseGradId})`} strokeLinecap="round" fill="none">
-          <path
-            d="M116 128H190"
-            strokeWidth="6"
-            className="axon-impulse-glow"
+        <>
+          {/* Electric pulses streaming inward along the dendrites toward the soma */}
+          <g stroke={`url(#${dendriteGradId})`} strokeLinecap="round" fill="none">
+            <path d="M40 62C46 80 54 92 64 104" strokeWidth="5.5" className="axon-dendrite-flow" />
+            <path d="M28 80L50 85" strokeWidth="4.5" className="axon-dendrite-flow" />
+            <path d="M22 128H54" strokeWidth="5.5" className="axon-dendrite-flow" />
+            <path d="M40 194C46 176 54 164 64 152" strokeWidth="5.5" className="axon-dendrite-flow" />
+            <path d="M28 176L50 171" strokeWidth="4.5" className="axon-dendrite-flow" />
+          </g>
+
+          {/* Main axon & terminal branch action-potential stream */}
+          <g stroke={`url(#${impulseGradId})`} strokeLinecap="round" fill="none">
+            <path d="M116 128H190" strokeWidth="6.5" className="axon-impulse-glow" />
+            <path d="M186 128C202 128 210 108 224 98" strokeWidth="5" className="axon-impulse-branch" />
+            <path d="M186 128H230" strokeWidth="5" className="axon-impulse-branch" />
+            <path d="M186 128C202 128 210 148 224 158" strokeWidth="5" className="axon-impulse-branch" />
+          </g>
+
+          {/* Expanding synaptic burst ripples on the 3 terminal boutons */}
+          <g fill="none" stroke="rgb(var(--accent-mint))" strokeWidth="3.2">
+            <circle cx="226" cy="97" r="12" className="axon-bouton-ripple axon-bouton-ripple-1" />
+            <circle cx="233" cy="128" r="12" className="axon-bouton-ripple axon-bouton-ripple-2" />
+            <circle cx="226" cy="159" r="12" className="axon-bouton-ripple axon-bouton-ripple-3" />
+          </g>
+        </>
+      )}
+
+      {/* Immediate overload flash overlay when surgeId increments (does not restart loop) */}
+      {isSurging && (
+        <g key={activeSurgeKey} data-axon-surge="true" fill="none" strokeLinecap="round">
+          <circle
+            cx="84"
+            cy="128"
+            r="34"
+            stroke="rgb(var(--accent-mint))"
+            strokeWidth="4.5"
+            className="axon-surge-ring"
           />
+          <path
+            d="M116 128H230"
+            stroke="rgb(var(--accent-mint))"
+            strokeWidth="7.5"
+            className="axon-surge-bolt"
+          />
+          <circle cx="226" cy="97" r="14" stroke="rgb(var(--accent-sky))" strokeWidth="3.5" className="axon-surge-ring" />
+          <circle cx="233" cy="128" r="14" stroke="rgb(var(--accent-mint))" strokeWidth="3.5" className="axon-surge-ring" />
+          <circle cx="226" cy="159" r="14" stroke="rgb(var(--accent-sky))" strokeWidth="3.5" className="axon-surge-ring" />
         </g>
       )}
 

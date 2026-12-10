@@ -23,6 +23,7 @@ import {
   type SynapticFieldMood,
   type SynapticFieldPointer,
   type SynapticFieldPulse,
+  type SynapticFieldTargetPoint,
 } from '../ui/SynapticField';
 import { useActivityStore, activitiesFor } from '../../stores/activityStore';
 import { ActivityCard, hasRichActivity, getActivityAccentClass } from '../ui/ActivityCard';
@@ -120,13 +121,29 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const [pendingUnfriend, setPendingUnfriend] = useState<{ id: string; name: string } | null>(null);
   const [loungeMood, setLoungeMood] = useState<SynapticFieldMood>('default');
   const [loungePointer, setLoungePointer] = useState<SynapticFieldPointer | null>(null);
+  const [isLoungePointerDown, setIsLoungePointerDown] = useState(false);
   const [loungePulse, setLoungePulse] = useState<SynapticFieldPulse>({ id: 0 });
+  const [loungeTargetPoint, setLoungeTargetPoint] = useState<SynapticFieldTargetPoint | null>(null);
+  const [loungeBrandSurgeId, setLoungeBrandSurgeId] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     setLoungeMood('default');
     setLoungePointer(null);
+    setIsLoungePointerDown(false);
+    setLoungeTargetPoint(null);
   }, [activeTab]);
+
+  useEffect(() => {
+    if (!isLoungePointerDown) return;
+    const handleWindowPointerUp = () => setIsLoungePointerDown(false);
+    window.addEventListener('pointerup', handleWindowPointerUp);
+    window.addEventListener('pointercancel', handleWindowPointerUp);
+    return () => {
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
+    };
+  }, [isLoungePointerDown]);
 
   const handleLoungePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -136,8 +153,69 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     setLoungePointer({ x, y });
   }, []);
 
+  const handleLoungePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const targetEl = e.target as HTMLElement | null;
+    if (targetEl?.closest('button, a, input, [role="button"], [data-mascot-state], [data-axon-lockup]')) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+      const y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+      setLoungePointer({ x, y });
+    }
+    setIsLoungePointerDown(true);
+  }, []);
+
+  const handleLoungePointerUp = useCallback(() => {
+    setIsLoungePointerDown(false);
+  }, []);
+
   const handleLoungePointerLeave = useCallback(() => {
     setLoungePointer(null);
+    setIsLoungePointerDown(false);
+  }, []);
+
+  const handleLoungeBackgroundClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const targetEl = e.target as HTMLElement | null;
+    if (targetEl?.closest('button, a, input, [role="button"], [data-mascot-state], [data-axon-lockup]')) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    setLoungePulse((prev) => ({
+      id: prev.id + 1,
+      x,
+      y,
+      color: 'sky',
+    }));
+  }, []);
+
+  const handleActionButtonActivate = useCallback(
+    (mood: SynapticFieldMood, e: React.SyntheticEvent<HTMLButtonElement>) => {
+      setLoungeMood(mood);
+      const btn = e.currentTarget;
+      const stage = btn.closest('[data-lounge-stage="true"]');
+      if (!stage) return;
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width <= 0 || stageRect.height <= 0) return;
+      const btnRect = btn.getBoundingClientRect();
+      const cx = btnRect.left + btnRect.width / 2;
+      const cy = btnRect.top + btnRect.height / 2;
+      setLoungeTargetPoint({
+        x: Math.max(0, Math.min(1, (cx - stageRect.left) / stageRect.width)),
+        y: Math.max(0, Math.min(1, (cy - stageRect.top) / stageRect.height)),
+      });
+    },
+    [],
+  );
+
+  const handleActionButtonDeactivate = useCallback(() => {
+    setLoungeMood('default');
+    setLoungeTargetPoint(null);
   }, []);
 
   const handleLoungePulse = useCallback((meta: { source: 'click' | 'beat' }) => {
@@ -146,6 +224,16 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
       x: 0.5,
       y: 0.34,
       color: meta.source === 'click' ? 'mint' : undefined,
+    }));
+  }, []);
+
+  const handleLoungeBrandPulse = useCallback(() => {
+    setLoungeBrandSurgeId((prev) => prev + 1);
+    setLoungePulse((prev) => ({
+      id: prev.id + 1,
+      x: 0.5,
+      y: 0.47,
+      color: 'sky',
     }));
   }, []);
   const upsertDmCopy = useSpaceStore((s) => s.upsertDmCopy);
@@ -282,210 +370,260 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
 
     switch (activeTab) {
       case 'online':
+        if (onlineFriends.length === 0) {
+          return (
+            <div
+              data-lounge-stage="true"
+              onPointerMove={handleLoungePointerMove}
+              onPointerDown={handleLoungePointerDown}
+              onPointerUp={handleLoungePointerUp}
+              onPointerCancel={handleLoungePointerUp}
+              onPointerLeave={handleLoungePointerLeave}
+              onClick={handleLoungeBackgroundClick}
+              className="relative flex-1 overflow-hidden flex flex-col"
+            >
+              <SynapticField
+                variant="lounge"
+                mood={loungeMood}
+                anchor={{ x: 0.5, y: 0.36 }}
+                pointer={loungePointer}
+                pointerDown={isLoungePointerDown}
+                pulse={loungePulse}
+                targetPoint={loungeTargetPoint}
+                brandSurgeId={loungeBrandSurgeId}
+                className="absolute inset-0"
+              />
+
+              <div className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col">
+                <h2 className="text-xs font-bold text-txt-tertiary mb-2 tracking-wider px-2 flex-shrink-0">
+                  {t('social:sections.online', { n: onlineFriends.length })}
+                </h2>
+
+                <div className="flex-1 flex flex-col items-center justify-center min-h-[380px] py-6 px-4 text-center">
+                  <div className="flex flex-col items-center max-w-xl">
+                    <Mascot
+                      state="idle"
+                      className={mobile ? 'w-52 h-52 mb-3' : 'w-64 h-64 mb-3'}
+                      pointerNorm={loungePointer}
+                      onPulse={handleLoungePulse}
+                    />
+
+                    <AxonBrandLockup
+                      size="compact"
+                      showFilament
+                      onBrandPulse={handleLoungeBrandPulse}
+                      className="mb-2"
+                    />
+
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-elevated/70 border border-sky-400/20 text-xs font-medium text-sky-200/90 mb-3.5 shadow-sm backdrop-blur-md">
+                      <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.8)]" aria-hidden="true" />
+                      <span>{t('social:empty.calmBadge')}</span>
+                    </div>
+
+                    <p className={`font-display ${mobile ? 'text-lg' : 'text-xl'} font-semibold text-txt-primary tracking-[-0.015em] text-balance`}>
+                      {t('social:empty.online')}
+                    </p>
+                    <p className="text-txt-secondary text-sm mt-1.5 max-w-md text-balance">
+                      {t('social:empty.onlineHint')}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('add')}
+                        onMouseEnter={(e) => handleActionButtonActivate('add', e)}
+                        onMouseLeave={handleActionButtonDeactivate}
+                        onFocus={(e) => handleActionButtonActivate('add', e)}
+                        onBlur={handleActionButtonDeactivate}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-violet-500/30 transition-all shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md cursor-pointer"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        <span>{t('social:empty.actions.addFriend')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleQuickVoiceOrSpace}
+                        onMouseEnter={(e) => handleActionButtonActivate('voice', e)}
+                        onMouseLeave={handleActionButtonDeactivate}
+                        onFocus={(e) => handleActionButtonActivate('voice', e)}
+                        onBlur={handleActionButtonDeactivate}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-emerald-400/40 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-300" aria-hidden="true">
+                          <path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z" />
+                          <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v3M8 22h8" />
+                        </svg>
+                        <span>{t('social:empty.actions.joinVoice')}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleQuickVoiceOrSpace}
+                        onMouseEnter={(e) => handleActionButtonActivate('watch', e)}
+                        onMouseLeave={handleActionButtonDeactivate}
+                        onFocus={(e) => handleActionButtonActivate('watch', e)}
+                        onBlur={handleActionButtonDeactivate}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-violet-400/45 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-violet-300" aria-hidden="true">
+                          <rect x="2" y="4" width="20" height="16" rx="3" />
+                          <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
+                        </svg>
+                        <span>{t('social:empty.actions.watchTogether')}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
         return (
           <div className="flex-1 overflow-y-auto p-4 flex flex-col">
             <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2 flex-shrink-0">
               {t('social:sections.online', { n: onlineFriends.length })}
             </h2>
-            {onlineFriends.length === 0 ? (
-              <div
-                onPointerMove={handleLoungePointerMove}
-                onPointerLeave={handleLoungePointerLeave}
-                className="relative flex-1 flex flex-col items-center justify-center min-h-[380px] py-8 px-4 overflow-hidden text-center"
-              >
-                <SynapticField
-                  variant="lounge"
-                  mood={loungeMood}
-                  anchor={{ x: 0.5, y: 0.34 }}
-                  pointer={loungePointer}
-                  pulse={loungePulse}
-                />
-
-                <div className="relative z-10 flex flex-col items-center max-w-xl">
-                  <Mascot
-                    state="idle"
-                    className={mobile ? 'w-48 h-48 mb-3' : 'w-56 h-56 mb-3'}
-                    pointerNorm={loungePointer}
-                    onPulse={handleLoungePulse}
-                  />
-
-                  <AxonBrandLockup size="compact" showFilament className="mb-2" />
-
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-elevated/70 border border-sky-400/20 text-xs font-medium text-sky-200/90 mb-3.5 shadow-sm backdrop-blur-md">
-                    <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.8)]" aria-hidden="true" />
-                    <span>{t('social:empty.calmBadge')}</span>
-                  </div>
-
-                  <p className={`font-display ${mobile ? 'text-lg' : 'text-xl'} font-semibold text-txt-primary tracking-[-0.015em] text-balance`}>
-                    {t('social:empty.online')}
-                  </p>
-                  <p className="text-txt-secondary text-sm mt-1.5 max-w-md text-balance">
-                    {t('social:empty.onlineHint')}
-                  </p>
-
-                  <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+            {onlineFriends.map(friend => (
+              <FriendItem key={`${friend.id}:${friend._instanceOrigin}`} friend={friend} onRemove={() => setPendingUnfriend({ id: friend.id, name: userDisplayName(friend) })} onDm={() => handleOpenDm(friend.id, friend.homeUserId ?? undefined, friend.homeInstance)} />
+            ))}
+          </div>
+        );
+      case 'all':
+        if (friends.length === 0) {
+          return (
+            <div
+              data-lounge-stage="true"
+              onPointerMove={handleLoungePointerMove}
+              onPointerDown={handleLoungePointerDown}
+              onPointerUp={handleLoungePointerUp}
+              onPointerCancel={handleLoungePointerUp}
+              onPointerLeave={handleLoungePointerLeave}
+              onClick={handleLoungeBackgroundClick}
+              className="relative flex-1 overflow-hidden flex flex-col"
+            >
+              <SynapticField
+                variant="lounge"
+                mood={loungeMood}
+                anchor={{ x: 0.5, y: 0.38 }}
+                pointer={loungePointer}
+                pointerDown={isLoungePointerDown}
+                pulse={loungePulse}
+                targetPoint={loungeTargetPoint}
+                brandSurgeId={loungeBrandSurgeId}
+                className="absolute inset-0"
+              />
+              <div className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col">
+                <h2 className="text-xs font-bold text-txt-tertiary mb-2 tracking-wider px-2 flex-shrink-0">
+                  {t('social:sections.all', { n: friends.length })}
+                </h2>
+                <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-6 px-4 text-center">
+                  <div className="flex flex-col items-center">
+                    <Mascot
+                      state="lonely"
+                      className={mobile ? 'w-48 h-48 mb-3' : 'w-56 h-56 mb-3'}
+                      pointerNorm={loungePointer}
+                      onPulse={handleLoungePulse}
+                    />
+                    <p className={`font-display ${mobile ? 'text-base' : 'text-lg'} font-semibold text-txt-primary text-balance max-w-md`}>
+                      {t('social:empty.all')}
+                    </p>
                     <button
                       type="button"
                       onClick={() => setActiveTab('add')}
-                      onMouseEnter={() => setLoungeMood('add')}
-                      onMouseLeave={() => setLoungeMood('default')}
-                      onFocus={() => setLoungeMood('add')}
-                      onBlur={() => setLoungeMood('default')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-violet-500/30 transition-all shadow-[0_6px_20px_rgba(0,0,0,0.28)] backdrop-blur-md cursor-pointer"
+                      onMouseEnter={(e) => handleActionButtonActivate('add', e)}
+                      onMouseLeave={handleActionButtonDeactivate}
+                      onFocus={(e) => handleActionButtonActivate('add', e)}
+                      onBlur={handleActionButtonDeactivate}
+                      className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
                     >
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
                         <path d="M12 5v14M5 12h14" />
                       </svg>
                       <span>{t('social:empty.actions.addFriend')}</span>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={handleQuickVoiceOrSpace}
-                      onMouseEnter={() => setLoungeMood('voice')}
-                      onMouseLeave={() => setLoungeMood('default')}
-                      onFocus={() => setLoungeMood('voice')}
-                      onBlur={() => setLoungeMood('default')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-emerald-400/40 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-300" aria-hidden="true">
-                        <path d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z" />
-                        <path d="M19 10v2a7 7 0 01-14 0v-2M12 19v3M8 22h8" />
-                      </svg>
-                      <span>{t('social:empty.actions.joinVoice')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleQuickVoiceOrSpace}
-                      onMouseEnter={() => setLoungeMood('watch')}
-                      onMouseLeave={() => setLoungeMood('default')}
-                      onFocus={() => setLoungeMood('watch')}
-                      onBlur={() => setLoungeMood('default')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-[13px] font-semibold text-txt-primary bg-surface-elevated/70 border border-white/[0.12] hover:border-violet-400/45 hover:bg-surface-elevated transition-all shadow-[0_6px_20px_rgba(0,0,0,0.24)] backdrop-blur-md cursor-pointer"
-                    >
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-violet-300" aria-hidden="true">
-                        <rect x="2" y="4" width="20" height="16" rx="3" />
-                        <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
-                      </svg>
-                      <span>{t('social:empty.actions.watchTogether')}</span>
-                    </button>
                   </div>
                 </div>
               </div>
-            ) : (
-              <>
-                {onlineFriends.map(friend => (
-                  <FriendItem key={`${friend.id}:${friend._instanceOrigin}`} friend={friend} onRemove={() => setPendingUnfriend({ id: friend.id, name: userDisplayName(friend) })} onDm={() => handleOpenDm(friend.id, friend.homeUserId ?? undefined, friend.homeInstance)} />
-                ))}
-              </>
-            )}
-          </div>
-        );
-      case 'all':
+            </div>
+          );
+        }
         return (
           <div className="flex-1 overflow-y-auto p-4 flex flex-col">
             <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2 flex-shrink-0">
               {t('social:sections.all', { n: friends.length })}
             </h2>
-            {friends.length === 0 ? (
-              <div
-                onPointerMove={handleLoungePointerMove}
-                onPointerLeave={handleLoungePointerLeave}
-                className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 overflow-hidden text-center"
-              >
-                <SynapticField
-                  variant="lounge"
-                  mood={loungeMood}
-                  anchor={{ x: 0.5, y: 0.36 }}
-                  pointer={loungePointer}
-                  pulse={loungePulse}
-                />
-                <div className="relative z-10 flex flex-col items-center">
-                  <Mascot
-                    state="lonely"
-                    className={mobile ? 'w-44 h-44 mb-3' : 'w-48 h-48 mb-3'}
-                    pointerNorm={loungePointer}
-                    onPulse={handleLoungePulse}
-                  />
-                  <p className={`font-display ${mobile ? 'text-base' : 'text-lg'} font-semibold text-txt-primary text-balance max-w-md`}>
-                    {t('social:empty.all')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('add')}
-                    onMouseEnter={() => setLoungeMood('add')}
-                    onMouseLeave={() => setLoungeMood('default')}
-                    onFocus={() => setLoungeMood('add')}
-                    onBlur={() => setLoungeMood('default')}
-                    className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-semibold text-txt-primary bg-gradient-to-r from-sky-500/20 to-violet-500/20 border border-sky-400/35 hover:border-sky-300/60 transition-all backdrop-blur-md cursor-pointer"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="text-sky-300" aria-hidden="true">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                    <span>{t('social:empty.actions.addFriend')}</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
-                {friends.map(friend => (
-                  <FriendItem key={`${friend.id}:${friend._instanceOrigin}`} friend={friend} onRemove={() => setPendingUnfriend({ id: friend.id, name: userDisplayName(friend) })} onDm={() => handleOpenDm(friend.id, friend.homeUserId ?? undefined, friend.homeInstance)} />
-                ))}
-              </>
-            )}
+            {friends.map(friend => (
+              <FriendItem key={`${friend.id}:${friend._instanceOrigin}`} friend={friend} onRemove={() => setPendingUnfriend({ id: friend.id, name: userDisplayName(friend) })} onDm={() => handleOpenDm(friend.id, friend.homeUserId ?? undefined, friend.homeInstance)} />
+            ))}
           </div>
         );
       case 'pending':
+        if ([...pendingIncoming, ...pendingOutgoing].length === 0) {
+          return (
+            <div
+              data-lounge-stage="true"
+              onPointerMove={handleLoungePointerMove}
+              onPointerDown={handleLoungePointerDown}
+              onPointerUp={handleLoungePointerUp}
+              onPointerCancel={handleLoungePointerUp}
+              onPointerLeave={handleLoungePointerLeave}
+              onClick={handleLoungeBackgroundClick}
+              className="relative flex-1 overflow-hidden flex flex-col"
+            >
+              <SynapticField
+                variant="lounge"
+                mood="calm"
+                anchor={{ x: 0.5, y: 0.40 }}
+                pointer={loungePointer}
+                pointerDown={isLoungePointerDown}
+                pulse={loungePulse}
+                brandSurgeId={loungeBrandSurgeId}
+                className="absolute inset-0"
+              />
+              <div className="relative z-10 flex-1 overflow-y-auto p-4 flex flex-col">
+                <h2 className="text-xs font-bold text-txt-tertiary mb-2 tracking-wider px-2 flex-shrink-0">
+                  {t('social:sections.pending', { n: pendingIncoming.length + pendingOutgoing.length })}
+                </h2>
+                <div className="flex-1 flex flex-col items-center justify-center min-h-[340px] py-6 px-4 text-center">
+                  <div className="flex flex-col items-center">
+                    <Mascot
+                      state="sleeping"
+                      className={mobile ? 'w-48 h-48 mb-3' : 'w-56 h-56 mb-3'}
+                      pointerNorm={loungePointer}
+                      onPulse={handleLoungePulse}
+                    />
+                    <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
         return (
           <div className="flex-1 overflow-y-auto p-4 flex flex-col">
             <h2 className="text-xs font-bold text-txt-tertiary mb-4 tracking-wider px-2 flex-shrink-0">
               {t('social:sections.pending', { n: pendingIncoming.length + pendingOutgoing.length })}
             </h2>
-            {[...pendingIncoming, ...pendingOutgoing].length === 0 ? (
-              <div
-                onPointerMove={handleLoungePointerMove}
-                onPointerLeave={handleLoungePointerLeave}
-                className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] py-8 px-4 overflow-hidden text-center"
-              >
-                <SynapticField
-                  variant="lounge"
-                  mood="calm"
-                  anchor={{ x: 0.5, y: 0.38 }}
-                  pointer={loungePointer}
-                  pulse={loungePulse}
-                />
-                <div className="relative z-10 flex flex-col items-center">
-                  <Mascot
-                    state="sleeping"
-                    className={mobile ? 'w-44 h-44 mb-3' : 'w-48 h-48 mb-3'}
-                    pointerNorm={loungePointer}
-                    onPulse={handleLoungePulse}
-                  />
-                  <p className="text-txt-secondary text-sm text-balance max-w-md">{t('social:empty.pending')}</p>
-                </div>
-              </div>
-            ) : (
-              <>
-                {pendingIncoming.map(req => (
-                  <RequestItem
-                    key={`${req.id}:${req._instanceOrigin}`}
-                    request={req}
-                    type="incoming"
-                    onAccept={() => updateFriendRequest(req.id, 'accepted')}
-                    onDecline={() => updateFriendRequest(req.id, 'declined')}
-                  />
-                ))}
-                {pendingOutgoing.map(req => (
-                  <RequestItem
-                    key={`${req.id}:${req._instanceOrigin}`}
-                    request={req}
-                    type="outgoing"
-                    onCancel={() => cancelFriendRequest(req.id)}
-                  />
-                ))}
-              </>
-            )}
+            {pendingIncoming.map(req => (
+              <RequestItem
+                key={`${req.id}:${req._instanceOrigin}`}
+                request={req}
+                type="incoming"
+                onAccept={() => updateFriendRequest(req.id, 'accepted')}
+                onDecline={() => updateFriendRequest(req.id, 'declined')}
+              />
+            ))}
+            {pendingOutgoing.map(req => (
+              <RequestItem
+                key={`${req.id}:${req._instanceOrigin}`}
+                request={req}
+                type="outgoing"
+                onCancel={() => cancelFriendRequest(req.id)}
+              />
+            ))}
           </div>
         );
       case 'add':

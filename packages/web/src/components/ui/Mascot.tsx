@@ -30,44 +30,75 @@ export interface MascotProps {
   interactive?: boolean;
   /** Optional page/container-wide normalized pointer (-1..1). Falls back to local hover when omitted. */
   pointerNorm?: MascotPointerNorm | null;
-  /** Emitted when the user clicks/taps Axo or when the loop hits its smile/chest-glow beat (3.25s). */
+  /** Emitted when the user clicks/taps/drags Axo or when the loop hits its 3D brand-ignition beat (3.15s). */
   onPulse?: (meta: MascotPulseMeta) => void;
 }
 
-const STATE_AURA: Record<MascotState, { glow: string; filter: string; ring: string }> = {
+const STATE_AURA: Record<MascotState, { glow: string; filter: string; ring: string; rim: string; spark: string }> = {
   idle: {
-    glow: 'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.28) 0%, rgba(167,139,250,0.18) 42%, transparent 72%)',
-    filter: 'drop-shadow(0 14px 26px rgba(56,189,248,0.20))',
-    ring: 'rgba(56,189,248,0.68)',
+    glow: 'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.30) 0%, rgba(167,139,250,0.20) 44%, transparent 74%)',
+    filter: 'drop-shadow(0 16px 28px rgba(56,189,248,0.24))',
+    ring: 'rgba(56,189,248,0.78)',
+    rim: 'rgba(120,224,250,0.52)',
+    spark: '#7dd3fc',
   },
   sleeping: {
-    glow: 'radial-gradient(circle at 50% 50%, rgba(182,150,255,0.25) 0%, rgba(124,92,210,0.14) 44%, transparent 72%)',
-    filter: 'brightness(0.92) saturate(0.88) drop-shadow(0 12px 22px rgba(167,139,250,0.18))',
-    ring: 'rgba(182,150,255,0.62)',
+    glow: 'radial-gradient(circle at 50% 50%, rgba(182,150,255,0.26) 0%, rgba(124,92,210,0.15) 45%, transparent 74%)',
+    filter: 'brightness(0.92) saturate(0.88) drop-shadow(0 12px 22px rgba(167,139,250,0.20))',
+    ring: 'rgba(182,150,255,0.68)',
+    rim: 'rgba(196,181,253,0.44)',
+    spark: '#c4b5fd',
   },
   lonely: {
-    glow: 'radial-gradient(circle at 50% 50%, rgba(96,165,250,0.24) 0%, rgba(56,189,248,0.12) 44%, transparent 72%)',
-    filter: 'brightness(0.95) saturate(0.92) drop-shadow(0 12px 22px rgba(96,165,250,0.18))',
-    ring: 'rgba(96,165,250,0.62)',
+    glow: 'radial-gradient(circle at 50% 50%, rgba(96,165,250,0.25) 0%, rgba(56,189,248,0.13) 45%, transparent 74%)',
+    filter: 'brightness(0.95) saturate(0.92) drop-shadow(0 12px 22px rgba(96,165,250,0.20))',
+    ring: 'rgba(96,165,250,0.68)',
+    rim: 'rgba(147,197,253,0.44)',
+    spark: '#93c5fd',
   },
   excited: {
-    glow: 'radial-gradient(circle at 50% 48%, rgba(94,234,180,0.32) 0%, rgba(56,189,248,0.22) 44%, transparent 72%)',
-    filter: 'brightness(1.06) saturate(1.12) drop-shadow(0 16px 28px rgba(94,234,180,0.24))',
-    ring: 'rgba(94,234,180,0.72)',
+    glow: 'radial-gradient(circle at 50% 48%, rgba(94,234,180,0.34) 0%, rgba(56,189,248,0.24) 45%, transparent 74%)',
+    filter: 'brightness(1.06) saturate(1.12) drop-shadow(0 16px 28px rgba(94,234,180,0.26))',
+    ring: 'rgba(94,234,180,0.82)',
+    rim: 'rgba(94,234,180,0.56)',
+    spark: '#5eeab4',
   },
 };
 
-const RADIAL_MASK_STYLE: React.CSSProperties = {
+/**
+ * Wide soft radial mask + lighten blend applied ONLY when a browser (such as
+ * Safari without VP9 alpha) falls back to the opaque H.264 `.mp4` track.
+ * Native VP9 `yuva420p` `.webm?v=4` and RGBA `.webp?v=4` render unmasked with
+ * genuine alpha transparency so Axo's full 3D silhouette & glow never clip.
+ */
+const MP4_FALLBACK_STYLE: React.CSSProperties = {
+  mixBlendMode: 'lighten',
   maskImage:
-    'radial-gradient(circle at 50% 50%, black 46%, rgba(0, 0, 0, 0.88) 58%, rgba(0, 0, 0, 0.34) 69%, transparent 78%)',
+    'radial-gradient(circle at 50% 50%, black 58%, rgba(0, 0, 0, 0.85) 72%, transparent 88%)',
   WebkitMaskImage:
-    'radial-gradient(circle at 50% 50%, black 46%, rgba(0, 0, 0, 0.88) 58%, rgba(0, 0, 0, 0.34) 69%, transparent 78%)',
+    'radial-gradient(circle at 50% 50%, black 58%, rgba(0, 0, 0, 0.85) 72%, transparent 88%)',
 };
 
-const BEAT_TRIGGER_SECONDS = 3.25;
+const MASCOT_WEBM_SRC = '/mascot/axo-loop.webm?v=4';
+const MASCOT_MP4_SRC = '/mascot/axo-loop.mp4?v=4';
+const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=4';
+const MASCOT_CANVAS_SIZE = 512;
+
+const BEAT_TRIGGER_SECONDS = 3.15;
 const BEAT_RESET_SECONDS = 1.0;
 const CLICK_BOUNCE_MS = 550;
-const PULSE_RING_MS = 700;
+const PULSE_RING_MS = 720;
+const CLICK_SPEED_BOOST_RATE = 1.65;
+const CLICK_SPEED_BOOST_MS = 700;
+const DRAG_THRESHOLD_PX = 6;
+const SPRING_RETURN_MS = 600;
+
+const SPARK_ANGLES_DEG = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+
+type VideoWithFrameCallback = HTMLVideoElement & {
+  requestVideoFrameCallback?: (cb: () => void) => number;
+  cancelVideoFrameCallback?: (handle: number) => void;
+};
 
 interface TiltState {
   rx: number;
@@ -78,14 +109,29 @@ interface TiltState {
 
 const NEUTRAL_TILT: TiltState = { rx: 0, ry: 0, tx: 0, ty: 0 };
 
+function clampNorm(v: number): number {
+  return Math.max(-1, Math.min(1, v));
+}
+
 function tiltFromNorm(nx: number, ny: number): TiltState {
-  const cx = Math.max(-1, Math.min(1, nx));
-  const cy = Math.max(-1, Math.min(1, ny));
+  const cx = clampNorm(nx);
+  const cy = clampNorm(ny);
   return {
-    rx: Number((-cy * 8.5).toFixed(2)),
-    ry: Number((cx * 8.5).toFixed(2)),
-    tx: Number((cx * 3.5).toFixed(2)),
-    ty: Number((cy * 3.5).toFixed(2)),
+    rx: Number((-cy * 12).toFixed(2)),
+    ry: Number((cx * 18).toFixed(2)),
+    tx: Number((cx * 16).toFixed(2)),
+    ty: Number((cy * 16).toFixed(2)),
+  };
+}
+
+function dragTiltFromNorm(nx: number, ny: number): TiltState {
+  const cx = clampNorm(nx);
+  const cy = clampNorm(ny);
+  return {
+    rx: Number((-cy * 26).toFixed(2)),
+    ry: Number((cx * 36).toFixed(2)),
+    tx: Number((cx * 20).toFixed(2)),
+    ty: Number((cy * 16).toFixed(2)),
   };
 }
 
@@ -110,16 +156,31 @@ export function Mascot({
   const storeReducedMotion = useMotionStore((s) => s.reducedMotion);
   const [systemReducedMotion, setSystemReducedMotion] = useState<boolean>(readSystemReducedMotion);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [localTilt, setLocalTilt] = useState<TiltState>(NEUTRAL_TILT);
+  const [isOpaqueMp4Fallback, setIsOpaqueMp4Fallback] = useState(false);
+  const [localNorm, setLocalNorm] = useState<MascotPointerNorm | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragNorm, setDragNorm] = useState<MascotPointerNorm | null>(null);
+  const [isSpringReturning, setIsSpringReturning] = useState(false);
   const [isBouncing, setIsBouncing] = useState(false);
   const [pulseRingSeq, setPulseRingSeq] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const bounceRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const beatFiredRef = useRef(false);
   const bounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ringTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const speedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const springTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressClickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressNextClickRef = useRef(false);
+  const dragSessionRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -142,6 +203,9 @@ export function Mascot({
     return () => {
       if (bounceTimerRef.current !== null) clearTimeout(bounceTimerRef.current);
       if (ringTimerRef.current !== null) clearTimeout(ringTimerRef.current);
+      if (speedTimerRef.current !== null) clearTimeout(speedTimerRef.current);
+      if (springTimerRef.current !== null) clearTimeout(springTimerRef.current);
+      if (suppressClickTimerRef.current !== null) clearTimeout(suppressClickTimerRef.current);
     };
   }, []);
 
@@ -154,41 +218,200 @@ export function Mascot({
   const canParallax = interactive && !reducedMotion;
   const usesExternalPointer = pointerNorm !== undefined;
 
+  // Offscreen <video> decoded into <canvas> at 60fps so browsers like Opera never attach PiP/Lucid overlays.
   useEffect(() => {
     if (showStatic) return;
-    if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return;
-    const el = videoRef.current;
-    if (!el || typeof el.play !== 'function') return;
+    const video = videoRef.current as VideoWithFrameCallback | null;
+    const canvas = canvasRef.current;
+    if (!video) return;
+
+    // Reinforce PiP / remote-playback opt-out via both HTML attributes (JSX) and IDL properties
     try {
-      const maybePromise = el.play();
-      if (maybePromise && typeof maybePromise.catch === 'function') {
-        maybePromise.catch(() => {});
-      }
+      video.disablePictureInPicture = true;
+      (video as HTMLVideoElement & { disableRemotePlayback?: boolean }).disableRemotePlayback = true;
     } catch {
-      // Ignore autoplay rejections in headless/jsdom or locked browser tabs
+      // ignore if read-only in a constrained runtime
     }
+
+    const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+
+    const safePlay = () => {
+      if (isJsdom || typeof video.play !== 'function') return;
+      try {
+        const maybePromise = video.play();
+        if (maybePromise && typeof maybePromise.catch === 'function') {
+          maybePromise.catch(() => {});
+        }
+      } catch {
+        // Ignore autoplay rejections in headless/jsdom or locked browser tabs
+      }
+    };
+
+    const safePause = () => {
+      if (isJsdom || typeof video.pause !== 'function') return;
+      try {
+        video.pause();
+      } catch {
+        // Ignore pause errors
+      }
+    };
+
+    if (typeof document === 'undefined' || !document.hidden) {
+      safePlay();
+    }
+
+    if (!canvas) return;
+
+    let ctx: CanvasRenderingContext2D | null = null;
+    try {
+      ctx = canvas.getContext('2d');
+    } catch {
+      ctx = null;
+    }
+    if (!ctx) return;
+    const context = ctx;
+
+    let disposed = false;
+    let hasVideoFrame = false;
+    let lastFrameDrawnAt = 0;
+    let rvfcHandle: number | null = null;
+    let rafHandle: number | null = null;
+    let useRafFallback = typeof video.requestVideoFrameCallback !== 'function';
+
+    const drawPoster = (img: HTMLImageElement) => {
+      if (disposed || hasVideoFrame) return;
+      if (img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
+      context.clearRect(0, 0, MASCOT_CANVAS_SIZE, MASCOT_CANVAS_SIZE);
+      context.drawImage(img, 0, 0, MASCOT_CANVAS_SIZE, MASCOT_CANVAS_SIZE);
+    };
+
+    const posterImg = typeof Image === 'function' ? new Image() : null;
+    if (posterImg) {
+      posterImg.decoding = 'async';
+      posterImg.onload = () => drawPoster(posterImg);
+      posterImg.src = MASCOT_POSTER_SRC;
+      if (posterImg.complete && posterImg.naturalWidth > 0) {
+        drawPoster(posterImg);
+      }
+    }
+
+    const drawVideoFrame = (): boolean => {
+      if (disposed) return false;
+      if (video.readyState < 2 || video.videoWidth <= 0 || video.videoHeight <= 0) {
+        return false;
+      }
+      context.clearRect(0, 0, MASCOT_CANVAS_SIZE, MASCOT_CANVAS_SIZE);
+      context.drawImage(video, 0, 0, MASCOT_CANVAS_SIZE, MASCOT_CANVAS_SIZE);
+      hasVideoFrame = true;
+      lastFrameDrawnAt = Date.now();
+      return true;
+    };
+
+    const cancelLoop = () => {
+      if (rvfcHandle !== null && typeof video.cancelVideoFrameCallback === 'function') {
+        try {
+          video.cancelVideoFrameCallback(rvfcHandle);
+        } catch {
+          // ignore
+        }
+        rvfcHandle = null;
+      }
+      if (
+        rafHandle !== null &&
+        typeof window !== 'undefined' &&
+        typeof window.cancelAnimationFrame === 'function'
+      ) {
+        window.cancelAnimationFrame(rafHandle);
+        rafHandle = null;
+      }
+    };
+
+    const onVideoFrame = () => {
+      rvfcHandle = null;
+      if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+      drawVideoFrame();
+      scheduleNext();
+    };
+
+    const onAnimationFrame = () => {
+      rafHandle = null;
+      if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+      drawVideoFrame();
+      scheduleNext();
+    };
+
+    const scheduleNext = () => {
+      if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+      if (!useRafFallback && typeof video.requestVideoFrameCallback === 'function') {
+        if (rvfcHandle === null) {
+          rvfcHandle = video.requestVideoFrameCallback(onVideoFrame);
+        }
+      } else if (
+        rafHandle === null &&
+        typeof window !== 'undefined' &&
+        typeof window.requestAnimationFrame === 'function'
+      ) {
+        rafHandle = window.requestAnimationFrame(onAnimationFrame);
+      }
+    };
+
+    const onVideoReady = () => {
+      if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+      drawVideoFrame();
+      scheduleNext();
+    };
+
+    // Self-heal if a browser throttles requestVideoFrameCallback on offscreen <video>
+    const onVideoTimeUpdate = () => {
+      if (disposed || (typeof document !== 'undefined' && document.hidden)) return;
+      if (!useRafFallback && !video.paused && video.readyState >= 2 && Date.now() - lastFrameDrawnAt > 450) {
+        useRafFallback = true;
+        cancelLoop();
+        drawVideoFrame();
+        scheduleNext();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (disposed) return;
+      if (document.hidden) {
+        cancelLoop();
+        safePause();
+      } else {
+        safePlay();
+        drawVideoFrame();
+        scheduleNext();
+      }
+    };
+
+    video.addEventListener('loadeddata', onVideoReady);
+    video.addEventListener('canplay', onVideoReady);
+    video.addEventListener('playing', onVideoReady);
+    video.addEventListener('timeupdate', onVideoTimeUpdate);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
+    if (typeof document === 'undefined' || !document.hidden) {
+      drawVideoFrame();
+      scheduleNext();
+    }
+
+    return () => {
+      disposed = true;
+      if (posterImg) posterImg.onload = null;
+      cancelLoop();
+      video.removeEventListener('loadeddata', onVideoReady);
+      video.removeEventListener('canplay', onVideoReady);
+      video.removeEventListener('playing', onVideoReady);
+      video.removeEventListener('timeupdate', onVideoTimeUpdate);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+    };
   }, [showStatic, state]);
 
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!canParallax || usesExternalPointer) return;
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      setLocalTilt(tiltFromNorm(nx, ny));
-    },
-    [canParallax, usesExternalPointer],
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    if (usesExternalPointer) return;
-    setLocalTilt(NEUTRAL_TILT);
-  }, [usesExternalPointer]);
-
-  const handleClick = useCallback(() => {
+  const triggerJoyBurst = useCallback(() => {
     if (!interactive) return;
     onPulse?.({ source: 'click' });
 
@@ -213,7 +436,164 @@ export function Mascot({
       setPulseRingSeq(0);
       ringTimerRef.current = null;
     }, PULSE_RING_MS);
+
+    const video = videoRef.current;
+    if (video) {
+      if (speedTimerRef.current !== null) clearTimeout(speedTimerRef.current);
+      try {
+        video.playbackRate = CLICK_SPEED_BOOST_RATE;
+      } catch {
+        // ignore if playbackRate cannot be mutated in this environment
+      }
+      speedTimerRef.current = setTimeout(() => {
+        if (videoRef.current) {
+          try {
+            videoRef.current.playbackRate = 1.0;
+          } catch {
+            // ignore
+          }
+        }
+        speedTimerRef.current = null;
+      }, CLICK_SPEED_BOOST_MS);
+    }
   }, [interactive, isBouncing, onPulse, reducedMotion]);
+
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!canParallax) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.stopPropagation();
+
+      if (springTimerRef.current !== null) {
+        clearTimeout(springTimerRef.current);
+        springTimerRef.current = null;
+      }
+      setIsSpringReturning(false);
+
+      dragSessionRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+      };
+      setIsDragging(true);
+
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // jsdom / synthetic events may not support pointer capture
+      }
+    },
+    [canParallax],
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!canParallax) return;
+
+      const drag = dragSessionRef.current;
+      if (drag && drag.pointerId === e.pointerId) {
+        const dx = e.clientX - drag.startX;
+        const dy = e.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) > DRAG_THRESHOLD_PX) {
+          drag.moved = true;
+        }
+        const rect = containerRef.current?.getBoundingClientRect();
+        const span = rect && rect.width > 0 ? Math.max(80, rect.width * 0.65) : 120;
+        const nx = clampNorm(dx / span);
+        const ny = clampNorm(dy / span);
+        setDragNorm({ x: nx, y: ny });
+        return;
+      }
+
+      if (usesExternalPointer) return;
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = clampNorm(((e.clientX - rect.left) / rect.width - 0.5) * 2);
+      const ny = clampNorm(((e.clientY - rect.top) / rect.height - 0.5) * 2);
+      setLocalNorm({ x: nx, y: ny });
+    },
+    [canParallax, usesExternalPointer],
+  );
+
+  const finishDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, emitPulseIfDragged: boolean) => {
+      const drag = dragSessionRef.current;
+      if (!drag || drag.pointerId !== e.pointerId) return;
+      const wasDrag = drag.moved;
+      dragSessionRef.current = null;
+
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore pointer capture release failures in jsdom
+      }
+
+      setIsDragging(false);
+      setDragNorm(null);
+
+      if (wasDrag) {
+        setIsSpringReturning(true);
+        if (springTimerRef.current !== null) clearTimeout(springTimerRef.current);
+        springTimerRef.current = setTimeout(() => {
+          setIsSpringReturning(false);
+          springTimerRef.current = null;
+        }, SPRING_RETURN_MS);
+
+        if (emitPulseIfDragged) {
+          suppressNextClickRef.current = true;
+          if (suppressClickTimerRef.current !== null) clearTimeout(suppressClickTimerRef.current);
+          suppressClickTimerRef.current = setTimeout(() => {
+            suppressNextClickRef.current = false;
+            suppressClickTimerRef.current = null;
+          }, 50);
+          triggerJoyBurst();
+        }
+      }
+    },
+    [triggerJoyBurst],
+  );
+
+  const handlePointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      finishDrag(e, true);
+    },
+    [finishDrag],
+  );
+
+  const handlePointerCancel = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      finishDrag(e, false);
+    },
+    [finishDrag],
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    if (usesExternalPointer) return;
+    setLocalNorm(null);
+  }, [usesExternalPointer]);
+
+  const handleClick = useCallback(() => {
+    if (!interactive) return;
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      if (suppressClickTimerRef.current !== null) {
+        clearTimeout(suppressClickTimerRef.current);
+        suppressClickTimerRef.current = null;
+      }
+      return;
+    }
+    triggerJoyBurst();
+  }, [interactive, triggerJoyBurst]);
+
+  const handleVideoMetadata = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const src = e.currentTarget.currentSrc || '';
+    setIsOpaqueMp4Fallback(src.includes('.mp4'));
+  }, []);
 
   const handleTimeUpdate = useCallback(
     (e: React.SyntheticEvent<HTMLVideoElement>) => {
@@ -228,13 +608,21 @@ export function Mascot({
     [onPulse],
   );
 
+  const activeNorm = useMemo<MascotPointerNorm | null>(() => {
+    if (!canParallax) return null;
+    if (isDragging && dragNorm) return dragNorm;
+    if (usesExternalPointer) {
+      return pointerNorm ? { x: clampNorm(pointerNorm.x), y: clampNorm(pointerNorm.y) } : null;
+    }
+    return localNorm;
+  }, [canParallax, isDragging, dragNorm, usesExternalPointer, pointerNorm, localNorm]);
+
   const effectiveTilt = useMemo<TiltState>(() => {
     if (!canParallax) return NEUTRAL_TILT;
-    if (usesExternalPointer) {
-      return pointerNorm ? tiltFromNorm(pointerNorm.x, pointerNorm.y) : NEUTRAL_TILT;
-    }
-    return localTilt;
-  }, [canParallax, usesExternalPointer, pointerNorm, localTilt]);
+    if (isDragging && dragNorm) return dragTiltFromNorm(dragNorm.x, dragNorm.y);
+    if (!activeNorm) return NEUTRAL_TILT;
+    return tiltFromNorm(activeNorm.x, activeNorm.y);
+  }, [canParallax, isDragging, dragNorm, activeNorm]);
 
   const aura = STATE_AURA[state];
   const palette = MASCOT_PALETTES[state];
@@ -242,16 +630,80 @@ export function Mascot({
     ? `perspective(700px) rotateX(${effectiveTilt.rx}deg) rotateY(${effectiveTilt.ry}deg) translate3d(${effectiveTilt.tx}px, ${effectiveTilt.ty}px, 0)`
     : undefined;
 
+  const stageTransition = isDragging
+    ? 'none'
+    : isSpringReturning
+      ? 'transform 560ms cubic-bezier(0.34, 1.56, 0.64, 1)'
+      : 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1)';
+
+  const rimSpotlightStyle = useMemo<React.CSSProperties>(() => {
+    const nx = activeNorm?.x ?? 0;
+    const ny = activeNorm?.y ?? 0;
+    const cx = (50 + nx * 38).toFixed(1);
+    const cy = (50 + ny * 38).toFixed(1);
+    const dist = activeNorm ? Math.min(1.42, Math.hypot(nx, ny)) : 1.42;
+    const proximity = activeNorm ? Math.max(0, 1 - dist / 1.42) : 0;
+    const opacity = activeNorm ? Number((0.36 + proximity * 0.54).toFixed(2)) : 0;
+    return {
+      background: `radial-gradient(circle at ${cx}% ${cy}%, ${aura.rim} 0%, rgba(167,139,250,0.22) 34%, transparent 68%)`,
+      opacity,
+    };
+  }, [activeNorm, aura.rim]);
+
+  const canvasStyle = useMemo<React.CSSProperties>(() => {
+    if (isOpaqueMp4Fallback) {
+      return {
+        ...MP4_FALLBACK_STYLE,
+        filter: aura.filter,
+      };
+    }
+    return { filter: aura.filter };
+  }, [aura.filter, isOpaqueMp4Fallback]);
+
   return (
     <div
       ref={containerRef}
       role="presentation"
       data-mascot-state={state}
-      onPointerMove={canParallax && !usesExternalPointer ? handlePointerMove : undefined}
+      data-mascot-dragging={isDragging ? 'true' : 'false'}
+      onPointerDown={canParallax ? handlePointerDown : undefined}
+      onPointerMove={canParallax ? handlePointerMove : undefined}
+      onPointerUp={canParallax ? handlePointerUp : undefined}
+      onPointerCancel={canParallax ? handlePointerCancel : undefined}
       onPointerLeave={canParallax && !usesExternalPointer ? handlePointerLeave : undefined}
       onClick={interactive ? handleClick : undefined}
-      className={`relative select-none flex items-center justify-center ${interactive ? 'cursor-pointer' : ''} ${className ?? 'w-32 h-32'}`}
+      className={`relative select-none flex items-center justify-center ${
+        canParallax ? 'touch-none' : ''
+      } ${interactive ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''} ${className ?? 'w-32 h-32'}`}
     >
+      {/* Hidden offscreen decoder video: prevents Opera/Edge floating PiP & Lucid overlays */}
+      {!showStatic && (
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          disableRemotePlayback
+          controlsList="nodownload noplaybackrate noremoteplayback"
+          poster={MASCOT_POSTER_SRC}
+          aria-hidden="true"
+          tabIndex={-1}
+          data-mascot="video"
+          data-mascot-mp4-fallback={isOpaqueMp4Fallback ? 'true' : 'false'}
+          onLoadedMetadata={handleVideoMetadata}
+          onLoadedData={handleVideoMetadata}
+          onTimeUpdate={handleTimeUpdate}
+          onError={() => setVideoFailed(true)}
+          className="pointer-events-none fixed -top-[9999px] -left-[9999px] w-px h-px opacity-0"
+        >
+          <source src={MASCOT_WEBM_SRC} type="video/webm" />
+          <source src={MASCOT_MP4_SRC} type="video/mp4" />
+        </video>
+      )}
+
       {/* Bioluminescent radial aura behind Axo */}
       <div
         aria-hidden="true"
@@ -260,15 +712,48 @@ export function Mascot({
         style={{ background: aura.glow }}
       />
 
-      {/* Expanding bioluminescent ring on click/tap */}
+      {/* Directional rim spotlight tracking cursor proximity & drag angle */}
+      <div
+        aria-hidden="true"
+        data-mascot="rim-spotlight"
+        className="pointer-events-none absolute -inset-3 rounded-full blur-lg transition-opacity duration-200"
+        style={rimSpotlightStyle}
+      />
+
+      {/* Click joy-burst: double expanding rings + 8 radial CSS spark motes */}
       {pulseRingSeq > 0 && !reducedMotion && (
-        <div
-          key={pulseRingSeq}
-          aria-hidden="true"
-          data-mascot="pulse-ring"
-          className="mascot-pulse-ring pointer-events-none absolute inset-2 rounded-full"
-          style={{ borderColor: aura.ring }}
-        />
+        <div key={pulseRingSeq} aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div
+            data-mascot="pulse-ring"
+            className="mascot-pulse-ring pointer-events-none absolute inset-2 rounded-full"
+            style={{ borderColor: aura.ring }}
+          />
+          <div
+            data-mascot="pulse-ring-echo"
+            className="mascot-pulse-ring mascot-pulse-ring-echo pointer-events-none absolute inset-4 rounded-full"
+            style={{ borderColor: aura.rim }}
+          />
+          {SPARK_ANGLES_DEG.map((deg, idx) => {
+            const rad = (deg * Math.PI) / 180;
+            const reach = idx % 2 === 0 ? 78 : 64;
+            const sx = `${Math.round(Math.cos(rad) * reach)}px`;
+            const sy = `${Math.round(Math.sin(rad) * reach)}px`;
+            const sparkStyle = {
+              '--spark-x': sx,
+              '--spark-y': sy,
+              backgroundColor: idx % 2 === 0 ? aura.spark : '#a78bfa',
+              boxShadow: `0 0 8px ${idx % 2 === 0 ? aura.spark : '#a78bfa'}`,
+            } as React.CSSProperties;
+            return (
+              <span
+                key={deg}
+                data-mascot="spark-mote"
+                className="mascot-spark-mote"
+                style={sparkStyle}
+              />
+            );
+          })}
+        </div>
       )}
 
       {/* Soft ground shadow */}
@@ -279,57 +764,68 @@ export function Mascot({
         style={{ background: palette.shadow }}
       />
 
-      {/* 3D Parallax stage */}
+      {/* Separate float layer so CSS float keyframes never override 3D stage transform */}
       <div
-        data-mascot="stage"
-        className={`relative w-full h-full ${!reducedMotion && state === 'idle' ? 'mascot-float' : ''}`}
-        style={{
-          transform: stageTransform,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-          willChange: canParallax ? 'transform' : undefined,
-        }}
+        className={`relative w-full h-full ${
+          !reducedMotion && state === 'idle' && !isDragging ? 'mascot-float' : ''
+        }`}
       >
+        {/* 3D Parallax & Drag-Orbit stage with real Z-depth orbital planes */}
         <div
-          ref={bounceRef}
-          data-mascot="bounce"
-          className={`w-full h-full ${isBouncing && !reducedMotion ? 'mascot-click-bounce' : ''}`}
+          data-mascot="stage"
+          className="relative w-full h-full"
+          style={{
+            transform: stageTransform,
+            transformStyle: 'preserve-3d',
+            transition: stageTransition,
+            willChange: canParallax ? 'transform' : undefined,
+          }}
         >
-          {showStatic ? (
-            <img
-              src="/mascot/axo-poster.webp?v=3"
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              data-mascot="poster"
-              className="w-full h-full object-contain block pointer-events-none"
-              style={{
-                ...RADIAL_MASK_STYLE,
-                filter: aura.filter,
-              }}
-            />
-          ) : (
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              poster="/mascot/axo-poster.webp?v=3"
-              aria-hidden="true"
-              data-mascot="video"
-              onTimeUpdate={handleTimeUpdate}
-              onError={() => setVideoFailed(true)}
-              className="w-full h-full object-contain block pointer-events-none"
-              style={{
-                ...RADIAL_MASK_STYLE,
-                filter: aura.filter,
-              }}
-            >
-              <source src="/mascot/axo-loop.webm?v=3" type="video/webm" />
-              <source src="/mascot/axo-loop.mp4?v=3" type="video/mp4" />
-            </video>
-          )}
+          {/* Back orbital ring plane at translateZ(-32px) */}
+          <div
+            aria-hidden="true"
+            data-mascot="orbit-back"
+            className="mascot-orbit-back pointer-events-none absolute -inset-2 rounded-full"
+            style={{ borderTopColor: aura.rim }}
+          />
+
+          <div
+            ref={bounceRef}
+            data-mascot="bounce"
+            className={`relative w-full h-full ${isBouncing && !reducedMotion ? 'mascot-click-bounce' : ''}`}
+            style={{ transform: 'translateZ(0px)' }}
+          >
+            {showStatic ? (
+              <img
+                src={MASCOT_POSTER_SRC}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                data-mascot="poster"
+                className="w-full h-full object-contain block pointer-events-none"
+                style={{ filter: aura.filter }}
+              />
+            ) : (
+              <canvas
+                ref={canvasRef}
+                width={MASCOT_CANVAS_SIZE}
+                height={MASCOT_CANVAS_SIZE}
+                aria-hidden="true"
+                data-mascot="canvas"
+                data-mascot-mp4-fallback={isOpaqueMp4Fallback ? 'true' : 'false'}
+                className="w-full h-full object-contain block pointer-events-none"
+                style={canvasStyle}
+              />
+            )}
+          </div>
+
+          {/* Front orbital ring plane at translateZ(34px) */}
+          <div
+            aria-hidden="true"
+            data-mascot="orbit-front"
+            className="mascot-orbit-front pointer-events-none absolute inset-1 rounded-full"
+            style={{ borderBottomColor: aura.ring }}
+          />
         </div>
       </div>
 

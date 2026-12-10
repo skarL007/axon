@@ -2,13 +2,14 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type JSX,
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AxonBrandLockup } from '../ui/AxonBrandLockup';
+import { AxonBrandLockup, type AxonBrandPulseOrigin } from '../ui/AxonBrandLockup';
 import {
   SynapticField,
   type SynapticAccentKey,
@@ -29,12 +30,18 @@ export interface AuthStagePulseOrigin {
 export interface AuthStagePulseContextValue {
   /** Trigger a concentric synaptic wave across the auth stage backdrop. */
   triggerAuthPulse: (origin?: AuthStagePulseOrigin) => void;
+  /** Trigger a high-energy brand surge originating from the Axon header lockup. */
+  triggerBrandSurge: (origin?: AxonBrandPulseOrigin) => void;
+  /** Monotonic counter of triggered brand surges. */
+  brandSurgeId: number;
   /** Stage-wide normalized pointer offset (-1..1), or null when outside. */
   pointer: SynapticFieldPointer | null;
 }
 
 export const AuthStagePulseContext = createContext<AuthStagePulseContextValue>({
   triggerAuthPulse: () => {},
+  triggerBrandSurge: () => {},
+  brandSurgeId: 0,
   pointer: null,
 });
 
@@ -64,7 +71,20 @@ export function AuthShell(props: {
   const { children, after, cardClassName = '', bare = false, wide = false } = props;
   const { t } = useTranslation(['auth', 'common']);
   const [pointer, setPointer] = useState<SynapticFieldPointer | null>(null);
+  const [isPointerDown, setIsPointerDown] = useState<boolean>(false);
   const [pulse, setPulse] = useState<SynapticFieldPulse>({ id: 0 });
+  const [brandSurgeId, setBrandSurgeId] = useState<number>(0);
+
+  useEffect(() => {
+    if (!isPointerDown) return;
+    const handleWindowPointerUp = () => setIsPointerDown(false);
+    window.addEventListener('pointerup', handleWindowPointerUp);
+    window.addEventListener('pointercancel', handleWindowPointerUp);
+    return () => {
+      window.removeEventListener('pointerup', handleWindowPointerUp);
+      window.removeEventListener('pointercancel', handleWindowPointerUp);
+    };
+  }, [isPointerDown]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -74,8 +94,32 @@ export function AuthShell(props: {
     setPointer({ x, y });
   }, []);
 
+  const handleStagePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const targetEl = e.target as HTMLElement | null;
+    if (
+      targetEl?.closest(
+        '.auth-card, button, a, input, textarea, select, [role="button"], [data-axon-lockup], [data-mascot-state]',
+      )
+    ) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+      const y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+      setPointer({ x, y });
+    }
+    setIsPointerDown(true);
+  }, []);
+
+  const handleStagePointerUp = useCallback(() => {
+    setIsPointerDown(false);
+  }, []);
+
   const handlePointerLeave = useCallback(() => {
     setPointer(null);
+    setIsPointerDown(false);
   }, []);
 
   const triggerAuthPulse = useCallback((origin?: AuthStagePulseOrigin) => {
@@ -87,25 +131,68 @@ export function AuthShell(props: {
     }));
   }, []);
 
+  const triggerBrandSurge = useCallback((origin?: AxonBrandPulseOrigin) => {
+    setBrandSurgeId((prev) => prev + 1);
+    if (origin) {
+      setPulse((prev) => ({
+        id: prev.id + 1,
+        x: origin.x,
+        y: origin.y,
+        color: 'sky',
+      }));
+    }
+  }, []);
+
+  const handleStageClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const targetEl = e.target as HTMLElement | null;
+    if (
+      targetEl?.closest(
+        '.auth-card, button, a, input, [role="button"], [data-axon-lockup], [data-mascot-state]',
+      )
+    ) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    triggerAuthPulse({ x, y, color: 'sky' });
+  }, [triggerAuthPulse]);
+
   const pulseContextValue = useMemo<AuthStagePulseContextValue>(
-    () => ({ triggerAuthPulse, pointer }),
-    [triggerAuthPulse, pointer],
+    () => ({ triggerAuthPulse, triggerBrandSurge, brandSurgeId, pointer }),
+    [triggerAuthPulse, triggerBrandSurge, brandSurgeId, pointer],
   );
 
   return (
     <div
       onPointerMove={handlePointerMove}
+      onPointerDown={handleStagePointerDown}
+      onPointerUp={handleStagePointerUp}
+      onPointerCancel={handleStagePointerUp}
       onPointerLeave={handlePointerLeave}
+      onClick={handleStageClick}
       className="auth-stage h-full overflow-y-auto"
     >
       <CyberpunkBackdrop />
       <div className="auth-orbit" aria-hidden="true" />
-      <SynapticField variant="auth" pointer={pointer} pulse={pulse} />
+      <SynapticField
+        variant="auth"
+        pointer={pointer}
+        pointerDown={isPointerDown}
+        pulse={pulse}
+        brandSurgeId={brandSurgeId}
+      />
 
       <AuthStagePulseContext.Provider value={pulseContextValue}>
         <main className="min-h-full flex flex-col items-center justify-center px-4 py-10 md:py-14">
           <header className="mb-7">
-            <AxonBrandLockup size="hero" tagline={t('auth:brand.tagline')} showFilament />
+            <AxonBrandLockup
+              size="hero"
+              tagline={t('auth:brand.tagline')}
+              showFilament
+              onBrandPulse={triggerBrandSurge}
+            />
           </header>
           {bare ? (
             children

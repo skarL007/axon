@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { FriendsPage } from './FriendsPage';
@@ -659,6 +659,75 @@ describe('FriendsPage', () => {
 
       await user.click(screen.getByRole('button', { name: 'Join a voice room' }));
       expect(openModal).toHaveBeenCalledWith('createSpace');
+    });
+
+    it('links action button hover/focus to SynapticField mood & targetPoint conduit and supports brand lockup surge', async () => {
+      const user = userEvent.setup();
+      useSocialStore.setState({ friends: [], requests: [] });
+      const { container } = renderFriendsPage();
+
+      const stage = container.querySelector('[data-lounge-stage="true"]') as HTMLElement;
+      const field = container.querySelector('[data-synaptic-field="lounge"]') as HTMLElement;
+      const voiceBtn = screen.getByRole('button', { name: 'Join a voice room' });
+
+      vi.spyOn(stage, 'getBoundingClientRect').mockReturnValue({
+        left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600, x: 0, y: 0, toJSON: () => ({}),
+      });
+      vi.spyOn(voiceBtn, 'getBoundingClientRect').mockReturnValue({
+        left: 320, top: 420, width: 160, height: 40, right: 480, bottom: 460, x: 320, y: 420, toJSON: () => ({}),
+      });
+
+      expect(field.getAttribute('data-synaptic-target')).toBe('none');
+      await user.hover(voiceBtn);
+      expect(field.getAttribute('data-synaptic-mood')).toBe('voice');
+      expect(field.getAttribute('data-synaptic-target')).toBe('active');
+
+      await user.unhover(voiceBtn);
+      expect(field.getAttribute('data-synaptic-mood')).toBe('default');
+      expect(field.getAttribute('data-synaptic-target')).toBe('none');
+
+      // Clicking brand lockup and background does not throw
+      const lockup = container.querySelector('[data-axon-lockup="compact"]') as HTMLElement;
+      await user.click(lockup);
+      expect(lockup.getAttribute('data-axon-lockup-surging')).toBe('true');
+      await user.click(stage);
+    });
+
+    it('renders full-bleed lounge stage with enlarged Axo (w-64 desktop / w-52 mobile) and activates vortex on background pointerDown', () => {
+      useSocialStore.setState({ friends: [], requests: [] });
+      const { container, unmount } = renderFriendsPage();
+
+      const stage = container.querySelector('[data-lounge-stage="true"]') as HTMLElement;
+      const field = container.querySelector('[data-synaptic-field="lounge"]') as HTMLElement;
+      const mascot = container.querySelector('[data-mascot-state="idle"]') as HTMLElement;
+
+      expect(stage.className).not.toContain('p-4');
+      expect(field.className).toContain('absolute');
+      expect(field.className).toContain('inset-0');
+      expect(mascot.className).toContain('w-64');
+      expect(mascot.className).toContain('h-64');
+
+      expect(field.getAttribute('data-synaptic-vortex')).toBe('idle');
+      fireEvent.pointerDown(stage, { pointerType: 'mouse', button: 0, clientX: 100, clientY: 100 });
+      expect(field.getAttribute('data-synaptic-vortex')).toBe('active');
+      fireEvent.pointerUp(stage);
+      expect(field.getAttribute('data-synaptic-vortex')).toBe('idle');
+
+      // Pressing directly on Axo does not activate the lounge background vortex
+      fireEvent.pointerDown(mascot, { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 50, clientY: 50 });
+      expect(field.getAttribute('data-synaptic-vortex')).toBe('idle');
+      fireEvent.pointerUp(mascot, { pointerId: 1 });
+
+      unmount();
+
+      const { container: mobileContainer } = render(
+        <MemoryRouter>
+          <FriendsPage mobile />
+        </MemoryRouter>,
+      );
+      const mobileMascot = mobileContainer.querySelector('[data-mascot-state="idle"]') as HTMLElement;
+      expect(mobileMascot.className).toContain('w-52');
+      expect(mobileMascot.className).toContain('h-52');
     });
   });
 });
