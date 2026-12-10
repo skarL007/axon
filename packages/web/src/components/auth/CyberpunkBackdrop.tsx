@@ -137,7 +137,7 @@ export function CyberpunkBackdrop({ contained = false }: CyberpunkBackdropProps 
             const orbitR = firstAnchor.radius * (1.25 + m * 0.45);
             const ang = tSec * (0.42 + m * 0.21) + m * 2.4;
             const mx = clampCoord(firstAnchor.x + Math.cos(ang) * orbitR * 1.35 + Math.sin(tSec * 0.7) * 32, 24, width - 24);
-            const my = clampCoord(firstAnchor.y + Math.sin(ang * 0.85) * orbitR * 0.72 - 18, 24, height - 24);
+            const my = clampCoord(firstAnchor.y + Math.sin(ang * 0.85) * orbitR * 0.72 - 18, 56, height - 24);
             const mAlpha = 0.28 + 0.16 * Math.sin(tSec * 2.8 + m);
             const mColor = m === 0 ? cyan : pink;
             const mg = ctx.createRadialGradient(mx, my, 0, mx, my, 16);

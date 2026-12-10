@@ -1,6 +1,7 @@
 import React, { type JSX, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMotionStore } from '../../stores/motionStore';
+import { isElectron } from '../../platform/platform';
 import { CyberpunkBackdrop } from '../auth/CyberpunkBackdrop';
 import { Mascot } from './Mascot';
 
@@ -76,14 +77,14 @@ export function AxonLoadingScreen({
       const target = targetProgressRef.current;
 
       setEasedProgress((prev) => {
-        if (Math.abs(target - prev) <= 0.35) {
-          return target;
-        }
         const delta = target - prev;
-        if (delta < 0) {
+        if (delta <= 0) {
+          return prev;
+        }
+        if (delta <= 0.35) {
           return target;
         }
-        const step = Math.max(26 * dt, delta * (1 - Math.exp(-3.4 * dt)));
+        const step = Math.max(32 * dt, delta * (1 - Math.exp(-4.2 * dt)));
         return Math.min(target, prev + step);
       });
 
@@ -135,6 +136,8 @@ export function AxonLoadingScreen({
 
   const firstPendingIdx = stages.findIndex((s) => !s.done);
 
+  const inLauncher = isElectron();
+
   return (
     <div
       role="status"
@@ -153,6 +156,19 @@ export function AxonLoadingScreen({
       } ${className ?? ''}`}
     >
       <CyberpunkBackdrop contained />
+
+      {inLauncher && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-[10%] right-[10%] h-px z-40 bg-gradient-to-r from-transparent via-sky-400/75 to-transparent opacity-80"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute top-0 left-0 right-0 h-8 z-30 titlebar-drag"
+          />
+        </>
+      )}
 
       <div className="auth-card relative z-10 w-full max-w-[436px] px-8 py-9 flex flex-col items-center text-center">
         {/* Refined orbital synaptic stage framing Axo's 3-act loading choreography */}

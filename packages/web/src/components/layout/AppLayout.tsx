@@ -57,17 +57,17 @@ import { AudioManager } from '../../audio/AudioManager';
 import { useDarkRoomDocumentFlag } from '../../hooks/useDarkRoomDocumentFlag';
 import { AxonLoadingScreen } from '../ui/AxonLoadingScreen';
 import { useSocialStore } from '../../stores/socialStore';
-import { isElectron } from '../../platform/platform';
 
 type BootCeremonyStep = 'auth' | 'servers' | 'voice' | 'ready' | 'exiting' | 'done';
 
 const BOOT_STAGE_MIN_MS = {
-  servers: 780,
-  voice: 1620,
-  ready: 2420,
-  exiting: 2880,
-  done: 3180,
+  servers: 720,
+  voice: 1500,
+  ready: 2240,
 } as const;
+
+const BOOT_READY_DWELL_MS = 540;
+const BOOT_EXIT_DWELL_MS = 320;
 
 let bootCeremonyCompletedForToken: string | null = null;
 useAuthStore.subscribe((state) => {
@@ -303,17 +303,15 @@ export function AppLayout() {
     }
 
     if (ceremonyStep === 'ready') {
-      const wait = Math.max(0, BOOT_STAGE_MIN_MS.exiting - elapsed);
-      const t = setTimeout(() => setCeremonyStep('exiting'), wait);
+      const t = setTimeout(() => setCeremonyStep('exiting'), BOOT_READY_DWELL_MS);
       return () => clearTimeout(t);
     }
 
     if (ceremonyStep === 'exiting') {
-      const wait = Math.max(0, BOOT_STAGE_MIN_MS.done - elapsed);
       const t = setTimeout(() => {
         bootCeremonyCompletedForToken = token ?? '__ready__';
         setCeremonyStep('done');
-      }, wait);
+      }, BOOT_EXIT_DWELL_MS);
       return () => clearTimeout(t);
     }
   }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, socialLoading, token]);
@@ -447,26 +445,26 @@ export function AppLayout() {
   const isBootHydrating = !user || showBootSkeleton;
   const showCeremonyOverlay = isBootHydrating || ceremonyStep !== 'done';
 
-  // Single persistent AxonLoadingScreen instance in a stable sibling slot so
-  // WebGL Live25D Axo never remounts and progress never resets when user hydrates.
+  // Single persistent AxonLoadingScreen instance covering the full edge-to-edge
+  // viewport (`inset-0` even in Electron — AxonLoadingScreen renders its own
+  // transparent titlebar drag strip so there is never an opaque black header seam).
+  const ceremonyActive = ceremonyStep !== 'done';
   const bootCeremonyOverlay = showCeremonyOverlay ? (
     <div
       key="axon-boot-ceremony"
-      className={`fixed inset-x-0 bottom-0 z-[250] ${
-        isElectron() ? 'top-[var(--titlebar-inset)]' : 'top-0'
-      }`}
+      className="fixed inset-0 z-[250]"
     >
       <AxonLoadingScreen
-        authReady={isBootHydrating ? Boolean(user) : ceremonyStep !== 'auth'}
+        authReady={ceremonyActive ? ceremonyStep !== 'auth' : Boolean(user)}
         serversReady={
-          isBootHydrating
-            ? Boolean(user) && hasSpacesOrLoaded
-            : ceremonyStep === 'voice' ||
+          ceremonyActive
+            ? ceremonyStep === 'voice' ||
               ceremonyStep === 'ready' ||
               ceremonyStep === 'exiting'
+            : Boolean(user) && hasSpacesOrLoaded
         }
-        voiceReady={!isBootHydrating && (ceremonyStep === 'ready' || ceremonyStep === 'exiting')}
-        exiting={!isBootHydrating && ceremonyStep === 'exiting'}
+        voiceReady={ceremonyActive && (ceremonyStep === 'ready' || ceremonyStep === 'exiting')}
+        exiting={ceremonyActive && ceremonyStep === 'exiting'}
       />
     </div>
   ) : null;

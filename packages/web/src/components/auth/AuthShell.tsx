@@ -140,7 +140,14 @@ export function AuthShell(props: {
             {wide ? (
               <div className="min-h-full w-full flex flex-col flex-1">{children}</div>
             ) : (
-              <main className="min-h-full flex flex-col items-center justify-center px-6 pt-11 pb-6">
+              <main className="min-h-full flex flex-col items-center justify-center px-6 pt-10 pb-6">
+                <header className="mb-4">
+                  <AxonBrandLockup
+                    size="compact"
+                    showFilament={false}
+                    onBrandPulse={triggerBrandSurge}
+                  />
+                </header>
                 <div
                   className={`auth-card w-full max-w-[440px] ${
                     cardClassName.includes('p-0') ? '' : 'p-6'
@@ -196,15 +203,16 @@ export function AuthHeading(props: {
   subtitle?: ReactNode;
   eyebrow?: ReactNode;
   align?: 'center' | 'left';
+  compact?: boolean;
 }): JSX.Element {
-  const { title, subtitle, eyebrow, align = 'center' } = props;
+  const { title, subtitle, eyebrow, align = 'center', compact = false } = props;
   return (
-    <div className={`${align === 'left' ? 'text-left' : 'text-center'} mb-7`}>
+    <div className={`${align === 'left' ? 'text-left' : 'text-center'} ${compact ? 'mb-5' : 'mb-7'}`}>
       {eyebrow && <p className="label-caps text-txt-tertiary mb-2">{eyebrow}</p>}
-      <h1 className="font-display text-[1.75rem] sm:text-[1.875rem] leading-[2.2rem] tracking-[-0.02em] font-semibold text-txt-primary text-balance">
+      <h1 className={`font-display ${compact ? 'text-[1.625rem] leading-[2rem]' : 'text-[1.75rem] sm:text-[1.875rem] leading-[2.2rem]'} tracking-[-0.02em] font-semibold text-txt-primary text-balance`}>
         {title}
       </h1>
-      {subtitle && <p className="text-txt-secondary text-body mt-1.5 text-balance">{subtitle}</p>}
+      {subtitle && <p className="text-txt-secondary text-body mt-1 text-balance">{subtitle}</p>}
     </div>
   );
 }

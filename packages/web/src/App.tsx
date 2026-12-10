@@ -68,12 +68,29 @@ export function App() {
   }, []);
 
   const showTitleBar = isElectron();
+  const isMacDesktop = showTitleBar && window.backspace?.platform === 'darwin';
 
   return (
     <div className={`flex flex-col ${showTitleBar ? 'h-screen' : 'contents'}`}>
       {showTitleBar && !usesLauncherAuthShell && (
-        <div className="flex-shrink-0 bg-surface-base border-b border-border-hard titlebar-drag"
-          style={{ height: 'var(--titlebar-inset)', borderBottomWidth: 'calc(1px / var(--interface-scale))' }} />
+        <div
+          className={`flex-shrink-0 bg-surface-base border-b border-border-hard titlebar-drag flex items-center select-none ${
+            isMacDesktop ? 'justify-center' : 'justify-start pl-3.5'
+          }`}
+          style={{ height: 'var(--titlebar-inset)', borderBottomWidth: 'calc(1px / var(--interface-scale))' }}
+        >
+          <div className="pointer-events-none flex items-center gap-1.5 opacity-65">
+            <img
+              src="/brand/axon-emblem.webp?v=1"
+              alt=""
+              aria-hidden="true"
+              className="w-3.5 h-3.5 object-contain"
+            />
+            <span className="font-display text-[10px] font-bold tracking-[0.22em] uppercase text-txt-tertiary leading-none">
+              Axon
+            </span>
+          </div>
+        </div>
       )}
       <div className={showTitleBar ? 'flex-1 min-h-0' : 'contents'}>
         <SwAutoUpdate />

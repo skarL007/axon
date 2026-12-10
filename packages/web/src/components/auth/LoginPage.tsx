@@ -156,13 +156,13 @@ export function LoginPage() {
         <div
           className={
             inLauncher
-              ? 'px-11 pt-12 pb-8 flex flex-col justify-between'
+              ? 'px-10 pt-8 pb-4 flex flex-col justify-between'
               : 'p-6 sm:p-8 md:p-9 flex flex-col justify-center'
           }
         >
-          <div className={inLauncher ? 'my-auto py-2' : undefined}>
+          <div className={inLauncher ? 'my-auto py-1 w-full max-w-[420px] mx-auto' : undefined}>
             {inLauncher && (
-              <div className="flex items-center gap-3 mb-7">
+              <div className="flex items-center gap-3 mb-5">
                 <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-10px_rgba(56,189,248,0.35)] flex items-center justify-center shrink-0">
                   <img
                     src="/brand/axon-emblem.webp?v=1"
@@ -185,25 +185,26 @@ export function LoginPage() {
 
             <AuthHeading
               align="left"
+              compact={inLauncher}
               title={t('auth:login.title')}
               subtitle={t('auth:login.subtitle')}
             />
 
             <form onSubmit={handleSubmit}>
               {retryAfter > 0 && (
-                <div className="mb-5 p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-xl text-sm">
+                <div className="mb-4 p-2.5 bg-accent-amber/10 border border-accent-amber/30 rounded-xl text-sm">
                   <p className="font-medium text-accent-amber">{t('auth:login.rateLimited.title')}</p>
                   <p className="text-txt-secondary mt-0.5">{t('auth:login.rateLimited.retryIn', { seconds: retryAfter })}</p>
                 </div>
               )}
 
               {error && (
-                <div role="alert" className="mb-5 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-xl text-txt-danger text-sm">
+                <div role="alert" className="mb-4 px-3 py-2.5 bg-accent-rose/10 border border-accent-rose/30 rounded-xl text-txt-danger text-sm">
                   {error}
                 </div>
               )}
 
-              <div className="mb-4">
+              <div className={inLauncher ? 'mb-3.5' : 'mb-4'}>
                 <label htmlFor="login-username" className="field-label">
                   {t('common:labels.username')} <span className="text-txt-danger">*</span>
                 </label>
@@ -220,7 +221,7 @@ export function LoginPage() {
                 />
               </div>
 
-              <div className="mb-6">
+              <div className={inLauncher ? 'mb-5' : 'mb-6'}>
                 <label htmlFor="login-password" className="field-label">
                   {t('common:labels.password')} <span className="text-txt-danger">*</span>
                 </label>
@@ -320,7 +321,7 @@ export function LoginPage() {
           </div>
 
           {inLauncher && (
-            <div className="pt-4 mt-2 border-t border-white/[0.06] min-h-[58px] flex items-center justify-between gap-3">
+            <div className="w-full max-w-[420px] mx-auto pt-3.5 mt-2 border-t border-white/[0.06] h-[54px] flex items-center justify-between gap-3 shrink-0">
               {showRegisterPrompt ? (
                 <p className="text-xs text-txt-secondary">
                   <Trans
@@ -337,8 +338,9 @@ export function LoginPage() {
                   />
                 </p>
               ) : (
-                <span className="text-[11px] text-txt-tertiary/70 font-mono truncate max-w-[200px]">
-                  {qrOrigin.replace(/^https?:\/\//i, '')}
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-txt-tertiary/80 font-mono truncate max-w-[210px]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400/75 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{qrOrigin.replace(/^https?:\/\//i, '')}</span>
                 </span>
               )}
 
@@ -366,7 +368,7 @@ export function LoginPage() {
         <div
           className={`flex flex-col items-center text-center ${
             inLauncher
-              ? 'px-8 pt-12 pb-8 justify-between bg-[#050811]/55'
+              ? 'px-8 pt-8 pb-4 justify-between bg-[#050811]/55'
               : 'p-6 sm:p-8 justify-center bg-surface-base/40'
           } border-t md:border-t-0 border-white/[0.08]`}
         >
@@ -381,7 +383,7 @@ export function LoginPage() {
             >
               <OfflineQrCode
                 value={qrOrigin}
-                size={inLauncher ? 124 : 144}
+                size={inLauncher ? 120 : 144}
                 quietZone={3}
                 ariaLabel={t('auth:login.mobileQr.ariaLabel')}
               />
@@ -391,35 +393,45 @@ export function LoginPage() {
               </div>
             </div>
 
-            <h2 className="font-display text-[15px] font-semibold text-txt-primary mt-3.5">
+            <h2 className="font-display text-[15px] font-semibold text-txt-primary mt-3">
               {t('auth:login.mobileQr.title')}
             </h2>
             <p className="text-xs text-txt-secondary/90 leading-relaxed mt-1 max-w-[232px] text-balance">
               {t('auth:login.mobileQr.subtitle')}
             </p>
-          </div>
 
-          <div className={`w-full flex flex-col items-center justify-center ${inLauncher ? 'pt-4 mt-2 border-t border-white/[0.06] min-h-[58px] gap-2' : 'mt-3.5 gap-3'}`}>
-            {/* Discreet live instance status pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
+            {/* Discreet live instance status pill anchored to the companion column */}
+            <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
               <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.85)]" aria-hidden="true" />
               <span>
                 {instanceLabel} · {t('auth:login.instanceOnline')}
                 {instanceVersion ? ` · ${instanceVersion}` : ''}
               </span>
             </div>
+          </div>
 
-            {instanceInfo && (
-              <div className={inLauncher ? 'max-w-full flex justify-center' : 'pt-3 w-full border-t border-beam/[0.08] flex justify-center'}>
+          {inLauncher ? (
+            <div className="w-full pt-3.5 mt-2 border-t border-white/[0.06] h-[54px] flex items-center justify-center shrink-0">
+              {instanceInfo && (
                 <SourceCodeLink
                   sourceCodeUrl={instanceInfo.sourceCodeUrl}
                   version={instanceInfo.version}
                   commit={instanceInfo.commit}
-                  className={inLauncher ? 'text-[11px] text-txt-tertiary/75 max-w-[270px]' : undefined}
+                  className="text-[11px] text-txt-tertiary/75 max-w-[280px]"
+                />
+              )}
+            </div>
+          ) : (
+            instanceInfo && (
+              <div className="mt-3.5 pt-3 w-full border-t border-beam/[0.08] flex justify-center">
+                <SourceCodeLink
+                  sourceCodeUrl={instanceInfo.sourceCodeUrl}
+                  version={instanceInfo.version}
+                  commit={instanceInfo.commit}
                 />
               </div>
-            )}
-          </div>
+            )
+          )}
         </div>
       </div>
     </AuthShell>

@@ -20,7 +20,7 @@ import {
 } from '../axonEnvironmentBus';
 import { useMotionStore } from '../../../stores/motionStore';
 
-describe('Mascot (Axo Live25D v12 — real-time 60-144fps 34-bone WebGL engine)', () => {
+describe('Mascot (Axo Live25D v13 — real-time 60-144fps 34-bone WebGL engine)', () => {
   beforeEach(() => {
     useMotionStore.setState({ reducedMotion: false });
   });
@@ -72,7 +72,7 @@ describe('Mascot (Axo Live25D v12 — real-time 60-144fps 34-bone WebGL engine)'
     expect(container.querySelector('video')).toBeNull();
     const img = container.querySelector('img[data-mascot="poster"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
-    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=12');
+    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=13');
     expect(img!.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -240,23 +240,29 @@ describe('Mascot (Axo Live25D v12 — real-time 60-144fps 34-bone WebGL engine)'
     }
   });
 
-  it('verifies Live25D 34-bone rest hierarchy, v12 meshByteLength/assetHash cache lock, zero Root head pollution, and anatomical Arm_L bounds', () => {
+  it('verifies Live25D 34-bone rest hierarchy, v13 meshByteLength/assetHash cache lock, zero Root head pollution, real 3D head normals, and anatomical Arm_L bounds', () => {
     const rigPath = path.resolve(process.cwd(), 'public/mascot/live25d/rig.json');
     const meshPath = path.resolve(process.cwd(), 'public/mascot/live25d/mesh.bin');
     const manifest = JSON.parse(readFileSync(rigPath, 'utf8')) as Live25DRigManifest;
     const meshBuf = readFileSync(meshPath);
     const actualMeshBytes = meshBuf.byteLength;
 
-    expect(manifest.version).toBe(12);
+    expect(manifest.version).toBe(13);
     expect(manifest.assetHash).toMatch(/^[a-f0-9]{12}$/);
     expect(manifest.meshByteLength).toBe(actualMeshBytes);
     expect(manifest.bones).toHaveLength(34);
 
-    // Regression invariant: zero Root (bone 0) weight pollution on head/gill vertices (y > -0.05)
-    // and bounded 2.5D head Z relief (<= 0.16) so cheek silhouettes never fold backwards under yaw.
+    // Regression invariants: zero Root (bone 0) weight pollution on head/gill vertices (y > -0.05),
+    // bounded 2.5D head Z relief (<= 0.16) so cheek silhouettes never fold backwards under yaw,
+    // and non-flat unit-length 3D dome normals so PBR specular & Fresnel rim lighting stay alive.
     const posView = new Float32Array(
       meshBuf.buffer,
       meshBuf.byteOffset + manifest.sections.pos.byteOffset,
+      manifest.vertexCount * 3,
+    );
+    const normView = new Float32Array(
+      meshBuf.buffer,
+      meshBuf.byteOffset + manifest.sections.normal.byteOffset,
       manifest.vertexCount * 3,
     );
     const bIdxView = new Uint8Array(
@@ -271,11 +277,21 @@ describe('Mascot (Axo Live25D v12 — real-time 60-144fps 34-bone WebGL engine)'
     );
     let maxHeadZ = 0;
     let headRootPolluted = 0;
+    let minHeadNz = 1;
+    let maxAbsHeadNx = 0;
     for (let i = 0; i < manifest.vertexCount; i++) {
       const y = posView[i * 3 + 1]!;
       const z = posView[i * 3 + 2]!;
+      const nx = normView[i * 3]!;
+      const ny = normView[i * 3 + 1]!;
+      const nz = normView[i * 3 + 2]!;
+      const nLen = Math.hypot(nx, ny, nz);
+      expect(nLen).toBeGreaterThan(0.98);
+      expect(nLen).toBeLessThan(1.02);
       if (y > -0.05) {
         if (z > maxHeadZ) maxHeadZ = z;
+        if (nz < minHeadNz) minHeadNz = nz;
+        if (Math.abs(nx) > maxAbsHeadNx) maxAbsHeadNx = Math.abs(nx);
         for (let k = 0; k < 4; k++) {
           if (bIdxView[i * 4 + k] === 0 && bWView[i * 4 + k]! > 0) {
             headRootPolluted += 1;
@@ -285,6 +301,8 @@ describe('Mascot (Axo Live25D v12 — real-time 60-144fps 34-bone WebGL engine)'
     }
     expect(headRootPolluted).toBe(0);
     expect(maxHeadZ).toBeLessThanOrEqual(0.16);
+    expect(minHeadNz).toBeLessThanOrEqual(0.85);
+    expect(maxAbsHeadNx).toBeGreaterThanOrEqual(0.40);
     const restHierarchy = buildBoneRestHierarchy(manifest.bones);
     const worldScratch = manifest.bones.map(() => new Float32Array(16));
     const boneRows = new Float32Array(34 * 12);

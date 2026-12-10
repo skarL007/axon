@@ -21,6 +21,13 @@ export const PICKER_WINDOW_SIZE: WindowSizeSpec = {
   minHeight: 520,
 };
 
+export const RECOVERY_WINDOW_SIZE: WindowSizeSpec = {
+  width: 540,
+  height: 620,
+  minWidth: 460,
+  minHeight: 520,
+};
+
 export const APP_WINDOW_MIN_SIZE = {
   minWidth: 940,
   minHeight: 500,

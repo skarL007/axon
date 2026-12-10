@@ -364,9 +364,14 @@ export function handleRendererReady(): void {
 let mainWindowRef: BrowserWindow | null = null;
 let autoUpdaterRef: UpdaterHandle | null = null;
 let onQuitRequestedCallback: (() => void) | null = null;
+let onBeforeBundledPageCallback: ((page: 'picker' | 'recovery') => void) | null = null;
 
 export function setMainWindow(win: BrowserWindow | null): void {
   mainWindowRef = win;
+}
+
+export function setOnBeforeBundledPage(cb: ((page: 'picker' | 'recovery') => void) | null): void {
+  onBeforeBundledPageCallback = cb;
 }
 
 /**
@@ -412,6 +417,7 @@ export function enterRecoveryMode(reason: { code: RecoveryReasonCode; detail: st
 
   if (!mainWindowRef || mainWindowRef.isDestroyed()) return;
 
+  onBeforeBundledPageCallback?.('recovery');
   mainWindowRef.loadFile(getRecoveryPath(), {
     query: { lang: getDesktopLanguage() },
   });
@@ -497,6 +503,7 @@ export function handleRecoveryAction(action: RecoveryAction): void {
       recoveryStore.markRecoveryExited();
       recoveryStore.update({ mode: 'normal', reason: null });
       console.log('[recovery] exited (change-instance)');
+      onBeforeBundledPageCallback?.('picker');
       mainWindowRef?.loadFile(getPickerPath(), { query: { lang: getDesktopLanguage() } });
       // Ensure visible — tray clicks may happen with window hidden, and the
       // recovery surface should also remain visible during the navigation.

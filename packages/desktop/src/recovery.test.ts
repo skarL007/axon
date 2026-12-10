@@ -11,11 +11,17 @@ import {
   isBootArmed,
   handleRendererReady,
   resetBootTimerStateForTest,
+  enterRecoveryMode,
+  handleRecoveryAction,
+  recoveryStore,
+  setMainWindow,
+  setOnBeforeBundledPage,
 } from './recovery';
 
 // Mock electron with isPackaged=true so the real arm path executes in all tests below.
 vi.mock('electron', () => ({
-  app: { isPackaged: true },
+  app: { isPackaged: true, getPath: () => '/tmp', getLocale: () => 'en' },
+  shell: { openExternal: vi.fn() },
 }));
 
 describe('RecoveryStateStore', () => {
@@ -414,5 +420,42 @@ describe('manual-download update state in the menus', () => {
     const ids = items.map((i) => i.id);
     expect(ids).toContain('restart-to-install');
     expect(ids).not.toContain('download-update');
+  });
+});
+
+describe('bundled page window sizing hook (recovery / picker)', () => {
+  it('invokes onBeforeBundledPage before loadFile on both enterRecoveryMode and change-instance', () => {
+    const events: string[] = [];
+    const fakeWin = {
+      isDestroyed: () => false,
+      loadFile: vi.fn((filePath: string) => {
+        events.push(`loadFile:${filePath.includes('recovery.html') ? 'recovery' : 'picker'}`);
+      }),
+      show: vi.fn(),
+      focus: vi.fn(),
+    } as unknown as Parameters<typeof setMainWindow>[0];
+
+    recoveryStore.markRecoveryExited();
+    recoveryStore.update({ mode: 'normal', reason: null });
+    setMainWindow(fakeWin);
+    setOnBeforeBundledPage((page) => {
+      events.push(`before:${page}`);
+    });
+
+    try {
+      enterRecoveryMode({ code: 'load-failed', detail: '-105 ERR_NAME_NOT_RESOLVED' });
+      handleRecoveryAction('change-instance');
+      expect(events).toEqual([
+        'before:recovery',
+        'loadFile:recovery',
+        'before:picker',
+        'loadFile:picker',
+      ]);
+    } finally {
+      setOnBeforeBundledPage(null);
+      setMainWindow(null);
+      recoveryStore.markRecoveryExited();
+      recoveryStore.update({ mode: 'normal', reason: null });
+    }
   });
 });

@@ -3,6 +3,7 @@ import {
   APP_WINDOW_MIN_SIZE,
   AUTH_WINDOW_SIZE,
   PICKER_WINDOW_SIZE,
+  RECOVERY_WINDOW_SIZE,
   SPLASH_WINDOW_SIZE,
   computeCenteredBounds,
   isValidWindowMode,
@@ -28,6 +29,12 @@ describe('windowMode', () => {
     expect(PICKER_WINDOW_SIZE).toEqual({
       width: 520,
       height: 590,
+      minWidth: 460,
+      minHeight: 520,
+    });
+    expect(RECOVERY_WINDOW_SIZE).toEqual({
+      width: 540,
+      height: 620,
       minWidth: 460,
       minHeight: 520,
     });

@@ -55,6 +55,7 @@ import {
   type UpdaterHandle,
   setMainWindow,
   setOnQuitRequested,
+  setOnBeforeBundledPage,
   handleRendererReady,
   handleRecoveryAction,
   isValidRecoveryAction,
@@ -85,6 +86,7 @@ import {
   APP_WINDOW_MIN_SIZE,
   AUTH_WINDOW_SIZE,
   PICKER_WINDOW_SIZE,
+  RECOVERY_WINDOW_SIZE,
   SPLASH_WINDOW_SIZE,
   computeCenteredBounds,
   isValidWindowMode,
@@ -127,7 +129,7 @@ let mainReadyToShow = false;
 let rendererReadyForReveal = false;
 let splashMinElapsed = false;
 let launchHiddenFlag = false;
-let currentWindowMode: DesktopWindowMode | 'picker' = 'app';
+let currentWindowMode: DesktopWindowMode | 'picker' | 'recovery' = 'app';
 let savedAppWindowState: WindowState | null = null;
 const keybindManager = new KeybindManager();
 let tray: Tray | null = null;
@@ -459,7 +461,6 @@ function tryRevealMainWindow(): void {
   if (splashAlive) {
     pushSplashProgress(100, 3, false);
     splashRevealTimer = setTimeout(() => {
-      pushSplashProgress(100, 3, true);
       if (mainWindow && !mainWindow.isDestroyed()) {
         if (currentWindowMode === 'app' && savedAppWindowState?.isMaximized) {
           mainWindow.maximize();
@@ -467,10 +468,11 @@ function tryRevealMainWindow(): void {
         mainWindow.show();
         mainWindow.focus();
       }
+      pushSplashProgress(100, 3, true);
       splashRevealTimer = setTimeout(() => {
         closeSplashWindow();
-      }, 140);
-    }, 180);
+      }, 200);
+    }, 340);
     return;
   }
 
@@ -493,6 +495,7 @@ function createSplashWindow(): void {
     minimizable: false,
     maximizable: false,
     fullscreenable: false,
+    alwaysOnTop: true,
     center: true,
     show: false,
     title: 'Axon',
@@ -532,10 +535,10 @@ function createSplashWindow(): void {
   }, 4200);
 }
 
-function applyWindowMode(mode: DesktopWindowMode | 'picker'): void {
+function applyWindowMode(mode: DesktopWindowMode | 'picker' | 'recovery'): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (mode === currentWindowMode) return;
-  if (mode === 'auth' || mode === 'picker') {
+  if (mode === 'auth' || mode === 'picker' || mode === 'recovery') {
     if (currentWindowMode === 'app' && mainWindow.isVisible()) {
       saveWindowState(mainWindow);
       savedAppWindowState = validateWindowBounds(loadWindowState());
@@ -543,15 +546,30 @@ function applyWindowMode(mode: DesktopWindowMode | 'picker'): void {
       savedAppWindowState = validateWindowBounds(loadWindowState());
     }
     currentWindowMode = mode;
-    const spec = mode === 'picker' ? PICKER_WINDOW_SIZE : AUTH_WINDOW_SIZE;
+    const spec =
+      mode === 'picker'
+        ? PICKER_WINDOW_SIZE
+        : mode === 'recovery'
+          ? RECOVERY_WINDOW_SIZE
+          : AUTH_WINDOW_SIZE;
     if (mainWindow.isMaximized()) mainWindow.unmaximize();
-    mainWindow.setMinimumSize(spec.minWidth, spec.minHeight);
+    mainWindow.setMaximizable(mode === 'auth');
     const display = screen.getDisplayMatching(mainWindow.getBounds());
-    mainWindow.setBounds(computeCenteredBounds(display.workArea, spec.width, spec.height));
+    const bounds = computeCenteredBounds(display.workArea, spec.width, spec.height);
+    mainWindow.setMinimumSize(
+      Math.min(spec.minWidth, bounds.width),
+      Math.min(spec.minHeight, bounds.height),
+    );
+    mainWindow.setBounds(bounds);
   } else {
     currentWindowMode = 'app';
-    mainWindow.setMinimumSize(APP_WINDOW_MIN_SIZE.minWidth, APP_WINDOW_MIN_SIZE.minHeight);
+    mainWindow.setMaximizable(true);
     const target = validateWindowBounds(savedAppWindowState ?? loadWindowState());
+    const display = screen.getDisplayMatching(mainWindow.getBounds());
+    mainWindow.setMinimumSize(
+      Math.min(APP_WINDOW_MIN_SIZE.minWidth, display.workArea.width),
+      Math.min(APP_WINDOW_MIN_SIZE.minHeight, display.workArea.height),
+    );
     if (mainWindow.isMaximized()) mainWindow.unmaximize();
     mainWindow.setBounds({
       width: target.width,
@@ -656,6 +674,8 @@ function createWindow(): void {
     if (curUrl.startsWith('file://')) {
       if (curUrl.includes('instance-picker.html')) {
         applyWindowMode('picker');
+      } else if (curUrl.includes('recovery.html')) {
+        applyWindowMode('recovery');
       }
       rendererReadyForReveal = true;
       splashMinElapsed = true;
@@ -1025,11 +1045,22 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('clear-instance-url', (event) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    let prevUrl = loadInstanceUrl();
+    if (!prevUrl && event.senderFrame?.url) {
+      try {
+        prevUrl = validateInstanceUrl(new URL(event.senderFrame.url).origin);
+      } catch { /* ignore non-http sender URL */ }
+    }
     clearInstanceUrl();
     if (mainWindow && !mainWindow.isDestroyed()) {
       closeSplashWindow();
       applyWindowMode('picker');
-      mainWindow.loadFile(getPickerPath(), { query: { lang: getDesktopLanguage() } });
+      mainWindow.loadFile(getPickerPath(), {
+        query: {
+          lang: getDesktopLanguage(),
+          ...(prevUrl ? { prev: prevUrl } : {}),
+        },
+      });
     }
   });
 
@@ -1934,6 +1965,10 @@ if (!gotTheLock) {
     // createWindow so a synchronous did-fail-load on first load finds a wired
     // Quit handler. requestQuit is a function declaration and is hoisted.
     setOnQuitRequested(() => requestQuit());
+    setOnBeforeBundledPage((page) => {
+      closeSplashWindow();
+      applyWindowMode(page);
+    });
     createWindow();
     createTray();
 

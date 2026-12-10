@@ -159,7 +159,7 @@ export interface RingPulse {
 }
 
 const LIVE25D_BASE_URL = '/mascot/live25d';
-const LIVE25D_CACHE_QUERY = '?v=12';
+const LIVE25D_CACHE_QUERY = '?v=13';
 const DEG2RAD = Math.PI / 180;
 
 // WebGL1/WebGL2 shared shader helpers
@@ -264,17 +264,17 @@ vec3 linToSrgb(vec3 c) {
   return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
 }
 
-// Exact port of render_axo_v5_1.py:build_eye_lid_shader_block
+// Exact port of render_axo_v5_1.py:build_eye_lid_shader_block (v13 expanded socket envelope -> zero cyan corner leakage)
 void evalEyeLid(vec2 uv, vec2 c, vec2 rad, float blinkV, float happyV, out float lidAlpha, out float lashAlpha) {
   float nx = (uv.x - c.x) / rad.x;
   float ny = (uv.y - c.y) / rad.y;
   float nx2 = nx * nx;
   float ny2 = ny * ny;
   float r = sqrt(nx2 + ny2);
-  float socketWin = smoothstep(1.04, 0.82, r);
+  float socketWin = smoothstep(1.18, 0.98, r);
 
-  float curveU = 0.24 * nx2;
-  float yUpperEdge = 1.18 - 1.44 * blinkV + curveU;
+  float curveU = 0.20 * nx2;
+  float yUpperEdge = 1.24 - 1.56 * blinkV + curveU;
   float dUp = ny - yUpperEdge;
   float upperMask = smoothstep(-0.04, 0.08, dUp);
 
@@ -282,8 +282,8 @@ void evalEyeLid(vec2 uv, vec2 c, vec2 rad, float blinkV, float happyV, out float
   float blinkLashGate = smoothstep(0.12, 0.55, blinkV) * 0.88;
   float uLash = uLashBand * blinkLashGate;
 
-  float yLowBlink = -1.16 + 0.98 * blinkV + curveU;
-  float yLowHappy = -1.16 + 0.96 * happyV - 0.36 * nx2;
+  float yLowBlink = -1.24 + 1.04 * blinkV + curveU;
+  float yLowHappy = -1.22 + 1.02 * happyV - 0.34 * nx2;
   float yLowerEdge = max(yLowBlink, yLowHappy);
   float dLow = yLowerEdge - ny;
   float lowerMask = smoothstep(-0.05, 0.09, dLow);
@@ -296,7 +296,7 @@ void evalEyeLid(vec2 uv, vec2 c, vec2 rad, float blinkV, float happyV, out float
   float lidUnion = max(upperMask, lowerMask);
   lidAlpha = lidUnion * socketWin;
 
-  float cornerTaper = smoothstep(0.94, 0.70, abs(nx));
+  float cornerTaper = smoothstep(1.06, 0.76, abs(nx));
   float lashRaw = max(uLash, hRim);
   lashAlpha = lashRaw * cornerTaper * socketWin;
 }
@@ -363,9 +363,9 @@ void main() {
   float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
 
   vec3 baseLit = skinMixed * 0.96
-    + skinMixed * (vec3(0.06, 0.18, 0.26) * diffCyan + vec3(0.16, 0.11, 0.24) * diffViolet) * 0.16
-    + vec3(0.55, 0.88, 1.0) * (spec * 0.032 * smoothstep(0.25, 0.85, baseAlpha))
-    + uBioTint * (fresnel * 0.070 * smoothstep(0.25, 0.85, baseAlpha));
+    + skinMixed * (vec3(0.06, 0.18, 0.26) * diffCyan + vec3(0.16, 0.11, 0.24) * diffViolet) * 0.18
+    + vec3(0.58, 0.90, 1.0) * (spec * 0.042 * smoothstep(0.25, 0.85, baseAlpha))
+    + uBioTint * (fresnel * 0.13 * smoothstep(0.25, 0.85, baseAlpha));
 
   // Traveling radial neural bioluminescent wave: Chest_Core -> 6 waving gills & tail fin
   vec3 emitTexLin = srgbToLin(texture2D(uTexEmission, vUv).rgb);
@@ -992,25 +992,26 @@ export function evaluateAxoFrame(params: Live25DPoseParams): Live25DEvaluatedFra
   };
 
   // 3. Screen-Right Belly Arm (9..12: Shoulder_R -> UpperArm_R -> Forearm_R -> Hand_R)
+  // Safely clamped so the belly-resting hand glides naturally without ever inverting Torso<->Hand_R seam tris.
   poses[9] = {
-    rx: (-1.5 * Math.cos(th2 + 1.4)) * DEG2RAD,
+    rx: (-1.2 * Math.cos(th2 + 1.4)) * DEG2RAD,
     ry: 0,
-    rz: (-2.2 * Math.sin(th2 + 1.5) + 2.8 * happyEff - 1.5 * antic - 3.0 * privacyBlend) * DEG2RAD,
+    rz: clamp(-1.5 * Math.sin(th2 + 1.5) + 1.4 * happyEff - 0.8 * antic - 1.2 * privacyBlend, -2.5, 2.5) * DEG2RAD,
   };
   poses[10] = {
-    rx: (-2.8 * Math.cos(th2 + 1.3) + 4.0 * privacyBlend) * DEG2RAD,
+    rx: (-2.0 * Math.cos(th2 + 1.3) + 2.2 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-5.2 * Math.sin(th2 + 1.55) - 2.4 * antic + 6.8 * happyEff + 2.8 * hopAir + (isLoading ? 5.5 * loadP + 6.5 * loadReady : 0) - 2.6 * curiousEnergy - 6.0 * privacyBlend) * DEG2RAD,
+    rz: clamp(-2.6 * Math.sin(th2 + 1.55) - 1.2 * antic + 2.8 * happyEff + 1.4 * hopAir + (isLoading ? 2.4 * loadP + 2.6 * loadReady : 0) - 1.2 * curiousEnergy - 2.4 * privacyBlend, -4.2, 4.2) * DEG2RAD,
   };
   poses[11] = {
-    rx: (-3.4 * Math.cos(th2 + 1.15) + 5.5 * privacyBlend) * DEG2RAD,
+    rx: (-2.2 * Math.cos(th2 + 1.15) + 2.6 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-6.2 * Math.sin(th2 + 1.17) + 5.8 * happyEff + 3.2 * hopAir + (isLoading ? 4.8 * loadP + 5.8 * loadReady : 0) + 3.0 * curiousEnergy - 8.5 * privacyBlend) * DEG2RAD,
+    rz: clamp(-2.8 * Math.sin(th2 + 1.17) + 2.4 * happyEff + 1.4 * hopAir + (isLoading ? 2.0 * loadP + 2.4 * loadReady : 0) + 1.2 * curiousEnergy - 3.0 * privacyBlend, -4.2, 4.2) * DEG2RAD,
   };
   poses[12] = {
-    rx: (-3.8 * Math.cos(th2 + 0.95) + 4.5 * privacyBlend) * DEG2RAD,
+    rx: (-2.4 * Math.cos(th2 + 0.95) + 2.4 * privacyBlend) * DEG2RAD,
     ry: 0,
-    rz: (-7.8 * Math.sin(th2 + 1.0) + 7.2 * happyEff + 4.8 * waveOscHa - 6.0 * privacyBlend) * DEG2RAD,
+    rz: clamp(-3.2 * Math.sin(th2 + 1.0) + 2.8 * happyEff + 2.2 * waveOscHa - 2.6 * privacyBlend, -4.8, 4.8) * DEG2RAD,
   };
 
   // 4. Articulated Legs (13..18: Thigh/Shin/Foot L & R — anti-phase zero-G flutter)

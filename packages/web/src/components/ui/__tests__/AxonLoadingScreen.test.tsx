@@ -60,4 +60,14 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
     rerender(<AxonLoadingScreen authReady serversReady voiceReady exiting />);
     expect(root.getAttribute('data-loading-exiting')).toBe('true');
   });
+
+  it('renders transparent edge-to-edge titlebar drag strip when running inside Electron launcher', () => {
+    (window as unknown as { backspace?: unknown }).backspace = { platform: 'win32' };
+    try {
+      const { container } = render(<AxonLoadingScreen authReady />);
+      expect(container.querySelector('.titlebar-drag')).toBeTruthy();
+    } finally {
+      delete (window as unknown as { backspace?: unknown }).backspace;
+    }
+  });
 });
