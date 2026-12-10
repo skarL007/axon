@@ -142,9 +142,5 @@
     "confirmReload": "Reload anyway",
     "confirmSessionWarning": "Reloading now will interrupt your active call, recording, or transfer.",
     "dismiss": "Dismiss update notice"
-  },
-  "mascot": {
-    "viewerLabel": "Interactive 3D Axo",
-    "resetPosition": "Reset 360° position"
   }
 }

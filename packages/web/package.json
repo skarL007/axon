@@ -32,7 +32,6 @@
     "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.4",
     "remark-gfm": "^4.0.1",
-    "three": "^0.187.0",
     "tus-js-client": "^4.3.1",
     "zustand": "^5.0.15"
   },
@@ -42,7 +41,6 @@
     "@testing-library/user-event": "^14.6.6",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.6.1",
     "fake-indexeddb": "^6.2.5",

@@ -137,7 +137,6 @@ export default defineConfig({
           '**/camera-effects/**',
           '**/mascot/*.mp4',
           '**/mascot/*.webm',
-          '**/mascot/*.glb',
           'version.json',
           '**/DesktopDownloadPanel*',
         ],

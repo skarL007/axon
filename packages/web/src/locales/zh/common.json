@@ -142,9 +142,5 @@
     "confirmReload": "仍然重新加载",
     "confirmSessionWarning": "立即重新加载将中断当前通话、录制或文件传输。",
     "dismiss": "关闭更新提示"
-  },
-  "mascot": {
-    "viewerLabel": "交互式 3D Axo",
-    "resetPosition": "重置 360° 视角"
   }
 }

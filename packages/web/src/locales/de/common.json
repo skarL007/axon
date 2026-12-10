@@ -142,9 +142,5 @@
     "confirmReload": "Trotzdem neu laden",
     "confirmSessionWarning": "Ein sofortiges Neuladen unterbricht deinen laufenden Anruf, deine Aufnahme oder Übertragung.",
     "dismiss": "Update-Hinweis ausblenden"
-  },
-  "mascot": {
-    "viewerLabel": "Interaktiver 3D-Axo",
-    "resetPosition": "360°-Position zurücksetzen"
   }
 }
