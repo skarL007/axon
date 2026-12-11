@@ -1,8 +1,8 @@
-# Axon — Guia Completo (v1.8.3)
+# Axon — Guia Completo (v1.8.7)
 
-> **Plataforma de comunicação auto-hospedada de código aberto (GNU AGPL-3.0-only)** — Voz e Vídeo até 4K (LiveKit WebRTC), Watch Party colaborativo multi-link, Modo Estudo em Grupo, PWA com atualização em 1 F5, Desktop endurecido e Servidor Portátil em 1 clique.
+> **Plataforma de comunicação auto-hospedada de código aberto (GNU AGPL-3.0-only)** — Voz e Vídeo até 4K (LiveKit WebRTC), Watch Party colaborativo multi-link, Modo Estudo em Grupo, Monitor de Recursos (CPU/RAM/GPU), PWA com atualização em 1 F5, Desktop endurecido e Servidor Portátil em 1 clique.
 
-**Versão em PDF editorial (10 páginas ilustradas):** [`Axon-Guia-Completo-v1.8.3.pdf`](Axon-Guia-Completo-v1.8.3.pdf)  
+**Versão em PDF editorial (8 páginas ilustradas):** [`Axon-Guia-Completo-v1.8.7.pdf`](Axon-Guia-Completo-v1.8.7.pdf)  
 **Repositório oficial e Releases:** `https://github.com/skarL007/axon`
 
 ---
@@ -108,6 +108,10 @@ flowchart LR
   - Se você estiver ocioso, um único **F5** (ou clique no aviso discreto) carrega a versão nova imediatamente.
   - Se você estiver em **chamada de voz/DM, Watch Party, gravação ou transferência ativa de arquivo**, o Axon segura a recarga automática até o fim da atividade e oferece um botão opcional para atualizar quando quiser.
 
+### Monitor Discreto de Recursos (CPU, RAM e GPU — Sistema vs. Axon)
+- **No App Windows Desktop:** fica ativo por padrão na barra superior exibindo em tempo real o uso total da máquina separado da parcela isolada do próprio Axon (`Sistema / Axon`), além de popover com VRAM, histórico em sparkline, divisão por módulo (`ui`, `gpu`, `main`, `utility`, `other`) e dicas contextuais.
+- **No Navegador (Web PWA):** navegadores bloqueiam leitura global de hardware do sistema operacional por segurança; por isso o indicador é opcional (desligado por padrão) e mostra **FPS + Memória JS (Heap)** em pílula flutuante no canto inferior direito quando ativado em **⚙️ Configurações › Aparência › Monitor discreto de recursos**.
+
 ---
 
 ## 4. Instalação do Axon Servidor Portátil (Windows, Linux e macOS)
@@ -125,7 +129,7 @@ O **Axon Servidor Portátil** empacota o servidor completo (Axon App + SQLite + 
 
 ### Passo a Passo no Windows (`Axon Servidor.exe`)
 
-1. Baixe **`Axon-Servidor-1.8.3.zip`** em `https://github.com/skarL007/axon/releases/latest`.
+1. Baixe **`Axon-Servidor-1.8.7.zip`** em `https://github.com/skarL007/axon/releases/latest`.
 2. Clique com o botão direito no `.zip` → **Extrair tudo…** para uma pasta própria (ex.: `C:\Users\Voce\Axon-Servidor` ou em outro disco `D:\Axon-Servidor`).
 3. Abra **`Axon Servidor.exe`** (ícone oficial do Axon). Na primeira execução, o **Assistente Guiado de 3 Passos** é exibido:
    - **Passo 1 — Identidade & Privacidade:** defina o nome do servidor (ex.: `meu-servidor`) e escolha se novas contas entram **somente por convite** (padrão recomendado) ou cadastro aberto.
@@ -139,7 +143,7 @@ O **Axon Servidor Portátil** empacota o servidor completo (Axon App + SQLite + 
 ### Linux e macOS
 
 ```bash
-unzip Axon-Servidor-1.8.3.zip -d axon-servidor
+unzip Axon-Servidor-1.8.7.zip -d axon-servidor
 cd axon-servidor
 # Linux (ou macOS via Terminal; no macOS também há duplo clique em "Axon Servidor.command")
 bash axon.sh
@@ -185,7 +189,8 @@ O **Painel do Dono v2** roda exclusivamente em `127.0.0.1:8095` (inacessível pe
 Além do Painel do Dono v2 (exclusivo do Servidor Portátil local), **toda instância Axon** — seja Portátil ou VPS em nuvem — traz um **Painel Admin completo embutido dentro do próprio aplicativo** para qualquer conta com permissão `Administrador`.
 
 ### Como Acessar
-- **No Computador (Web ou Desktop):** clique no ícone de engrenagem **⚙️ Configurações** (canto inferior esquerdo, ao lado do seu nome) → na barra lateral esquerda, role até a seção **Administração** → clique em **Instância**.
+- **Atalho 1-clique na barra lateral (Desktop e Web):** contas com permissão `Administrador` (`user.isAdmin === true`) veem um ícone de **escudo** fixado na barra lateral esquerda que abre diretamente a administração da instância (com indicador visual quando há atualização disponível).
+- **Via Configurações (Web ou Desktop):** clique no ícone de engrenagem **⚙️ Configurações** (canto inferior esquerdo, ao lado do seu nome) → na barra lateral esquerda, role até **Administração** → clique em **Instância**.
 - **No Celular (PWA):** toque na aba **Você** (barra inferior) → toque no ícone **⚙️** → selecione **Instância**.
 
 ### As 8 Seções Administrativas Integradas
@@ -264,8 +269,8 @@ O **Axon Desktop** (Windows 10/11 x64) é distribuído em dois formatos oficiais
 
 | Formato | Arquivo | Quando escolher | Como atualiza |
 | --- | --- | --- | --- |
-| **Instalador (NSIS)** | `Axon-1.8.3-win-x64.exe` | Uso diário no seu PC (atalhos no Menu Iniciar, protocolo `axon://`, inicialização automática opcional) | Automático via `latest.yml` no GitHub Releases |
-| **Portátil** | `Axon-1.8.3-win-x64-portable.exe` | Sem instalação, pendrive ou PC compartilhado | Automático integrado via `latest-portable.yml` (versões `1.8.0` ou anteriores podem migrar uma única vez com `Atualizar-Axon-Portatil.zip`) |
+| **Instalador (NSIS)** | `Axon-1.8.7-win-x64.exe` | Uso diário no seu PC (atalhos no Menu Iniciar, protocolo `axon://`, inicialização automática opcional) | Automático via `latest.yml` no GitHub Releases |
+| **Portátil** | `Axon-1.8.7-win-x64-portable.exe` | Sem instalação, pendrive ou PC compartilhado | Automático integrado via `latest-portable.yml` (versões `1.8.0` ou anteriores podem migrar uma única vez com `Atualizar-Axon-Portatil.zip`) |
 
 ### Segurança Embutida no Desktop
 - **Electron Fuses travados no build:** `RunAsNode=off`, `EnableNodeCliInspectArguments=off` e `OnlyLoadAppFromAsar=on` impedem injeção de código e execução como Node arbitrário.
@@ -291,7 +296,7 @@ Todo o fluxo de entrega do Axon (`v1.8.3+`) usa o **GitHub Releases** de `skarL0
 
 ## 10. Segurança & Hardening (10 Domínios), FAQ e Licença AGPL-3.0
 
-### Resumo dos 10 Domínios Endurecidos (`v1.8.3`)
+### Resumo dos 10 Domínios Endurecidos (`v1.8.7`)
 
 1. **Autenticação & RBAC:** bloqueio de escrita em `homeUserId`, prova S2S `attachProof` em cadastro federado, limpeza atômica de cargos ao remover membros, checagem estrita de `VIEW_CHANNEL`, overrides de categoria e chamadas DM federadas.
 2. **Federação & Peering:** `autoAcceptPeering = 0` por padrão, handshake mútuo com HMAC-SHA256, sem reset DoS de peers ativos, sync de perfis escopado a relacionamentos vivos e resposta `401` uniforme.

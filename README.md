@@ -15,7 +15,7 @@
   <a href="#downloads-v187">Downloads</a> &nbsp;·&nbsp;
   <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#security--hardening">Security</a> &nbsp;·&nbsp;
-  <a href="docs/Axon-Guia-Completo-v1.8.3.pdf">Guia Completo PDF</a>
+  <a href="docs/Axon-Guia-Completo-v1.8.7.pdf">Guia Completo PDF</a>
 </p>
 
 ---
@@ -165,7 +165,7 @@ Quer criar seu próprio servidor privado do **Axon** em casa, sem mensalidade e 
 
 Já usa uma instalação antiga do Axon Servidor no Windows? Baixe o **`Migrar-Axon-Servidor.zip`** (~212 KB) para atualizar mantendo **100%** das contas, mensagens, mídias e configurações.
 
-Para o manual ilustrado completo passo a passo em português, baixe o **[Guia Completo em PDF (`Axon-Guia-Completo-v1.8.3.pdf`)](docs/Axon-Guia-Completo-v1.8.3.pdf)** ou leia online em **[`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md)**.
+Para o manual ilustrado completo passo a passo em português, baixe o **[Guia Completo em PDF (`Axon-Guia-Completo-v1.8.7.pdf`)](docs/Axon-Guia-Completo-v1.8.7.pdf)** ou leia online em **[`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md)**.
 
 ---
 
@@ -207,7 +207,7 @@ To report a vulnerability privately, use [GitHub Security Advisories](https://gi
 
 | Document | Language | Description |
 | --- | --- | --- |
-| **[`docs/Axon-Guia-Completo-v1.8.3.pdf`](docs/Axon-Guia-Completo-v1.8.3.pdf)** | Português (BR) | 8-page dark-theme beginner-friendly step-by-step guide in Portuguese for any skill level |
+| **[`docs/Axon-Guia-Completo-v1.8.7.pdf`](docs/Axon-Guia-Completo-v1.8.7.pdf)** | Português (BR) | 8-page dark-theme beginner-friendly step-by-step guide in Portuguese for any skill level |
 | **[`docs/GUIA-COMPLETO.md`](docs/GUIA-COMPLETO.md)** | Português (BR) | Complete 10-chapter browsable Markdown guide (installation, both admin panels, VPS, updates, security & FAQ) |
 | **[`docs/RELEASE-GITHUB.md`](docs/RELEASE-GITHUB.md)** | English | Step-by-step guide to building, signing/checksumming, and publishing GitHub Releases |
 | **[`docs/comparison.md`](docs/comparison.md)** | English | Honest technical comparison against Discord, Revolt, Spacebar, Matrix/Element, and Mumble |
