@@ -270,8 +270,29 @@ interface BackspaceElectronAPI {
   // Local server control; see LocalServerBridge. Absent in older desktop apps.
   localServer?: LocalServerBridge;
 
+  // Standalone Axon Servidor ("Painel do Dono") launcher bridge.
+  ownerPanel?: OwnerPanelBridge;
+
   // Discreet CPU / RAM / GPU system + Axon process telemetry.
   resourceMonitor?: ResourceMonitorBridge;
+}
+
+interface OwnerPanelStatus {
+  available: boolean;
+  running: boolean;
+  port: number;
+  hasLauncher: boolean;
+}
+
+interface OwnerPanelOpenResult {
+  ok: boolean;
+  mode: 'launcher' | 'browser' | 'failed';
+  url?: string;
+}
+
+interface OwnerPanelBridge {
+  detect: () => Promise<OwnerPanelStatus>;
+  open: () => Promise<OwnerPanelOpenResult>;
 }
 
 interface ResourceProcessBreakdown {

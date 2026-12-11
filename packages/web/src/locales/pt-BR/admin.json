@@ -491,5 +491,20 @@
       "users": "Usuários",
       "telemetry": "Diga oi"
     }
+  },
+  "ownerPanel": {
+    "sectionLabel": "Painel do Servidor (Painel do Dono)",
+    "title": "Administração local do servidor portátil",
+    "description": "Gerencie energia do servidor, backups do banco (.db), modo de rede, Cloudflare Tunnel e logs de diagnóstico com segurança fora do Docker.",
+    "openButton": "Abrir Painel do Servidor",
+    "openingButton": "Abrindo painel…",
+    "launcherHint": "Abre com segurança neste computador pelo atalho Axon - Painel Admin.",
+    "hostHint": "Abre somente no computador hospedeiro (127.0.0.1) ou pelo ícone perto do relógio.",
+    "openFailed": "Não foi possível abrir automaticamente. No computador do servidor, abra {{url}} ou clique no ícone do Axon perto do relógio.",
+    "status": {
+      "running": "Servidor local ativo · 127.0.0.1:{{port}}",
+      "available": "Atalho local detectado · 127.0.0.1:{{port}}",
+      "hostOnly": "Somente no PC hospedeiro · 127.0.0.1:{{port}}"
+    }
   }
 }

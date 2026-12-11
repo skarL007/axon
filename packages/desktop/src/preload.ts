@@ -221,6 +221,12 @@ contextBridge.exposeInMainWorld('backspace', {
     },
   },
 
+  // Standalone Axon Servidor ("Painel do Dono") bridge; never exposes PAINEI/tokens.
+  ownerPanel: {
+    detect: (): Promise<unknown> => ipcRenderer.invoke('owner-panel:detect'),
+    open: (): Promise<unknown> => ipcRenderer.invoke('owner-panel:open'),
+  },
+
   // Host + Axon system resource telemetry (CPU, RAM, GPU)
   resourceMonitor: {
     getSnapshot: (): Promise<unknown> => ipcRenderer.invoke('resource-monitor:get'),

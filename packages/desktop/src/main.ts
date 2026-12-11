@@ -20,6 +20,7 @@ import { spawn } from 'child_process';
 import os from 'os';
 import { pathToFileURL } from 'url';
 import { startActivityDetection, stopActivityDetection, getCurrentActivity } from './activityDetector';
+import { createOwnerPanelIpc } from './ownerPanel';
 import { KeybindManager } from './keybindManager';
 import { deriveStartMinimizedFromArgs, parseExecPathFromDesktopFile, shouldReapplyAppImage } from './autoLaunch';
 import {
@@ -1220,6 +1221,10 @@ function registerIpcHandlers(): void {
   ipcMain.handle('local-server:stop', (event, scope: unknown) => localServerIpc.stop(localServerCaller(event), scope));
   ipcMain.handle('local-server:set-limits', (event, limits: unknown) =>
     localServerIpc.setLimits(localServerCaller(event), limits));
+
+  const ownerPanelIpc = createOwnerPanelIpc((url) => shell.openExternal(url));
+  ipcMain.handle('owner-panel:detect', (event) => ownerPanelIpc.detect(localServerCaller(event)));
+  ipcMain.handle('owner-panel:open', (event) => ownerPanelIpc.open(localServerCaller(event)));
 
   // Screen share picker coordination (used by setDisplayMediaRequestHandler)
   ipcMain.on('screen-share-selected', (_event, _sourceId: string | null, _shareAudio?: boolean) => {

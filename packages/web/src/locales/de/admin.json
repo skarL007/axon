@@ -476,5 +476,20 @@
       "users": "Nutzer",
       "telemetry": "Hallo sagen"
     }
+  },
+  "ownerPanel": {
+    "sectionLabel": "Server-Panel (Besitzer-Panel)",
+    "title": "Lokale Verwaltung des portablen Servers",
+    "description": "Verwalte Server-Energie, Datenbank-Backups (.db), Netzwerkmodus, Cloudflare Tunnel und Diagnose-Logs sicher außerhalb von Docker.",
+    "openButton": "Server-Panel öffnen",
+    "openingButton": "Panel wird geöffnet…",
+    "launcherHint": "Öffnet sicher auf diesem PC über die lokale Axon-Verknüpfung.",
+    "hostHint": "Funktioniert nur auf dem Host-Computer (127.0.0.1) oder über das Tray-Symbol.",
+    "openFailed": "Konnte nicht automatisch geöffnet werden. Öffne {{url}} auf dem Host-PC.",
+    "status": {
+      "running": "Lokal aktiv · 127.0.0.1:{{port}}",
+      "available": "Lokaler Launcher erkannt · 127.0.0.1:{{port}}",
+      "hostOnly": "Nur Host-PC · 127.0.0.1:{{port}}"
+    }
   }
 }

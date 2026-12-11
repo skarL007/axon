@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Toggle } from '../../ui/Toggle';
 import { DirectoryListingHint } from './DirectoryListingHint';
+import { OwnerPanelCard } from './OwnerPanelCard';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { describeError } from '../../../i18n/errors';
@@ -495,6 +496,9 @@ export function GeneralPanel() {
           </div>
         </div>
       </div>
+
+      {/* Owner Server Panel shortcut (outside form dirty state) */}
+      <OwnerPanelCard />
 
       {/*
         The Support card on the Backspace page. Hides only that card: the

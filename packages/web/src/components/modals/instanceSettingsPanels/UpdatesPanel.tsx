@@ -3,6 +3,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useFormatters, type Formatters } from '../../../i18n/formatters';
 import { useUIStore } from '../../../stores/uiStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
+import { OwnerPanelCard } from './OwnerPanelCard';
 import type { InstanceUpdateStatus } from '@backspace/shared';
 
 /**
@@ -237,6 +238,7 @@ export function UpdatesPanel() {
                     components={{ code: <code className="font-mono" /> }}
                   />
                 </p>
+                <OwnerPanelCard compact />
               </div>
             )}
 

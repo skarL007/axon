@@ -461,5 +461,20 @@
       "users": "用户",
       "telemetry": "打个招呼"
     }
+  },
+  "ownerPanel": {
+    "sectionLabel": "服务器面板（所有者面板）",
+    "title": "本地便携服务器管理",
+    "description": "在 Docker 外部安全地管理服务器电源、数据库 (.db) 备份、网络模式、Cloudflare Tunnel 与诊断日志。",
+    "openButton": "打开服务器面板",
+    "openingButton": "正在打开面板…",
+    "launcherHint": "通过本机快捷方式在当前电脑上安全打开。",
+    "hostHint": "仅可在宿主机 (127.0.0.1) 打开，或通过系统托盘图标打开。",
+    "openFailed": "无法自动打开，请在宿主机打开 {{url}} 或点击系统托盘图标。",
+    "status": {
+      "running": "本地运行中 · 127.0.0.1:{{port}}",
+      "available": "检测到本地启动器 · 127.0.0.1:{{port}}",
+      "hostOnly": "仅宿主机 · 127.0.0.1:{{port}}"
+    }
   }
 }

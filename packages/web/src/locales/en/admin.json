@@ -476,5 +476,20 @@
       "users": "Users",
       "telemetry": "Say hi"
     }
+  },
+  "ownerPanel": {
+    "sectionLabel": "Server Panel (Owner Panel)",
+    "title": "Local portable server administration",
+    "description": "Manage server power, database (.db) backups, network mode, Cloudflare Tunnel, and diagnostic logs safely outside Docker.",
+    "openButton": "Open Server Panel",
+    "openingButton": "Opening panel…",
+    "launcherHint": "Opens safely on this PC via the local Axon Admin shortcut.",
+    "hostHint": "Works only on the host computer (127.0.0.1) or via the system tray icon.",
+    "openFailed": "Could not launch automatically. On the host PC, open {{url}} or click the Axon tray icon.",
+    "status": {
+      "running": "Running locally · 127.0.0.1:{{port}}",
+      "available": "Local launcher found · 127.0.0.1:{{port}}",
+      "hostOnly": "Host PC only · 127.0.0.1:{{port}}"
+    }
   }
 }
