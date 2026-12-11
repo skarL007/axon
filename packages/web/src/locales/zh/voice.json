@@ -126,6 +126,8 @@
       "window": "窗口"
     },
     "intentTabAudio": "选择包含视频的标签页，并在浏览器提示中勾选“分享标签页音频”。在受保护的服务上，画面可能是黑的。",
+    "chooseTabNoEcho": "无回声标签页（独立音频）",
+    "browserSystemAudioEchoHint": "浏览器共享整个屏幕时可能会录入通话语音。请改为共享标签页或使用 Axon 桌面端以获得无回声纯音频。",
     "audioSupport": {
       "title": "哪些方式带声音",
       "tab": "标签页",

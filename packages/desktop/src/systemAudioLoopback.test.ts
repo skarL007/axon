@@ -8,6 +8,8 @@ import {
   SYSTEM_AUDIO_START_TIMEOUT_MS,
   SYSTEM_AUDIO_STOP_GRACE_MS,
   alignFrames,
+  buildLoopbackHelperArgs,
+  parseIsolationMode,
   parseMixChannels,
   type SystemAudioLoopbackDeps,
   type SystemAudioSink,
@@ -95,7 +97,7 @@ describe('SystemAudioLoopback with a surround output', () => {
     const started = loopback.start(out);
     const child = children[0]!;
     child.status(`ready mixChannels=${mixChannels} mixRate=48000`);
-    await expect(started).resolves.toEqual({ ok: true, id: 1, sampleRate: 48_000, channels: 2, mixChannels });
+    await expect(started).resolves.toEqual({ ok: true, id: 1, sampleRate: 48_000, channels: 2, mixChannels, isolationMode: 'global' });
     // The helper writes the engine's stereo downmix, whatever the endpoint mixes.
     child.stdout.write(Buffer.alloc(16));
     await flush();
@@ -114,7 +116,7 @@ describe('SystemAudioLoopback', () => {
     child.stdout.write(Buffer.alloc(8));
     await flush();
     child.status('ready mixChannels=8 mixRate=48000');
-    await expect(started).resolves.toEqual({ ok: true, id: 1, sampleRate: 48_000, channels: 2, mixChannels: 8 });
+    await expect(started).resolves.toEqual({ ok: true, id: 1, sampleRate: 48_000, channels: 2, mixChannels: 8, isolationMode: 'global' });
     expect(out.data).not.toHaveBeenCalled();
 
     child.stdout.write(Buffer.alloc(12, 1));
@@ -210,5 +212,35 @@ describe('SystemAudioLoopback', () => {
     loopback.killAll();
     expect(children.every((c) => c.kill.mock.calls.length === 1)).toBe(true);
     expect(loopback.activeCount).toBe(0);
+  });
+
+  it('builds process-isolation helper args for window and screen sources', () => {
+    expect(buildLoopbackHelperArgs({ sourceId: 'window:4242:0', excludePid: 1337 })).toEqual([
+      '--include-hwnd', '4242',
+      '--exclude-pid', '1337',
+    ]);
+    expect(buildLoopbackHelperArgs({ sourceId: 'screen:0:0', excludePid: 1337 })).toEqual([
+      '--exclude-pid', '1337',
+    ]);
+    expect(buildLoopbackHelperArgs({ sourceId: 'window:notanumber:0', excludePid: -1 })).toEqual([]);
+  });
+
+  it('parses isolationMode from ready lines and forwards spawn args', async () => {
+    const spawns: string[][] = [];
+    const loopback = new SystemAudioLoopback(deps({
+      spawn: (_cmd, args) => {
+        spawns.push([...args]);
+        const child = new FakeChild();
+        children.push(child);
+        return child as unknown as ChildProcess;
+      },
+    }));
+    const started = loopback.start(sink(), { sourceId: 'window:9911:0', excludePid: 555 });
+    const child = children[0]!;
+    child.status('ready mode=include-pid targetPid=888 mixChannels=2 mixRate=48000');
+    await expect(started).resolves.toMatchObject({ ok: true, isolationMode: 'include-pid', mixChannels: 2 });
+    expect(spawns[0]).toEqual(['--include-hwnd', '9911', '--exclude-pid', '555']);
+    expect(parseIsolationMode('ready mode=exclude-pid targetPid=10')).toBe('exclude-pid');
+    expect(parseIsolationMode('ready mixChannels=2')).toBeNull();
   });
 });

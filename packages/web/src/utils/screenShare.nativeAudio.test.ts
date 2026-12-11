@@ -63,10 +63,10 @@ afterEach(() => {
 });
 
 describe('desktop system-audio route', () => {
-  it('goes native on a surround output, and to the loopback on a stereo one', () => {
+  it('prefers the native PID-isolated helper on both stereo and surround outputs when available', () => {
     expect(desktopAudioRoute(true)).toBe('native');
     outputChannels = 2;
-    expect(desktopAudioRoute(true)).toBe('loopback');
+    expect(desktopAudioRoute(true)).toBe('native');
     expect(desktopAudioRoute(false)).toBe('none');
   });
 
@@ -75,15 +75,16 @@ describe('desktop system-audio route', () => {
     expect(desktopAudioRoute(true)).toBe('loopback');
   });
 
-  it('adds the native track to a picture-only capture', async () => {
+  it('adds the native track to a picture-only capture and forwards sourceId', async () => {
     const audio = makeTrack('audio');
     native.captureNativeSystemAudio.mockResolvedValue(audio);
     const getDisplayMedia = vi.fn().mockResolvedValue(makeStream());
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getDisplayMedia } });
 
-    const stream = await stageScreenCapture({ nativeAudio: true });
+    const stream = await stageScreenCapture({ nativeAudio: true, sourceId: 'window:7788:0' });
 
     expect(getDisplayMedia).toHaveBeenCalledTimes(1);
+    expect(native.captureNativeSystemAudio).toHaveBeenCalledWith({ sourceId: 'window:7788:0' });
     expect(stream.getAudioTracks()).toEqual([audio]);
   });
 
@@ -92,15 +93,15 @@ describe('desktop system-audio route', () => {
     const getDisplayMedia = vi.fn().mockResolvedValue(makeStream());
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getDisplayMedia } });
 
-    const stream = await stageScreenCapture({ nativeAudio: true });
+    const stream = await stageScreenCapture({ nativeAudio: true, sourceId: 'screen:0:0' });
 
     expect(stream.getAudioTracks()).toEqual([]);
     expect(stream.getVideoTracks()).toHaveLength(1);
   });
 
-  it('stands in for a loopback that failed, and goes native directly for the rest of the session', async () => {
+  it('re-stages with native capture and falls back to loopback only when helper is absent', async () => {
     outputChannels = 2;
-    expect(desktopAudioRoute(true)).toBe('loopback');
+    expect(desktopAudioRoute(true)).toBe('native');
     const audio = makeTrack('audio');
     native.captureNativeSystemAudio.mockResolvedValue(audio);
     const getDisplayMedia = vi.fn().mockResolvedValue(makeStream());
@@ -109,6 +110,7 @@ describe('desktop system-audio route', () => {
     const stream = await captureScreenShareWithoutAudio('screen:0:0', { nativeAudio: true });
 
     expect(preselectScreenSource).toHaveBeenCalledWith('screen:0:0', false);
+    expect(native.captureNativeSystemAudio).toHaveBeenCalledWith({ sourceId: 'screen:0:0' });
     expect(stream.getAudioTracks()).toEqual([audio]);
     expect(desktopAudioRoute(true)).toBe('native');
   });
@@ -163,8 +165,10 @@ describe('desktop surround outputs, screen and window', () => {
 
     expect(stream.getVideoTracks()).toHaveLength(1);
     expect(stream.getAudioTracks()).toEqual([]);
-    // A failed native capture must not pin later shares to a route that never worked.
+    // Only native-absent builds use Chromium loopback; native-capable builds stay on native.
     outputChannels = 2;
+    expect(desktopAudioRoute(true)).toBe('native');
+    native.nativeSystemAudioSupported.mockReturnValue(false);
     expect(desktopAudioRoute(true)).toBe('loopback');
   });
 });

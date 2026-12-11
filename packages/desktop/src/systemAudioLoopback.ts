@@ -26,8 +26,17 @@ export const SYSTEM_AUDIO_STOP_GRACE_MS = 1_000;
 /** Concurrent captures one renderer may hold; a share needs one, a restage briefly two. */
 export const SYSTEM_AUDIO_MAX_CAPTURES = 4;
 
+export type SystemAudioIsolationMode = 'exclude-pid' | 'include-pid' | 'global';
+
+export interface SystemAudioStartOptions {
+  /** Electron desktopCapturer source id (e.g. `window:12345:0` or `screen:0:0`). */
+  sourceId?: string | null;
+  /** Axon main PID to exclude when capturing full screen / fallback mix. */
+  excludePid?: number | null;
+}
+
 export type SystemAudioStartResult =
-  | { ok: true; id: number; sampleRate: number; channels: number; mixChannels: number | null }
+  | { ok: true; id: number; sampleRate: number; channels: number; mixChannels: number | null; isolationMode: SystemAudioIsolationMode }
   | { ok: false; reason: 'unsupported' | 'missing' | 'busy' | 'failed'; detail: string | null };
 
 export interface SystemAudioEndInfo {
@@ -66,6 +75,33 @@ interface Capture {
   killTimer: unknown;
 }
 
+/** `ready mode=exclude-pid targetPid=123 mixChannels=8 mixRate=48000` -> 'exclude-pid'. */
+export function parseIsolationMode(line: string): SystemAudioIsolationMode | null {
+  const match = /\bmode=(exclude-pid|include-pid|global)\b/.exec(line);
+  return (match?.[1] as SystemAudioIsolationMode | undefined) ?? null;
+}
+
+/**
+ * Builds strict CLI args for `system-audio-loopback.exe`:
+ * - Sharing a specific window (`window:<hwnd>:...`): passes `--include-hwnd <hwnd>`
+ *   plus `--exclude-pid <pid>` as safety fallback so Axon never echoes itself.
+ * - Sharing a whole screen (`screen:...`): passes `--exclude-pid <pid>` so
+ *   call voices played by Axon are excluded from the Windows audio mix.
+ */
+export function buildLoopbackHelperArgs(options?: SystemAudioStartOptions): string[] {
+  const args: string[] = [];
+  const sourceId = typeof options?.sourceId === 'string' ? options.sourceId.trim() : '';
+  const winMatch = /^window:(\d+):/.exec(sourceId);
+  if (winMatch?.[1]) {
+    args.push('--include-hwnd', winMatch[1]);
+  }
+  const pid = options?.excludePid;
+  if (typeof pid === 'number' && Number.isInteger(pid) && pid > 0) {
+    args.push('--exclude-pid', String(pid));
+  }
+  return args;
+}
+
 /** `ready mixChannels=8 mixRate=48000` → 8; null when the helper could not read the mix format. */
 export function parseMixChannels(line: string): number | null {
   const match = /\bmixChannels=(\d+)/.exec(line);
@@ -102,15 +138,16 @@ export class SystemAudioLoopback {
     return this.captures.size;
   }
 
-  start(sink: SystemAudioSink): Promise<SystemAudioStartResult> {
+  start(sink: SystemAudioSink, options?: SystemAudioStartOptions): Promise<SystemAudioStartResult> {
     if (this.deps.platform !== 'win32') return Promise.resolve({ ok: false, reason: 'unsupported', detail: null });
     if (!this.deps.exists(this.deps.helperPath)) return Promise.resolve({ ok: false, reason: 'missing', detail: this.deps.helperPath });
     if (this.captures.size >= SYSTEM_AUDIO_MAX_CAPTURES) return Promise.resolve({ ok: false, reason: 'busy', detail: null });
 
     const id = this.nextId++;
+    const helperArgs = buildLoopbackHelperArgs(options);
     let child: ChildProcess;
     try {
-      child = this.deps.spawn(this.deps.helperPath, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+      child = this.deps.spawn(this.deps.helperPath, helperArgs, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     } catch (err) {
       return Promise.resolve({ ok: false, reason: 'failed', detail: err instanceof Error ? err.message : String(err) });
     }
@@ -151,6 +188,7 @@ export class SystemAudioLoopback {
               sampleRate: SYSTEM_AUDIO_SAMPLE_RATE,
               channels: SYSTEM_AUDIO_CHANNELS,
               mixChannels: parseMixChannels(line),
+              isolationMode: parseIsolationMode(line) ?? 'global',
             });
           }
         }

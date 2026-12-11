@@ -126,6 +126,8 @@
       "window": "Window"
     },
     "intentTabAudio": "Choose the tab with the video and check “Share tab audio” in the browser prompt. The picture may arrive black on protected services.",
+    "chooseTabNoEcho": "Tab without echo (isolated audio)",
+    "browserSystemAudioEchoHint": "Whole-screen browser capture may pick up call voices. Share a Browser Tab or use the Axon Desktop app for echo-free audio.",
     "audioSupport": {
       "title": "What carries sound",
       "tab": "Tab",

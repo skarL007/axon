@@ -1275,17 +1275,26 @@ function registerIpcHandlers(): void {
   // request that started it, so its PCM goes back over the sender's own
   // channel; only the main window may start one, and every capture it holds
   // ends when that page navigates, crashes or closes (see createWindow).
-  ipcMain.handle('system-audio-loopback-start', async (event): Promise<SystemAudioStartResult> => {
+  ipcMain.handle('system-audio-loopback-start', async (event, rawOptions?: unknown): Promise<SystemAudioStartResult> => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return { ok: false, reason: 'unsupported', detail: null };
     const sender = event.sender;
-    return systemAudioLoopback.start({
-      data: (id, pcm) => {
-        if (!sender.isDestroyed()) sender.send('system-audio-loopback-data', id, pcm);
+    const rawSource = rawOptions && typeof rawOptions === 'object' && 'sourceId' in rawOptions
+      ? (rawOptions as { sourceId?: unknown }).sourceId
+      : null;
+    const sourceId = typeof rawSource === 'string' && /^(?:window|screen):[A-Za-z0-9:_-]{1,96}$/.test(rawSource)
+      ? rawSource
+      : null;
+    return systemAudioLoopback.start(
+      {
+        data: (id, pcm) => {
+          if (!sender.isDestroyed()) sender.send('system-audio-loopback-data', id, pcm);
+        },
+        ended: (id, info) => {
+          if (!sender.isDestroyed()) sender.send('system-audio-loopback-ended', id, info);
+        },
       },
-      ended: (id, info) => {
-        if (!sender.isDestroyed()) sender.send('system-audio-loopback-ended', id, info);
-      },
-    });
+      { sourceId, excludePid: process.pid },
+    );
   });
   ipcMain.on('system-audio-loopback-stop', (event, id: unknown) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;

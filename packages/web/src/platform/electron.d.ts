@@ -140,7 +140,7 @@ interface DesktopUpdateSnapshot {
 
 /** Mirrors `SystemAudioStartResult` in `packages/desktop/src/systemAudioLoopback.ts`. */
 type NativeSystemAudioStartResult =
-  | { ok: true; id: number; sampleRate: number; channels: number; mixChannels: number | null }
+  | { ok: true; id: number; sampleRate: number; channels: number; mixChannels: number | null; isolationMode?: 'exclude-pid' | 'include-pid' | 'global' }
   | { ok: false; reason: 'unsupported' | 'missing' | 'busy' | 'failed'; detail: string | null };
 
 interface BackspaceElectronAPI {
@@ -225,7 +225,7 @@ interface BackspaceElectronAPI {
    * Absent on older builds and other platforms. See utils/nativeSystemAudio.ts.
    */
   supportsNativeSystemAudio?: boolean;
-  startNativeSystemAudio?: () => Promise<NativeSystemAudioStartResult>;
+  startNativeSystemAudio?: (options?: { sourceId?: string | null }) => Promise<NativeSystemAudioStartResult>;
   stopNativeSystemAudio?: (id: number) => void;
   /** Interleaved stereo float32 PCM at the start result's sample rate, frame-aligned. */
   onNativeSystemAudioData?: (callback: (id: number, pcm: Uint8Array) => void) => () => void;

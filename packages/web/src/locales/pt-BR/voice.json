@@ -126,6 +126,8 @@
       "window": "Janela"
     },
     "intentTabAudio": "Escolha a guia com o vídeo e marque “Compartilhar áudio da guia” na janela do navegador. A imagem pode chegar preta em serviços protegidos.",
+    "chooseTabNoEcho": "Aba sem eco (áudio isolado)",
+    "browserSystemAudioEchoHint": "Tela inteira no navegador pode captar vozes da chamada. Para áudio 100% sem eco, compartilhe uma Guia ou use o app Axon Desktop.",
     "audioSupport": {
       "title": "O que leva som",
       "tab": "Guia",

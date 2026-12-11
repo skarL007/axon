@@ -122,7 +122,8 @@ contextBridge.exposeInMainWorld('backspace', {
   // streams interleaved stereo float32 at 48 kHz; the web client turns it into
   // a MediaStreamTrack. Start answers once the device is open.
   supportsNativeSystemAudio: process.platform === 'win32',
-  startNativeSystemAudio: (): Promise<unknown> => ipcRenderer.invoke('system-audio-loopback-start'),
+  startNativeSystemAudio: (options?: { sourceId?: string | null }): Promise<unknown> =>
+    ipcRenderer.invoke('system-audio-loopback-start', options),
   stopNativeSystemAudio: (id: number): void => {
     ipcRenderer.send('system-audio-loopback-stop', id);
   },

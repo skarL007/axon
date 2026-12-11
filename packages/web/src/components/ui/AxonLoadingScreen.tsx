@@ -57,42 +57,73 @@ export function AxonLoadingScreen({
   const shouldEaseProgress =
     animateProgress && !reducedMotion && !isJsdomEnv() && typeof progress !== 'number';
 
-  const [easedProgress, setEasedProgress] = useState<number>(() =>
-    shouldEaseProgress ? Math.min(12, computedProgress) : computedProgress,
-  );
+  const initialProgress = shouldEaseProgress ? Math.min(28, computedProgress) : computedProgress;
+  // Coarse state only for React color thresholds & Mascot sync; per-frame DOM
+  // animation drives the bar, halo ring, and percentage text with zero re-renders.
+  const [mascotProgress, setMascotProgress] = useState<number>(initialProgress);
+  const easedProgressRef = useRef<number>(initialProgress);
   const targetProgressRef = useRef<number>(computedProgress);
   targetProgressRef.current = computedProgress;
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const progressbarRef = useRef<HTMLDivElement>(null);
+  const barFillRef = useRef<HTMLDivElement>(null);
+  const haloArcRef = useRef<SVGCircleElement>(null);
+  const pctRef = useRef<HTMLSpanElement>(null);
+  const haloCircumference = 2 * Math.PI * 91;
+
   useEffect(() => {
+    const syncDom = (val: number) => {
+      const clamped = Math.max(0, Math.min(100, val));
+      const rounded = Math.round(clamped);
+      if (rootRef.current) rootRef.current.dataset.loadingProgress = String(rounded);
+      if (progressbarRef.current) progressbarRef.current.setAttribute('aria-valuenow', String(rounded));
+      if (barFillRef.current) barFillRef.current.style.width = `${clamped.toFixed(2)}%`;
+      if (haloArcRef.current) {
+        haloArcRef.current.setAttribute('stroke-dashoffset', String(haloCircumference * (1 - clamped / 100)));
+      }
+      if (pctRef.current) {
+        pctRef.current.textContent = t('common:units.percent', { value: rounded });
+      }
+    };
+
     if (!shouldEaseProgress) {
-      setEasedProgress(computedProgress);
+      easedProgressRef.current = computedProgress;
+      setMascotProgress(computedProgress);
+      syncDom(computedProgress);
       return;
     }
 
     let rafId = 0;
     let lastNow = performance.now();
+    let lastCommitted = Math.round(easedProgressRef.current);
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
       lastNow = now;
       const target = targetProgressRef.current;
+      const prev = easedProgressRef.current;
+      const delta = target - prev;
 
-      setEasedProgress((prev) => {
-        const delta = target - prev;
-        if (delta <= 0) {
-          return prev;
+      if (delta > 0) {
+        const next = delta <= 0.35
+          ? target
+          : Math.min(target, prev + Math.max(30 * dt, delta * (1 - Math.exp(-4.6 * dt))));
+        easedProgressRef.current = next;
+        syncDom(next);
+        const rounded = Math.round(next);
+        const crossedPeak = (rounded >= 90) !== (lastCommitted >= 90) || (rounded >= 55) !== (lastCommitted >= 55);
+        if (crossedPeak || Math.abs(rounded - lastCommitted) >= 4 || rounded === target) {
+          lastCommitted = rounded;
+          setMascotProgress(rounded);
         }
-        if (delta <= 0.35) {
-          return target;
-        }
-        const step = Math.max(32 * dt, delta * (1 - Math.exp(-4.2 * dt)));
-        return Math.min(target, prev + step);
-      });
+      }
 
       if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
+    syncDom(easedProgressRef.current);
     if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
       rafId = window.requestAnimationFrame(tick);
     }
@@ -102,12 +133,11 @@ export function AxonLoadingScreen({
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [shouldEaseProgress]);
+  }, [shouldEaseProgress, computedProgress, haloCircumference, t]);
 
-  const displayProgress = shouldEaseProgress ? easedProgress : computedProgress;
-  const roundedProgress = Math.max(0, Math.min(100, Math.round(displayProgress)));
+  const displayProgress = shouldEaseProgress ? easedProgressRef.current : computedProgress;
+  const roundedProgress = Math.max(0, Math.min(100, Math.round(mascotProgress)));
   const isReadyPeak = roundedProgress >= 90;
-  const haloCircumference = 2 * Math.PI * 91;
   const haloOffset = haloCircumference * (1 - displayProgress / 100);
 
   const stages = [
@@ -140,6 +170,7 @@ export function AxonLoadingScreen({
 
   return (
     <div
+      ref={rootRef}
       role="status"
       aria-label={t('common:app.loading')}
       data-axon-loading-screen="capsule-c"
@@ -217,6 +248,7 @@ export function AxonLoadingScreen({
               strokeWidth="2.2"
             />
             <circle
+              ref={haloArcRef}
               cx="104"
               cy="104"
               r="91"
@@ -237,7 +269,7 @@ export function AxonLoadingScreen({
           <Mascot
             state={isReadyPeak ? 'excited' : 'idle'}
             formMood="loading"
-            loadingProgress={displayProgress / 100}
+            loadingProgress={mascotProgress / 100}
             interactive={false}
             className="w-44 h-44 relative z-10"
           />
@@ -248,6 +280,7 @@ export function AxonLoadingScreen({
             src="/brand/axon-emblem.webp?v=1"
             alt=""
             aria-hidden="true"
+            decoding="sync"
             data-axon-emblem="true"
             className="w-8 h-8 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]"
           />
@@ -258,6 +291,7 @@ export function AxonLoadingScreen({
 
         <div className="mt-5 w-full flex items-center gap-3">
           <div
+            ref={progressbarRef}
             role="progressbar"
             aria-valuenow={roundedProgress}
             aria-valuemin={0}
@@ -266,6 +300,7 @@ export function AxonLoadingScreen({
             className="flex-1 h-1.5 rounded-full bg-white/[0.08] overflow-hidden"
           >
             <div
+              ref={barFillRef}
               className={`relative h-full rounded-full overflow-hidden ${
                 isReadyPeak
                   ? 'bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 shadow-[0_0_14px_rgba(94,234,180,0.7)]'
@@ -283,6 +318,7 @@ export function AxonLoadingScreen({
             </div>
           </div>
           <span
+            ref={pctRef}
             data-loading-percent="true"
             className={`w-10 text-right font-mono text-[11px] font-semibold tabular-nums ${
               isReadyPeak ? 'text-emerald-300' : 'text-sky-200/90'

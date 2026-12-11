@@ -46,6 +46,7 @@ import { useFederationToasts } from '../../hooks/useFederationToasts';
 import { useLiveKit } from '../../hooks/useLiveKit';
 import { useKeybinds } from '../../hooks/useKeybinds';
 import { useDeepLinkHandler } from '../../platform/deepLink';
+import { isElectron } from '../../platform/platform';
 import { initActivityBridge, teardownActivityBridge } from '../../platform/activityBridge';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useChatStore } from '../../stores/chatStore';
@@ -60,14 +61,23 @@ import { useSocialStore } from '../../stores/socialStore';
 
 type BootCeremonyStep = 'auth' | 'servers' | 'voice' | 'ready' | 'exiting' | 'done';
 
-const BOOT_STAGE_MIN_MS = {
+const WEB_BOOT_STAGE_MIN_MS = {
   servers: 720,
   voice: 1500,
   ready: 2240,
 } as const;
 
+// Desktop already plays the cold-boot ceremony in splash.html; keep post-splash reveal crisp.
+const ELECTRON_BOOT_STAGE_MIN_MS = {
+  servers: 180,
+  voice: 420,
+  ready: 680,
+} as const;
+
 const BOOT_READY_DWELL_MS = 540;
 const BOOT_EXIT_DWELL_MS = 320;
+const ELECTRON_READY_DWELL_MS = 260;
+const ELECTRON_EXIT_DWELL_MS = 220;
 
 let bootCeremonyCompletedForToken: string | null = null;
 useAuthStore.subscribe((state) => {
@@ -267,6 +277,11 @@ export function AppLayout() {
   );
   const ceremonyStartRef = useRef<number>(Date.now());
 
+  const inDesktopShell = isElectron();
+  const stageMinMs = inDesktopShell ? ELECTRON_BOOT_STAGE_MIN_MS : WEB_BOOT_STAGE_MIN_MS;
+  const readyDwellMs = inDesktopShell ? ELECTRON_READY_DWELL_MS : BOOT_READY_DWELL_MS;
+  const exitDwellMs = inDesktopShell ? ELECTRON_EXIT_DWELL_MS : BOOT_EXIT_DWELL_MS;
+
   useEffect(() => {
     if (shouldSkipCeremony) {
       if (ceremonyStep !== 'done') setCeremonyStep('done');
@@ -278,32 +293,32 @@ export function AppLayout() {
 
     if (ceremonyStep === 'auth') {
       if (!user) return;
-      const wait = Math.max(0, BOOT_STAGE_MIN_MS.servers - elapsed);
+      const wait = Math.max(0, stageMinMs.servers - elapsed);
       const t = setTimeout(() => setCeremonyStep('servers'), wait);
       return () => clearTimeout(t);
     }
 
     if (ceremonyStep === 'servers') {
       if (!user || isLoading) return;
-      const wait = Math.max(0, BOOT_STAGE_MIN_MS.voice - elapsed);
+      const wait = Math.max(0, stageMinMs.voice - elapsed);
       const t = setTimeout(() => setCeremonyStep('voice'), wait);
       return () => clearTimeout(t);
     }
 
     if (ceremonyStep === 'voice') {
       if (!user || showBootSkeleton) return;
-      if (socialLoading && elapsed < BOOT_STAGE_MIN_MS.ready + 1400) {
-        const capWait = Math.max(80, BOOT_STAGE_MIN_MS.ready + 1400 - elapsed);
+      if (socialLoading && elapsed < stageMinMs.ready + 1400) {
+        const capWait = Math.max(80, stageMinMs.ready + 1400 - elapsed);
         const t = setTimeout(() => setCeremonyStep('ready'), capWait);
         return () => clearTimeout(t);
       }
-      const wait = Math.max(0, BOOT_STAGE_MIN_MS.ready - elapsed);
+      const wait = Math.max(0, stageMinMs.ready - elapsed);
       const t = setTimeout(() => setCeremonyStep('ready'), wait);
       return () => clearTimeout(t);
     }
 
     if (ceremonyStep === 'ready') {
-      const t = setTimeout(() => setCeremonyStep('exiting'), BOOT_READY_DWELL_MS);
+      const t = setTimeout(() => setCeremonyStep('exiting'), readyDwellMs);
       return () => clearTimeout(t);
     }
 
@@ -311,10 +326,10 @@ export function AppLayout() {
       const t = setTimeout(() => {
         bootCeremonyCompletedForToken = token ?? '__ready__';
         setCeremonyStep('done');
-      }, BOOT_EXIT_DWELL_MS);
+      }, exitDwellMs);
       return () => clearTimeout(t);
     }
-  }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, socialLoading, token]);
+  }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, socialLoading, token, stageMinMs, readyDwellMs, exitDwellMs]);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const loadSpaceDetail = useSpaceStore((s) => s.loadSpaceDetail);
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);

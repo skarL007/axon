@@ -26,27 +26,52 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/mascot/axo-poster.webp?v=13" fetchpriority="high" />
+    <link rel="preload" as="image" href="/brand/axon-emblem.webp?v=1" fetchpriority="high" />
     <title>Axon</title>
     <style>
-      .axon-preboot{position:relative;min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:#08080e;background-image:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(56,189,248,.11),transparent 70%),radial-gradient(ellipse 50% 42% at 86% 92%,rgba(167,139,250,.10),transparent 70%),linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px);background-size:100% 100%,100% 100%,64px 64px,64px 64px;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
-      .axon-preboot-card{position:relative;width:100%;max-width:440px;padding:32px 28px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(19,21,34,.84),rgba(13,15,26,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 30px 80px -30px rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;text-align:center}
-      .axon-preboot-card::before,.axon-preboot-card::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;opacity:.6}
-      .axon-preboot-card::before{top:8px;left:8px;border-top:1px solid #38bdf8;border-left:1px solid #38bdf8}
-      .axon-preboot-card::after{bottom:8px;right:8px;border-bottom:1px solid #e879f9;border-right:1px solid #e879f9}
+      .axon-preboot{position:relative;min-height:100vh;width:100%;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:#08080e;background-image:radial-gradient(ellipse 55% 45% at 18% 8%,rgba(56,189,248,.12),transparent 70%),radial-gradient(ellipse 50% 42% at 86% 92%,rgba(167,139,250,.11),transparent 70%),linear-gradient(rgba(56,189,248,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.04) 1px,transparent 1px);background-size:100% 100%,100% 100%,64px 64px,64px 64px;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
+      .axon-preboot-card{position:relative;width:100%;max-width:436px;padding:36px 32px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(19,21,34,.84),rgba(13,15,26,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 30px 80px -30px rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;text-align:center}
+      .axon-preboot-card::before{content:"";position:absolute;top:-1px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(56,189,248,.7),rgba(167,139,250,.7),transparent);pointer-events:none}
+      .axon-preboot-card::after{content:"";position:absolute;inset:8px;pointer-events:none;opacity:.55;background:linear-gradient(#38bdf8,#38bdf8) left top/16px 1px,linear-gradient(#38bdf8,#38bdf8) left top/1px 16px,linear-gradient(#e879f9,#e879f9) right bottom/16px 1px,linear-gradient(#e879f9,#e879f9) right bottom/1px 16px;background-repeat:no-repeat}
+      .axon-preboot-stage{position:relative;width:208px;height:208px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+      .axon-preboot-glow{position:absolute;inset:24px;border-radius:9999px;background:radial-gradient(circle,rgba(56,189,248,.22),rgba(167,139,250,.10) 58%,transparent 78%);filter:blur(16px);pointer-events:none}
+      .axon-preboot-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+      .axon-preboot-orbit{transform-box:view-box;transform-origin:104px 104px;animation:axonPrebootSpin 14s linear infinite}
+      .axon-preboot-axo{position:relative;z-index:2;width:176px;height:176px;object-fit:contain;display:block;animation:axonPrebootFloat 3s ease-in-out infinite}
+      .axon-preboot-brand{display:flex;align-items:center;justify-content:center;gap:10px}
+      .axon-preboot-emblem{width:32px;height:32px;border-radius:9999px;object-fit:contain;background:radial-gradient(circle,rgba(56,189,248,.25),rgba(167,139,250,.15));box-shadow:0 0 12px rgba(56,189,248,.4)}
       .axon-preboot-track{width:100%;height:6px;border-radius:9999px;background:rgba(255,255,255,.08);margin-top:20px;overflow:hidden}
-      .axon-preboot-fill{height:100%;width:18%;border-radius:9999px;background:linear-gradient(90deg,#38bdf8,#22d3ee,#a78bfa);box-shadow:0 0 12px rgba(56,189,248,.65);animation:axonPrebootSweep 1.6s ease-out forwards}
-      @keyframes axonPrebootSweep{from{width:10%}to{width:34%}}
-      @media (prefers-reduced-motion:reduce){.axon-preboot-fill{animation:none;width:28%}}
+      .axon-preboot-fill{height:100%;width:12%;border-radius:9999px;background:linear-gradient(90deg,#38bdf8,#22d3ee,#a78bfa);box-shadow:0 0 12px rgba(56,189,248,.65);animation:axonPrebootSweep 1.2s cubic-bezier(.22,1,.36,1) forwards}
+      @keyframes axonPrebootSweep{from{width:10%}to{width:28%}}
+      @keyframes axonPrebootSpin{to{transform:rotate(360deg)}}
+      @keyframes axonPrebootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+      @media (prefers-reduced-motion:reduce){.axon-preboot-fill{animation:none;width:28%}.axon-preboot-orbit,.axon-preboot-axo{animation:none}}
     </style>
   </head>
   <body class="bg-surface-base text-txt-primary">
     <div id="root">
       <div class="axon-preboot" aria-hidden="true">
         <div class="axon-preboot-card">
-          <img src="/mascot/axo-poster.webp?v=13" alt="" width="144" height="144" style="width:144px;height:144px;object-fit:contain;margin-bottom:12px" />
-          <div style="display:flex;align-items:center;justify-content:center;gap:12px">
-            <img src="/brand/axon-emblem.webp?v=1" alt="" width="36" height="36" style="width:36px;height:36px;object-fit:contain" />
-            <span style="color:#f1f5f9;font-size:24px;font-weight:700;letter-spacing:.16em">AXON</span>
+          <div class="axon-preboot-stage">
+            <div class="axon-preboot-glow"></div>
+            <svg class="axon-preboot-ring" viewBox="0 0 208 208" aria-hidden="true">
+              <defs>
+                <linearGradient id="axonPrebootGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="55%" stop-color="#818cf8" />
+                  <stop offset="100%" stop-color="#a78bfa" />
+                </linearGradient>
+              </defs>
+              <circle class="axon-preboot-orbit" cx="104" cy="104" r="98" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1" stroke-dasharray="5 11" />
+              <circle cx="104" cy="104" r="91" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.2" />
+              <circle cx="104" cy="104" r="91" fill="none" stroke="url(#axonPrebootGrad)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="571.77" stroke-dashoffset="412" transform="rotate(-90 104 104)" />
+            </svg>
+            <img class="axon-preboot-axo" src="/mascot/axo-poster.webp?v=13" alt="" width="176" height="176" decoding="sync" />
+          </div>
+          <div class="axon-preboot-brand">
+            <img class="axon-preboot-emblem" src="/brand/axon-emblem.webp?v=1" alt="" width="32" height="32" decoding="sync" />
+            <span style="color:#f1f5f9;font-size:21.6px;font-weight:700;letter-spacing:.16em">AXON</span>
           </div>
           <div class="axon-preboot-track"><div class="axon-preboot-fill"></div></div>
         </div>

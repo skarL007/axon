@@ -2379,10 +2379,12 @@ html[data-dark-room] .cinema-room {
   100% { transform: translateX(220%); opacity: 0; }
 }
 .axon-orbit-cw {
+  transform-box: view-box;
   transform-origin: 104px 104px;
   animation: axonOrbitCw 14s linear infinite;
 }
 .axon-orbit-ccw {
+  transform-box: view-box;
   transform-origin: 104px 104px;
   animation: axonOrbitCcw 19s linear infinite;
 }

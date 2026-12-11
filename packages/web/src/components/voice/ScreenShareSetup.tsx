@@ -232,7 +232,11 @@ export function ScreenShareSetup() {
    * `claimed` reuses a generation already taken by stageSource; a direct call
    * (the "Choose screen" button) takes a fresh one.
    */
-  const stage = useCallback(async (claimed?: number, replan?: { sourceId: string; withAudio: boolean; nativeAudio?: boolean }) => {
+  const stage = useCallback(async (
+    claimed?: number,
+    replan?: { sourceId: string; withAudio: boolean; nativeAudio?: boolean },
+    tabOverride?: boolean,
+  ) => {
     const generation = claimed ?? ++stageGenerationRef.current;
     setError(null);
     setStaging(true);
@@ -242,7 +246,8 @@ export function ScreenShareSetup() {
     try {
       const stream = await stageScreenCapture({
         nativeAudio: replan?.nativeAudio === true,
-        tabAudio: useScreenShareSetupStore.getState().intent === 'tab-audio',
+        sourceId: replan?.sourceId,
+        tabAudio: tabOverride === true || useScreenShareSetupStore.getState().intent === 'tab-audio',
       });
       if (generation !== stageGenerationRef.current) {
         // Superseded while the picker was open: never adopt it, and never
@@ -588,6 +593,7 @@ export function ScreenShareSetup() {
       ? t('voice:screenPicker.chooseHintSystem')
       : null;
   const stageNow = () => void stage();
+  const stageTabNoEcho = () => void stage(undefined, undefined, true);
   const loopbackChoiceOptions: Array<{ value: RefusedLoopbackChoice; label: string; hint: string }> = [
     { value: 'screen', label: t('voice:screenPicker.audioChoiceScreen'), hint: t('voice:screenPicker.audioChoiceScreenHint') },
     { value: 'tab', label: t('voice:screenPicker.audioChoiceTab'), hint: t('voice:screenPicker.audioChoiceTabHint') },
@@ -803,12 +809,19 @@ export function ScreenShareSetup() {
                           <div className="text-[13px] font-semibold text-white truncate mt-0.5">{stagedName}</div>
                         )}
                         {stagedShareAudio ? (
-                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent-mint/20 text-accent-mint text-[11px] font-medium mt-1">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-                            </svg>
-                            <span>{t(stagedTabAudio ? 'voice:screenPicker.audioTabIncluded' : 'voice:screenPicker.audioIncluded')}</span>
-                          </div>
+                          <>
+                            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent-mint/20 text-accent-mint text-[11px] font-medium mt-1">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                              </svg>
+                              <span>{t(stagedTabAudio ? 'voice:screenPicker.audioTabIncluded' : 'voice:screenPicker.audioIncluded')}</span>
+                            </div>
+                            {!electron && !stagedTabAudio && (
+                              <div role="note" className="text-[11px] text-accent-amber mt-1 max-w-md leading-snug">
+                                {t('voice:screenPicker.browserSystemAudioEchoHint')}
+                              </div>
+                            )}
+                          </>
                         ) : config.shareAudio ? (
                           <div className="text-[11px] text-accent-amber mt-1 flex items-center gap-1.5">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="flex-shrink-0">
@@ -858,13 +871,25 @@ export function ScreenShareSetup() {
                     )}
                     <AudioSupportSummary support={audioSupport} />
                     {!electron && showLoopbackChoice && loopbackChoiceBlock}
-                    <button
-                      onClick={stageNow}
-                      disabled={staging || !supported || (electron && pickerMode === null)}
-                      className="btn-primary px-5 py-2.5 rounded-full text-sm shadow-lg shadow-accent-primary/20 disabled:opacity-40 disabled:shadow-none"
-                    >
-                      {t('voice:screenPicker.choose')}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <button
+                        onClick={stageNow}
+                        disabled={staging || !supported || (electron && pickerMode === null)}
+                        className="btn-primary px-5 py-2.5 rounded-full text-sm shadow-lg shadow-accent-primary/20 disabled:opacity-40 disabled:shadow-none"
+                      >
+                        {t('voice:screenPicker.choose')}
+                      </button>
+                      {!electron && config.shareAudio && audioCapable && (
+                        <button
+                          type="button"
+                          onClick={stageTabNoEcho}
+                          disabled={staging || !supported}
+                          className="px-4 py-2.5 rounded-full glass border border-accent-mint/30 text-accent-mint hover:bg-accent-mint/10 text-sm font-medium transition-colors disabled:opacity-40"
+                        >
+                          {t('voice:screenPicker.chooseTabNoEcho')}
+                        </button>
+                      )}
+                    </div>
                     {!supported && (
                       <div className="text-[12px] text-txt-danger">{t('voice:screenPicker.unsupported')}</div>
                     )}

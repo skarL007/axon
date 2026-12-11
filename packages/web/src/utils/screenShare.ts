@@ -428,10 +428,7 @@ let _desktopLoopbackRefused = false;
 
 export function desktopAudioRoute(shareAudio: boolean): DesktopAudioRoute {
   if (!shareAudio) return 'none';
-  if (!nativeSystemAudioSupported()) return 'loopback';
-  if (_desktopLoopbackRefused) return 'native';
-  const channels = windowsDefaultOutputChannels();
-  return channels !== null && outputRefusesLoopback(channels) ? 'native' : 'loopback';
+  return nativeSystemAudioSupported() ? 'native' : 'loopback';
 }
 
 /** Test seam: forget the session's loopback refusal. */
@@ -440,12 +437,12 @@ export function resetDesktopAudioRouteForTests(): void {
 }
 
 /**
- * Adds the native system-audio track to a video-only desktop capture. False,
- * with the stream left as it was, when the capture cannot start.
+ * Adds the native PID-isolated system-audio track to a video-only desktop capture.
+ * False, with the stream left as it was, when the capture cannot start.
  */
-async function attachNativeSystemAudio(stream: MediaStream): Promise<boolean> {
+async function attachNativeSystemAudio(stream: MediaStream, sourceId?: string | null): Promise<boolean> {
   try {
-    stream.addTrack(await captureNativeSystemAudio());
+    stream.addTrack(await captureNativeSystemAudio(sourceId ? { sourceId } : undefined));
     return true;
   } catch (err) {
     console.warn('[ScreenShare] Native system audio failed:', err);
@@ -551,7 +548,7 @@ export function capturedSystemAudio(stream: MediaStream): boolean {
 }
 
 /** Must run inside a user gesture in browsers (getDisplayMedia requires transient activation). */
-export async function stageScreenCapture(overrides: { shareAudio?: boolean; nativeAudio?: boolean; tabAudio?: boolean } = {}): Promise<MediaStream> {
+export async function stageScreenCapture(overrides: { shareAudio?: boolean; nativeAudio?: boolean; sourceId?: string | null; tabAudio?: boolean } = {}): Promise<MediaStream> {
   const config = useVoiceStore.getState().screenShareConfig;
   // Per-attempt audio intent: fixed once so a mid-prompt toggle cannot make the
   // capture disagree with the toggle the call itself just recorded.
@@ -583,7 +580,7 @@ export async function stageScreenCapture(overrides: { shareAudio?: boolean; nati
       // Desktop, native route: the preselection asked for the picture only.
       // A capture that cannot start leaves the share video-only, which the
       // caller reports like any loopback that did not deliver.
-      if (overrides.nativeAudio && isElectron() && shareAudio) await attachNativeSystemAudio(stream);
+      if (overrides.nativeAudio && isElectron() && shareAudio) await attachNativeSystemAudio(stream, overrides.sourceId);
       return stream;
     } catch (err) {
       if (isCaptureCancellation(err)) {
@@ -671,7 +668,7 @@ export async function captureScreenShareWithoutAudio(sourceId: string, { nativeA
   );
   const video = stream.getVideoTracks()[0];
   if (video) video.contentHint = opts.contentHint;
-  if (nativeAudio && nativeSystemAudioSupported() && await attachNativeSystemAudio(stream)) {
+  if (nativeAudio && nativeSystemAudioSupported() && await attachNativeSystemAudio(stream, sourceId)) {
     _desktopLoopbackRefused = true;
   }
   return stream;
@@ -1071,13 +1068,13 @@ function settleWithin<T>(promise: Promise<T>, ms: number, discard: (late: T) => 
  * falls back to the native capture when the build has one.
  */
 async function acquireScreenShareAudio(sourceId: string): Promise<MediaStreamTrack> {
-  if (desktopAudioRoute(true) === 'native') return captureNativeSystemAudio();
+  if (desktopAudioRoute(true) === 'native') return captureNativeSystemAudio(sourceId ? { sourceId } : undefined);
   try {
     return await acquireLoopbackAudio(sourceId);
   } catch (err) {
     if (!nativeSystemAudioSupported() || isCaptureCancellation(err)) throw err;
     console.warn('[ScreenShare] Loopback audio failed, trying the native capture:', err);
-    const track = await captureNativeSystemAudio();
+    const track = await captureNativeSystemAudio(sourceId ? { sourceId } : undefined);
     _desktopLoopbackRefused = true;
     return track;
   }

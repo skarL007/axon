@@ -34,7 +34,7 @@ export function nativeSystemAudioSupported(): boolean {
  * NotReadableError when the helper cannot open the output, so callers can treat
  * it like a loopback that would not start.
  */
-export async function captureNativeSystemAudio(): Promise<MediaStreamTrack> {
+export async function captureNativeSystemAudio(options?: { sourceId?: string | null }): Promise<MediaStreamTrack> {
   const api = getElectronAPI();
   if (!api || !nativeSystemAudioSupported() || !api.startNativeSystemAudio || !api.stopNativeSystemAudio || !api.onNativeSystemAudioData) {
     throw new DOMException('Native system audio is not available', 'NotSupportedError');
@@ -77,7 +77,9 @@ export async function captureNativeSystemAudio(): Promise<MediaStreamTrack> {
       node.port.postMessage(copy, [copy]);
     });
 
-    const result = await api.startNativeSystemAudio();
+    const result = options?.sourceId
+      ? await api.startNativeSystemAudio({ sourceId: options.sourceId })
+      : await api.startNativeSystemAudio();
     if (!result.ok) {
       throw new DOMException(`Native system audio could not start (${result.reason}${result.detail ? `: ${result.detail}` : ''})`, 'NotReadableError');
     }
@@ -86,7 +88,7 @@ export async function captureNativeSystemAudio(): Promise<MediaStreamTrack> {
       throw new DOMException(`Native system audio runs at ${result.sampleRate} Hz, the context at ${ctx.sampleRate} Hz`, 'NotReadableError');
     }
     captureId = result.id;
-    console.log(`[NativeSystemAudio] Capture #${result.id} started (output mixes ${result.mixChannels ?? '?'} channels)`);
+    console.log(`[NativeSystemAudio] Capture #${result.id} started (mode=${result.isolationMode ?? 'global'}, mix=${result.mixChannels ?? '?'}ch)`);
 
     const track = destination.stream.getAudioTracks()[0];
     if (!track) throw new DOMException('The audio graph produced no track', 'NotReadableError');

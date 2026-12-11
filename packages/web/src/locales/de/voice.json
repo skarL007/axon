@@ -126,6 +126,8 @@
       "window": "Fenster"
     },
     "intentTabAudio": "Wähle den Tab mit dem Video und aktiviere im Browserdialog „Tab-Audio teilen“. Bei geschützten Diensten kann das Bild schwarz ankommen.",
+    "chooseTabNoEcho": "Tab ohne Echo (isoliertes Audio)",
+    "browserSystemAudioEchoHint": "Die Aufnahme des ganzen Bildschirms im Browser kann Anrufstimmen mitaufnehmen. Teile einen Tab oder nutze die Axon-Desktop-App für echofreies Audio.",
     "audioSupport": {
       "title": "Was Ton überträgt",
       "tab": "Browser-Tab",
