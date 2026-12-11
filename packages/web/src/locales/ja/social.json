@@ -1,0 +1,145 @@
+{
+  "tabs": {
+    "all": "すべて",
+    "pending": "保留中",
+    "add": "フレンド追加",
+    "activity": "アクティビティ"
+  },
+  "sections": {
+    "online": "オンライン — {{n}}",
+    "all": "すべてのフレンド — {{n}}",
+    "pending": "保留中 — {{n}}",
+    "active": "アクティブ — {{n}}",
+    "offline": "オフライン — {{n}}"
+  },
+  "empty": {
+    "online": "みんな別の何かを観ているようです。",
+    "onlineHint": "誰もオンラインでない間に、ルームを準備したり誰かを招待してみましょう。",
+    "calmBadge": "今はとても静かです",
+    "actions": {
+      "addFriend": "フレンドを追加",
+      "joinVoice": "ボイスルームに参加",
+      "watchTogether": "一緒に観る"
+    },
+    "all": "まだフレンドがいません。すべての映画クラブは最初の招待から始まります。",
+    "pending": "保留中の申請はありません — Axo はお昼寝中です。",
+    "activity": "今は静かです… フレンドがアクティビティを始めるとここに表示されます！"
+  },
+  "friend": {
+    "viaInstance": "{{host}} 経由",
+    "message": "メッセージ",
+    "remove": "フレンドを削除"
+  },
+  "sendMessage": {
+    "failed": "会話を開けませんでした: {{reason}}"
+  },
+  "request": {
+    "incoming": "受信したフレンド申請",
+    "outgoing": "送信したフレンド申請",
+    "ignore": "無視",
+    "cancel": "申請を取り消す",
+    "send": "フレンド申請を送る",
+    "pending": "申請保留中",
+    "sending": "送信中...",
+    "cancelling": "取り消し中...",
+    "sent": "フレンド申請を送信しました！"
+  },
+  "removeFriend": {
+    "title": "フレンドを削除",
+    "description": "{{name}} をフレンドから削除してもよろしいですか？後からいつでも再度申請できます。",
+    "fallbackName": "このユーザー"
+  },
+  "add": {
+    "title": "ユーザーを探す",
+    "hint": "ユーザー名で検索するか、<handle>user@instance</handle> 形式で直接追加できます。",
+    "placeholder": "ユーザー名で検索または追加...",
+    "direct": "<handle>{{handle}}</handle> にフレンド申請を送る",
+    "sendRequest": "申請を送る",
+    "discover": "おすすめユーザー",
+    "noSearchResults": "検索に一致するユーザーはいません。",
+    "noDiscoverable": "公開ユーザーがまだいません — 人を招待しましょう！"
+  },
+  "mutuals": {
+    "friends_other": "共通のフレンド {{count}} 人",
+    "spaces_other": "共通のスペース {{count}} 件",
+    "noFriends": "共通のフレンドはいません",
+    "noSpaces": "共通のスペースはありません"
+  },
+  "profile": {
+    "tabs": {
+      "about": "プロフィール",
+      "mutualFriends": "共通のフレンド",
+      "mutualSpaces": "共通のスペース"
+    },
+    "aboutMe": "自己紹介",
+    "roles": "ロール",
+    "memberSince": "参加日",
+    "sendMessage": "メッセージを送る",
+    "editRoles": "ロールを編集",
+    "viewFull": "プロフィール全体を見る",
+    "addFriend": "フレンド追加",
+    "badges": {
+      "label": "バッジ",
+      "instance_admin": {
+        "name": "インスタンス管理者",
+        "description": "この Axon インスタンスを運営しています。"
+      },
+      "founder": {
+        "name": "創設者",
+        "description": "最初の最初からここにいました。"
+      },
+      "early_member": {
+        "name": "初期メンバー",
+        "description": "このインスタンスの最初の30日間に参加しました。"
+      },
+      "beloved": {
+        "name": "人気者",
+        "description": "このコミュニティから深く愛されています。"
+      },
+      "bug_hunter": {
+        "name": "バグハンター",
+        "description": "バグを見つけて報告しました。"
+      },
+      "artist": {
+        "name": "アーティスト",
+        "description": "コミュニティのためにアートを制作しています。"
+      },
+      "gamer": {
+        "name": "ゲーマー",
+        "description": "いつでも対戦歓迎。"
+      },
+      "cinephile": {
+        "name": "シネフィル",
+        "description": "ウォッチパーティは決して見逃しません。"
+      },
+      "music_lover": {
+        "name": "音楽好き",
+        "description": "いつも音量大きめで生きています。"
+      },
+      "night_owl": {
+        "name": "夜型",
+        "description": "深夜からが一番元気です。"
+      },
+      "axon_plus": {
+        "name": "Axon+",
+        "description": "Nitro の特典がすべて無料。"
+      }
+    },
+    "spaceProfile": {
+      "showingSpace": "スペースプロフィール",
+      "showingMain": "メインプロフィール",
+      "viewMain": "メインプロフィールを見る",
+      "viewSpace": "スペースプロフィールを見る"
+    }
+  },
+  "activity": {
+    "title": "現在アクティブ",
+    "quietTitle": "今は静かです...",
+    "quietDescription": "フレンドがゲームを遊んだりボイスで話したりすると、ここに表示されます！",
+    "online": "オンライン — {{n}}",
+    "offline": "オフライン — {{n}}"
+  },
+  "toasts": {
+    "friendRequestUndeliverable": "{{handle}} へのフレンド申請を届けられませんでした: {{message}}"
+  }
+}

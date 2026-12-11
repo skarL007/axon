@@ -1,0 +1,350 @@
+{
+  "connections": {
+    "title": "Instances connectées",
+    "description": "Liez des comptes entre instances Axon fédérées.",
+    "empty": "Aucune instance distante connectée. Ajoutez-en une pour commencer à fédérer.",
+    "addButton": "+ Ajouter une instance",
+    "home": {
+      "title": "Instance d'origine",
+      "asUser": "en tant que {{username}}",
+      "local": "Local"
+    },
+    "status": {
+      "connected": "Connecté",
+      "disconnected": "Déconnecté",
+      "unreachable": "Injoignable",
+      "authExpired": "Auth. expirée"
+    },
+    "add": {
+      "title": "Ajouter une instance distante",
+      "urlPlaceholder": "https://instance.example.com",
+      "probing": "Vérification…",
+      "connect": "Connecter",
+      "connecting": "Connexion…",
+      "registrationClosed": "Cette instance a désactivé les nouvelles inscriptions fédérées. Les comptes existants peuvent toujours se connecter.",
+      "passwordLabel": "Saisissez votre mot de passe pour vous connecter à {{host}}",
+      "passwordPlaceholder": "Celui que vous utilisez pour vous connecter",
+      "passwordHint": "Votre mot de passe est vérifié par votre instance d'origine et n'est jamais envoyé à {{host}}. Cette instance reçoit un identifiant unique généré uniquement pour elle.",
+      "fallbackNotice": {
+        "credentialRefused": "Un compte existe déjà sur {{host}} et refuse l'identifiant émis par votre instance d'origine. Connectez-vous avec le mot de passe défini sur cette instance. Il basculera ensuite sur l'identifiant émis.",
+        "registrationClosed": "{{host}} n'accepte pas de nouveaux comptes d'autres instances, aucun n'a donc pu y être créé pour vous. Si vous avez déjà un compte sur {{host}}, connectez-vous ci-dessous."
+      },
+      "usernamePlaceholder": "Votre nom d'utilisateur sur cette instance",
+      "remotePasswordLabel": "Mot de passe pour cette instance",
+      "remotePasswordPlaceholder": "Mot de passe sur l'instance distante",
+      "loggingIn": "Connexion en cours…",
+      "loginAndConnect": "Se connecter et relier"
+    },
+    "filter": {
+      "all": "Toutes",
+      "connected": "Connecté",
+      "disconnected": "Déconnecté",
+      "issues": "Problèmes",
+      "noMatch": "Aucune instance ne correspond au filtre actuel."
+    },
+    "sort": {
+      "dateAdded": "Date d'ajout",
+      "lastConnected": "Dernière connexion"
+    },
+    "row": {
+      "asUser": "en tant que {{username}}",
+      "added": "Ajoutée le {{date}}",
+      "connectedAgo": "Connecté {{time}}",
+      "disconnectedAgo": "Déconnecté {{time}}",
+      "lastConnectedAgo": "Dernière connexion {{time}}",
+      "remoteUserId": "ID utilisateur distant",
+      "addedLabel": "Ajoutée",
+      "disconnectedLabel": "Déconnecté",
+      "lastConnectedLabel": "Dernière connexion",
+      "homePasswordLabel": "Mot de passe de votre compte d'origine",
+      "disconnect": "Déconnecter",
+      "reconnect": "Reconnecter",
+      "reauthenticate": "Se réauthentifier",
+      "forceRemove": "Forcer la suppression",
+      "deleteIdentity": "Supprimer l'identité",
+      "deleteIdentityDisabled": "Déconnectez-vous d'abord pour supprimer l'identité",
+      "reason": {
+        "unreachable": "Cette instance est injoignable.",
+        "sessionExpired": "La session enregistrée a expiré. Réauthentifiez-vous pour vous reconnecter.",
+        "reauthenticate": "Réauthentifiez-vous pour vous connecter.",
+        "authenticateHome": "Authentifiez-vous pour vous connecter à votre instance d'origine."
+      }
+    },
+    "forceRemove": {
+      "title": "Forcer la suppression de l'entrée",
+      "description": "Cela supprimera l'entrée du registre pour {{name}}. L'instance distante ne sera pas notifiée. À n'utiliser que si l'instance est définitivement injoignable.",
+      "confirm": "Forcer la suppression"
+    },
+    "deleteIdentity": {
+      "title": "Supprimer l'identité",
+      "description": "Supprimez votre identité fédérée sur <name>{{name}}</name>. Choisissez comment traiter vos données.",
+      "leave": {
+        "title": "Partir discrètement",
+        "description": "Se déconnecter de cette instance. Votre compte et vos données restent."
+      },
+      "soft": {
+        "title": "Supprimer l'utilisateur",
+        "description": "Supprimer votre compte mais garder vos messages. Vous apparaissez comme « Utilisateur supprimé »."
+      },
+      "full": {
+        "title": "Tout effacer",
+        "description": "Supprimer votre compte ainsi que tous vos messages, MP, réactions et fichiers. Rien ne reste."
+      },
+      "scope": {
+        "heading": "Portée",
+        "this": "Cette instance uniquement",
+        "select": "Sélectionner des instances…",
+        "all": "Toutes les instances distantes"
+      },
+      "deleting": "Suppression…",
+      "disconnect": "Déconnecter",
+      "confirm": "Supprimer l'identité",
+      "toast": {
+        "disconnected": "Déconnecté avec succès",
+        "deleted_one": "Identité supprimée avec succès",
+        "deleted_many": "Identité supprimée sur {{count}} instances",
+        "deleted_other": "Identité supprimée sur {{count}} instances",
+        "ownsSpaces": "{{host}} : Transférez d'abord la propriété des espaces",
+        "failed": "{{host}}: {{error}}",
+        "failedGeneric": "Échec"
+      }
+    },
+    "action": {
+      "friendRequest": "demande d'ami",
+      "spaceJoin": "adhésion à l'espace",
+      "directMessage": "message privé",
+      "friendRequestTo": "Demande d'ami à {{target}}",
+      "joinSpace": "Rejoindre {{target}}",
+      "directMessageTo": "Message privé à {{target}}",
+      "instanceConnect": "connexion",
+      "connectTo": "Se connecter à {{target}}"
+    },
+    "pending": {
+      "title": "Approbations d'appairage en attente",
+      "description": "Votre administrateur doit approuver ces demandes avant qu'elles puissent aboutir.",
+      "onPeer": "sur <peer>{{peer}}</peer>",
+      "cancelling": "Annulation…",
+      "cancelled": "Demande d'appairage annulée",
+      "cancelFailed": "Échec de l'annulation : {{error}}"
+    },
+    "outcomes": {
+      "title": "Résultats d'appairage récents",
+      "approved": "Votre demande d'appairage avec {{host}} a été approuvée par votre administrateur.",
+      "denied": "Votre demande d'appairage avec {{host}} a été refusée par votre administrateur.",
+      "expired": "Votre demande d'appairage avec {{host}} a expiré sans action de l'administrateur.",
+      "originalAction": "Action d'origine : {{action}}",
+      "retry": "Réessayer votre {{action}}",
+      "dismissing": "Fermeture…",
+      "dismissFailed": "Impossible de fermer : {{error}}",
+      "dismissAllFailed": "Impossible de tout fermer : {{error}}"
+    },
+    "peering": {
+      "unavailable": "Les messages avec les personnes sur {{name}} ne peuvent pas être relayés tant qu'un administrateur n'approuve pas l'appairage.",
+      "inProgress": "Mise en place de l'appairage avec {{name}}. Les messages seront bientôt relayés."
+    }
+  },
+  "admin": {
+    "title": "Fédération",
+    "description": "Configurez le relais de fédération, la rotation des secrets et gérez les instances appairées.",
+    "relay": {
+      "title": "Paramètres du relais",
+      "description": "Contrôlez le relais des MP entre instances fédérées. Une fois activé, les MP avec des utilisateurs d'instances appairées sont relayés de serveur à serveur.",
+      "enable": {
+        "label": "Activer le relais des MP",
+        "description": "Relayer les messages privés vers et depuis les instances appairées"
+      },
+      "autoAccept": {
+        "label": "Accepter automatiquement l'appairage",
+        "description": "Accepte automatiquement les demandes d'appairage d'autres instances. Si désactivé, seuls les appairages lancés manuellement sont autorisés."
+      },
+      "ttl": {
+        "label": "Durée de vie du relais (jours)",
+        "description": "Durée de conservation des messages relayés en boîte d'envoi avant nettoyage"
+      },
+      "rotation": {
+        "label": "Rotation des secrets par défaut (jours)",
+        "description": "Intervalle de rotation automatique pour les nouveaux pairs. Les pairs existants gardent leur réglage."
+      }
+    },
+    "status": {
+      "active": "Actifs",
+      "pending": "En attente",
+      "unreachable": "Injoignable",
+      "rejected": "Refusé (auto-appairage refusé)",
+      "rejectedShort": "Refusé",
+      "revoked": "Révoqué",
+      "awaitingApproval": "En attente d'approbation",
+      "needsAttention": "Requiert attention"
+    },
+    "filter": {
+      "statusHeading": "Statut",
+      "sort": {
+        "domain": "Domaine (A-Z)",
+        "lastSeen": "Vu dernièrement",
+        "dateAdded": "Date d'ajout",
+        "failures": "Échecs",
+        "revokedDate": "Date de révocation"
+      }
+    },
+    "views": {
+      "active": "Actifs",
+      "revoked": "Révoqué"
+    },
+    "peer": {
+      "instanceName": "Nom de l'instance",
+      "revokedMeta": "Révoqué : {{revoked}} · Appairé : {{peered}}",
+      "unreachableMeta": "Vu dernièrement : {{lastSeen}} · {{failures}}",
+      "activeMeta": "Vu dernièrement : {{lastSeen}} · Synchronisé : {{synced}}",
+      "failures_one": "{{count}} échec",
+      "failures_many": "{{count}} échecs",
+      "failures_other": "{{count}} échecs",
+      "reinitiate": "Relancer l'appairage",
+      "deletePermanently": "Supprimer définitivement",
+      "consecutiveFailures": "Échecs consécutifs",
+      "authFailures": "Échecs d'authentification",
+      "lastFailure": "Dernier échec",
+      "peeredSince": "Appairé depuis",
+      "secretRotated": "Secret renouvelé",
+      "autoRotate": "Rotation auto",
+      "rotationStatus": "État de rotation",
+      "rotateEvery_one": "Tous les {{count}} jour",
+      "rotateEvery_many": "Tous les {{count}} jours",
+      "rotateEvery_other": "Tous les {{count}} jours",
+      "defaultTag": "(par défaut)",
+      "inProgress": "En cours",
+      "idle": "Absent",
+      "intervalRange": "Doit être entre 1 et 365",
+      "intervalUpdated": "Intervalle de rotation mis à jour",
+      "checking": "Vérification…",
+      "checkNow": "Vérifier maintenant",
+      "resetPeering": "Réinitialiser l'appairage",
+      "rotateSecret": "Renouveler le secret",
+      "rotationInProgress": "Rotation déjà en cours",
+      "revoke": "Révoquer",
+      "editInterval": "Modifier l'intervalle de rotation"
+    },
+    "approvals": {
+      "title": "Demandes d'approbation en attente",
+      "outboundTitle_one": "{{name}} — {{count}} utilisateur souhaite l'appairage",
+      "outboundTitle_many": "{{name}} — {{count}} utilisateurs souhaitent l'appairage",
+      "outboundTitle_other": "{{name}} — {{count}} utilisateurs souhaitent l'appairage",
+      "requested": "Demandé {{time}}",
+      "subscriber": {
+        "friendAdd": "demande d'ami vers {{target}}",
+        "spaceJoin": "souhaite rejoindre {{target}}",
+        "directMessage": "souhaite envoyer un MP à {{target}}",
+        "instanceConnect": "a connecté un compte sur {{target}}"
+      },
+      "approve": "Approuver",
+      "deny": "Refuser",
+      "established": "Appairage établi avec {{name}}",
+      "deniedToast": "Demande d'appairage de {{name}} refusée",
+      "confirm": {
+        "approveTitle": "Approuver la demande d'appairage",
+        "denyTitle": "Refuser la demande d'appairage",
+        "approveOutbound_one": "Cela lancera un échange d'appairage avec {{name}} au nom du {{count}} utilisateur demandeur. L'instance distante doit être joignable.",
+        "approveOutbound_many": "Cela lancera un échange d'appairage avec {{name}} au nom des {{count}} utilisateurs demandeurs. L'instance distante doit être joignable.",
+        "approveOutbound_other": "Cela lancera un échange d'appairage avec {{name}} au nom des {{count}} utilisateurs demandeurs. L'instance distante doit être joignable.",
+        "approveInbound": "Cela lancera un échange d'appairage avec {{name}}. L'instance distante doit être joignable.",
+        "denyOutbound_one": "Cela refusera la demande d'appairage sortante et avertira l'utilisateur demandeur. Il pourra redemander en répétant son action.",
+        "denyOutbound_many": "Cela refusera la demande d'appairage sortante et avertira les utilisateurs demandeurs. Ils pourront redemander en répétant leur action.",
+        "denyOutbound_other": "Cela refusera la demande d'appairage sortante et avertira les utilisateurs demandeurs. Ils pourront redemander en répétant leur action.",
+        "denyInbound": "Cela refusera la demande et bloquera les futures demandes d'auto-appairage de {{name}}. Vous pourrez le débloquer plus tard dans la liste des pairs refusés.",
+        "approveAndPeer": "Approuver et appairer",
+        "approve": "Approuver",
+        "denyAndNotify": "Refuser et notifier",
+        "deny": "Refuser"
+      }
+    },
+    "resetCleanup": {
+      "title": "Nettoyage de réinitialisation",
+      "peerReset": "{{name}} a été réinitialisée",
+      "peerResetDescription": "Une nouvelle instance tourne sur ce domaine. Rétablissez la fédération pour réparer les amitiés et MP obsolètes.",
+      "repeer": "Ré-appairer",
+      "resetToast": "{{host}} a été réinitialisée — la fédération doit être rétablie",
+      "repeerIncomplete": "Ré-appairage incomplet — {{name}} conserve un appairage obsolète pour vous. Son administrateur doit réinitialiser son côté, puis ré-appairer.",
+      "repeerInitiated": "Ré-appairage lancé avec {{name}}",
+      "removed": "{{username}} et tout son contenu supprimés",
+      "ownsSpaces": "{{username}} possède des espaces — transférez d'abord la propriété (Paramètres de l'espace → Propriété).",
+      "staleRemote": "L'instance distante conserve encore un appairage obsolète pour vous. Demandez à son administrateur de réinitialiser son côté, puis ré-appairez.",
+      "eventSummary": "<host>{{host}}</host> a été réinitialisée — {{identities}} nettoyées automatiquement, {{accounts}} avec contenu local détachés. Les comptes détachés continuent de fonctionner localement avec leur mot de passe existant. Le propriétaire peut rattacher un compte détaché à sa nouvelle identité d'origine depuis les paramètres du compte (Compte → avis de détachement) une fois connecté aux deux.",
+      "identitiesCleaned_one": "{{count}} identité répliquée",
+      "identitiesCleaned_many": "{{count}} identités répliquées",
+      "identitiesCleaned_other": "{{count}} identités répliquées",
+      "accountsDetached_one": "{{count}} compte",
+      "accountsDetached_many": "{{count}} comptes",
+      "accountsDetached_other": "{{count}} comptes",
+      "memberships_one": "{{count}} adhésion",
+      "memberships_many": "{{count}} adhésions",
+      "memberships_other": "{{count}} adhésions",
+      "messages_one": "{{count}} message",
+      "messages_many": "{{count}} messages",
+      "messages_other": "{{count}} messages",
+      "owns": "Possède : {{spaces}}",
+      "dismissKeep": "Ignorer — conserver tous les comptes détachés",
+      "confirm": {
+        "repeerTitle": "Rétablir la fédération",
+        "removeTitle": "Supprimer le compte détaché",
+        "repeerDescription": "Cela supprime l'enregistrement pair local et lance un nouvel échange authentifié avec {{origin}}. L'instance distante doit être joignable et (sans auto-acceptation) approuver la demande.",
+        "removeDescription": "Supprimer définitivement {{username}} et tout son contenu sur cette instance ? Cette action est irréversible.",
+        "repeerConfirm": "Ré-appairer et réparer",
+        "removeConfirm": "Supprimer définitivement"
+      }
+    },
+    "peers": {
+      "title": "Instances appairées",
+      "empty": "Aucun pair de fédération configuré. Les pairs sont créés automatiquement quand des utilisateurs se connectent à des instances distantes.",
+      "noMatch": "Aucun pair ne correspond au filtre actuel.",
+      "noRevoked": "Aucun pair révoqué.",
+      "backOnline": "{{name}} est de nouveau en ligne",
+      "stillUnreachable": "{{name}} est toujours injoignable",
+      "rotationInitiated": "Rotation du secret lancée — période de grâce de 15 minutes",
+      "revoked": "Pair révoqué",
+      "reinitiated": "Appairage relancé",
+      "reinitiateFailed": "Enregistrement pair supprimé mais l'échange a échoué : {{error}}. Ré-appairez manuellement avec {{origin}}",
+      "deleted": "Pair supprimé définitivement",
+      "resetDone": "Appairage réinitialisé pour {{name}}",
+      "confirm": {
+        "rotate": {
+          "title": "Renouveler le secret HMAC",
+          "description": "Cela générera un nouveau secret HMAC pour {{name}}. Les deux instances accepteront l'ancien et le nouveau secret pendant une période de grâce de 15 minutes.",
+          "confirm": "Renouveler"
+        },
+        "revoke": {
+          "title": "Révoquer le pair",
+          "description": "Cela arrêtera tout trafic relais de fédération avec {{name}}. Les entrées sortantes en attente seront purgées. Vous pourrez relancer l'appairage plus tard.",
+          "confirm": "Révoquer"
+        },
+        "reinitiate": {
+          "title": "Relancer l'appairage",
+          "description": "Cela supprimera l'enregistrement révoqué et lancera un nouvel échange avec {{origin}}. L'instance distante doit être joignable.",
+          "confirm": "Relancer"
+        },
+        "delete": {
+          "title": "Supprimer l'enregistrement pair",
+          "description": "Cela supprimera définitivement l'enregistrement pair pour {{name}}. Cette action est irréversible.",
+          "confirm": "Supprimer"
+        },
+        "reset": {
+          "title": "Réinitialiser l'appairage",
+          "description": "Réinitialiser l'appairage avec {{name}} ? Cela supprime l'enregistrement pair local et toutes les entrées sortantes en attente. Vous devrez relancer l'appairage avec l'administrateur distant hors bande. Cette action est irréversible.",
+          "confirm": "Réinitialiser"
+        }
+      }
+    }
+  },
+  "toasts": {
+    "connectionLost": "Connexion perdue avec {{label}} — reconnexion…",
+    "reconnected": "Reconnecté à {{label}}",
+    "relinked": "Compte relié à nouveau avec {{domain}}",
+    "pendingPeering_one": "Vous avez {{count}} demande d'appairage en attente",
+    "pendingPeering_many": "Vous avez {{count}} demandes d'appairage en attente",
+    "pendingPeering_other": "Vous avez {{count}} demandes d'appairage en attente",
+    "relayRejected": "Impossible de relayer les messages vers {{label}} — {{reason}}",
+    "fileNotCached": "Le fichier n'a pas pu être mis en cache sur {{instances}}. Ils peuvent toujours le voir depuis la vôtre.",
+    "fileNotCachedInstance": "Instance de {{username}} (limite : {{limit}} Mo)",
+    "peeringApproved": "Votre demande d'appairage a été approuvée",
+    "peeringDenied": "Votre demande d'appairage a été refusée",
+    "peeringExpired": "Votre demande d'appairage a expiré"
+  }
+}

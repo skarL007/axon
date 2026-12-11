@@ -1,0 +1,749 @@
+{
+  "cameraEffects": {
+    "label": "カメラ背景",
+    "description": "相手に送る背景をぼかすか置き換えます。処理はこの端末内で行われ、初回使用時にエフェクト素材をダウンロードします。通話中にカメラをオンにすると適用されます。",
+    "cameraOn": "背景を変更する前にカメラをオフにしてください。",
+    "failed": "カメラエフェクトを開始できませんでした。エフェクトなしを選ぶか別のブラウザをお試しください。",
+    "options": {
+      "none": "エフェクトなし",
+      "blur": "背景ぼかし",
+      "city": "ネオンシティ",
+      "studio": "静かなスタジオ"
+    }
+  },
+  "profileStyle": {
+    "label": "プロフィールエフェクト",
+    "description": "他のユーザーにも見えるフレームとバナー演出です。GIFのアバターやバナーはアニメーションを維持し、トリミングなしでアップロードされます。",
+    "options": {
+      "none": "クラシック",
+      "neon": "ネオンフレーム",
+      "orbit": "オービット",
+      "hologram": "ホログラム"
+    }
+  },
+  "avatarDecoration": {
+    "label": "アバターデコレーション",
+    "description": "アバターの周りに表示されるアニメーション枠です。プロフィールや一覧でカーソルを合わせたときに再生されます。",
+    "options": {
+      "none": "なし",
+      "hearts": "ハート",
+      "neon_ring": "ネオンリング",
+      "sakura": "Sakura",
+      "stars": "スター",
+      "aurora": "Aurora",
+      "snowflakes": "雪の結晶",
+      "flames": "フレイム",
+      "crown": "クラウン",
+      "cat_ears": "ネコミミ",
+      "pixel_frame": "ピクセルフレーム"
+    }
+  },
+  "motion": {
+    "label": "アニメーションを減らす",
+    "description": "この端末でのエフェクトやトランジションの動きを抑えます。OSの視差効果を減らす設定も常に尊重されます。"
+  },
+  "theme": {
+    "label": "テーマ",
+    "description": "アプリ全体の配色です。この端末のブラウザまたはアプリに保存されます。",
+    "options": {
+      "cinema": {
+        "name": "Cinema",
+        "description": "映写室の温かみあるダークと銅色の光。"
+      },
+      "cyberpunk": {
+        "name": "Cyberpunk",
+        "description": "夜の都市の漆黒、ネオンシアンとマゼンタ。"
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "極夜の闇、ミントの光と紫の輝き。"
+      },
+      "sakura": {
+        "name": "Sakura",
+        "description": "プラムの夕暮れ、桜ピンクとピーチ。"
+      }
+    }
+  },
+  "interfaceScale": {
+    "label": "インターフェース倍率",
+    "description": "文字、ボタン、パネルの大きさを調整します。この端末のブラウザまたはアプリに保存されます。",
+    "reset": "100%にリセット"
+  },
+  "darkRoom": {
+    "label": "ダークルーム",
+    "description": "ウォッチパーティや集中表示中の画面共有の周囲を暗くし、映像をやわらかな光で縁取って視聴中はコントロールを隠します。この端末のブラウザまたはアプリに保存されます。",
+    "toggle": "ウォッチパーティと画面共有でダークルームを使う"
+  },
+  "voice": {
+    "input": {
+      "title": "入力デバイス",
+      "checkingAccess": "マイク権限を確認中…",
+      "accessDenied": {
+        "title": "マイクへのアクセスが拒否されました",
+        "description": "入力デバイスを選ぶにはマイク権限を許可してください。",
+        "retry": "もう一度試す"
+      },
+      "permissionPrompt": {
+        "description": "入力デバイスを一覧表示・選択するにはマイク権限が必要です。",
+        "enable": "マイクアクセスを有効にする"
+      },
+      "device": {
+        "systemDefault": "システム既定",
+        "currentlyUsing": "現在使用中: {{label}}",
+        "none": "マイクが検出されませんでした。"
+      },
+      "volume": {
+        "label": "入力音量"
+      },
+      "meter": {
+        "hint": "レベルメーターはボイスチャンネルに参加すると動作します。"
+      }
+    },
+    "output": {
+      "title": "出力デバイス",
+      "checkingAccess": "音声アクセスを確認中…",
+      "device": {
+        "systemDefault": "システム既定",
+        "unsupported": "このブラウザは出力デバイスの選択に対応していません。音声はシステム既定で再生されます。"
+      },
+      "permissionPrompt": {
+        "description": "出力デバイスを一覧表示するにはマイク権限を許可してください（ブラウザの仕様により出力名取得に必要です）。",
+        "enable": "音声アクセスを有効にする"
+      },
+      "volume": {
+        "label": "出力音量"
+      },
+      "testSound": "テスト音声を再生"
+    },
+    "video": {
+      "title": "ビデオ",
+      "checkingAccess": "カメラ権限を確認中…",
+      "accessDenied": {
+        "title": "カメラへのアクセスが拒否されました",
+        "description": "カメラを選ぶにはカメラ権限を許可してください。",
+        "retry": "もう一度試す"
+      },
+      "blocked": {
+        "browser": "ブラウザでカメラがブロックされています。アドレスバーのカメラアイコンから権限をリセットし、「再試行」をクリックしてください。",
+        "mac": "システム設定 → プライバシーとセキュリティ → カメラ でアクセスを許可し、アプリを再起動してください。",
+        "windows": "設定 → プライバシーとセキュリティ → カメラ でアクセスを許可し、アプリを再起動してください。",
+        "other": "カメラ権限が拒否されました。ブラウザ／Chromium の権限ダイアログでリセットしてから再試行してください。"
+      },
+      "permissionPrompt": {
+        "description": "カメラ選択とプレビューにはカメラ権限が必要です。",
+        "enable": "カメラプレビューを有効にする"
+      },
+      "camera": {
+        "label": "カメラ",
+        "auto": "自動（システム既定）",
+        "fallbackName": "カメラ {{number}}",
+        "detectedFallback": "検出されたカメラ",
+        "currentlyUsing": "現在使用中: {{label}}",
+        "none": "カメラが検出されませんでした。"
+      },
+      "preview": {
+        "testAria": "カメラをテスト",
+        "testHint": "クリックしてカメラをテスト",
+        "stop": "プレビューを停止",
+        "retry": "もう一度試す"
+      },
+      "previewError": {
+        "inUse": "カメラは別のアプリで使用中です。",
+        "unavailable": "選択したカメラは利用できません。",
+        "notFound": "カメラが検出されませんでした。",
+        "generic": "カメラプレビューを開始できませんでした。"
+      }
+    },
+    "title": "音声とビデオ",
+    "volume": {
+      "sectionTitle": "音量",
+      "soundEffects": {
+        "label": "効果音の音量"
+      },
+      "messageSound": {
+        "label": "すべてのメッセージで通知音を鳴らす",
+        "description": "オフ（既定）: DM と自分へのメンションのみ。オン: すべてのチャンネル。"
+      }
+    },
+    "pip": {
+      "sectionTitle": "フローティングウィンドウ",
+      "showOnSwitch": {
+        "label": "通話中にフローティングウィンドウを表示",
+        "description": "ボイスチャンネルや通話中に別の画面を見ていても、小さなウィンドウで通話を表示し続けます。"
+      },
+      "miniWindowOnLeave": {
+        "label": "離れたときに通話をミニウィンドウで表示",
+        "description": "通話中にタブを切り替えたりアプリを最小化すると、最前面の小さなウィンドウに通話と操作を表示し続けます。戻ると自動で閉じます。"
+      }
+    },
+    "processing": {
+      "sectionTitle": "音声処理",
+      "noiseSuppression": {
+        "label": "AI ノイズ抑制",
+        "description": "機械学習ベースのノイズ除去（RNNoise）。キーボード音・ファン音・環境音を低減します。"
+      },
+      "echoCancellation": {
+        "label": "エコーキャンセル",
+        "description": "スピーカー音がマイクに回り込むエコーを打ち消します。ボイスチャンネルと通話では常にオンです。"
+      },
+      "autoGain": {
+        "label": "自動ゲイン制御",
+        "description": "マイク音量を自動調整します。配信中に声が小さく抑えられる場合があります。"
+      }
+    },
+    "soundboard": {
+      "sectionTitle": "サウンドボード",
+      "volume": {
+        "label": "サウンドボード音量",
+        "description": "ボイスチャンネルで再生されるサウンドボードの自分向けの音量です。各サウンドにはスペース設定の個別音量もあります。"
+      },
+      "mute": {
+        "label": "サウンドボードをミュート",
+        "description": "自分にはサウンドボード音を再生しません。あなたが再生した音は他の人には届きます。"
+      }
+    },
+    "streamDucking": {
+      "sectionTitle": "会話中の通話メディア音量",
+      "enabled": {
+        "label": "誰かが話しているとき通話メディアを下げる",
+        "description": "マイクが発話を検知すると、画面共有やウォッチパーティの映画の音量を滑らかに下げ、会話が止むと元に戻します。"
+      },
+      "strength": {
+        "label": "下げる強さ",
+        "description": "100% にすると誰かが話している間メディアを静かな最小値（8%）まで下げます。完全に無音になることはなく、無音にするのはミュートのみです。"
+      },
+      "onSelf": {
+        "label": "自分が話すときも下げる",
+        "description": "自分の声でも自分側のメディア音量を下げます。"
+      }
+    }
+  },
+  "nav": {
+    "userSettings": "ユーザー設定",
+    "appSettings": "アプリ設定",
+    "administration": "管理",
+    "tabs": {
+      "account": "アカウント",
+      "appearance": "外観",
+      "voice": "音声とビデオ",
+      "privacy": "プライバシー",
+      "connections": "連携",
+      "keybinds": "ショートカット",
+      "desktop": "デスクトップ",
+      "instance": "インスタンス"
+    },
+    "logOut": "ログアウト",
+    "backToMenu": "設定メニューに戻る"
+  },
+  "appearance": {
+    "title": "外観"
+  },
+  "account": {
+    "title": "マイアカウント",
+    "detached": {
+      "notice": "このアカウントはホームインスタンスから切り離されています。",
+      "explanation": "{{homeInstance}} がリセットされたか利用できなくなったため、このアカウントはこのインスタンス上でローカル運用されています。プロフィールとパスワードはここで管理されます。",
+      "reattachHint": "{{homeInstance}} 上の {{username}} としてこのアカウントを再連携できます。プロフィールとオンライン状態が再び同期されます。",
+      "reattachButton": "{{homeInstance}} に再連携",
+      "reattachConfirm": "{{username}} として再連携を確定",
+      "reattaching": "再連携中…",
+      "reattachFailed": "再連携に失敗しました",
+      "reattached": "アカウントを {{username}} と再連携しました"
+    },
+    "profile": {
+      "sectionTitle": "プロフィールカスタマイズ",
+      "avatar": {
+        "label": "アバター",
+        "alt": "あなたのアバター",
+        "change": "アバターを変更",
+        "uploadFailed": "アバターのアップロードに失敗しました",
+        "cropTitle": "アバターを切り抜き"
+      },
+      "banner": {
+        "label": "バナー",
+        "change": "バナーを変更",
+        "uploadFailed": "バナーのアップロードに失敗しました",
+        "cropTitle": "バナーをトリミング"
+      },
+      "avatarColor": {
+        "label": "アバターカラー"
+      },
+      "bannerColor": {
+        "label": "バナーカラー",
+        "hexPlaceholder": "#hex"
+      },
+      "bio": {
+        "label": "自己紹介",
+        "placeholder": "自分について書いてみましょう…",
+        "counter": "{{used}}/{{max}}"
+      }
+    },
+    "details": {
+      "sectionTitle": "アカウント",
+      "status": {
+        "label": "ステータス",
+        "homeUnavailable": "ステータスは {{host}} で管理されています。変更するには {{host}} に接続してください。"
+      },
+      "customStatus": {
+        "label": "カスタムステータス",
+        "placeholder": "今なにしてる？"
+      }
+    },
+    "password": {
+      "current": {
+        "label": "現在のパスワード",
+        "placeholder": "現在のパスワードを入力"
+      },
+      "new": {
+        "label": "新しいパスワード",
+        "placeholder": "{{min}} 文字以上"
+      },
+      "confirm": {
+        "label": "新しいパスワード（確認）",
+        "placeholder": "新しいパスワードを再入力"
+      },
+      "show": "パスワードを表示",
+      "hide": "パスワードを隠す",
+      "tooShort": "新しいパスワードは {{min}} 文字以上にしてください",
+      "mismatch": "パスワードが一致しません",
+      "changed": "パスワードを変更しました",
+      "changeFailed": "パスワードの変更に失敗しました",
+      "submit": "パスワードを変更",
+      "submitting": "変更中…"
+    },
+    "danger": {
+      "description": "アカウントを削除すると元に戻せません。メッセージは残りますが「削除されたユーザー」名義になります。",
+      "deleteButton": "アカウントを削除"
+    },
+    "save": {
+      "updated": "プロフィールを更新しました",
+      "failed": "プロフィールの更新に失敗しました"
+    },
+    "deletion": {
+      "title": "アカウントを削除",
+      "warning": {
+        "headline": "アカウントを完全に削除します。",
+        "spaces": "すべてのスペースへの参加が解除されます",
+        "friends": "すべてのフレンド関係が削除されます",
+        "dms": "すべてのDM参加が解除されます",
+        "messages": "メッセージは残りますが「削除されたユーザー」名義になります"
+      },
+      "ownedSpaces": {
+        "prompt_other": "スペースを {{count}} 件所有しています。続行前にそれぞれ処理してください:",
+        "transfer": "譲渡",
+        "delete": "スペースを削除",
+        "selectOwner": "新しい所有者を選択…"
+      },
+      "processing": "処理中…",
+      "confirm": {
+        "permanent": "この操作は永久的で取り消せません。",
+        "usernamePrompt": "確認のためユーザー名 <username>{{username}}</username> を入力してください",
+        "passwordPlaceholder": "パスワードを入力",
+        "submit": "自分のアカウントを削除",
+        "deleting": "削除中…"
+      },
+      "federation": {
+        "removing": "接続済みインスタンスからアカウントを削除中…",
+        "deleteAnyway": "今すぐアカウントを削除"
+      },
+      "complete": {
+        "title": "アカウントを削除しました",
+        "redirecting": "ログイン画面へ移動中…"
+      },
+      "errors": {
+        "usernameMismatch": "ユーザー名が一致しません",
+        "spacesFailed": "スペースの処理に失敗しました",
+        "deleteFailed": "アカウントの削除に失敗しました"
+      }
+    }
+  },
+  "privacy": {
+    "title": "プライバシー",
+    "discovery": {
+      "sectionTitle": "検索・発見",
+      "label": "他のユーザーが自分のプロフィールを見つけられるようにする",
+      "description": "有効にすると「ユーザーを探す」にプロフィールが表示されます。正確なユーザー名での追加は常に可能です。"
+    },
+    "activity": {
+      "sectionTitle": "アクティビティステータス",
+      "label": "アクティビティステータスを共有",
+      "description": "プレイ中のゲームや再生中の音楽など、今のアクティビティを他の人に表示します。"
+    }
+  },
+  "connections": {
+    "title": "連携"
+  },
+  "instance": {
+    "tabs": {
+      "general": "一般",
+      "registration": "新規登録",
+      "federation": "連合",
+      "streaming": "配信中",
+      "storage": "ストレージ",
+      "users": "ユーザー",
+      "updates": "アップデート",
+      "telemetry": "あいさつ",
+      "server": "サーバー"
+    },
+    "server": {
+      "title": "ローカルサーバー",
+      "intro": "このサーバーはこのPC上で動作しています。停止中でもここから起動・停止・リソース調整ができます。",
+      "unavailable": "サーバー制御はデスクトップアプリでのみ利用できます。",
+      "loading": "サーバーを確認中...",
+      "retry": "もう一度試す",
+      "errors": {
+        "not_configured": "このアプリにローカルサーバーは設定されていません。",
+        "wsl_unavailable": "WSL が利用できないか停止中です。先にサーバーを起動してください。",
+        "timeout": "サーバーからの応答がタイムアウトしました。しばらくしてから再試行してください。",
+        "invalid_limits": "指定した上限はこのPCの仕様に合いません。",
+        "command_failed": "操作に失敗しました。WSL 内で Docker が稼働しているか確認してください。"
+      },
+      "state": {
+        "title": "状態",
+        "running": "稼働中",
+        "partial": "一部稼働中",
+        "stopped": "停止中（WSL 稼働中）",
+        "wslOff": "停止中（WSL 停止中）",
+        "empty": "コンテナが設定されていません。",
+        "containerOff": "オフ",
+        "memory": "RAM {{used}} / {{limit}}",
+        "hostFree": "WSL から見た空き RAM: {{free}} / {{total}}"
+      },
+      "health": {
+        "healthy": "正常",
+        "unhealthy": "異常",
+        "starting": "起動中",
+        "none": "稼働中",
+        "unknown": "不明"
+      },
+      "progress": {
+        "composeUp": "コンテナを起動中...",
+        "waiting": "サーバーの準備完了を待機中（{{health}}）..."
+      },
+      "actions": {
+        "start": "起動",
+        "starting": "起動中...",
+        "stopStack": "Axon を停止",
+        "stopWsl": "すべて停止（WSL）"
+      },
+      "dialog": {
+        "freed": "約 {{amount}} の RAM が解放される見込みです。",
+        "freedUnknown": "解放される RAM 容量を計測できませんでした。",
+        "stack": {
+          "title": "Axon を停止しますか？",
+          "body": "{{names}} を停止します。全員が切断され、再起動するまでサーバーは応答しません。WSL や他のプロジェクトは稼働し続けます。",
+          "confirm": "Axon を停止"
+        },
+        "wsl": {
+          "title": "WSL 全体を停止しますか？",
+          "body": "{{names}} を含め WSL を完全に停止します。WSL が予約している RAM とビデオメモリをすべて解放します。",
+          "warning": "Axon とは無関係なプロジェクトを含め、このPC上の他のすべての WSL ディストリビューションとコンテナも停止します。未保存の作業は失われます。",
+          "prompt": "確認のため {{phrase}} と入力してください",
+          "confirm": "すべて停止"
+        }
+      },
+      "limits": {
+        "title": "リソース上限",
+        "memory": "Axon 用 RAM（GB）",
+        "cpu": "Axon 用 CPU コア数",
+        "range": "{{min}} 〜 {{max}}",
+        "hint": "すぐに適用され次回起動時も維持されます。最大値はこのPCで WSL が認識するメモリ量で、.wslconfig の設定より少し小さくなります。",
+        "save": "適用",
+        "saving": "適用中...",
+        "saved": "上限を適用しました。",
+        "unavailable": "上限を変更するにはサーバーを起動してください。"
+      },
+      "capacity": {
+        "title": "想定処理能力",
+        "uplink": "回線アップロード速度（Mbps）",
+        "uplinkPlaceholder": "任意",
+        "uplinkHint": "速度テストを実行してアップロード速度を入力してください。空欄の場合は回線速度を計算に含めません。",
+        "noLimits": "目安を見るにはサーバーを一度起動してください。",
+        "users": "同時オンライン人数",
+        "voice": "同時ボイス通話人数",
+        "screenShares": "同時画面共有数",
+        "viewers": "画面共有あたりの視聴者数",
+        "uploads": "同時アップロード数",
+        "limiting": "制限要因: {{factor}}",
+        "factors": {
+          "cpu": "CPU",
+          "memory": "RAM",
+          "uplink": "回線のアップロード速度",
+          "disk": "ディスク空き容量"
+        },
+        "basis": "RAM {{memory}} GB、CPU {{cores}} コア、画面共有 {{bitrate}} Mbps、アップロード最大 {{upload}} MB を基準に算出。",
+        "notes": {
+          "estimate": "実測ではなく保守的な目安に基づく推定値です。実際の処理能力は利用状況やこのPCの他負荷により変わります。",
+          "uplink_unknown": "アップロード速度が未入力のため計算に含まれていません。通話や画面共有の制約になることがあります。",
+          "disk_unknown": "ディスク空き容量は計算に含まれていません。",
+          "memory_below_baseline": "RAM 上限がサーバー起動に必要な最低量を下回っています。",
+          "no_screen_share_room": "ボイス通話は可能ですが、画面共有の余裕はありません。"
+        }
+      },
+      "monitoring": {
+        "title": "モニタリング",
+        "loading": "使用状況を読み込み中...",
+        "noContainers": "コンテナが設定されていません。",
+        "ram": "RAM",
+        "cpu": "CPU",
+        "collecting": "計測データを収集中...",
+        "chartAria": "{{name}} の {{metric}}: 現在 {{current}}、{{samples}} 回計測中のピーク {{peak}}",
+        "uptime": "稼働時間 {{duration}}",
+        "restarts": "再起動回数: {{value}}",
+        "events": {
+          "title": "音声ウォッチドッグイベント",
+          "empty": "イベントなし",
+          "kinds": {
+            "restart": "再起動",
+            "ice_ok": "ICE ok",
+            "ice_fail": "ICE 失敗",
+            "hairpin": "Hairpin",
+            "http": "HTTP",
+            "tunnel": "Tunnel",
+            "other": "その他"
+          }
+        },
+        "backup": {
+          "none": "データベースのバックアップが見つかりませんでした。",
+          "age": "最新バックアップ: {{hours}} 時間前（{{files}} 件保持）。",
+          "overdue": "{{max}} 時間を超えています: バックアップジョブを確認してください。"
+        }
+      }
+    }
+  },
+  "keybinds": {
+    "portal": {
+      "description": "Wayland ではデスクトップ環境が Axon のすべてのショートカットを管理します。OS のキーボードショートカット設定内の Axon 項目で割り当て・変更・削除してください。ブラウザ／X11 のローカル割り当ては使用されません。",
+      "idle": "利用可能な全アクションの初回登録を準備しています。",
+      "pending": "デスクトップポータルに接続中。システムダイアログが表示されたら、使いたいアクションにショートカットを割り当ててください。",
+      "ready": "Axon は登録済みです。割り当ての変更や解除は OS のキーボードショートカット設定で行ってください。以下の一覧は読み取り専用で、Axon に戻ると更新されます。",
+      "unavailable": "ポータルが利用できないか、許可が拒否されたか、セッションが終了しました。Global Shortcuts ポータルバックエンドが必要です。Wayland ではローカル割り当ては無効です。",
+      "retry": "ショートカットを登録または再接続",
+      "assigned": "システムショートカット: {{shortcut}}",
+      "notAssigned": "有効なシステム割り当てなし"
+    },
+    "title": "ショートカット",
+    "note": {
+      "webOnly": "ショートカットはこのタブがアクティブな間だけ動作します。他のアプリ上でも効くグローバルショートカットにはデスクトップアプリをお使いください。"
+    },
+    "section": {
+      "voice": "音声ショートカット"
+    },
+    "action": {
+      "toggleMute": "ミュート切り替え",
+      "toggleDeafen": "スピーカーミュート切り替え",
+      "pushToTalk": "プッシュトゥトーク",
+      "toggleCamera": "カメラ切り替え",
+      "toggleScreenShare": "画面共有切り替え",
+      "disconnect": "切断"
+    },
+    "row": {
+      "recordingPrompt": "キーの組み合わせを押してください…",
+      "notBound": "未設定",
+      "record": "記録",
+      "escToCancel": "ESC でキャンセル"
+    },
+    "key": {
+      "shift": "Shift",
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "option": "Option",
+      "cmd": "Cmd",
+      "win": "Win",
+      "space": "スペース",
+      "middleClick": "中クリック",
+      "mouse4": "マウス 4",
+      "mouse5": "マウス 5",
+      "mouseGeneric": "マウス {{button}}"
+    },
+    "accessibility": {
+      "title": "アクセシビリティ権限が必要です",
+      "description": "アプリ外でグローバルショートカットを使うには、Axon にアクセシビリティ権限が必要です。",
+      "grant": "権限を許可"
+    },
+    "hookError": {
+      "title": "グローバルショートカットを利用できません",
+      "description": "入力リスナーの起動に失敗しました。Linux ではユーザーが <code>input</code> グループに所属している必要がある場合があります。"
+    },
+    "conflict": {
+      "message": "<strong>{{combo}}</strong> はすでに <strong>{{action}}</strong> に割り当てられています。上書きしますか？",
+      "overwrite": "上書き"
+    }
+  },
+  "desktop": {
+    "title": "デスクトップ",
+    "autoLaunch": {
+      "openAtLogin": {
+        "label": "起動時に自動起動",
+        "description": "OS ログイン時に Axon を自動で起動します"
+      },
+      "startMinimized": {
+        "label": "最小化して起動",
+        "description": "ウィンドウを表示せずシステムトレイに隠して起動します"
+      }
+    },
+    "updates": {
+      "appName": "Axon Desktop",
+      "versionLabel": "バージョン {{version}}",
+      "checking": "アップデートを確認中…",
+      "checkingShort": "確認中…",
+      "checkNow": "アップデートを確認",
+      "downloading": "{{version}} をダウンロード中、{{percent}}%",
+      "downloadingWithRate": "{{version}} をダウンロード中、{{percent}}%（{{rate}}）",
+      "rateMegabytes": "{{value}} MB/s",
+      "rateKilobytes": "{{value}} KB/s",
+      "upToDate": "最新バージョンです",
+      "available": "バージョン {{version}} が利用可能です",
+      "readyToInstall": "バージョン {{version}} をインストールする準備ができました",
+      "installFailed": "バージョン {{version}} をインストールできませんでした",
+      "checkFailed": "前回のアップデート確認に失敗しました",
+      "idle": "デスクトップアプリの新しいバージョンを確認します",
+      "external": "アップデートは Flatpak ソフトウェアマネージャー経由でインストールされます",
+      "download": "ダウンロード",
+      "restart": "再起動",
+      "manualNote": "このビルドは自動更新できないため、GitHub から新バージョンをダウンロードして手動で置き換えてください。手順はリリースノートをご覧ください。",
+      "externalNote": "Flatpak はアプリ外で安全に更新を適用します。ソフトウェアマネージャーまたは <code>flatpak update</code> コマンドで Axon を更新してください。"
+    },
+    "instance": {
+      "current": "現在接続中のインスタンス",
+      "change": "インスタンスを変更"
+    }
+  },
+  "desktopDownload": {
+    "title": "デスクトップ",
+    "intro": "グローバルショートカット、起動時自動起動、システムトレイ常駐に対応。",
+    "unsupported": "デスクトップアプリは Windows、Linux、macOS で動作します。",
+    "name": {
+      "windows": "Windows",
+      "mac": "macOS",
+      "linux": "Linux"
+    },
+    "tag": {
+      "windows": "この PC",
+      "mac": "この Mac",
+      "linux": "このマシン"
+    },
+    "covers": {
+      "windows": "x64 または arm64",
+      "mac": "Apple Silicon および Intel Mac に対応",
+      "linux": "AppImage または deb パッケージ、x64 / arm64"
+    },
+    "download": {
+      "windows": "Windows 版をダウンロード",
+      "mac": "macOS 版をダウンロード",
+      "linux": "Linux 版をダウンロード"
+    },
+    "picker": {
+      "architecture": "アーキテクチャ",
+      "format": "パッケージ形式"
+    },
+    "arch": {
+      "appleSilicon": "Apple Silicon",
+      "intel": "Intel",
+      "x64": "x64",
+      "arm64": "arm64"
+    },
+    "kind": {
+      "appimage": "AppImage",
+      "deb": "deb"
+    },
+    "archGuessed": {
+      "windows": "ブラウザからこの PC のプロセッサ情報が取得できなかったため、x64 を初期選択しています。",
+      "mac": "ブラウザからこの Mac のチップ情報が取得できなかったため、Apple Silicon を初期選択しています。",
+      "linux": "ブラウザからこのマシンのプロセッサ情報が取得できなかったため、x64 を初期選択しています。"
+    },
+    "version": "バージョン {{version}}",
+    "allReleases": "GitHub のすべてのリリース"
+  },
+  "appDownload": {
+    "title": "Axon を入手",
+    "lead": "Windows・Mac 向けデスクトップアプリ: グローバルショートカット、トレイアイコン、画面共有時のシステム音声に対応。ブラウザのまま使うこともできます。",
+    "installer": "インストーラーをダウンロード",
+    "installerNote": "Axon をインストールし、自動で最新状態に保ちます。",
+    "portable": "ポータブル版",
+    "portableNote": "インストール不要の単一ファイル: 任意のフォルダや USB メモリから起動でき、新バージョンが出ると自動更新します。",
+    "portableUpdater": "古いポータブル版を更新",
+    "portableUpdaterNote": "1.8.0 以前のバージョンは自動更新できません。これを一度ダウンロードして実行すると新しいファイルに置き換わり、チャットと設定はそのまま維持されます。",
+    "version": "バージョン {{version}}",
+    "loading": "最新バージョンを探しています…",
+    "unavailable": "現在ダウンロードを利用できません。数分後にもう一度お試しください。",
+    "openWeb": "ブラウザで Axon を開く",
+    "windowsTitle": "Windows",
+    "macTitle": "macOS",
+    "macArm": "Apple チップ搭載 Mac 版をダウンロード",
+    "macIntel": "Intel チップ搭載 Mac 版",
+    "macUniversal": "Mac 版をダウンロード",
+    "macNote": "Axon を「アプリケーション」にドラッグしてください。初回起動時に macOS が確認を求める場合は、システム設定 › プライバシーとセキュリティ を開き「このまま開く」をクリックします。新バージョンが出るとアプリが通知します。",
+    "macPending": "Mac アプリは準備中です。それまではブラウザで Axon をお使いください。機能は同じで常に最新版です。",
+    "browserTitle": "ブラウザ",
+    "browserNote": "どの PC やスマホでも動作し常に最新版です。Chrome・Edge ではアドレスバーからアプリとしてインストールでき、Safari では ファイル › Dock に追加 を利用できます。",
+    "serverTitle": "Axon サーバー（セルフホスト）",
+    "serverDownload": "Axon サーバーをダウンロード",
+    "serverNote": "月額費用なしで、Windows・Linux・macOS 上に自分専用の Axon インスタンスを構築できます。",
+    "serverAutoUpdateNote": "ローカルのオーナーパネルまたは CLI からワンクリック更新でき、SHA-256 検証、SQLite バックアップ、自動ロールバックを備えています。",
+    "serverMigrationLead": "古い Axon サーバーを運用中ですか？",
+    "serverMigrationLink": "移行アップデータをダウンロード",
+    "githubReleasesTitle": "公式ダウンロード",
+    "githubReleasesAction": "GitHub Releases でダウンロード",
+    "githubReleasesNote": "Axon ポータブルサーバー（Axon-Servidor.zip / Axon Servidor.exe）と Windows・macOS 向け Axon デスクトップインストーラーを GitHub Releases から直接ダウンロードできます。"
+  },
+  "monitor": {
+    "title": "パフォーマンスモニター",
+    "legend": "システム全体 vs. Axon 使用量",
+    "sampling": "計測中…",
+    "systemShort": "システム",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "メモリ（RAM）",
+      "gpu": "グラフィック（GPU）"
+    },
+    "details": {
+      "cpu": "論理コア {{cores}} 個アクティブ",
+      "ram": "Axon {{axon}} · 全体使用量 {{used}} / {{total}}",
+      "gpuVram": "VRAM Axon {{axonVram}} · 合計 {{totalVram}}",
+      "gpuProc": "Axon GPU プロセス {{axonVram}}",
+      "gpuUnavailable": "このホストでは GPU エンジン全体のテレメトリを取得できません"
+    },
+    "trendTitle": "{{metric}} 履歴（システム vs. Axon）",
+    "processesTitle": "モジュール別 Axon 使用量",
+    "processBuckets": {
+      "ui": "UI・WebGL",
+      "gpu": "GPU・映像",
+      "main": "コア・音声",
+      "utility": "ネットワーク・補助",
+      "other": "その他"
+    },
+    "status": {
+      "healthy": "軽量で快適 · ボトルネックなし",
+      "moderate": "中程度の負荷 · 安定稼働中",
+      "high": "システムリソースの高負荷を検出しました"
+    },
+    "tips": {
+      "highLoad": "システムの CPU/GPU 負荷が高い状態です。アニメーションを減らすと描画負荷を軽減できます。",
+      "elevatedAxon": "Axon のメディア／WebGL 負荷が高めです。音声・ビデオ設定を確認してください。",
+      "highRam": "ホストメモリ使用率が 88% を超えています（大半は Axon 以外の使用です）。",
+      "reduceMotionAction": "アニメーションを減らす",
+      "voiceSettingsAction": "音声とビデオ"
+    },
+    "settings": {
+      "label": "控えめなリソースモニター",
+      "desktopDescription": "ウィンドウバーに CPU・RAM・GPU のリアルタイム使用量（全体 vs. Axon）を表示します",
+      "browserDescription": "サイドバーにタブの CPU 負荷、JS メモリ、GPU/FPS テレメトリを控えめに表示します"
+    },
+    "browser": {
+      "subtitle": "ブラウザ · Axon タブテレメトリ",
+      "cpuLabel": "CPU（Axon タブ）",
+      "cpuDetail": "メインスレッド負荷 · 論理コア {{cores}}",
+      "ramDetail": "JS ヒープ {{used}} / {{limit}} · 端末 ~{{device}}",
+      "ramUnavailable": "このブラウザでは JS ヒープ計測を利用できません",
+      "gpuLabel": "GPU とフレーム間隔",
+      "gpuDetail": "{{renderer}} · {{frameTime}} ms/フレーム",
+      "gpuSoftware": "ソフトウェアレンダラー",
+      "gpuUnavailable": "ブラウザにより GPU アダプタ名が隠されています",
+      "trendTitle": "{{metric}} 履歴（Axon タブ）",
+      "tipSlow": "このタブの負荷が高い状態です（{{thread}} · {{fps}} fps）。アニメーションを減らすと滑らかになります。",
+      "note": "ブラウザは他アプリの OS CPU・RAM・GPU 計測を制限します。システム全体 vs. Axon や VRAM 内訳を見るには Axon デスクトップをお使いください。",
+      "downloadCta": "Axon デスクトップを入手"
+    }
+  }
+}

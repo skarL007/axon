@@ -1,0 +1,154 @@
+{
+  "appName": "Axon",
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "delete": "Eliminar",
+    "confirm": "Confirmar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "retry": "Reintentar",
+    "back": "Atrás",
+    "done": "Listo",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "add": "Añadir",
+    "apply": "Aplicar",
+    "reset": "Restablecer",
+    "continue": "Continuar",
+    "dismiss": "Descartar",
+    "ok": "OK",
+    "search": "Buscar",
+    "clear": "Limpiar",
+    "change": "Cambiar",
+    "refresh": "Actualizar",
+    "openLink": "Abrir enlace",
+    "tryAgain": "Intentar de nuevo",
+    "reply": "Responder",
+    "addReaction": "Añadir reacción",
+    "addSuperReaction": "Añadir superreacción",
+    "share": "Compartir",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "abort": "Abortar",
+    "dismissAll": "Descartar todo",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "sortBy": "Ordenar por",
+    "leave": "Salir",
+    "invitePeople": "Invitar personas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "preview": "Vista previa",
+    "logIn": "Iniciar sesión"
+  },
+  "states": {
+    "loading": "Cargando…",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "unknown": "Desconocido",
+    "none": "Ninguno",
+    "enabled": "Activado",
+    "disabled": "Desactivado",
+    "on": "Activado",
+    "off": "Desactivado",
+    "yes": "Sí",
+    "no": "No",
+    "optional": "Opcional",
+    "required": "Obligatorio",
+    "default": "Predeterminado",
+    "recommended": "Recomendado",
+    "online": "En línea",
+    "idle": "Ausente",
+    "doNotDisturb": "No molestar",
+    "offline": "Desconectado",
+    "loadingSettings": "Cargando ajustes…",
+    "loadSettingsFailed": "No se pudieron cargar los ajustes.",
+    "settingsSaved": "Ajustes guardados",
+    "saveFailed": "Error al guardar",
+    "scanning": "Escaneando…",
+    "pleaseWait": "Espera un momento…"
+  },
+  "labels": {
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "displayName": "Nombre visible",
+    "friends": "Amigos",
+    "members": "Miembros",
+    "settings": "Ajustes",
+    "dangerZone": "Zona de peligro",
+    "searchMembers": "Buscar miembros…",
+    "noMembersFound": "No se encontraron miembros",
+    "or": "o",
+    "nameAZ": "Nombre (A-Z)"
+  },
+  "time": {
+    "today": "Hoy a las {{time}}",
+    "yesterday": "Ayer a las {{time}}",
+    "never": "Nunca",
+    "justNow": "Ahora mismo",
+    "minutesShort": "{{minutes}} min",
+    "hoursMinutesShort": "{{hours}} h {{minutes}} min",
+    "elapsed": "{{duration}} transcurrido"
+  },
+  "units": {
+    "ms": "{{value}} ms",
+    "percent": "{{value}}%",
+    "kbps": "{{value}} kbps",
+    "mbps": "{{value}} Mbps"
+  },
+  "colors": {
+    "mint": "Mint",
+    "sky": "Cielo",
+    "lavender": "Lavanda",
+    "coral": "Coral",
+    "rose": "Rosa",
+    "teal": "Turquesa",
+    "amber": "Ámbar",
+    "peach": "Melocotón"
+  },
+  "language": {
+    "label": "Idioma",
+    "description": "Los menús, botones y mensajes del sistema aparecen en este idioma. Los mensajes de otras personas permanecen como se escribieron."
+  },
+  "crash": {
+    "title": "Algo salió mal",
+    "reload": "Recargar página",
+    "details": "Detalles del error"
+  },
+  "app": {
+    "loading": "Cargando Axon",
+    "loadingStages": {
+      "authPending": "Autenticando...",
+      "authDone": "Autenticación lista",
+      "serversPending": "Sincronizando servidores...",
+      "serversDone": "Servidores listos",
+      "voicePending": "Preparando LiveKit...",
+      "voiceDone": "LiveKit listo"
+    }
+  },
+  "chrome": {
+    "toggleMemberList": "Mostrar u ocultar lista de miembros",
+    "closeSettings": "Cerrar ajustes"
+  },
+  "sourceCode": {
+    "label": "Código fuente (AGPL)",
+    "labelWithBuild": "Código fuente (AGPL) · {{build}}",
+    "title": "Ver el código fuente de la versión que ejecuta esta instancia (AGPL-3.0)"
+  },
+  "devices": {
+    "newAudioInput": "Se detectó {{label}}. Elígelo en Ajustes de voz para cambiar.",
+    "unnamedAudioInput": "Nuevo dispositivo de audio"
+  },
+  "swUpdate": {
+    "ready": "Hay una nueva versión de Axon lista",
+    "waitingInSession": "Actualización lista — se aplicará al terminar tu sesión",
+    "reloadNow": "Actualizar ahora",
+    "confirmReload": "Recargar de todos modos",
+    "confirmSessionWarning": "Recargar ahora interrumpirá tu llamada, grabación o transferencia activa.",
+    "dismiss": "Descartar aviso de actualización"
+  }
+}

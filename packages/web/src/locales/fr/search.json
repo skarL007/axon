@@ -1,0 +1,36 @@
+{
+  "input": {
+    "placeholder": "Rechercher des messages…"
+  },
+  "filters": {
+    "toggle": "Filtres",
+    "from": {
+      "label": "De",
+      "placeholder": "nom d'utilisateur"
+    },
+    "has": {
+      "label": "Contient",
+      "any": "Tout",
+      "file": "Fichier",
+      "image": "Image",
+      "link": "Lien"
+    },
+    "before": {
+      "label": "Avant le"
+    },
+    "after": {
+      "label": "Après le"
+    }
+  },
+  "results": {
+    "empty": "Aucun résultat trouvé",
+    "hint": "Tapez pour rechercher des messages dans ce salon",
+    "count_one": "{{count}} résultat",
+    "count_many": "{{count}} résultats",
+    "count_other": "{{count}} résultats",
+    "loadMore": "Charger plus ({{remaining}} restants)",
+    "attachments_one": "{{count}} pièce jointe",
+    "attachments_many": "{{count}} pièces jointes",
+    "attachments_other": "{{count}} pièces jointes"
+  }
+}

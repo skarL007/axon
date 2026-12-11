@@ -1,0 +1,24 @@
+{
+  "update": {
+    "laterHint": "Puoi installarlo più tardi da Impostazioni, Desktop",
+    "dismiss": "Ignora questo aggiornamento",
+    "failed": {
+      "title": "Impossibile installare l'aggiornamento",
+      "body": "Axon {{version}} è stato scaricato, ma l'installazione non è riuscita. Puoi installarlo manualmente."
+    },
+    "ready": {
+      "title": "Aggiornamento pronto",
+      "body": "Axon {{version}} è stato scaricato ed è pronto per l'installazione."
+    },
+    "available": {
+      "title": "Axon {{version}} è disponibile",
+      "body": "Questa build non può aggiornarsi automaticamente; scarica la nuova versione per aggiornare.",
+      "bodyWithCurrent": "Stai usando {{currentVersion}}. Questa build non può aggiornarsi automaticamente; scarica la nuova versione per aggiornare."
+    },
+    "restartNow": "Riavvia ora",
+    "confirmRestartInSession": "Hai una chiamata, registrazione o trasferimento attivo. Riavviare ora lo interromperà.",
+    "confirmRestartButton": "Riavvia comunque",
+    "download": "Scarica",
+    "later": "Più tardi"
+  }
+}

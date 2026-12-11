@@ -1,0 +1,147 @@
+{
+  "names": {
+    "group": "Groupe",
+    "directMessage": "Message privé",
+    "theGroup": "le groupe",
+    "unknownHandle": "inconnu",
+    "groupFallback": "MP de groupe",
+    "emptyGroup": "Groupe vide"
+  },
+  "preview": {
+    "image": "Image",
+    "video": "Vidéo",
+    "audio": "Audio",
+    "files_one": "📎 {{count}} fichier",
+    "files_many": "📎 {{count}} fichiers",
+    "files_other": "📎 {{count}} fichiers",
+    "withSender": "{{name}}: {{text}}"
+  },
+  "system": {
+    "spaceInviteNamed": "📨 A envoyé une invitation vers {{spaceName}}",
+    "spaceInvite": "📨 A envoyé une invitation d'espace",
+    "memberAdded": "{{actor}} a ajouté {{target}}",
+    "memberLeft": "{{target}} a quitté le groupe",
+    "memberRemoved": "{{actor}} a retiré {{target}}",
+    "ownerChanged": "{{newOwner}} est maintenant propriétaire du groupe",
+    "renamed": "{{actor}} a renommé le groupe",
+    "nameCleared": "{{actor}} a effacé le nom du groupe",
+    "iconChanged": "{{actor}} a mis à jour l'icône du groupe",
+    "generic": "Message système",
+    "someone": "quelqu'un",
+    "aMember": "Un membre"
+  },
+  "deletedNotice": {
+    "accountDeleted": "Le compte de cet utilisateur a été supprimé"
+  },
+  "memberRow": {
+    "viewProfile": "Voir le profil",
+    "transferOwnership": "Transférer la propriété",
+    "removeFromGroup": "Retirer du groupe",
+    "removeFriend": "Retirer des amis",
+    "ownerTooltip": "Propriétaire du groupe",
+    "actions": "Actions sur le membre"
+  },
+  "roster": {
+    "owner": "Propriétaire",
+    "sectionCount": "{{label}} — {{total}}"
+  },
+  "kick": {
+    "title": "Retirer du groupe",
+    "description": "Retirer {{name}} de ce groupe ? Cette personne ne verra plus les nouveaux messages.",
+    "success": "{{name}} a été retiré du groupe",
+    "failed": "Échec du retrait du membre"
+  },
+  "transfer": {
+    "title": "Transférer la propriété",
+    "description": "Transférer la propriété à {{name}} ? Vous perdrez vos privilèges de propriétaire.",
+    "confirm": "Transférer",
+    "success": "Propriété transférée à {{name}}",
+    "failed": "Échec du transfert de propriété"
+  },
+  "removeFriend": {
+    "failed": "Impossible de retirer l'ami"
+  },
+  "leave": {
+    "title": "Quitter le groupe",
+    "description": "Quitter « {{name}} » ? Vous ne recevrez plus de messages de cette conversation.",
+    "inProgress": "Départ…",
+    "failed": "Échec pour quitter le groupe",
+    "explanation": "Vous ne recevrez plus de messages de cette conversation. Les autres membres verront un message système."
+  },
+  "search": {
+    "trigger": "Rechercher ou démarrer une conversation",
+    "placeholder": "Rechercher…",
+    "emptyHint": "Recherchez un utilisateur pour commencer à discuter",
+    "conversations": "Conversations privées",
+    "users": "Utilisateurs",
+    "searching": "Recherche…",
+    "noResults": "Aucun résultat trouvé",
+    "createFailed": "Échec de la création du MP"
+  },
+  "list": {
+    "title": "Messages privés",
+    "empty": "Aucune conversation pour l'instant. Dites bonjour à quelqu'un.",
+    "leaveGroup": "Quitter le groupe",
+    "justNow": "maintenant",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_many": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}} h",
+    "hoursShort_many": "{{count}} h",
+    "hoursShort_other": "{{count}} h",
+    "daysShort_one": "{{count}} j",
+    "daysShort_many": "{{count}} j",
+    "daysShort_other": "{{count}} j"
+  },
+  "newDm": {
+    "title": "Nouveau message privé",
+    "searchPlaceholder": "Rechercher un utilisateur…",
+    "noUsers": "Aucun utilisateur trouvé"
+  },
+  "addMember": {
+    "title": "Ajouter des amis au MP",
+    "description": "Sélectionnez des amis à ajouter à cette conversation.",
+    "capacity": "{{current}}/{{max}}",
+    "searchPlaceholder": "Rechercher des amis…",
+    "limitReached": "Ce MP de groupe a atteint la limite de {{max}} membres.",
+    "alreadyInDm": "Déjà dans ce MP",
+    "noMatch": "Aucun ami ne correspond à votre recherche",
+    "noFriends": "Aucun ami pour le moment",
+    "selectFriends": "Sélectionner des amis",
+    "addCount_one": "Ajouter {{count}} ami",
+    "addCount_many": "Ajouter {{count}} amis",
+    "addCount_other": "Ajouter {{count}} amis",
+    "adding": "Ajout…",
+    "noOtherMember": "Impossible d'identifier l'autre membre de cette conversation.",
+    "failed": "Échec de l'ajout des membres"
+  },
+  "groupSettings": {
+    "title": "Paramètres du groupe",
+    "general": "Général",
+    "overview": "Vue d'ensemble",
+    "backToMenu": "Retour au menu des paramètres du MP de groupe",
+    "changeIcon": "Changer l'icône du groupe",
+    "icon": "Icône du groupe",
+    "clickToUpload": "Cliquer pour téléverser",
+    "removeIcon": "Supprimer l'icône du groupe",
+    "nameLabel": "Nom du groupe",
+    "nameAria": "Nom du groupe",
+    "nameCount": "{{current}}/{{max}}",
+    "addMember": "Ajouter un membre",
+    "groupFull": "Le groupe est complet",
+    "groupFullSuffix": "— Le groupe est complet",
+    "cropTitle": "Recadrer l'icône du groupe",
+    "saveFailed": "Impossible d'enregistrer les paramètres"
+  },
+  "groupInfo": {
+    "title": "Infos du groupe",
+    "plainTitle": "Infos",
+    "notFound": "Conversation introuvable.",
+    "notGroup": "Cette conversation n'a pas d'infos de groupe.",
+    "cancelEdit": "Annuler la modification",
+    "federated": "Groupe fédéré",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_many": "{{count}} membres",
+    "memberCount_other": "{{count}} membres"
+  }
+}

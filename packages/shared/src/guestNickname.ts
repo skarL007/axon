@@ -40,13 +40,14 @@ const NOUNS = [
 ] as const;
 
 /**
- * Strips ASCII/Unicode control characters, collapses repeated spaces, and trims.
+ * Strips ASCII/Unicode control characters, zero-width/BiDi override formatting
+ * characters, collapses repeated spaces, and trims.
  * Returns null when the input is empty or not a string.
  */
 export function sanitizeGuestNickname(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const cleaned = raw
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return cleaned.length > 0 ? cleaned : null;

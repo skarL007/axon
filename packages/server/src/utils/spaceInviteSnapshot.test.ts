@@ -76,6 +76,7 @@ describe('fetchSpaceInviteSnapshot', () => {
       avatarColor: 'mint',
       memberCount: 12,
       instanceName: 'Axon',
+      allowGuestJoin: false,
     });
   });
 
@@ -168,6 +169,7 @@ describe('getLocalInviteSnapshot', () => {
       avatarColor: 'mint',
       memberCount: 1,
       instanceName: 'TestHost',
+      allowGuestJoin: false,
     });
   });
 

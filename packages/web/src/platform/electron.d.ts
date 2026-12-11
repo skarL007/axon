@@ -237,8 +237,9 @@ interface BackspaceElectronAPI {
   setInstanceUrl: (url: string) => Promise<void>;
   clearInstanceUrl: () => Promise<void>;
 
-  // Language: the renderer owns the choice; main relabels its tray and menus.
-  // Optional because an older desktop app does not expose it.
+  // Language: bidirectional sync between renderer and desktop launcher.
+  // Optional because an older desktop app does not expose them.
+  getLanguage?: () => Promise<string | null>;
   setLanguage?: (language: string) => void;
 
   // Auto-launch settings

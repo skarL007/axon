@@ -1,0 +1,483 @@
+{
+  "general": {
+    "title": "일반",
+    "description": "Axon 인스턴스를 구성합니다. 이 설정은 모든 사용자에게 적용됩니다.",
+    "instanceName": {
+      "label": "인스턴스 이름",
+      "description": "로그인 페이지와 연합 인스턴스에 표시되는 이름입니다.",
+      "counter": "{{length}}/{{max}}"
+    },
+    "discovery": {
+      "label": "스페이스 탐색",
+      "description": "이 인스턴스의 스페이스를 어디까지 검색할 수 있는지 설정합니다.",
+      "levels": {
+        "invite": {
+          "label": "초대 전용",
+          "description": "이 인스턴스의 스페이스는 어디에도 표시되지 않습니다. 초대 링크는 계속 작동합니다."
+        },
+        "local": {
+          "label": "로컬 스페이스 탐색",
+          "description": "이 인스턴스와 연결된 인스턴스의 사용자에게 탐색 화면에서 스페이스가 표시됩니다."
+        },
+        "global": {
+          "label": "글로벌 목록 등록 허용",
+          "description": "각 스페이스가 자체 탐색 설정에서 글로벌 Axon 디렉터리에 수동으로 등록할 수 있습니다."
+        }
+      },
+      "unconfigured": "이 인스턴스는 디렉터리에 연결되도록 설정되어 있지 않아 글로벌 등록이 불가능합니다."
+    },
+    "directory": {
+      "listingHint": "이 옵션을 켜도 스페이스가 자동으로 등록되지는 않습니다. 각 스페이스의 탐색 설정에서 \"{{setting}}\" 옵션을 켜야 합니다.",
+      "showMeWhere": "위치 보기",
+      "saveAndShowMeWhere": "저장하고 위치 보기",
+      "listedCount_other": "스페이스 {{count}}개 등록됨",
+      "registrationClosed": "다른 인스턴스의 신규 계정 생성이 닫혀 있으므로 등록된 스페이스도 신규 계정 불가로 표시됩니다.",
+      "openFederatedRegistration": "연합 계정 열기",
+      "disclosure": "등록된 각 스페이스의 이름, 설명, 아이콘, 배너, 멤버 수 및 이 인스턴스 주소가 공개됩니다. 디렉터리를 탐색하는 브라우저가 이 인스턴스에서 아이콘과 배너를 불러옵니다.",
+      "status": {
+        "never": "보고된 적 없음",
+        "lastPing": "마지막 보고 {{date}}",
+        "lastError": "마지막 시도 실패 ({{status}})"
+      },
+      "reasons": {
+        "unreachable": "디렉터리가 이 인스턴스에 연결할 수 없습니다",
+        "status": "이 인스턴스가 오류를 반환했습니다",
+        "invalid": "이 인스턴스가 잘못된 문서를 반환했습니다",
+        "origin-mismatch": "이 인스턴스가 접속된 주소와 다른 주소를 보고합니다",
+        "origin": "디렉터리가 이 인스턴스 주소를 거부했습니다. 포트 없는 https 도메인이어야 합니다 (DOMAIN 또는 PUBLIC_ORIGIN 설정)",
+        "network": "이 인스턴스가 디렉터리에 연결할 수 없습니다",
+        "timeout": "디렉터리가 시간 내에 응답하지 않았습니다"
+      }
+    },
+    "browse": {
+      "toggleLabel": "탐색에서 글로벌 스페이스 표시",
+      "toggleDescription": "이곳 사용자들이 외부 스페이스에서 다른 인스턴스의 스페이스를 볼 수 있습니다. 브라우저는 각 소유 인스턴스에서 아이콘과 배너를 불러옵니다.",
+      "unavailable": "이 인스턴스는 디렉터리에 연결되도록 설정되어 있지 않아 표시할 항목이 없습니다."
+    },
+    "supportCard": {
+      "label": "Axon 페이지",
+      "toggleLabel": "후원 카드 표시",
+      "toggleDescription": "Axon 페이지에 프로젝트 후원 페이지로 연결되는 카드를 표시합니다. 끄면 해당 카드만 숨겨집니다."
+    },
+    "gif": {
+      "label": "GIF 검색",
+      "description": "Klipy 기반 GIF 검색을 활성화합니다. Klipy 개발자 포털에서 무료 API 키를 발급받으세요.",
+      "placeholderSaved": "키 저장됨 — 교체하려면 새 키를 입력하세요",
+      "placeholderKey": "Klipy API 키",
+      "enabled": "활성화됨",
+      "notConfigured": "설정되지 않음",
+      "clearKey": "키 지우기"
+    }
+  },
+  "registration": {
+    "title": "회원가입",
+    "description": "이 인스턴스에서 계정을 만들 수 있는 대상을 제어합니다. 공개 가입은 로컬 가입을, 연합 가입은 연결된 인스턴스 사용자의 계정 생성을 제어합니다.",
+    "public": {
+      "label": "공개 회원가입",
+      "toggleLabel": "새 로컬 계정 허용",
+      "toggleDescription": "누구나 회원가입 페이지에서 로컬 계정을 만들 수 있습니다. 끄면 초대 링크로만 새 로컬 계정을 만들 수 있습니다."
+    },
+    "federated": {
+      "label": "연합 회원가입",
+      "toggleLabel": "새 연합 계정 허용",
+      "toggleDescription": "다른 인스턴스 사용자가 연결 설정을 통해 여기에 연합 계정을 만들 수 있습니다. 기존 연합 계정은 이 설정과 무관하게 항상 로그인할 수 있습니다."
+    },
+    "saved": "회원가입 설정이 저장되었습니다",
+    "saveFailed": "회원가입 설정 업데이트에 실패했습니다"
+  },
+  "invites": {
+    "label": "초대 링크",
+    "create": "+ 링크 만들기",
+    "tabs": {
+      "active": "활성",
+      "archived": "보관됨"
+    },
+    "loadFailed": "초대를 불러오지 못했습니다",
+    "emptyActive": "활성 초대 링크가 없습니다.",
+    "emptyArchived": "보관된 초대 링크가 없습니다.",
+    "noMatch": "현재 필터와 일치하는 초대가 없습니다.",
+    "filter": {
+      "status": "상태",
+      "sort": {
+        "recent": "최신순",
+        "oldest": "오래된순",
+        "name": "이름순 (A–Z)",
+        "mostUsed": "사용량 많은순",
+        "expiringSoonest": "만료 임박순"
+      }
+    },
+    "status": {
+      "active": "활성",
+      "expired": "만료됨",
+      "exhausted": "소진됨",
+      "revoked": "취소됨"
+    },
+    "expiry": {
+      "preset": {
+        "hour1": "1시간",
+        "hours24": "24시간",
+        "days7": "7일",
+        "days30": "30일",
+        "custom": "사용자 지정…"
+      },
+      "keepCurrent": "현재 유지",
+      "invalidFuture": "미래의 날짜와 시간을 선택하세요",
+      "invalidSelection": "만료 설정이 올바르지 않습니다",
+      "revokedOn": "{{date}}에 취소됨",
+      "expiredOn": "{{date}}에 만료됨",
+      "exhausted": "소진됨",
+      "noExpiration": "만료 없음",
+      "inDays_other": "{{count}}일 후 만료",
+      "inHours_other": "{{count}}시간 후 만료"
+    },
+    "form": {
+      "name": "이름",
+      "namePlaceholder": "예: 친구 그룹 1",
+      "maxUses": "최대 사용 횟수",
+      "unlimited": "무제한",
+      "uses": "회",
+      "expires": "만료",
+      "nameLength": "이름은 1~64자여야 합니다",
+      "maxUsesInteger": "최대 사용 횟수는 양의 정수여야 합니다",
+      "allowGuest": "로그인 없이 입장 허용 (게스트)",
+      "allowGuestHint": "링크를 받은 사람이 비밀번호 없이 닉네임이나 랜덤 닉네임만으로 입장할 수 있습니다."
+    },
+    "createModal": {
+      "title": "초대 링크 만들기",
+      "description": "사람들이 이 인스턴스에 가입할 수 있는 공유 링크를 생성합니다. 사용 횟수와 만료 시간을 설정할 수 있습니다.",
+      "submit": "링크 만들기",
+      "submitting": "생성 중…",
+      "createdCopied": "링크가 생성되어 클립보드에 복사되었습니다.",
+      "createdManual": "링크가 생성되었습니다. 목록에서 직접 복사하세요.",
+      "failed": "초대 생성 실패: {{message}}"
+    },
+    "editModal": {
+      "title": "\"{{name}}\" 편집",
+      "description": "이 초대 링크의 제한을 조정합니다. URL은 그대로 유지되며 기존 링크 보유자도 새 조건으로 사용할 수 있습니다.",
+      "used": "({{used}}회 사용)",
+      "maxUsesBelowUsed": "최대 사용 횟수는 현재 사용 횟수({{used}})보다 적을 수 없습니다",
+      "noChanges": "저장할 변경 사항이 없습니다",
+      "updated": "초대가 업데이트되었습니다",
+      "failed": "초대 업데이트 실패: {{message}}",
+      "submit": "변경 사항 저장",
+      "submitting": "저장 중…"
+    },
+    "reinstateModal": {
+      "title": "\"{{name}}\" 다시 활성화",
+      "descriptionRevoked": "이 초대는 취소되었습니다. 다시 활성화하면 새 URL이 생성되며 기존 URL은 비활성 상태로 남습니다.",
+      "descriptionLapsed": "이 초대는 만료되었습니다. 다시 활성화하면 기존 URL이 다시 작동하며 저장해 둔 사람도 다시 쓸 수 있습니다.",
+      "newLinkWarning": "새 링크가 생성됩니다. 이전 URL을 가진 사람은 사용할 수 없습니다.",
+      "maxUsesMeta": "(현재: {{max}}, 사용: {{used}})",
+      "maxUsesMin": "최대 사용 횟수는 최소 {{min}} 이상이어야 합니다 (현재 사용: {{used}})",
+      "submit": "다시 활성화",
+      "submitNewLink": "새 링크로 다시 활성화",
+      "submitting": "재활성화 중…",
+      "doneCopied": "새 링크로 다시 활성화되어 클립보드에 복사되었습니다.",
+      "doneManual": "새 링크로 다시 활성화되었습니다. 목록에서 직접 복사하세요.",
+      "doneSameLink": "다시 활성화되었습니다. 같은 링크가 다시 작동합니다.",
+      "failed": "재활성화 실패: {{message}}"
+    },
+    "redemptions": {
+      "title": "\"{{name}}\" 사용 내역",
+      "description": "이 초대 링크로 가입한 사용자를 가입 순서대로 표시합니다.",
+      "revokedNotice": "이 초대는 취소되었습니다. 아래 내역은 취소 전에 가입한 사용자입니다.",
+      "revokedNoticeDated": "이 초대는 {{date}}에 취소되었습니다. 아래 내역은 취소 전에 가입한 사용자입니다.",
+      "usesOfMax_other": "{{max}}회 중 {{count}}회 사용",
+      "uses_other": "{{count}}회 사용",
+      "loadFailed": "사용 내역을 불러오지 못했습니다",
+      "loadFailedInline": "사용 내역을 불러올 수 없습니다.",
+      "empty": "아직 사용 내역이 없습니다.",
+      "now": "(현재 {{name}})",
+      "deletedUser": "삭제된 사용자"
+    },
+    "row": {
+      "usage": "{{usage}}회 사용",
+      "createdBy": "{{name}}님이 생성",
+      "unknownCreator": "알 수 없음",
+      "subtitleActive": "{{usage}} · {{expiry}} · {{creator}}",
+      "subtitleArchived": "{{usage}} · {{expiry}} · {{when}}",
+      "used": "사용됨",
+      "expires": "만료",
+      "expiredAt": "만료 시각",
+      "revokedAt": "취소 시각",
+      "exhausted": "소진됨",
+      "created": "생성됨",
+      "createdByLabel": "생성자",
+      "token": "토큰",
+      "lastRedeemed": "마지막 사용",
+      "copyLink": "링크 복사",
+      "revoke": "취소",
+      "viewRedemptions": "사용 내역 보기",
+      "reinstate": "다시 활성화",
+      "deletePermanently": "영구 삭제",
+      "copied": "초대 링크 복사됨",
+      "copyFailed": "링크 복사 실패",
+      "revoked": "초대가 취소되었습니다",
+      "revokeFailed": "취소 실패: {{message}}",
+      "deleted": "초대가 삭제되었습니다",
+      "deleteFailed": "삭제 실패: {{message}}",
+      "revokeDialog": {
+        "title": "\"{{name}}\" 초대를 취소할까요?",
+        "description": "링크가 즉시 중지됩니다. URL을 가진 사람은 더 이상 사용할 수 없습니다.<br/><br/>나중에 마음이 바뀌면 <strong>다시 활성화</strong>로 새 링크를 발급할 수 있으며 기존 URL은 비활성 상태로 유지됩니다.",
+        "confirm": "링크 취소"
+      },
+      "deleteDialog": {
+        "title": "\"{{name}}\" 초대를 영구 삭제할까요?",
+        "description": "이 작업은 되돌릴 수 없습니다. 이 링크의 사용 내역도 함께 삭제됩니다. 기록을 유지하면서 링크만 중지하려면 대신 <strong>취소</strong>를 사용하세요.",
+        "confirm": "영구 삭제"
+      },
+      "guestBadge": "게스트"
+    }
+  },
+  "storage": {
+    "title": "저장소",
+    "description": "디스크 사용량을 모니터링하고 삭제된 콘텐츠나 교체된 아바타/배너로 남은 고아 파일을 정리합니다.",
+    "loading": "저장소 통계 불러오는 중…",
+    "loadFailed": "저장소 통계를 불러오지 못했습니다",
+    "refresh": "통계 새로고침",
+    "overview": {
+      "label": "저장소 개요",
+      "totalFiles": "전체 파일",
+      "referenced": "참조됨",
+      "orphanedFiles": "고아 파일",
+      "unlinkedUploads": "연결되지 않은 업로드",
+      "danglingRecords": "유효하지 않은 레코드",
+      "staleUploads": "오래된 업로드"
+    },
+    "breakdown": {
+      "label": "파일 유형별 분류",
+      "entry_other": "파일 {{count}}개 — {{size}}"
+    },
+    "uploadLimit": {
+      "label": "업로드 제한",
+      "maxFileSize": "최대 파일 크기",
+      "saved": "업로드 제한이 {{limit}}(으)로 설정되었습니다",
+      "saveFailed": "업로드 제한 업데이트 실패"
+    },
+    "cleanup": {
+      "label": "정리",
+      "nothingFound": "고아 파일, 오래된 업로드 또는 유효하지 않은 레코드가 없습니다.",
+      "preview": "정리 미리보기",
+      "run": "지금 정리",
+      "running": "정리 중…",
+      "previewResult": "미리보기 — 파일이 삭제되지 않았습니다",
+      "complete": "정리 완료",
+      "orphanedFiles_other": "고아/유효하지 않은 파일 {{count}}개 ({{size}})",
+      "staleRecords_other": ", 오래된 업로드 기록 {{count}}개",
+      "errors_other": "오류 {{count}}개: {{first}}",
+      "cleanedToast_other": "파일 {{count}}개 정리됨 ({{size}})",
+      "failed": "정리 실패"
+    },
+    "stale": {
+      "label": "오래된 업로드",
+      "description": "<code>.tus/</code>에 방치된 tus 업로드 세션(DELETE 없이 일시정지/중단됨). 자동 만료는 24시간마다 실행되며 여기서 미리 정리할 수 있습니다.",
+      "maxAge": "최대 보관 시간 (시간)",
+      "sessionFiles_other": "세션 파일 {{count}}개 ({{size}})",
+      "cleanedToast_other": "오래된 업로드 세션 {{count}}개 정리됨 ({{size}})",
+      "failed": "오래된 업로드 정리 실패"
+    },
+    "media": {
+      "label": "미디어 보관",
+      "olderThan": "다음 기간보다 오래된 채팅 미디어 삭제",
+      "days": "일",
+      "run": "지금 삭제",
+      "running": "삭제 중…",
+      "files_other": "파일 {{count}}개 ({{size}})",
+      "deletedToast_other": "파일 {{count}}개 삭제됨 ({{size}})",
+      "failed": "미디어 정리 실패"
+    }
+  },
+  "streaming": {
+    "title": "방송 중",
+    "description": "이 제한은 인스턴스의 모든 사용자에게 적용됩니다. 사용자는 이 범위 내에서 값을 선택할 수 있습니다.",
+    "units": {
+      "fps": "{{value}} fps",
+      "kbpsLabel": "kbps"
+    },
+    "bandwidth": {
+      "label": "대역폭",
+      "description": "최소·최대 비트레이트 범위 및 품질 슬라이더 단위입니다.",
+      "customBitrate": {
+        "label": "사용자 지정 비트레이트 허용",
+        "description": "매트릭스 기본값 대신 사용자가 직접 비트레이트를 설정할 수 있게 합니다"
+      },
+      "range": "비트레이트 범위",
+      "min": "최소",
+      "max": "최대",
+      "step": "슬라이더 단위"
+    },
+    "quality": {
+      "label": "품질",
+      "description": "화면 공유에 허용되는 해상도와 프레임 속도 옵션입니다.",
+      "resolutions": "허용된 해상도",
+      "framerates": "허용된 프레임 속도"
+    },
+    "highEndWarning": {
+      "title": "고성능 설정이 활성화되었습니다.",
+      "description": "1080p 또는 60fps를 초과하는 스트리밍은 클라이언트 CPU/GPU 인코딩 성능이 크게 필요하며 특히 TURN 경유 시 서버 대역폭을 포화시킬 수 있습니다. 고사양 설정(예: 4K 120fps)은 스트림당 최대 45Mbps가 필요할 수 있습니다. 전체 사용자에게 허용하기 전에 인프라가 감당할 수 있는지 확인하세요."
+    },
+    "matrix": {
+      "label": "비트레이트 매트릭스",
+      "description": "해상도 및 프레임 속도별 기본 비트레이트입니다. 개별 셀을 편집하거나 전체 값을 한 번에 조정할 수 있습니다.",
+      "scaleAll": "전체 배율 조정",
+      "scaleHint": "드래그하여 모든 비트레이트를 조정하고 아래 개별 셀에서 미세 조정하세요.",
+      "cellDefault": "기본값: {{value}} (×를 클릭해 초기화)",
+      "cellEdit": "클릭하여 편집",
+      "resetAll": "모두 기본값으로 초기화"
+    },
+    "capWarning": {
+      "title": "매트릭스 값이 전체 상한을 초과합니다.",
+      "description": "일부 비트레이트 값이 최대치 {{max}}을(를) 초과합니다. 해당 조합의 스트림은 상한에 맞춰 화질이 낮아집니다."
+    }
+  },
+  "updates": {
+    "title": "업데이트",
+    "badge": {
+      "settingsAriaLabel": "설정, 인스턴스 업데이트 있음",
+      "toast": "이 인스턴스에 Axon {{version}} 업데이트가 있습니다",
+      "toastAction": "보기"
+    },
+    "description": "이 인스턴스에서 실행 중인 버전과 업데이트 방법을 확인합니다.",
+    "loading": "업데이트 상태 불러오는 중…",
+    "loadFailed": "업데이트 상태를 불러올 수 없습니다.",
+    "copyFailed": "복사할 수 없습니다. 명령어를 직접 선택해 복사하세요.",
+    "running": {
+      "label": "실행 중",
+      "commit": "commit {{commit}} · ",
+      "channel": {
+        "prebuilt": "사전 빌드 이미지",
+        "source": "소스에서 빌드됨",
+        "unknown": "설치 방법 미기록"
+      }
+    },
+    "available": {
+      "label": "사용 가능",
+      "version": "Axon {{version}} 사용 가능",
+      "released": "{{date}} 출시 · ",
+      "releaseNotes": "릴리스 노트",
+      "fromInstallDir": "설치 디렉터리에서 실행:",
+      "scriptDescription": "데이터베이스 스냅샷을 만들고 새 이미지를 받은 뒤 Axon 컨테이너만 재시작합니다. 새 버전이 정상 기동되지 않거나 이전 코드로 실행되면 현재 버전으로 복구합니다.",
+      "portableLabel": "Axon 포터블 서버:",
+      "portableHint": "Axon 포터블 서버에서 실행 중이라면 로컬 소유자 패널(<code>http://127.0.0.1:8095</code>)에서 원클릭 업데이트하거나 <code>Axon.ps1 -Atualizar</code>(Windows) / <code>./axon.sh atualizar</code>(Linux/macOS)를 실행하세요.",
+      "noScript": "update.sh가 없습니다",
+      "manualIntro": "update.sh는 1.0.5부터 포함됩니다. git 환경에서는 <code>git pull</code>로 가져올 수 있습니다. 그 외에는 <code>./backup.sh</code>로 백업 후 수동 절차를 실행하세요.",
+      "prebuiltInstall": "사전 빌드 이미지 설치:",
+      "sourceInstall": "소스에서 설치:",
+      "manualWarning": "<code>backspace</code> 서비스를 명시하고 <code>--remove-orphans</code>는 전달하지 마세요. 같은 프로젝트의 다른 컨테이너가 삭제될 수 있습니다."
+    },
+    "upToDate": "최신 버전을 사용 중입니다.",
+    "disabled": {
+      "title": "업데이트 확인이 꺼져 있습니다",
+      "description": "이 인스턴스는 GitHub에 접속하지 않습니다. 확인을 허용하려면 <code>.env</code>에 <code>BACKSPACE_UPDATE_CHECK=true</code>를 설정하거나 릴리스 페이지를 직접 확인하세요."
+    },
+    "rateLimited": {
+      "title": "GitHub 요청 한도에 도달했습니다",
+      "description": "업데이트 존재 여부를 뜻하지 않습니다. 잠시 후 다시 시도하세요."
+    },
+    "unreachable": {
+      "title": "업데이트를 확인할 수 없습니다",
+      "description": "GitHub에 연결할 수 없어 업데이트 여부를 알 수 없습니다. 인스턴스에는 영향이 없습니다."
+    },
+    "lastChecked": "마지막 확인 {{when}}",
+    "noLookups": "조회를 수행하지 않습니다",
+    "checkAgain": "다시 확인",
+    "checking": "확인 중…"
+  },
+  "users": {
+    "title": "사용자",
+    "description": "이 인스턴스의 사용자 계정을 보고 관리합니다.",
+    "searchPlaceholder": "사용자 검색…",
+    "loading": "사용자 불러오는 중…",
+    "loadFailed": "사용자를 불러오지 못했습니다",
+    "empty": "사용자를 찾을 수 없습니다",
+    "filters": {
+      "allInstances": "모든 인스턴스",
+      "localOnly": "로컬만",
+      "allRoles": "모든 역할",
+      "admin": "관리자",
+      "nonAdmin": "일반 사용자",
+      "joinedAfter": "가입일 이후",
+      "joinedBefore": "가입일 이전",
+      "newest": "최신순",
+      "oldest": "오래된순",
+      "nameDesc": "이름 Z-A",
+      "deleted": "삭제됨",
+      "clear": "필터 지우기"
+    },
+    "badge": {
+      "admin": "관리자",
+      "deleted": "삭제됨"
+    },
+    "badges": {
+      "title": "{{username}}의 배지",
+      "selected": "{{selected}}/{{max}} 선택됨",
+      "groupLabel": "{{username}}에게 부여된 배지",
+      "granted": "부여된 배지",
+      "saveFailed": "배지를 저장할 수 없습니다.",
+      "saving": "저장 중…"
+    },
+    "actions": {
+      "demote": "관리자 해제",
+      "promote": "관리자로 승격",
+      "federatedNoAdmin": "연합 사용자는 관리자가 될 수 없습니다",
+      "resetPassword": "비밀번호 재설정",
+      "federatedNoReset": "연합 사용자는 홈 인스턴스에서 인증합니다",
+      "delete": "사용자 삭제",
+      "selfDelete": "본인 계정을 삭제하려면 계정 설정을 사용하세요",
+      "badges": "배지 편집",
+      "federatedNoBadges": "다른 인스턴스 사용자의 배지는 홈 인스턴스에서 가져옵니다"
+    },
+    "tempPassword": {
+      "label": "임시 비밀번호:",
+      "note": "한 번만 표시됩니다. 사용자는 연결이 끊어졌으며 다시 로그인해야 합니다."
+    },
+    "pagination": "{{total}}페이지 중 {{page}}페이지 ({{users}})",
+    "count_other": "사용자 {{count}}명",
+    "roleFailed": "역할 업데이트 실패",
+    "resetFailed": "비밀번호 재설정 실패",
+    "actionFailed": "작업 실패",
+    "resetDialog": {
+      "title": "비밀번호 재설정",
+      "description": "<strong>{{username}}</strong>의 비밀번호를 재설정할까요? 즉시 연결이 끊어지며 새 임시 비밀번호로 다시 로그인해야 합니다.",
+      "confirm": "비밀번호 재설정"
+    },
+    "demoteDialog": {
+      "title": "관리자 해제",
+      "description": "<strong>{{username}}</strong>의 관리자 권한을 제거할까요? 인스턴스 설정에 접근할 수 없게 됩니다.",
+      "confirm": "권한 제거"
+    },
+    "deleteDialog": {
+      "title": "사용자 삭제",
+      "description": "<strong>{{username}}</strong>을(를) 영구 삭제할까요? 모든 스페이스, DM, 친구 목록에서 제거되며 되돌릴 수 없습니다.",
+      "confirm": "사용자 삭제"
+    }
+  },
+  "mobile": {
+    "title": "인스턴스",
+    "sections": {
+      "general": "일반",
+      "registration": "회원가입",
+      "federation": "연합",
+      "streaming": "방송 중",
+      "storage": "저장소",
+      "updates": "업데이트",
+      "users": "사용자",
+      "telemetry": "인사하기"
+    }
+  },
+  "ownerPanel": {
+    "sectionLabel": "서버 패널 (소유자 패널)",
+    "title": "로컬 포터블 서버 관리",
+    "description": "서버 전원, 데이터베이스(.db) 백업, 네트워크 모드, Cloudflare Tunnel 및 진단 로그를 Docker 외부에서 안전하게 관리합니다.",
+    "openButton": "서버 패널 열기",
+    "openingButton": "패널 여는 중…",
+    "launcherHint": "이 PC의 로컬 Axon Admin 바로가기를 통해 안전하게 열립니다.",
+    "hostHint": "호스트 PC(127.0.0.1) 또는 시스템 트레이 아이콘에서만 작동합니다.",
+    "openFailed": "자동으로 열 수 없습니다. 호스트 PC에서 {{url}}을(를) 열거나 트레이의 Axon 아이콘을 클릭하세요.",
+    "status": {
+      "running": "로컬 실행 중 · 127.0.0.1:{{port}}",
+      "available": "로컬 런처 감지됨 · 127.0.0.1:{{port}}",
+      "hostOnly": "호스트 PC 전용 · 127.0.0.1:{{port}}"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "you": {
+    "editProfile": "Editar perfil",
+    "homeInstance": "Instancia de origen: {{domain}}",
+    "logOutConfirm": "¿Seguro que quieres cerrar sesión?"
+  }
+}

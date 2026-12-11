@@ -1,0 +1,135 @@
+{
+  "names": {
+    "group": "グループ",
+    "directMessage": "ダイレクトメッセージ",
+    "theGroup": "グループ",
+    "unknownHandle": "不明",
+    "groupFallback": "グループDM",
+    "emptyGroup": "空のグループ"
+  },
+  "preview": {
+    "image": "画像",
+    "video": "ビデオ",
+    "audio": "音声",
+    "files_other": "📎 {{count}}件のファイル",
+    "withSender": "{{name}}: {{text}}"
+  },
+  "system": {
+    "spaceInviteNamed": "📨 {{spaceName}} への招待を送信しました",
+    "spaceInvite": "📨 スペースへの招待を送信しました",
+    "memberAdded": "{{actor}} が {{target}} を追加しました",
+    "memberLeft": "{{target}} がグループを退出しました",
+    "memberRemoved": "{{actor}} が {{target}} を削除しました",
+    "ownerChanged": "{{newOwner}} がグループのオーナーになりました",
+    "renamed": "{{actor}} がグループ名を変更しました",
+    "nameCleared": "{{actor}} がグループ名を消去しました",
+    "iconChanged": "{{actor}} がグループアイコンを更新しました",
+    "generic": "システムメッセージ",
+    "someone": "誰か",
+    "aMember": "メンバー"
+  },
+  "deletedNotice": {
+    "accountDeleted": "このユーザーのアカウントは削除されました"
+  },
+  "memberRow": {
+    "viewProfile": "プロフィールを表示",
+    "transferOwnership": "オーナー権限を譲渡",
+    "removeFromGroup": "グループから削除",
+    "removeFriend": "フレンドを削除",
+    "ownerTooltip": "グループオーナー",
+    "actions": "メンバー操作"
+  },
+  "roster": {
+    "owner": "オーナー",
+    "sectionCount": "{{label}} — {{total}}"
+  },
+  "kick": {
+    "title": "グループから削除",
+    "description": "{{name}} をこのグループから削除しますか？新しいメッセージが見られなくなります。",
+    "success": "{{name}} をグループから削除しました",
+    "failed": "メンバーの削除に失敗しました"
+  },
+  "transfer": {
+    "title": "オーナー権限を譲渡",
+    "description": "{{name}} にオーナー権限を譲渡しますか？オーナー権限を失います。",
+    "confirm": "譲渡",
+    "success": "{{name}} にオーナー権限を譲渡しました",
+    "failed": "オーナー権限の譲渡に失敗しました"
+  },
+  "removeFriend": {
+    "failed": "フレンドの削除に失敗しました"
+  },
+  "leave": {
+    "title": "グループを退出",
+    "description": "「{{name}}」を退出しますか？この会話のメッセージは届かなくなります。",
+    "inProgress": "退出中…",
+    "failed": "グループの退出に失敗しました",
+    "explanation": "この会話のメッセージは届かなくなります。他のメンバーにはシステムメッセージが表示されます。"
+  },
+  "search": {
+    "trigger": "会話を検索または開始",
+    "placeholder": "検索…",
+    "emptyHint": "ユーザーを検索してチャットを開始",
+    "conversations": "会話",
+    "users": "ユーザー",
+    "searching": "検索中…",
+    "noResults": "結果が見つかりません",
+    "createFailed": "DMの作成に失敗しました"
+  },
+  "list": {
+    "title": "メッセージ",
+    "empty": "まだ会話がありません。誰かに挨拶してみましょう。",
+    "leaveGroup": "グループを退出",
+    "justNow": "今",
+    "minutesShort_other": "{{count}}分",
+    "hoursShort_other": "{{count}}時間",
+    "daysShort_other": "{{count}}日"
+  },
+  "newDm": {
+    "title": "新しいダイレクトメッセージ",
+    "searchPlaceholder": "ユーザーを検索…",
+    "noUsers": "ユーザーが見つかりません"
+  },
+  "addMember": {
+    "title": "DMにフレンドを追加",
+    "description": "この会話に追加するフレンドを選択してください。",
+    "capacity": "{{current}}/{{max}}",
+    "searchPlaceholder": "フレンドを検索…",
+    "limitReached": "このグループDMは上限の{{max}}人に達しています。",
+    "alreadyInDm": "すでにこのDMに参加しています",
+    "noMatch": "検索に一致するフレンドがいません",
+    "noFriends": "まだフレンドがいません",
+    "selectFriends": "フレンドを選択",
+    "addCount_other": "{{count}}人のフレンドを追加",
+    "adding": "追加中…",
+    "noOtherMember": "この会話の相手を特定できませんでした。",
+    "failed": "メンバーの追加に失敗しました"
+  },
+  "groupSettings": {
+    "title": "グループ設定",
+    "general": "一般",
+    "overview": "概要",
+    "backToMenu": "グループDM設定メニューへ戻る",
+    "changeIcon": "グループアイコンを変更",
+    "icon": "グループアイコン",
+    "clickToUpload": "クリックしてアップロード",
+    "removeIcon": "グループアイコンを削除",
+    "nameLabel": "グループ名",
+    "nameAria": "グループ名",
+    "nameCount": "{{current}}/{{max}}",
+    "addMember": "メンバーを追加",
+    "groupFull": "グループは満員です",
+    "groupFullSuffix": "— グループは満員です",
+    "cropTitle": "グループアイコンを切り抜き",
+    "saveFailed": "設定の保存に失敗しました"
+  },
+  "groupInfo": {
+    "title": "グループ情報",
+    "plainTitle": "情報",
+    "notFound": "会話が見つかりません。",
+    "notGroup": "この会話にはグループ情報がありません。",
+    "cancelEdit": "編集をキャンセル",
+    "federated": "連合グループ",
+    "memberCount_other": "{{count}}人のメンバー"
+  }
+}

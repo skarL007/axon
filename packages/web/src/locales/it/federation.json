@@ -1,0 +1,350 @@
+{
+  "connections": {
+    "title": "Istanze connesse",
+    "description": "Collega account tra istanze Axon federate.",
+    "empty": "Nessuna istanza remota connessa. Aggiungine una per iniziare a federare.",
+    "addButton": "+ Aggiungi istanza",
+    "home": {
+      "title": "Istanza di origine",
+      "asUser": "come {{username}}",
+      "local": "Locale"
+    },
+    "status": {
+      "connected": "Connesso",
+      "disconnected": "Disconnesso",
+      "unreachable": "Non raggiungibile",
+      "authExpired": "Auth. scaduta"
+    },
+    "add": {
+      "title": "Aggiungi istanza remota",
+      "urlPlaceholder": "https://instance.example.com",
+      "probing": "Verifica…",
+      "connect": "Connetti",
+      "connecting": "Connessione…",
+      "registrationClosed": "Questa istanza ha disabilitato le nuove registrazioni federate. Gli account esistenti possono ancora accedere.",
+      "passwordLabel": "Inserisci la password per connetterti a {{host}}",
+      "passwordPlaceholder": "Quella con cui accedi di solito",
+      "passwordHint": "La tua password viene verificata dalla tua istanza di origine e non viene mai inviata a {{host}}. Quell'istanza riceve una credenziale univoca generata solo per sé.",
+      "fallbackNotice": {
+        "credentialRefused": "Esiste già un account su {{host}} e non accetta la credenziale emessa dalla tua istanza di origine. Accedi con la password impostata su quell'istanza. In seguito passerà alla credenziale emessa.",
+        "registrationClosed": "{{host}} non accetta nuovi account da altre istanze, quindi non è stato possibile crearne uno per te. Se hai già un account su {{host}}, accedi qui sotto."
+      },
+      "usernamePlaceholder": "Il tuo nome utente su questa istanza",
+      "remotePasswordLabel": "Password per questa istanza",
+      "remotePasswordPlaceholder": "Password sull'istanza remota",
+      "loggingIn": "Accesso in corso…",
+      "loginAndConnect": "Accedi e connetti"
+    },
+    "filter": {
+      "all": "Tutte",
+      "connected": "Connesso",
+      "disconnected": "Disconnesso",
+      "issues": "Problemi",
+      "noMatch": "Nessuna istanza corrisponde al filtro attuale."
+    },
+    "sort": {
+      "dateAdded": "Data aggiunta",
+      "lastConnected": "Ultima connessione"
+    },
+    "row": {
+      "asUser": "come {{username}}",
+      "added": "Aggiunta il {{date}}",
+      "connectedAgo": "Connesso {{time}}",
+      "disconnectedAgo": "Disconnesso {{time}}",
+      "lastConnectedAgo": "Ultima connessione {{time}}",
+      "remoteUserId": "ID utente remoto",
+      "addedLabel": "Aggiunta",
+      "disconnectedLabel": "Disconnesso",
+      "lastConnectedLabel": "Ultima connessione",
+      "homePasswordLabel": "Password del tuo account di origine",
+      "disconnect": "Disconnetti",
+      "reconnect": "Riconnetti",
+      "reauthenticate": "Riautentica",
+      "forceRemove": "Forza rimozione",
+      "deleteIdentity": "Elimina identità",
+      "deleteIdentityDisabled": "Disconnettiti prima per eliminare l'identità",
+      "reason": {
+        "unreachable": "Impossibile raggiungere questa istanza.",
+        "sessionExpired": "La sessione salvata è scaduta. Riautenticati per riconnetterti.",
+        "reauthenticate": "Riautenticati per connetterti.",
+        "authenticateHome": "Autenticati per connetterti alla tua istanza di origine."
+      }
+    },
+    "forceRemove": {
+      "title": "Forza rimozione voce",
+      "description": "Questo rimuoverà la voce di registro per {{name}}. L'istanza remota non verrà avvisata. Usalo solo se l'istanza è definitivamente irraggiungibile.",
+      "confirm": "Forza rimozione"
+    },
+    "deleteIdentity": {
+      "title": "Elimina identità",
+      "description": "Rimuovi la tua identità federata su <name>{{name}}</name>. Scegli come gestire i tuoi dati.",
+      "leave": {
+        "title": "Esci silenziosamente",
+        "description": "Disconnettiti da questa istanza. Il tuo account e tutti i tuoi dati rimangono."
+      },
+      "soft": {
+        "title": "Elimina utente",
+        "description": "Elimina il tuo account ma conserva i tuoi messaggi. Apparirai come ‘Utente eliminato’."
+      },
+      "full": {
+        "title": "Cancella tutto",
+        "description": "Elimina il tuo account e tutti i tuoi messaggi, DM, reazioni e file. Non resta nulla."
+      },
+      "scope": {
+        "heading": "Ambito",
+        "this": "Solo questa istanza",
+        "select": "Seleziona istanze…",
+        "all": "Tutte le istanze remote"
+      },
+      "deleting": "Eliminazione…",
+      "disconnect": "Disconnetti",
+      "confirm": "Elimina identità",
+      "toast": {
+        "disconnected": "Disconnesso correttamente",
+        "deleted_one": "Identità eliminata correttamente",
+        "deleted_many": "Identità eliminata su {{count}} istanze",
+        "deleted_other": "Identità eliminata su {{count}} istanze",
+        "ownsSpaces": "{{host}}: Trasferisci prima la proprietà degli spazi",
+        "failed": "{{host}}: {{error}}",
+        "failedGeneric": "Non riuscito"
+      }
+    },
+    "action": {
+      "friendRequest": "richiesta di amicizia",
+      "spaceJoin": "adesione allo spazio",
+      "directMessage": "messaggio diretto",
+      "friendRequestTo": "Richiesta di amicizia a {{target}}",
+      "joinSpace": "Unisciti a {{target}}",
+      "directMessageTo": "Messaggio diretto a {{target}}",
+      "instanceConnect": "connessione",
+      "connectTo": "Connetti a {{target}}"
+    },
+    "pending": {
+      "title": "Approvazioni di peering in sospeso",
+      "description": "Il tuo amministratore deve approvare prima che queste richieste possano procedere.",
+      "onPeer": "su <peer>{{peer}}</peer>",
+      "cancelling": "Annullamento…",
+      "cancelled": "Richiesta di peering annullata",
+      "cancelFailed": "Impossibile annullare: {{error}}"
+    },
+    "outcomes": {
+      "title": "Risultati recenti del peering",
+      "approved": "La tua richiesta di peering verso {{host}} è stata approvata dall'amministratore.",
+      "denied": "La tua richiesta di peering verso {{host}} è stata rifiutata dall'amministratore.",
+      "expired": "La tua richiesta di peering verso {{host}} è scaduta senza azione dell'amministratore.",
+      "originalAction": "Azione originale: {{action}}",
+      "retry": "Riprova la tua {{action}}",
+      "dismissing": "Chiusura…",
+      "dismissFailed": "Impossibile ignorare: {{error}}",
+      "dismissAllFailed": "Impossibile ignorare tutto: {{error}}"
+    },
+    "peering": {
+      "unavailable": "I messaggi con persone su {{name}} non possono essere inoltrati finché un amministratore non approva il peering.",
+      "inProgress": "Configurazione peering con {{name}}. I messaggi con le persone lì verranno inoltrati a breve."
+    }
+  },
+  "admin": {
+    "title": "Federazione",
+    "description": "Configura il relay di federazione, la rotazione dei segreti e gestisci le istanze associate.",
+    "relay": {
+      "title": "Impostazioni relay",
+      "description": "Controlla il relay dei DM tra istanze federate. Quando abilitato, i DM con utenti su istanze associate vengono inoltrati da server a server.",
+      "enable": {
+        "label": "Abilita relay DM",
+        "description": "Inoltra messaggi diretti da e verso le istanze associate"
+      },
+      "autoAccept": {
+        "label": "Accetta automaticamente il peering",
+        "description": "Accetta automaticamente le richieste di peering da altre istanze. Se disabilitato, è consentito solo il peering avviato manualmente."
+      },
+      "ttl": {
+        "label": "TTL relay (giorni)",
+        "description": "Per quanto tempo i messaggi inoltrati restano in coda di uscita prima della pulizia"
+      },
+      "rotation": {
+        "label": "Rotazione segreti predefinita (giorni)",
+        "description": "Intervallo di rotazione automatica per i nuovi peer. I peer esistenti mantengono l'impostazione corrente."
+      }
+    },
+    "status": {
+      "active": "Attivi",
+      "pending": "In sospeso",
+      "unreachable": "Non raggiungibile",
+      "rejected": "Rifiutato (auto-peering negato)",
+      "rejectedShort": "Rifiutato",
+      "revoked": "Revocato",
+      "awaitingApproval": "In attesa di approvazione",
+      "needsAttention": "Richiede attenzione"
+    },
+    "filter": {
+      "statusHeading": "Stato",
+      "sort": {
+        "domain": "Dominio (A-Z)",
+        "lastSeen": "Ultimo contatto",
+        "dateAdded": "Data aggiunta",
+        "failures": "Errori",
+        "revokedDate": "Data revoca"
+      }
+    },
+    "views": {
+      "active": "Attivi",
+      "revoked": "Revocato"
+    },
+    "peer": {
+      "instanceName": "Nome dell'istanza",
+      "revokedMeta": "Revocato: {{revoked}} · Associato: {{peered}}",
+      "unreachableMeta": "Ultimo contatto: {{lastSeen}} · {{failures}}",
+      "activeMeta": "Ultimo contatto: {{lastSeen}} · Sincronizzato: {{synced}}",
+      "failures_one": "{{count}} errore",
+      "failures_many": "{{count}} errori",
+      "failures_other": "{{count}} errori",
+      "reinitiate": "Riavvia peering",
+      "deletePermanently": "Elimina definitivamente",
+      "consecutiveFailures": "Errori consecutivi",
+      "authFailures": "Errori di autenticazione",
+      "lastFailure": "Ultimo errore",
+      "peeredSince": "Associato dal",
+      "secretRotated": "Segreto ruotato",
+      "autoRotate": "Rotazione auto",
+      "rotationStatus": "Stato rotazione",
+      "rotateEvery_one": "Ogni {{count}} giorno",
+      "rotateEvery_many": "Ogni {{count}} giorni",
+      "rotateEvery_other": "Ogni {{count}} giorni",
+      "defaultTag": "(predefinito)",
+      "inProgress": "In corso",
+      "idle": "Inattivo",
+      "intervalRange": "Deve essere 1-365",
+      "intervalUpdated": "Intervallo di rotazione aggiornato",
+      "checking": "Controllo…",
+      "checkNow": "Controlla ora",
+      "resetPeering": "Reimposta peering",
+      "rotateSecret": "Ruota segreto",
+      "rotationInProgress": "Rotazione già in corso",
+      "revoke": "Revoca",
+      "editInterval": "Modifica intervallo di rotazione"
+    },
+    "approvals": {
+      "title": "Richieste di approvazione in sospeso",
+      "outboundTitle_one": "{{name}} — {{count}} utente chiede il peering",
+      "outboundTitle_many": "{{name}} — {{count}} utenti chiedono il peering",
+      "outboundTitle_other": "{{name}} — {{count}} utenti chiedono il peering",
+      "requested": "Richiesto {{time}}",
+      "subscriber": {
+        "friendAdd": "richiesta amicizia a {{target}}",
+        "spaceJoin": "vuole unirsi a {{target}}",
+        "directMessage": "vuole inviare DM a {{target}}",
+        "instanceConnect": "ha collegato un account su {{target}}"
+      },
+      "approve": "Approva",
+      "deny": "Nega",
+      "established": "Peering stabilito con {{name}}",
+      "deniedToast": "Richiesta di peering da {{name}} negata",
+      "confirm": {
+        "approveTitle": "Approva richiesta di peering",
+        "denyTitle": "Nega richiesta di peering",
+        "approveOutbound_one": "Questo avvierà un handshake di peering con {{name}} per conto del {{count}} utente richiedente. L'istanza remota deve essere raggiungibile.",
+        "approveOutbound_many": "Questo avvierà un handshake di peering con {{name}} per conto dei {{count}} utenti richiedenti. L'istanza remota deve essere raggiungibile.",
+        "approveOutbound_other": "Questo avvierà un handshake di peering con {{name}} per conto dei {{count}} utenti richiedenti. L'istanza remota deve essere raggiungibile.",
+        "approveInbound": "Questo avvierà un handshake di peering con {{name}}. L'istanza remota deve essere raggiungibile.",
+        "denyOutbound_one": "Questo negherà la richiesta di peering in uscita e avviserà l'utente richiedente. Potrà richiederlo di nuovo ripetendo l'azione.",
+        "denyOutbound_many": "Questa azione rifiuterà la richiesta di collegamento in uscita e avviserà gli utenti richiedenti. Potranno chiederlo nuovamente ripetendo l'azione.",
+        "denyOutbound_other": "Questa azione rifiuterà la richiesta di collegamento in uscita e avviserà gli utenti richiedenti. Potranno chiederlo nuovamente ripetendo l'azione.",
+        "denyInbound": "Questa azione rifiuterà la richiesta e bloccherà future richieste di collegamento automatico da {{name}}. Potrai sbloccarla in seguito dall'elenco dei peer rifiutati.",
+        "approveAndPeer": "Approva e collega",
+        "approve": "Approva",
+        "denyAndNotify": "Rifiuta e notifica",
+        "deny": "Nega"
+      }
+    },
+    "resetCleanup": {
+      "title": "Pulizia post-ripristino",
+      "peerReset": "{{name}} è stata ripristinata",
+      "peerResetDescription": "Su questo dominio è attiva una nuova istanza. Ristabilisci la federazione per ripristinare amicizie e DM obsoleti.",
+      "repeer": "Ricollega",
+      "resetToast": "{{host}} è stata ripristinata — è necessario ristabilire la federazione",
+      "repeerIncomplete": "Ricollegamento incompleto — {{name}} conserva ancora un vecchio collegamento con la tua istanza. Il suo amministratore deve ripristinare il proprio lato, quindi ricollega di nuovo.",
+      "repeerInitiated": "Ricollegamento avviato con {{name}}",
+      "removed": "{{username}} e tutti i suoi contenuti sono stati rimossi",
+      "ownsSpaces": "{{username}} possiede degli spazi — trasferisci prima la proprietà (Impostazioni spazio → Proprietà).",
+      "staleRemote": "L'istanza remota conserva ancora un vecchio collegamento con la tua istanza. Chiedi al suo amministratore di ripristinare il proprio lato, quindi ricollega di nuovo.",
+      "eventSummary": "<host>{{host}}</host> è stata ripristinata — {{identities}} pulite automaticamente, {{accounts}} con contenuti locali scollegati. Gli account scollegati continuano a funzionare localmente — i proprietari mantengono l'accesso con la loro password attuale. Il proprietario può ricollegare un account scollegato alla sua nuova identità principale dalle impostazioni di quell'account (Account → avviso di scollegamento) dopo aver effettuato l'accesso a entrambi.",
+      "identitiesCleaned_one": "{{count}} identità replicata",
+      "identitiesCleaned_many": "{{count}} identità replicate",
+      "identitiesCleaned_other": "{{count}} identità replicate",
+      "accountsDetached_one": "{{count}} account",
+      "accountsDetached_many": "{{count}} account",
+      "accountsDetached_other": "{{count}} account",
+      "memberships_one": "{{count}} appartenenza",
+      "memberships_many": "{{count}} appartenenze",
+      "memberships_other": "{{count}} appartenenze",
+      "messages_one": "{{count}} messaggio",
+      "messages_many": "{{count}} messaggi",
+      "messages_other": "{{count}} messaggi",
+      "owns": "Possiede: {{spaces}}",
+      "dismissKeep": "Chiudi — mantieni tutti gli account scollegati",
+      "confirm": {
+        "repeerTitle": "Ristabilisci federazione",
+        "removeTitle": "Rimuovi account scollegato",
+        "repeerDescription": "Questa azione elimina il record del peer locale e avvia una nuova stretta di mano autenticata con {{origin}}. L'istanza remota deve essere raggiungibile e (se non accetta automaticamente) approvare la richiesta.",
+        "removeDescription": "Eliminare definitivamente {{username}} e tutti i suoi contenuti su questa istanza? Questa azione non può essere annullata.",
+        "repeerConfirm": "Ricollega e ripara",
+        "removeConfirm": "Elimina definitivamente"
+      }
+    },
+    "peers": {
+      "title": "Istanze collegate",
+      "empty": "Nessun peer di federazione configurato. I peer vengono creati automaticamente quando gli utenti si connettono a istanze remote.",
+      "noMatch": "Nessun peer corrisponde al filtro attuale.",
+      "noRevoked": "Nessun peer revocato.",
+      "backOnline": "{{name}} è di nuovo online",
+      "stillUnreachable": "{{name}} è ancora irraggiungibile",
+      "rotationInitiated": "Rotazione del segreto avviata — periodo di grazia di 15 minuti",
+      "revoked": "Peer revocato",
+      "reinitiated": "Collegamento riavviato",
+      "reinitiateFailed": "Record del peer eliminato ma stretta di mano non riuscita: {{error}}. Ricollega manualmente con {{origin}}",
+      "deleted": "Peer eliminato definitivamente",
+      "resetDone": "Collegamento ripristinato per {{name}}",
+      "confirm": {
+        "rotate": {
+          "title": "Ruota segreto HMAC",
+          "description": "Verrà generato un nuovo segreto HMAC per {{name}}. Entrambe le istanze accetteranno il vecchio e il nuovo segreto per un periodo di grazia di 15 minuti.",
+          "confirm": "Ruota"
+        },
+        "revoke": {
+          "title": "Revoca peer",
+          "description": "Questa azione interromperà tutto il traffico di inoltro federato con {{name}}. Le voci in uscita in sospeso verranno eliminate. Potrai riavviare il collegamento in seguito.",
+          "confirm": "Revoca"
+        },
+        "reinitiate": {
+          "title": "Riavvia peering",
+          "description": "Questa azione eliminerà il record revocato e avvierà una nuova stretta di mano con {{origin}}. L'istanza remota deve essere raggiungibile.",
+          "confirm": "Riavvia"
+        },
+        "delete": {
+          "title": "Elimina record del peer",
+          "description": "Questa azione eliminerà definitivamente il record del peer per {{name}}. Non può essere annullata.",
+          "confirm": "Elimina"
+        },
+        "reset": {
+          "title": "Reimposta peering",
+          "description": "Ripristinare il collegamento con {{name}}? Questa azione elimina il record locale del peer e tutte le voci in uscita in sospeso. Dovrai riavviare il collegamento con l'amministratore remoto fuori banda dopo il ripristino. Non può essere annullata.",
+          "confirm": "Ripristina"
+        }
+      }
+    }
+  },
+  "toasts": {
+    "connectionLost": "Connessione persa con {{label}} — riconnessione in corso...",
+    "reconnected": "Riconnesso a {{label}}",
+    "relinked": "Account ricollegato a {{domain}}",
+    "pendingPeering_one": "Hai {{count}} richiesta di collegamento in sospeso",
+    "pendingPeering_many": "Hai {{count}} richieste di collegamento in sospeso",
+    "pendingPeering_other": "Hai {{count}} richieste di collegamento in sospeso",
+    "relayRejected": "Impossibile inoltrare messaggi a {{label}} — {{reason}}",
+    "fileNotCached": "Impossibile memorizzare il file nella cache su {{instances}}. Possono comunque vederlo dalla tua.",
+    "fileNotCachedInstance": "Istanza di {{username}} (limite: {{limit}} MB)",
+    "peeringApproved": "La tua richiesta di collegamento è stata approvata",
+    "peeringDenied": "La tua richiesta di collegamento è stata rifiutata",
+    "peeringExpired": "La tua richiesta di collegamento è scaduta"
+  }
+}

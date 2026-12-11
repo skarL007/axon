@@ -143,7 +143,8 @@ contextBridge.exposeInMainWorld('backspace', {
   setInstanceUrl: (url: string) => ipcRenderer.invoke('set-instance-url', url),
   clearInstanceUrl: () => ipcRenderer.invoke('clear-instance-url'),
 
-  // Language: the renderer owns the choice; main relabels its tray and menus.
+  // Language: bidirectional sync between renderer and desktop launcher.
+  getLanguage: (): Promise<string | null> => ipcRenderer.invoke('get-language'),
   setLanguage: (language: string) => ipcRenderer.send('set-language', language),
 
   // Auto-launch settings

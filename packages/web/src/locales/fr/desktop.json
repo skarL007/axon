@@ -1,0 +1,24 @@
+{
+  "update": {
+    "laterHint": "Vous pourrez l'installer plus tard dans Paramètres, Bureau",
+    "dismiss": "Ignorer cette mise à jour",
+    "failed": {
+      "title": "La mise à jour n'a pas pu être installée",
+      "body": "Axon {{version}} a été téléchargé, mais l'installation a échoué. Vous pouvez l'installer manuellement."
+    },
+    "ready": {
+      "title": "Mise à jour prête",
+      "body": "Axon {{version}} est téléchargé et prêt à être installé."
+    },
+    "available": {
+      "title": "Axon {{version}} est disponible",
+      "body": "Cette version ne peut pas se mettre à jour seule ; téléchargez la nouvelle version pour mettre à niveau.",
+      "bodyWithCurrent": "Vous utilisez {{currentVersion}}. Cette version ne peut pas se mettre à jour seule ; téléchargez la nouvelle version pour mettre à niveau."
+    },
+    "restartNow": "Redémarrer maintenant",
+    "confirmRestartInSession": "Vous avez un appel, un enregistrement ou un transfert en cours. Redémarrer maintenant l'interrompra.",
+    "confirmRestartButton": "Redémarrer quand même",
+    "download": "Télécharger",
+    "later": "Plus tard"
+  }
+}

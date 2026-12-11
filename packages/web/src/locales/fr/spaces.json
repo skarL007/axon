@@ -1,0 +1,838 @@
+{
+  "create": {
+    "title": "Créer un espace",
+    "icon": {
+      "upload": "Importer",
+      "previewAlt": "Aperçu de l'icône",
+      "colorLabel": "Couleur de l'icône",
+      "cropTitle": "Recadrer l'icône de l'espace",
+      "uploadFailed": "Échec de l'envoi de l'icône"
+    },
+    "name": {
+      "label": "Nom de l'espace",
+      "placeholder": "Mon super espace",
+      "required": "Le nom de l'espace est requis"
+    },
+    "visibilityLabel": "Visibilité",
+    "description": {
+      "label": "Présentation",
+      "placeholder": "Une courte description de votre espace...",
+      "counter": "{{length}}/{{max}}"
+    },
+    "submit": "Créer",
+    "submitting": "Création..."
+  },
+  "channel": {
+    "create": {
+      "title": "Créer un salon",
+      "typeLabel": "Type de salon",
+      "types": {
+        "text": {
+          "name": "Texte",
+          "description": "Envoyez des messages, images et fichiers"
+        },
+        "voice": {
+          "name": "Vocal",
+          "description": "Discutez en audio et en vidéo"
+        }
+      },
+      "nameLabel": "Nom du salon",
+      "namePlaceholder": "nouveau-salon",
+      "topicLabel": "Sujet (facultatif)",
+      "topicPlaceholder": "De quoi parle ce salon ?",
+      "categoryLabel": "Catégorie",
+      "noCategory": "Aucune catégorie",
+      "nameRequired": "Le nom du salon est requis",
+      "noSpaceSelected": "Aucun espace sélectionné",
+      "submit": "Créer un salon",
+      "submitting": "Création..."
+    },
+    "settings": {
+      "title": "Paramètres du salon",
+      "rename": "Renommer le salon",
+      "nameLabel": "Nom du salon",
+      "channelLabel": "Salon",
+      "private": {
+        "label": "Salon privé",
+        "description": "Seuls les membres et rôles sélectionnés pourront voir ce salon.",
+        "note": "Ce salon est masqué pour les membres sans accès explicite. Les utilisateurs ayant la permission Administrateur ou les propriétaires de l'espace voient toujours tous les salons.",
+        "unhideOnSave": "Enregistrer rendra ce salon visible à tous les membres."
+      },
+      "deleteButton": "Supprimer le salon"
+    },
+    "delete": {
+      "title": "Supprimer #{{name}} ?",
+      "description": "Cela supprimera définitivement <strong>#{{name}}</strong> et tous ses messages. Cette action est irréversible.",
+      "descriptionVoice": "Cela supprimera définitivement <strong>#{{name}}</strong> et tous ses messages. Les utilisateurs actuellement dans ce salon vocal seront déconnectés. Cette action est irréversible.",
+      "confirm": "Supprimer le salon"
+    }
+  },
+  "category": {
+    "create": {
+      "title": "Créer une catégorie",
+      "nameLabel": "Nom de la catégorie",
+      "namePlaceholder": "nouvelle-categorie",
+      "nameRequired": "Le nom de la catégorie est requis",
+      "noSpaceSelected": "Aucun espace sélectionné",
+      "submit": "Créer une catégorie",
+      "submitting": "Création..."
+    },
+    "settings": {
+      "title": "Paramètres de la catégorie",
+      "rename": "Renommer la catégorie",
+      "nameLabel": "Nom de la catégorie",
+      "categoryLabel": "Catégorie",
+      "private": {
+        "label": "Catégorie privée",
+        "description": "Seuls les membres et rôles sélectionnés pourront voir les salons de cette catégorie.",
+        "note": "Cette catégorie est masquée pour les membres sans accès explicite. Les salons qu'elle contient héritent de cette restriction sauf dérogation explicite.",
+        "unhideOnSave": "Enregistrer rendra cette catégorie et ses salons non masqués visibles à tous les membres."
+      },
+      "deleteButton": "Supprimer la catégorie"
+    },
+    "delete": {
+      "title": "Supprimer \"{{name}}\" ?",
+      "description": "Cela supprimera définitivement la catégorie <strong>{{name}}</strong>. Les salons qu'elle contient seront déplacés au premier niveau. Cette action est irréversible.",
+      "confirm": "Supprimer la catégorie"
+    }
+  },
+  "invite": {
+    "title": "Inviter des amis",
+    "intro": "Envoyez à vos amis ou partagez un lien.",
+    "requestOnly": {
+      "notice": "Cet espace fonctionne sur demande d'accès. On le rejoint en demandant l'approbation d'un responsable, il n'a donc pas de lien d'invitation.",
+      "dismiss": "Compris"
+    },
+    "searchPlaceholder": "Rechercher des amis...",
+    "noMatches": "Aucun ami ne correspond à votre recherche",
+    "noFriends": "Aucun ami pour le moment",
+    "alreadyMember": "Déjà dans l'espace",
+    "removeSelected": "Retirer {{name}}",
+    "selectFriends": "Sélectionner des amis",
+    "send_one": "Envoyer {{count}} invitation",
+    "send_many": "Envoyer {{count}} invitations",
+    "send_other": "Envoyer {{count}} invitations",
+    "sending": "Envoi…",
+    "retryFailed": "Réessayer les échecs",
+    "status": {
+      "sent": "✓ Envoyée",
+      "failed": "✗ {{reason}}"
+    },
+    "shareLink": "Ou partager un lien",
+    "generating": "Génération...",
+    "generateFailed": "Échec de la génération du lien d'invitation",
+    "failure": {
+      "inviteInvalid": "Le lien d'invitation n'est plus valide",
+      "notAFriend": "N'est pas un ami",
+      "userNotFound": "Utilisateur introuvable",
+      "alreadyMember": "Déjà membre",
+      "upstream": "Impossible de vérifier l'invitation, réessayez",
+      "cannotInviteSelf": "Vous ne pouvez pas vous inviter vous-même",
+      "invalidBody": "Requête invalide",
+      "invalidTarget": "Cible invalide",
+      "unreachable": "Impossible de joindre votre instance",
+      "serverError": "Impossible d'envoyer (erreur serveur)"
+    },
+    "allowGuest": {
+      "label": "Autoriser à rejoindre sans connexion",
+      "hint": "Toute personne disposant de ce lien peut rejoindre en choisissant simplement un pseudo ou un pseudo aléatoire."
+    }
+  },
+  "join": {
+    "title": "Rejoindre un espace",
+    "discoverIntro": "Découvrez des espaces à rejoindre ou parcourez-les tous dans Explorer.",
+    "discoverError": "Impossible de charger les espaces à découvrir pour le moment. Vous pouvez toujours rejoindre avec un code d'invitation ci-dessous.",
+    "discoverEmpty": "Aucun espace à découvrir pour le moment. Essayez un code d'invitation ci-dessous ou revenez plus tard.",
+    "browseExplore": "Tout parcourir dans Explorer",
+    "discoveryOff": "La découverte d'espaces est désactivée sur cette instance. Vous pouvez toujours rejoindre avec un code d'invitation.",
+    "inviteDivider": "Vous avez un code d'invitation ?",
+    "invitePlaceholder": "ex. abc123 ou https://instance.com/join/abc123",
+    "submit": "Rejoindre l'espace",
+    "submitting": "Connexion...",
+    "connect": {
+      "intro": "Connectez-vous à <host>{{host}}</host> pour rejoindre cet espace.",
+      "passwordLabel": "Saisissez votre mot de passe pour vous connecter",
+      "passwordPlaceholder": "Mot de passe de votre compte",
+      "passwordNote": "Votre mot de passe est vérifié par votre instance d'origine et n'est jamais envoyé à {{host}}. Cette instance reçoit un identifiant unique généré uniquement pour elle.",
+      "submit": "Connecter et rejoindre",
+      "submitting": "Connexion en cours..."
+    },
+    "fallback": {
+      "usernamePlaceholder": "Votre nom d'utilisateur sur cette instance",
+      "passwordLabel": "Mot de passe pour cette instance",
+      "passwordPlaceholder": "Mot de passe sur l'instance distante",
+      "submit": "Se connecter et rejoindre",
+      "submitting": "Identification..."
+    }
+  },
+  "explore": {
+    "title": "Explorer",
+    "searchPlaceholder": "Rechercher des espaces...",
+    "discoveryOff": {
+      "member": "L'administrateur de votre instance a désactivé la découverte d'espaces. Les espaces ici ne sont accessibles que par lien d'invitation.",
+      "admin": "La découverte d'espaces est désactivée sur cette instance. Les espaces ici ne sont accessibles que par lien d'invitation.",
+      "enable": "Activer la découverte d'espaces",
+      "failed": "Impossible de modifier ce paramètre."
+    },
+    "browseOff": {
+      "member": "Les espaces d'autres instances ne sont pas affichés ici car l'administrateur de votre instance a désactivé cette option.",
+      "admin": "Les espaces d'autres instances ne sont pas affichés ici.",
+      "action": "Afficher les espaces globaux dans Explorer",
+      "confirm": {
+        "title": "Afficher ici les espaces d'autres instances ?",
+        "exposure": "Ces instances voient l'adresse IP de chaque navigateur qui charge un espace, et l'administrateur de cette instance ne les contrôle pas.",
+        "off": "Pour ne plus les afficher plus tard : Paramètres, Instance, Général, option des espaces globaux dans Explorer.",
+        "action": "Afficher les espaces globaux"
+      }
+    },
+    "notListed": {
+      "text": "Aucun espace ici n'est répertorié dans l'annuaire public.",
+      "action": "Les répertorier",
+      "confirm": {
+        "title": "Répertorier publiquement les espaces de cette instance ?",
+        "optIn": "Seuls les espaces dont les propriétaires activent l'inscription sont publiés ; cette option ne répertorie aucun espace d'elle-même.",
+        "off": "Pour arrêter l'inscription plus tard : Paramètres, Instance, Général, choix de découverte des espaces.",
+        "action": "Répertorier les espaces"
+      }
+    },
+    "noMatches": "Aucun espace ne correspond à votre recherche.",
+    "empty": "Aucun espace découvrable pour le moment.",
+    "joinedSection": "Rejoint",
+    "notConnected": "Non connecté à {{host}}",
+    "inner": {
+      "title": "Espace interne",
+      "subtitle": "Espaces sur vos instances",
+      "noneAnswered": "Aucune instance n'a répondu. L'Espace interne reste vide tant qu'aucune ne répond.",
+      "unreachable_one": "Impossible de joindre {{hosts}}. Les espaces de cette instance ne sont pas affichés.",
+      "unreachable_many": "Impossible de joindre {{hosts}}. Les espaces de ces instances ne sont pas affichés.",
+      "unreachable_other": "Impossible de joindre {{hosts}}. Les espaces de ces instances ne sont pas affichés."
+    },
+    "outer": {
+      "title": "Espace externe",
+      "subtitle": "Communautés à travers Axon",
+      "empty": "Rien là-bas pour le moment. Les espaces inscrits à l'annuaire apparaissent ici.",
+      "noMatches": "Rien dans l'Espace externe ne correspond à votre recherche.",
+      "showMore": "Afficher plus",
+      "connectAndJoin": "Se connecter et rejoindre",
+      "connectAndRequest": "Se connecter et demander",
+      "closedBadge": "Fermé aux nouveaux comptes"
+    },
+    "connections": {
+      "title": "Connexions nécessitant votre attention",
+      "sessionExpired": "session expirée",
+      "unreachable": "injoignable",
+      "reconnect": "Reconnecter",
+      "retry": "Réessayer"
+    },
+    "connect": {
+      "title": "Rejoindre {{name}}",
+      "intro": "Cet espace se trouve sur <host>{{host}}</host>. La connexion crée votre identité là-bas, liée à votre compte sur <home>{{home}}</home>.",
+      "probing": "Connexion à {{host}}…",
+      "connecting": "Connexion…",
+      "requested": "Votre demande pour rejoindre {{name}} a été envoyée."
+    },
+    "badges": {
+      "joined": "Rejoint",
+      "public": "Public",
+      "request": "Sur demande"
+    },
+    "noDescription": "Aucune description",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_many": "{{count}} membres",
+    "memberCount_other": "{{count}} membres",
+    "viewSpace": "Voir l'espace",
+    "join": "Rejoindre l'espace",
+    "joining": "Connexion...",
+    "requestPending": "Demande en attente",
+    "requestMessagePlaceholder": "Pourquoi souhaitez-vous rejoindre ? (facultatif)",
+    "sendRequest": "Envoyer la demande",
+    "sendingRequest": "Envoi…",
+    "requestToJoin": "Demander à rejoindre",
+    "preview": {
+      "join": "Rejoindre",
+      "joining": "Connexion à l'espace…",
+      "pending": "En attente",
+      "request": "Sur demande",
+      "sending": "Envoi…"
+    }
+  },
+  "settings": {
+    "title": "Paramètres de l'espace",
+    "backAria": "Retour au menu des paramètres de l'espace",
+    "nav": {
+      "general": "Général",
+      "management": "Gestion",
+      "tabs": {
+        "overview": "Vue d'ensemble",
+        "discovery": "Découverte",
+        "emoji": "Emoji",
+        "roles": "Rôles",
+        "bans": "Bannissements",
+        "soundboard": "Boîte à sons",
+        "profile": "Profil de l'espace"
+      }
+    },
+    "discardChanges": "Ignorer",
+    "overview": {
+      "identity": "Identité de l'espace",
+      "iconLabel": "Icône de l'espace",
+      "iconAlt": "Icône de l'espace",
+      "colorLabel": "Couleur de l'icône",
+      "bannerLabel": "Bannière de l'espace",
+      "bannerAlt": "Bannière de l'espace",
+      "uploadBanner": "Importer une bannière (16:9)",
+      "removeBanner": "Supprimer la bannière",
+      "nameLabel": "Nom de l'espace",
+      "iconUploadFailed": "Échec de l'envoi de l'icône",
+      "bannerUploadFailed": "Échec de l'envoi de la bannière",
+      "cropIconTitle": "Recadrer l'icône de l'espace",
+      "cropBannerTitle": "Recadrer la bannière de l'espace",
+      "transfer": {
+        "description": "Transférez la propriété à un autre membre. Vous deviendrez un membre normal.",
+        "prompt": "Transférer la propriété à <strong>{{name}}</strong> ?",
+        "button": "Transférer la propriété",
+        "confirm": "Transférer",
+        "transferring": "Transfert...",
+        "success": "Propriété transférée à {{name}}",
+        "failed": "Échec du transfert de propriété"
+      },
+      "delete": {
+        "description": "Supprime définitivement cet espace et toutes ses données. Cette action est irréversible.",
+        "button": "Supprimer l'espace",
+        "confirmAgain": "Cliquez à nouveau pour confirmer la suppression",
+        "failed": "Échec de la suppression de l'espace"
+      }
+    },
+    "discovery": {
+      "title": "Découverte",
+      "disabledNotice": "La découverte d'espaces est désactivée par l'administrateur de l'instance. Modifier la visibilité n'aura aucun effet tant qu'elle ne sera pas réactivée.",
+      "visibility": {
+        "label": "Visibilité",
+        "hint": "Contrôlez qui peut découvrir et rejoindre cet espace.",
+        "options": {
+          "private": {
+            "label": "Privé",
+            "description": "Seules les personnes disposant d'un lien d'invitation peuvent rejoindre"
+          },
+          "request": {
+            "label": "Demander à rejoindre",
+            "description": "Visible dans Explorer ; on peut demander à rejoindre"
+          },
+          "public": {
+            "label": "Public",
+            "description": "Visible dans Explorer ; tout le monde peut rejoindre immédiatement"
+          }
+        }
+      },
+      "directory": {
+        "label": "Répertorier dans l'annuaire mondial d'Axon",
+        "hint": "Afficher cet espace dans l'Espace externe sur toutes les instances Axon.",
+        "notConfigured": "Cette instance n'est pas configurée pour joindre un annuaire, l'inscription n'atteindra donc aucun annuaire.",
+        "adminOff": "L'administrateur de votre instance doit autoriser l'inscription mondiale.",
+        "adminOffSelf": "L'inscription mondiale n'est pas autorisée sur cette instance.",
+        "adminOffSelfAction": "L'activer",
+        "adminOffSelfIntro": "Cela autorise l'inscription mondiale pour toute l'instance : les espaces deviennent découvrables dans Explorer et l'instance se déclare auprès de l'annuaire public.",
+        "privateSpace": "Passez d'abord la visibilité en public ou sur demande.",
+        "disclosure": "L'inscription rend publics : le nom de l'espace, sa description, son icône, sa bannière, le nombre de membres et l'adresse de cette instance. Les visiteurs de l'annuaire chargent l'icône et la bannière depuis cette instance."
+      },
+      "description": {
+        "label": "Présentation",
+        "hint": "Un court résumé affiché sur la page Explorer.",
+        "placeholder": "Une courte description pour la page Explorer...",
+        "counter": "{{length}}/{{max}}"
+      },
+      "requests": {
+        "title": "Demandes d'adhésion en attente",
+        "empty": "Aucune demande d'adhésion en attente",
+        "actionFailed": "L'action a échoué"
+      }
+    },
+    "members": {
+      "description": "Gérez les membres de cet espace. Cliquez sur un membre pour modifier ses rôles.",
+      "listHeading": "Membres ({{total}})",
+      "owner": "Propriétaire",
+      "noRoles": "Aucun rôle",
+      "ban": "Bannir",
+      "kick": "Expulser",
+      "confirm": {
+        "banTitle": "Bannir {{name}}",
+        "kickTitle": "Expulser {{name}}",
+        "banDescription": "Cette personne sera définitivement bannie de cet espace jusqu'à son débannissement.",
+        "kickDescription": "Cette personne pourra revenir avec un lien d'invitation."
+      },
+      "updateRolesFailed": "Échec de la mise à jour des rôles",
+      "kickFailed": "Échec de l'expulsion du membre",
+      "banFailed": "Échec du bannissement du membre",
+      "rolesAboveYou": "Les rôles de rang égal ou supérieur à votre rôle le plus élevé sont verrouillés.",
+      "rolesUnheld": "Impossible d'attribuer des rôles contenant des permissions que vous ne possédez pas."
+    },
+    "emoji": {
+      "title": "Emoji",
+      "description": "Émojis personnalisés utilisables par les membres dans les messages et réactions, dans cet espace et partout ailleurs.",
+      "addTitle": "Ajouter un émoji",
+      "usage": "{{used}} / {{max}}",
+      "limitReached": "Cet espace a atteint le maximum de {{max}} émojis. Supprimez-en un pour en ajouter un autre.",
+      "chooseFile": "Choisir une image",
+      "fileHint": "PNG, GIF, WebP ou JPEG, jusqu'à {{kb}} Ko. Les GIF et WebP animés restent animés.",
+      "nameLabel": "Nom",
+      "nameRules": "Les noms comportent {{min}} à {{max}} lettres, chiffres ou tirets bas.",
+      "nameTaken": "Cet espace possède déjà un émoji nommé « {{name}} ».",
+      "upload": "Importer l'émoji",
+      "uploading": "Envoi…",
+      "added": ":{{name}}: ajouté",
+      "deleted": ":{{name}}: supprimé",
+      "listTitle": "Emoji",
+      "empty": "Aucun émoji pour l'instant. Ajoutez le premier ci-dessus.",
+      "emptyReadOnly": "Cet espace n'a pas encore d'émojis personnalisés.",
+      "readOnly": "Vous pouvez utiliser ces émojis partout. Les ajouter, renommer ou supprimer requiert la permission Gérer les émojis.",
+      "loadFailed": "Impossible de charger les émojis.",
+      "retry": "Réessayer",
+      "nameFor": "Nom de :{{name}}:",
+      "animated": "Animé",
+      "delete": "Supprimer l'émoji",
+      "deleteNamed": "Supprimer :{{name}}:",
+      "confirmDelete": "Supprimer ?",
+      "problems": {
+        "wrongType": "Choisissez une image PNG, GIF, WebP ou JPEG.",
+        "tooLarge": "Cette image dépasse {{kb}} Ko."
+      }
+    },
+    "soundboard": {
+      "title": "Boîte à sons",
+      "description": "Courts sons que les membres peuvent jouer dans les salons vocaux de cet espace. Tout le monde dans le salon les entend à son propre volume de soundboard.",
+      "addTitle": "Ajouter un son",
+      "usage": "{{used}} sur {{max}} sons",
+      "limitReached": "Cet espace a atteint le maximum de {{max}} sons. Supprimez-en un pour en ajouter un autre.",
+      "chooseFile": "Choisir un fichier audio",
+      "checking": "Vérification du fichier…",
+      "fileHint": "MP3, Ogg, WAV ou WebM, jusqu'à {{seconds}} secondes et {{kb}} Ko.",
+      "pickedFile": "{{name}} · {{seconds}} s",
+      "nameLabel": "Nom",
+      "emojiLabel": "Emoji",
+      "clearEmoji": "Retirer l'émoji",
+      "volumeLabel": "Volume",
+      "preview": "Aperçu",
+      "previewNamed": "Écouter {{name}}",
+      "upload": "Importer le son",
+      "uploading": "Envoi…",
+      "added": "« {{name}} » ajouté",
+      "deleted": "« {{name}} » supprimé",
+      "listTitle": "Sons",
+      "empty": "Aucun son pour l'instant. Ajoutez le premier ci-dessus.",
+      "loadFailed": "Impossible de charger les sons.",
+      "retry": "Réessayer",
+      "emojiFor": "Émoji pour {{name}}",
+      "nameFor": "Nom de {{name}}",
+      "volumeFor": "Volume de {{name}}",
+      "duration": "{{seconds}} s",
+      "delete": "Supprimer le son",
+      "deleteNamed": "Supprimer {{name}}",
+      "confirmDelete": "Supprimer ?",
+      "problems": {
+        "wrongType": "Choisissez un fichier audio MP3, Ogg, WAV ou WebM.",
+        "tooLarge": "Ce fichier dépasse {{kb}} Ko.",
+        "undecodable": "Impossible de lire ce fichier comme audio.",
+        "tooLong": "Ce son dure {{seconds}} secondes. Les sons peuvent durer au maximum {{max}} secondes."
+      }
+    },
+    "profile": {
+      "description": "Modifiez votre apparence uniquement dans cet espace. Les champs vides reprennent votre profil principal.",
+      "nickname": "Pseudo",
+      "nicknamePlaceholder": "Utilise votre nom affiché : {{name}}",
+      "bio": "À propos de moi",
+      "bioPlaceholder": "Utilise votre bio principale",
+      "avatar": "Avatar",
+      "uploadAvatar": "Importer un avatar",
+      "changeAvatar": "Changer d'avatar",
+      "removeAvatar": "Supprimer l'avatar",
+      "uploading": "Envoi…",
+      "preview": "Aperçu",
+      "previewHint": "Votre apparence dans cet espace",
+      "save": "Enregistrer les modifications",
+      "saving": "Enregistrement…",
+      "resetFields": "Réinitialiser au profil principal",
+      "saved": "Profil de l'espace enregistré",
+      "avatarSaved": "Avatar de l'espace mis à jour",
+      "avatarRemoved": "Avatar de l'espace supprimé",
+      "usingMainAvatar": "Utilise votre avatar principal",
+      "counter": "{{length}}/{{max}}",
+      "cropTitle": "Recadrer l'avatar de l'espace"
+    }
+  },
+  "bans": {
+    "title": "Bannissements",
+    "description": "Les utilisateurs bannis ne peuvent pas revenir dans cet espace tant qu'ils ne sont pas débannis.",
+    "loading": "Chargement des bannissements...",
+    "empty": "Aucun utilisateur banni",
+    "listHeading": "Bannissements ({{total}})",
+    "bannedBy": "Banni par {{moderator}} le {{date}}",
+    "bannedByWithReason": "Banni par {{moderator}} le {{date}} : {{reason}}",
+    "unban": "Débannir",
+    "loadFailed": "Échec du chargement des bannissements",
+    "unbanFailed": "Échec du débannissement de l'utilisateur"
+  },
+  "roles": {
+    "title": "Rôles",
+    "create": "Créer un rôle",
+    "creating": "Création...",
+    "listHeading": "Rôles",
+    "description": "Les rôles définissent les permissions accordées aux membres.",
+    "hierarchyHint": "Les rôles plus haut dans la liste ont un rang supérieur à ceux en dessous.",
+    "defaultName": "nouveau rôle",
+    "copyName": "Copie de {{name}}",
+    "backToList": "Retour aux rôles",
+    "created": "Rôle créé. Personnalisez-le ci-dessous.",
+    "aboveYou": "Ce rôle a un rang égal ou supérieur à votre rôle le plus élevé. Vous pouvez le consulter mais pas le modifier.",
+    "reorder": {
+      "handle": "Déplacer {{name}}",
+      "handleHint": "Glissez ou utilisez les flèches haut et bas",
+      "up": "Monter {{name}}",
+      "down": "Descendre {{name}}",
+      "locked": "{{name}} a un rang égal ou supérieur à votre rôle le plus élevé",
+      "moved": "{{name}} déplacé en position {{position}} sur {{total}}"
+    },
+    "identity": "Identité",
+    "nameLabel": "Nom du rôle",
+    "colorLabel": "Couleur du rôle",
+    "nameEmpty": "Le nom du rôle ne peut pas être vide",
+    "nameDuplicate": "Un rôle portant ce nom existe déjà",
+    "groups": {
+      "general": "Général",
+      "text": "Texte",
+      "voice": "Vocal"
+    },
+    "saved": "Rôle enregistré",
+    "copy": "Copier le rôle",
+    "copying": "Copie...",
+    "delete": "Supprimer le rôle",
+    "deleting": "Suppression...",
+    "confirmDelete": "Confirmer ?",
+    "createFailed": "Échec de la création du rôle",
+    "saveFailed": "Échec de l'enregistrement du rôle",
+    "deleteFailed": "Échec de la suppression du rôle",
+    "copyFailed": "Échec de la copie du rôle",
+    "unheldLocked": "Vous ne pouvez modifier que les permissions que vous possédez vous-même. Les autres sont verrouillées.",
+    "unheldPermission": "Vous n'avez pas cette permission",
+    "copyUnheld": "Ce rôle comporte des permissions que vous n'avez pas, vous ne pouvez donc pas le copier.",
+    "copyDeleteUnheld": "Ce rôle comporte des permissions que vous n'avez pas, vous ne pouvez donc ni le copier ni le supprimer."
+  },
+  "memberRoles": {
+    "title": "Modifier les rôles de {{name}}",
+    "viewProfile": "Voir le profil",
+    "affectsAll": "Les modifications de permissions s'appliquent à tous les membres ayant ce rôle.",
+    "selectRole": "Sélectionnez un rôle pour modifier ses permissions.",
+    "saved": "Modifications enregistrées"
+  },
+  "permissions": {
+    "title": "Autorisations",
+    "names": {
+      "administrator": "Administrateur",
+      "viewChannel": "Voir les salons",
+      "manageChannels": "Gérer les salons",
+      "manageEvents": "Gérer les événements",
+      "manageRoles": "Gérer les rôles",
+      "manageSpace": "Gérer l'espace",
+      "createInvite": "Créer une invitation",
+      "kickMembers": "Expulser des membres",
+      "banMembers": "Bannir des membres",
+      "sendMessages": "Envoyer des messages",
+      "manageMessages": "Gérer les messages",
+      "attachFiles": "Joindre des fichiers",
+      "readMessageHistory": "Lire l'historique des messages",
+      "addReactions": "Ajouter des réactions",
+      "connect": "Connecter",
+      "speak": "Parler",
+      "muteMembers": "Rendre muet des membres",
+      "deafenMembers": "Mettre en sourdine des membres",
+      "moveMembers": "Déplacer des membres",
+      "stream": "Diffuser",
+      "disconnectMembers": "Déconnecter des membres",
+      "manageSoundboard": "Gérer la soundboard",
+      "manageEmojis": "Gérer les émojis"
+    },
+    "tristate": {
+      "deny": "Refuser",
+      "neutral": "Neutre (hériter)",
+      "allow": "Autoriser"
+    },
+    "overrideCount_one": "{{count}} dérogation",
+    "overrideCount_many": "{{count}} dérogations",
+    "overrideCount_other": "{{count}} dérogations",
+    "removeOverride": "Supprimer la dérogation",
+    "removeOverrideFor": "Supprimer la dérogation pour {{name}}",
+    "removeOverrideHint": "Sans elle, les permissions globales de l'espace s'appliquent ici.",
+    "noRoleOverrides": "Aucune dérogation de rôle. Chaque rôle utilise ici ses permissions globales de l'espace.",
+    "noMemberOverrides": "Aucune dérogation de membre.",
+    "roleOverrides": "Dérogations de rôle",
+    "memberOverrides": "Dérogations de membre",
+    "addRole": "Ajouter un rôle",
+    "addMember": "Ajouter un membre",
+    "noMoreRoles": "Aucun autre rôle à ajouter",
+    "loadFailed": "Échec du chargement des dérogations",
+    "saveFailed": "Échec de l'enregistrement des dérogations",
+    "partialFailure_one": "Échec de l'enregistrement de {{count}} dérogation",
+    "partialFailure_many": "Échec de l'enregistrement de {{count}} dérogations",
+    "partialFailure_other": "Échec de l'enregistrement de {{count}} dérogations",
+    "unheldLocked": "Vous ne pouvez modifier que les permissions que vous possédez vous-même. Les autres sont verrouillées.",
+    "unheldPermission": "Vous n'avez pas cette permission",
+    "removeUnheld": "Cette dérogation définit des permissions que vous n'avez pas. Seule une personne les détenant peut la supprimer.",
+    "removeUnheldShort": "Seule une personne détenant ces permissions peut la supprimer",
+    "aboveYouRole": "Ce rôle a un rang égal ou supérieur à votre rôle le plus élevé. Vous pouvez voir sa dérogation mais pas la modifier ni la supprimer.",
+    "aboveYouMember": "Ce membre a un rang égal ou supérieur au vôtre. Vous pouvez voir sa dérogation mais pas la modifier ni la supprimer.",
+    "aboveYouShort": "Rang égal ou supérieur à votre rôle le plus élevé"
+  },
+  "sidebar": {
+    "directMessages": "Messages privés",
+    "addSpace": "Ajouter un espace",
+    "joinSpace": "Rejoindre un espace",
+    "exploreSpaces": "Explorer les espaces",
+    "downloadApp": "Télécharger l'application",
+    "folder": {
+      "tooltip_one": "Dossier ({{count}})",
+      "tooltip_many": "Dossier ({{count}})",
+      "tooltip_other": "Dossier ({{count}})",
+      "spaceCount_one": "{{count}} espace",
+      "spaceCount_many": "{{count}} espaces",
+      "spaceCount_other": "{{count}} espaces",
+      "unnamed": "Dossier sans nom",
+      "rename": "Renommer le dossier",
+      "color": "Couleur du dossier",
+      "create": "Créer un dossier",
+      "moveTo": "Déplacer vers le dossier",
+      "removeFrom": "Retirer du dossier",
+      "ungroup": "Dissocier",
+      "created": "Dossier créé",
+      "moved": "Déplacé dans le dossier",
+      "removed": "Retiré du dossier",
+      "ungrouped": "Dossier dissocié"
+    },
+    "space": {
+      "inviteCopied": "Lien d'invitation copié dans le presse-papiers",
+      "inviteFailed": "Échec de la génération de l'invitation",
+      "transferOwnership": "Transférer la propriété",
+      "settings": "Paramètres de l'espace",
+      "leave": "Quitter l'espace",
+      "reconnecting": "Reconnexion à {{instance}}…",
+      "remoteInstance": "instance distante",
+      "leaveConfirm": {
+        "title": "Quitter l'espace",
+        "titleNamed": "Quitter {{name}}",
+        "description": "Voulez-vous vraiment quitter cet espace ? Vous aurez besoin d'une nouvelle invitation pour revenir."
+      },
+      "left": "Espace quitté",
+      "leaveFailed": "Échec lors de la sortie de l'espace",
+      "editProfile": "Modifier le profil de l'espace",
+      "activeVoice": "Appel vocal actif"
+    },
+    "dmList": {
+      "explore": "Explorer",
+      "newDm": "Nouveau message privé",
+      "empty": "Aucune conversation pour l'instant. Dites bonjour à quelqu'un.",
+      "leaveGroup": "Quitter le groupe",
+      "leaveGroupConfirm": {
+        "title": "Quitter le MP de groupe",
+        "description": "Voulez-vous vraiment partir ? Vous ne pourrez pas revenir sauf si quelqu'un vous réajoute."
+      }
+    },
+    "userArea": {
+      "inputDevice": "Périphérique d'entrée",
+      "outputDevice": "Périphérique de sortie",
+      "inputDevices": "Périphériques d'entrée",
+      "outputDevices": "Périphériques de sortie",
+      "inputVolume": "Volume d'entrée",
+      "outputVolume": "Volume de sortie",
+      "systemDefault": "Par défaut du système",
+      "microphonePermission": "Autorisation du microphone requise.",
+      "audioPermission": "Autorisation audio requise.",
+      "enable": "Activer",
+      "voiceSettings": "Paramètres vocaux",
+      "mute": "Couper le micro",
+      "unmute": "Réactiver le micro",
+      "deafen": "Mettre en sourdine",
+      "undeafen": "Réactiver le son",
+      "spaceMuted": "Micro coupé par l'espace",
+      "spaceDeafened": "Mis en sourdine par l'espace",
+      "permissionMuted": "Muet (sans permission de parler)"
+    },
+    "studyMode": "Mode étude",
+    "adminPanel": "Panneau d'administration de l'instance"
+  },
+  "channels": {
+    "loading": "Chargement des salons",
+    "create": "Créer un salon",
+    "createCategory": "Créer une catégorie",
+    "settings": "Paramètres du salon",
+    "categorySettings": "Paramètres de la catégorie",
+    "delete": "Supprimer le salon",
+    "deleteCategory": "Supprimer la catégorie",
+    "emptyCategory": "Aucun salon",
+    "empty": "Aucun salon pour le moment.",
+    "deleteConfirm": {
+      "title": "Supprimer le salon",
+      "description": "Êtes-vous sûr ? Cela supprimera définitivement le salon et tous ses messages."
+    },
+    "deleteCategoryConfirm": {
+      "title": "Supprimer la catégorie",
+      "description": "Voulez-vous vraiment supprimer cette catégorie ? Les salons qu'elle contient deviendront non classés — aucun salon ne sera supprimé."
+    },
+    "deleted": "Salon supprimé",
+    "deleteFailed": "Échec de la suppression du salon",
+    "categoryDeleted": "Catégorie supprimée",
+    "categoryDeleteFailed": "Échec de la suppression de la catégorie"
+  },
+  "members": {
+    "titleWithCount_one": "Membres — {{count}}",
+    "titleWithCount_many": "Membres — {{count}}",
+    "titleWithCount_other": "Membres — {{count}}",
+    "loading": "Chargement des membres",
+    "groups": {
+      "owner": "Propriétaire"
+    }
+  },
+  "mobile": {
+    "addSheet": {
+      "createSpace": "Créer un espace",
+      "joinSpace": "Rejoindre l'espace",
+      "exploreSpaces": "Explorer les espaces"
+    },
+    "muteUser": "Rendre l'utilisateur muet"
+  },
+  "main": {
+    "selectChannel": "Sélectionner un salon",
+    "selectChannelHint": "Sélectionnez un salon textuel ou vocal pour commencer",
+    "notificationSettings": "Paramètres de notification",
+    "voice": {
+      "connectionFailed": "Échec de connexion",
+      "connected": "Connecté",
+      "connecting": "Connexion…",
+      "participants_one": "{{count}} connecté",
+      "participants_many": "{{count}} connecté",
+      "participants_other": "{{count}} connecté",
+      "inCall_one": "{{count}} en appel",
+      "inCall_many": "{{count}} en appel",
+      "inCall_other": "{{count}} en appel",
+      "empty": "Les sièges sont vides. Prenez place et les autres suivront.",
+      "join": "Rejoindre le vocal"
+    },
+    "dm": {
+      "fallbackName": "Message privé",
+      "composerPlaceholder": "Envoyer un message à {{target}}",
+      "calling": "Appel de {{name}}…",
+      "groupSettings": "Paramètres du groupe",
+      "openGroupSettings": "Ouvrir les paramètres du groupe",
+      "memberCount_one": "({{count}} membre)",
+      "memberCount_many": "({{count}} membres)",
+      "memberCount_other": "({{count}} membres)",
+      "startVoiceCall": "Lancer un appel vocal",
+      "startVideoCall": "Lancer un appel vidéo",
+      "addFriends": "Ajouter des amis au MP"
+    }
+  },
+  "ownership": {
+    "title": "Transférer la propriété",
+    "description": "Choisissez un membre qui deviendra le nouveau propriétaire de <name>{{name}}</name>",
+    "confirmQuestion": "Transférer la propriété de <name>{{space}}</name> à <name>{{member}}</name> ?",
+    "regularMember": "Vous deviendrez un membre normal.",
+    "transferring": "Transfert…",
+    "confirm": "Transférer",
+    "loading": "Chargement des membres…",
+    "success": "Propriété transférée à {{name}}",
+    "failed": "Échec du transfert de propriété"
+  },
+  "events": {
+    "title": "Événements",
+    "headerButton": "Événements",
+    "headerButtonLive": "Événements : une séance est en cours ou commence bientôt",
+    "loading": "Chargement des événements…",
+    "loadFailed": "Impossible de charger les événements.",
+    "retry": "Réessayer",
+    "unsupported": "L'instance qui héberge cet espace ne prend pas encore en charge les séances planifiées.",
+    "emptyTitle": "Aucune projection planifiée",
+    "emptyBody": "Lorsque quelqu'un planifie une soirée dans un salon vocal de cet espace, elle apparaît ici.",
+    "emptyBodyCanCreate": "Et une soirée cinéma ? Planifiez-en une dans un salon vocal pour que chacun indique s'il vient.",
+    "create": "Planifier une séance",
+    "live": "En direct",
+    "startsRelative": "Commence {{relative}}",
+    "until": "Jusqu'à {{time}}",
+    "inChannel": "Dans {{channel}}",
+    "unknownChannel": "Salon inconnu",
+    "hostedBy": "Animé par {{name}}",
+    "counts": {
+      "going_zero": "Personne n'est encore inscrit",
+      "going_one": "{{count}} participe",
+      "going_many": "{{count}} participe",
+      "going_other": "{{count}} participe",
+      "maybe_zero": "Aucun peut-être",
+      "maybe_one": "{{count}} peut-être",
+      "maybe_many": "{{count}} peut-être",
+      "maybe_other": "{{count}} peut-être",
+      "declined_zero": "Aucun refus",
+      "declined_one": "{{count}} ne peut pas venir",
+      "declined_many": "{{count}} ne peut pas venir",
+      "declined_other": "{{count}} ne peut pas venir"
+    },
+    "rsvp": {
+      "label": "Participez-vous ?",
+      "going": "Je viens",
+      "maybe": "Peut-être",
+      "declined": "Je ne peux pas",
+      "selectedHint": "Votre réponse. Cliquez à nouveau pour la retirer.",
+      "failed": "Impossible d'enregistrer votre réponse."
+    },
+    "join": "Rejoindre",
+    "joinChannel": "Rejoindre le salon vocal",
+    "edit": "Modifier",
+    "cancel": "Annuler la séance",
+    "cancelConfirm": {
+      "title": "Annuler cette séance ?",
+      "description": "\"{{title}}\" disparaîtra des Événements pour tout le monde. Cette action est irréversible.",
+      "confirm": "Annuler la séance"
+    },
+    "cancelFailed": "Impossible d'annuler la séance.",
+    "editor": {
+      "createTitle": "Planifier une séance",
+      "editTitle": "Modifier la séance",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "Soirée cinéma",
+      "descriptionLabel": "Présentation",
+      "descriptionPlaceholder": "Au programme ? Quelque chose à apporter ?",
+      "charactersLeft_one": "{{count}} caractère restant",
+      "charactersLeft_many": "{{count}} caractères restants",
+      "charactersLeft_other": "{{count}} caractères restants",
+      "channelLabel": "Salon vocal",
+      "noChannels": "Il n'y a aucun salon vocal ici où vous pouvez planifier des séances.",
+      "startLabel": "Début",
+      "endLabel": "Fin",
+      "endHint_one": "Facultatif. Sans heure de fin, la séance reste en direct pendant {{count}} heure.",
+      "endHint_many": "Facultatif. Sans heure de fin, la séance reste en direct pendant {{count}} heures.",
+      "endHint_other": "Facultatif. Sans heure de fin, la séance reste en direct pendant {{count}} heures.",
+      "clearEnd": "Retirer l'heure de fin",
+      "submitCreate": "Planifier",
+      "submitSave": "Enregistrer",
+      "submitting": "Enregistrement…",
+      "errors": {
+        "titleRequired": "Donnez un titre à la session.",
+        "startRequired": "Choisissez quand commence la séance.",
+        "startInPast": "Choisissez une heure de début future.",
+        "endBeforeStart": "La fin doit être postérieure au début.",
+        "channelRequired": "Choisissez un salon vocal."
+      }
+    },
+    "badge": {
+      "live": "En direct",
+      "soon": "Commence {{relative}}",
+      "join": "Rejoindre",
+      "joinLabel": "Rejoindre {{title}}",
+      "openLabel": "Afficher {{title}} dans Événements"
+    },
+    "reminder": {
+      "soonTitle": "Commence bientôt : {{title}}",
+      "soonBody": "Commence {{relative}} dans {{space}}.",
+      "startedTitle": "Commence maintenant : {{title}}",
+      "startedBody": "La séance commence dans {{space}}.",
+      "toastSoon": "{{title}} commence {{relative}}.",
+      "toastStarted": "{{title}} commence maintenant.",
+      "join": "Rejoindre"
+    }
+  }
+}

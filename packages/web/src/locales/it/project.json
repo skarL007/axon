@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "label": "Axon",
+    "updatedDot": "Axon è stato aggiornato"
+  },
+  "header": {
+    "title": "Axon",
+    "tagline": "Chat open-source che puoi ospitare tu stesso."
+  },
+  "whatsNew": {
+    "title": "Novità",
+    "updated": "Aggiornato a {{version}}",
+    "current": "Stai usando {{version}}",
+    "noVersion": "Note di rilascio per ogni versione",
+    "action": "Leggi le note di rilascio"
+  },
+  "community": {
+    "title": "Unisciti alla community di Axon",
+    "body": "Parla con chi sviluppa Axon, fai domande e condividi feedback.",
+    "join": "Unisciti",
+    "open": "Apri",
+    "pending": "Richiesta inviata",
+    "retry": "Riprova",
+    "unreachable": "Impossibile raggiungere l'istanza della community.",
+    "notListed": "Lo spazio della community non è disponibile al momento."
+  },
+  "support": {
+    "title": "Sostieni il progetto",
+    "body": "Aiuta a coprire le licenze sviluppatore necessarie per pubblicare le app di Axon negli store e gli altri costi di gestione del progetto.",
+    "action": "Apri pagina di supporto"
+  },
+  "insights": {
+    "title": "Statistiche",
+    "body": "Numeri pubblici su download, istanze e attività.",
+    "action": "Apri statistiche"
+  },
+  "report": {
+    "title": "Segnala un bug o richiedi una funzione",
+    "body": "La tua versione e il tuo browser vengono compilati automaticamente.",
+    "bug": "Segnala un bug",
+    "feature": "Richiedi una funzione"
+  },
+  "host": {
+    "title": "Ospita la tua istanza",
+    "body": "Esegui Axon sul tuo server e invita chi vuoi.",
+    "action": "Leggi la guida di installazione"
+  },
+  "desktop": {
+    "title": "Scarica l'app desktop",
+    "body": "Push-to-talk, scorciatoie globali e stato attività.",
+    "action": "Scarica"
+  },
+  "instance": {
+    "title": "Questa istanza"
+  },
+  "footer": {
+    "license": "Licenza (AGPL-3.0)",
+    "security": "Segnala un problema di sicurezza",
+    "contributors": "Collaboratori",
+    "source": "Codice sorgente su GitHub"
+  }
+}

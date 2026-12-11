@@ -1,0 +1,328 @@
+{
+  "connections": {
+    "title": "연결된 인스턴스",
+    "description": "연합된 Axon 인스턴스 간에 계정을 연결합니다.",
+    "empty": "연결된 원격 인스턴스가 없습니다. 연합을 시작하려면 하나 추가하세요.",
+    "addButton": "+ 인스턴스 추가",
+    "home": {
+      "title": "홈 인스턴스",
+      "asUser": "{{username}}(으)로",
+      "local": "로컬"
+    },
+    "status": {
+      "connected": "연결됨",
+      "disconnected": "연결 끊김",
+      "unreachable": "연결 불가",
+      "authExpired": "인증 만료됨"
+    },
+    "add": {
+      "title": "원격 인스턴스 추가",
+      "urlPlaceholder": "https://instance.example.com",
+      "probing": "확인 중…",
+      "connect": "연결",
+      "connecting": "연결 중…",
+      "registrationClosed": "이 인스턴스는 새 연합 가입을 비활성화했습니다. 기존 계정은 계속 로그인할 수 있습니다.",
+      "passwordLabel": "{{host}}에 연결할 비밀번호를 입력하세요",
+      "passwordPlaceholder": "로그인할 때 사용하는 비밀번호",
+      "passwordHint": "비밀번호는 홈 인스턴스에서만 확인되며 {{host}}로 전송되지 않습니다. 해당 인스턴스에는 전용 자격 증명만 발급됩니다.",
+      "fallbackNotice": {
+        "credentialRefused": "{{host}}에 이미 계정이 있으며 홈 인스턴스에서 발급한 자격 증명을 허용하지 않습니다. 해당 인스턴스에서 설정한 비밀번호로 로그인하면 이후 발급된 자격 증명으로 전환됩니다.",
+        "registrationClosed": "{{host}}은(는) 다른 인스턴스의 신규 계정을 받지 않으므로 새 계정을 만들 수 없습니다. {{host}}에 이미 계정이 있다면 아래에서 로그인하세요."
+      },
+      "usernamePlaceholder": "이 인스턴스의 사용자 이름",
+      "remotePasswordLabel": "이 인스턴스용 비밀번호",
+      "remotePasswordPlaceholder": "원격 인스턴스 비밀번호",
+      "loggingIn": "로그인 중…",
+      "loginAndConnect": "로그인 및 연결"
+    },
+    "filter": {
+      "all": "전체",
+      "connected": "연결됨",
+      "disconnected": "연결 끊김",
+      "issues": "문제 있음",
+      "noMatch": "현재 필터와 일치하는 인스턴스가 없습니다."
+    },
+    "sort": {
+      "dateAdded": "추가된 날짜",
+      "lastConnected": "마지막 연결"
+    },
+    "row": {
+      "asUser": "{{username}}(으)로",
+      "added": "{{date}} 추가됨",
+      "connectedAgo": "{{time}} 연결됨",
+      "disconnectedAgo": "{{time}} 연결 끊김",
+      "lastConnectedAgo": "마지막 연결 {{time}}",
+      "remoteUserId": "원격 사용자 ID",
+      "addedLabel": "추가됨",
+      "disconnectedLabel": "연결 끊김",
+      "lastConnectedLabel": "마지막 연결",
+      "homePasswordLabel": "홈 계정 비밀번호",
+      "disconnect": "연결 해제",
+      "reconnect": "다시 연결",
+      "reauthenticate": "재인증",
+      "forceRemove": "강제 제거",
+      "deleteIdentity": "ID 삭제",
+      "deleteIdentityDisabled": "ID를 삭제하려면 먼저 연결을 해제하세요",
+      "reason": {
+        "unreachable": "이 인스턴스에 연결할 수 없습니다.",
+        "sessionExpired": "저장된 세션이 만료되었습니다. 다시 연결하려면 재인증하세요.",
+        "reauthenticate": "연결하려면 재인증하세요.",
+        "authenticateHome": "홈 인스턴스에 연결하려면 인증하세요."
+      }
+    },
+    "forceRemove": {
+      "title": "항목 강제 제거",
+      "description": "{{name}}의 레지스트리 항목을 제거합니다. 원격 인스턴스에는 알림이 가지 않습니다. 인스턴스에 영구적으로 연결할 수 없는 경우에만 사용하세요.",
+      "confirm": "강제 제거"
+    },
+    "deleteIdentity": {
+      "title": "ID 삭제",
+      "description": "<name>{{name}}</name>의 연합 ID를 제거합니다. 데이터 처리 방식을 선택하세요.",
+      "leave": {
+        "title": "조용히 나가기",
+        "description": "이 인스턴스와의 연결만 해제합니다. 계정과 모든 데이터는 유지됩니다."
+      },
+      "soft": {
+        "title": "사용자 삭제",
+        "description": "계정은 삭제하지만 메시지는 유지합니다. ‘삭제된 사용자’로 표시됩니다."
+      },
+      "full": {
+        "title": "모두 완전 삭제",
+        "description": "계정과 모든 메시지, DM, 반응 및 파일을 삭제합니다. 아무것도 남지 않습니다."
+      },
+      "scope": {
+        "heading": "범위",
+        "this": "이 인스턴스만",
+        "select": "인스턴스 선택…",
+        "all": "모든 원격 인스턴스"
+      },
+      "deleting": "삭제 중…",
+      "disconnect": "연결 해제",
+      "confirm": "ID 삭제",
+      "toast": {
+        "disconnected": "연결이 해제되었습니다",
+        "deleted_other": "{{count}}개 인스턴스에서 ID가 삭제되었습니다",
+        "ownsSpaces": "{{host}}: 먼저 스페이스 소유권을 이전하세요",
+        "failed": "{{host}}: {{error}}",
+        "failedGeneric": "실패"
+      }
+    },
+    "action": {
+      "friendRequest": "친구 요청",
+      "spaceJoin": "스페이스 참가",
+      "directMessage": "다이렉트 메시지",
+      "friendRequestTo": "{{target}}님에게 친구 요청",
+      "joinSpace": "{{target}} 참가",
+      "directMessageTo": "{{target}}님에게 다이렉트 메시지",
+      "instanceConnect": "연결",
+      "connectTo": "{{target}}에 연결"
+    },
+    "pending": {
+      "title": "대기 중인 피어링 승인",
+      "description": "이 요청이 진행되려면 관리자의 승인이 필요합니다.",
+      "onPeer": "<peer>{{peer}}</peer>에서",
+      "cancelling": "취소 중…",
+      "cancelled": "피어링 요청이 취소되었습니다",
+      "cancelFailed": "취소 실패: {{error}}"
+    },
+    "outcomes": {
+      "title": "최근 피어링 결과",
+      "approved": "{{host}}에 대한 피어링 요청이 관리자에 의해 승인되었습니다.",
+      "denied": "{{host}}에 대한 피어링 요청이 관리자에 의해 거부되었습니다.",
+      "expired": "{{host}}에 대한 피어링 요청이 관리자 조치 없이 만료되었습니다.",
+      "originalAction": "원래 작업: {{action}}",
+      "retry": "{{action}} 다시 시도",
+      "dismissing": "닫는 중…",
+      "dismissFailed": "닫기 실패: {{error}}",
+      "dismissAllFailed": "모두 닫기 실패: {{error}}"
+    },
+    "peering": {
+      "unavailable": "관리자가 피어링을 승인할 때까지 {{name}} 사용자와의 메시지를 중계할 수 없습니다.",
+      "inProgress": "{{name}}와(과) 피어링을 설정하는 중입니다. 곧 메시지가 중계됩니다."
+    }
+  },
+  "admin": {
+    "title": "연합",
+    "description": "연합 릴레이, 시크릿 순환 및 피어링된 인스턴스를 구성합니다.",
+    "relay": {
+      "title": "릴레이 설정",
+      "description": "연합 인스턴스 간의 DM 릴레이를 제어합니다. 활성화하면 피어 인스턴스 사용자와의 DM이 서버 간에 중계됩니다.",
+      "enable": {
+        "label": "DM 릴레이 활성화",
+        "description": "피어 인스턴스 간 다이렉트 메시지 중계"
+      },
+      "autoAccept": {
+        "label": "피어링 자동 수락",
+        "description": "다른 인스턴스의 피어링 요청을 자동으로 수락합니다. 비활성화하면 수동으로 시작한 피어링만 허용됩니다."
+      },
+      "ttl": {
+        "label": "릴레이 TTL (일)",
+        "description": "정리 전 중계 메시지가 보낼편지함에 보관되는 기간"
+      },
+      "rotation": {
+        "label": "기본 시크릿 순환 주기 (일)",
+        "description": "새 피어의 자동 순환 간격입니다. 기존 피어는 현재 설정을 유지합니다."
+      }
+    },
+    "status": {
+      "active": "활성",
+      "pending": "대기 중",
+      "unreachable": "연결 불가",
+      "rejected": "거부됨 (자동 피어링 거부)",
+      "rejectedShort": "거부됨",
+      "revoked": "취소됨",
+      "awaitingApproval": "승인 대기 중",
+      "needsAttention": "주의 필요"
+    },
+    "filter": {
+      "statusHeading": "상태",
+      "sort": {
+        "domain": "도메인 (A-Z)",
+        "lastSeen": "마지막 접속",
+        "dateAdded": "추가된 날짜",
+        "failures": "실패 횟수",
+        "revokedDate": "취소 날짜"
+      }
+    },
+    "views": {
+      "active": "활성",
+      "revoked": "취소됨"
+    },
+    "peer": {
+      "instanceName": "인스턴스 이름",
+      "revokedMeta": "취소됨: {{revoked}} · 피어링됨: {{peered}}",
+      "unreachableMeta": "마지막 접속: {{lastSeen}} · {{failures}}",
+      "activeMeta": "마지막 접속: {{lastSeen}} · 동기화됨: {{synced}}",
+      "failures_other": "{{count}}회 실패",
+      "reinitiate": "피어링 다시 시작",
+      "deletePermanently": "영구 삭제",
+      "consecutiveFailures": "연속 실패",
+      "authFailures": "인증 실패",
+      "lastFailure": "마지막 실패",
+      "peeredSince": "피어링 시작일",
+      "secretRotated": "시크릿 순환됨",
+      "autoRotate": "자동 순환",
+      "rotationStatus": "순환 상태",
+      "rotateEvery_other": "{{count}}일마다",
+      "defaultTag": "(기본값)",
+      "inProgress": "진행 중",
+      "idle": "자리 비움",
+      "intervalRange": "1~365 사이여야 합니다",
+      "intervalUpdated": "순환 주기가 업데이트되었습니다",
+      "checking": "확인 중…",
+      "checkNow": "지금 확인",
+      "resetPeering": "피어링 초기화",
+      "rotateSecret": "시크릿 순환",
+      "rotationInProgress": "이미 순환이 진행 중입니다",
+      "revoke": "취소",
+      "editInterval": "순환 주기 편집"
+    },
+    "approvals": {
+      "title": "대기 중인 승인 요청",
+      "outboundTitle_other": "{{name}} — {{count}}명이 피어링을 요청함",
+      "requested": "{{time}} 요청됨",
+      "subscriber": {
+        "friendAdd": "{{target}}에게 친구 추가",
+        "spaceJoin": "{{target}} 참가 희망",
+        "directMessage": "{{target}}에게 DM 희망",
+        "instanceConnect": "{{target}} 계정 연결"
+      },
+      "approve": "승인",
+      "deny": "거부",
+      "established": "{{name}}와(과) 피어링이 설정되었습니다",
+      "deniedToast": "{{name}}의 피어링 요청을 거부했습니다",
+      "confirm": {
+        "approveTitle": "피어링 요청 승인",
+        "denyTitle": "피어링 요청 거부",
+        "approveOutbound_other": "요청한 {{count}}명의 사용자를 대신하여 {{name}}와(과) 피어링 핸드셰이크를 시작합니다. 원격 인스턴스에 연결할 수 있어야 합니다.",
+        "approveInbound": "{{name}}와(과) 피어링 핸드셰이크를 시작합니다. 원격 인스턴스에 연결할 수 있어야 합니다.",
+        "denyOutbound_other": "발신 피어링 요청을 거절하고 요청한 사용자에게 알립니다. 동일한 작업을 반복해 다시 요청할 수 있습니다.",
+        "denyInbound": "요청을 거절하고 {{name}}의 향후 자동 피어링 요청을 차단합니다. 나중에 거절된 피어 목록에서 차단을 해제할 수 있습니다.",
+        "approveAndPeer": "승인 및 피어링",
+        "approve": "승인",
+        "denyAndNotify": "거절 및 알림",
+        "deny": "거부"
+      }
+    },
+    "resetCleanup": {
+      "title": "초기화 정리",
+      "peerReset": "{{name}} 인스턴스가 초기화되었습니다",
+      "peerResetDescription": "이 도메인에서 새 인스턴스가 실행 중입니다. 오래된 친구 관계와 DM을 복구하려면 연합을 다시 연결하세요.",
+      "repeer": "다시 피어링",
+      "resetToast": "{{host}} 인스턴스가 초기화되었습니다 — 연합을 다시 연결해야 합니다",
+      "repeerIncomplete": "재피어링 미완료 — {{name}} 쪽에 여전히 이전 피어링 정보가 남아 있습니다. 상대 관리자가 초기화한 뒤 다시 피어링하세요.",
+      "repeerInitiated": "{{name}}와(과) 재피어링을 시작했습니다",
+      "removed": "{{username}} 및 모든 콘텐츠를 삭제했습니다",
+      "ownsSpaces": "{{username}}님이 스페이스를 소유하고 있습니다 — 먼저 소유권을 이전하세요 (스페이스 설정 → 소유권).",
+      "staleRemote": "원격 인스턴스에 여전히 이전 피어링 정보가 남아 있습니다. 상대 관리자에게 초기화를 요청한 뒤 다시 피어링하세요.",
+      "eventSummary": "<host>{{host}}</host> 초기화됨 — {{identities}} 자동 정리됨, 로컬 콘텐츠가 있는 {{accounts}} 분리됨. 분리된 계정은 로컬에서 계속 작동하며 소유자는 기존 비밀번호로 접근할 수 있습니다. 소유자는 두 계정에 모두 로그인한 상태에서 계정 설정(계정 → 분리 알림)에서 새 홈 ID에 다시 연결할 수 있습니다.",
+      "identitiesCleaned_other": "복제된 신원 {{count}}개",
+      "accountsDetached_other": "계정 {{count}}개",
+      "memberships_other": "멤버십 {{count}}개",
+      "messages_other": "메시지 {{count}}개",
+      "owns": "소유 스페이스: {{spaces}}",
+      "dismissKeep": "닫기 — 분리된 계정 모두 유지",
+      "confirm": {
+        "repeerTitle": "연합 재연결",
+        "removeTitle": "분리된 계정 삭제",
+        "repeerDescription": "로컬 피어 기록을 삭제하고 {{origin}}와(과) 새로운 인증 핸드셰이크를 시작합니다. 원격 인스턴스에 연결할 수 있어야 하며, 자동 수락이 아닌 경우 요청을 승인해야 합니다.",
+        "removeDescription": "이 인스턴스에서 {{username}} 및 모든 콘텐츠를 영구적으로 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+        "repeerConfirm": "재피어링 및 복구",
+        "removeConfirm": "영구 삭제"
+      }
+    },
+    "peers": {
+      "title": "피어링된 인스턴스",
+      "empty": "구성된 연합 피어가 없습니다. 사용자가 원격 인스턴스에 연결하면 피어가 자동으로 생성됩니다.",
+      "noMatch": "현재 필터와 일치하는 피어가 없습니다.",
+      "noRevoked": "폐기된 피어가 없습니다.",
+      "backOnline": "{{name}} 인스턴스가 다시 온라인 상태입니다",
+      "stillUnreachable": "{{name}} 인스턴스에 아직 연결할 수 없습니다",
+      "rotationInitiated": "시크릿 교체가 시작되었습니다 — 15분 유예 기간",
+      "revoked": "피어가 폐기되었습니다",
+      "reinitiated": "피어링을 다시 시작했습니다",
+      "reinitiateFailed": "피어 기록은 삭제되었으나 핸드셰이크에 실패했습니다: {{error}}. {{origin}}와(과) 수동으로 다시 피어링하세요",
+      "deleted": "피어가 영구 삭제되었습니다",
+      "resetDone": "{{name}}의 피어링이 초기화되었습니다",
+      "confirm": {
+        "rotate": {
+          "title": "HMAC 시크릿 교체",
+          "description": "{{name}}용 새 HMAC 시크릿을 생성합니다. 15분 유예 기간 동안 양쪽 인스턴스 모두 이전 시크릿과 새 시크릿을 허용합니다.",
+          "confirm": "교체"
+        },
+        "revoke": {
+          "title": "피어 폐기",
+          "description": "{{name}}와의 모든 연합 중계 트래픽이 중단되고 대기 중인 발신 항목이 삭제됩니다. 나중에 피어링을 다시 시작할 수 있습니다.",
+          "confirm": "취소"
+        },
+        "reinitiate": {
+          "title": "피어링 다시 시작",
+          "description": "폐기된 기록을 삭제하고 {{origin}}와(과) 새 핸드셰이크를 시작합니다. 원격 인스턴스에 연결할 수 있어야 합니다.",
+          "confirm": "다시 시작"
+        },
+        "delete": {
+          "title": "피어 기록 삭제",
+          "description": "{{name}}의 피어 기록을 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다.",
+          "confirm": "삭제"
+        },
+        "reset": {
+          "title": "피어링 초기화",
+          "description": "{{name}}와의 피어링을 초기화할까요? 로컬 피어 기록과 대기 중인 발신 항목이 모두 삭제됩니다. 초기화 후 원격 관리자와 별도 경로로 피어링을 다시 시작해야 합니다. 이 작업은 되돌릴 수 없습니다.",
+          "confirm": "초기화"
+        }
+      }
+    }
+  },
+  "toasts": {
+    "connectionLost": "{{label}} 연결이 끊어졌습니다 — 다시 연결 중...",
+    "reconnected": "{{label}}에 다시 연결되었습니다",
+    "relinked": "계정이 {{domain}}에 다시 연결되었습니다",
+    "pendingPeering_other": "대기 중인 피어링 요청 {{count}}건이 있습니다",
+    "relayRejected": "{{label}}로 메시지를 중계할 수 없습니다 — {{reason}}",
+    "fileNotCached": "{{instances}}에 파일을 캐시할 수 없습니다. 회원님의 인스턴스에서는 계속 볼 수 있습니다.",
+    "fileNotCachedInstance": "{{username}}의 인스턴스 (제한: {{limit}} MB)",
+    "peeringApproved": "피어링 요청이 승인되었습니다",
+    "peeringDenied": "피어링 요청이 거절되었습니다",
+    "peeringExpired": "피어링 요청이 만료되었습니다"
+  }
+}

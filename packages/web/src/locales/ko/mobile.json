@@ -1,0 +1,7 @@
+{
+  "you": {
+    "editProfile": "프로필 편집",
+    "homeInstance": "홈 인스턴스: {{domain}}",
+    "logOutConfirm": "정말 로그아웃할까요?"
+  }
+}

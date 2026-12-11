@@ -1,0 +1,513 @@
+{
+  "general": {
+    "title": "Generale",
+    "description": "Configura la tua istanza Axon. Queste impostazioni influiscono su tutti gli utenti.",
+    "instanceName": {
+      "label": "Nome dell'istanza",
+      "description": "Il nome mostrato nella pagina di accesso e alle istanze federate.",
+      "counter": "{{length}}/{{max}}"
+    },
+    "discovery": {
+      "label": "Scoperta degli spazi",
+      "description": "Quanto lontano possono essere trovati gli spazi di questa istanza.",
+      "levels": {
+        "invite": {
+          "label": "Solo su invito",
+          "description": "Gli spazi qui non sono elencati da nessuna parte. I link di invito continuano a funzionare."
+        },
+        "local": {
+          "label": "Scoperta locale degli spazi",
+          "description": "Gli spazi appaiono in Esplora per le persone su questa istanza e sulle istanze collegate."
+        },
+        "global": {
+          "label": "Consenti elenco globale",
+          "description": "Ogni spazio può essere elencato manualmente nella directory globale di Axon dalle proprie impostazioni di Scoperta."
+        }
+      },
+      "unconfigured": "Questa istanza non è configurata per raggiungere una directory, quindi nulla qui può essere elencato globalmente."
+    },
+    "directory": {
+      "listingHint": "Attivare questa opzione non elenca alcuno spazio da sola. Ogni spazio deve comunque attivare \"{{setting}}\" nelle sue impostazioni di Scoperta.",
+      "showMeWhere": "Mostrami dove",
+      "saveAndShowMeWhere": "Salva e mostramelo",
+      "listedCount_one": "{{count}} spazio elencato",
+      "listedCount_many": "{{count}} spazi elencati",
+      "listedCount_other": "{{count}} spazi elencati",
+      "registrationClosed": "I nuovi account da altre istanze sono chiusi, quindi gli spazi elencati appariranno chiusi ai nuovi account.",
+      "openFederatedRegistration": "Apri account federati",
+      "disclosure": "Per ogni spazio elencato questo rende pubblici: nome, descrizione, icona, banner, numero di membri e l'indirizzo di questa istanza. Chi naviga nella directory carica icona e banner da questa istanza.",
+      "status": {
+        "never": "Mai segnalato",
+        "lastPing": "Ultima segnalazione {{date}}",
+        "lastError": "Ultimo tentativo fallito ({{status}})"
+      },
+      "reasons": {
+        "unreachable": "la directory non è riuscita a raggiungere questa istanza",
+        "status": "questa istanza ha risposto con un errore",
+        "invalid": "questa istanza ha restituito un documento non valido",
+        "origin-mismatch": "questa istanza segnala un indirizzo diverso da quello con cui è stata raggiunta",
+        "origin": "la directory ha rifiutato l'indirizzo di questa istanza; deve essere un dominio https senza porta (imposta DOMAIN o PUBLIC_ORIGIN)",
+        "network": "questa istanza non è riuscita a raggiungere la directory",
+        "timeout": "la directory non ha risposto in tempo"
+      }
+    },
+    "browse": {
+      "toggleLabel": "Mostra spazi globali in Esplora",
+      "toggleDescription": "Le persone qui vedono spazi di altre istanze in Spazio Profondo. I loro browser caricano icone e banner dalle istanze proprietarie.",
+      "unavailable": "Questa istanza non è configurata per raggiungere una directory, quindi non c'è nulla da mostrare."
+    },
+    "supportCard": {
+      "label": "Pagina Axon",
+      "toggleLabel": "Mostra la scheda di supporto",
+      "toggleDescription": "Mostra una scheda nella pagina Axon che collega alla pagina di supporto del progetto. Disattivarla nasconde solo quella scheda."
+    },
+    "gif": {
+      "label": "Ricerca GIF",
+      "description": "Abilita la ricerca GIF offerta da Klipy. Ottieni una chiave API gratuita dal portale sviluppatori Klipy.",
+      "placeholderSaved": "Chiave salvata — inserisci una nuova chiave per sostituirla",
+      "placeholderKey": "Chiave API Klipy",
+      "enabled": "Abilitato",
+      "notConfigured": "Non configurato",
+      "clearKey": "Cancella chiave"
+    }
+  },
+  "registration": {
+    "title": "Registrazione",
+    "description": "Controlla chi può creare account su questa istanza. La registrazione pubblica riguarda gli account locali; quella federata riguarda gli utenti di istanze associate che creano un account qui.",
+    "public": {
+      "label": "Registrazione pubblica",
+      "toggleLabel": "Consenti nuovi account locali",
+      "toggleDescription": "Chiunque può creare un account locale dalla pagina di registrazione. Se disattivato, solo i link di invito possono creare nuovi account locali."
+    },
+    "federated": {
+      "label": "Registrazione federata",
+      "toggleLabel": "Consenti nuovi account federati",
+      "toggleDescription": "Gli utenti di altre istanze possono creare un account federato qui tramite le impostazioni Connessioni. Gli account federati esistenti possono sempre accedere indipendentemente da questa impostazione."
+    },
+    "saved": "Impostazioni di registrazione salvate",
+    "saveFailed": "Impossibile aggiornare le impostazioni di registrazione"
+  },
+  "invites": {
+    "label": "Link di invito",
+    "create": "+ Crea link",
+    "tabs": {
+      "active": "Attivi",
+      "archived": "Archiviati"
+    },
+    "loadFailed": "Impossibile caricare gli inviti",
+    "emptyActive": "Nessun link di invito attivo.",
+    "emptyArchived": "Nessun link di invito archiviato.",
+    "noMatch": "Nessun invito corrisponde al filtro attuale.",
+    "filter": {
+      "status": "Stato",
+      "sort": {
+        "recent": "Più recenti",
+        "oldest": "Più vecchi",
+        "name": "Nome (A–Z)",
+        "mostUsed": "Più usati",
+        "expiringSoonest": "In scadenza prima"
+      }
+    },
+    "status": {
+      "active": "Attivi",
+      "expired": "Scaduto",
+      "exhausted": "Esaurito",
+      "revoked": "Revocato"
+    },
+    "expiry": {
+      "preset": {
+        "hour1": "1 ora",
+        "hours24": "24 ore",
+        "days7": "7 giorni",
+        "days30": "30 giorni",
+        "custom": "Personalizzato…"
+      },
+      "keepCurrent": "Mantieni attuale",
+      "invalidFuture": "Scegli una data e un'ora future",
+      "invalidSelection": "Selezione scadenza non valida",
+      "revokedOn": "Revocato il {{date}}",
+      "expiredOn": "Scaduto il {{date}}",
+      "exhausted": "Esaurito",
+      "noExpiration": "Nessuna scadenza",
+      "inDays_one": "Scade tra {{count}} giorno",
+      "inDays_many": "Scade tra {{count}} giorni",
+      "inDays_other": "Scade tra {{count}} giorni",
+      "inHours_one": "Scade tra {{count}} ora",
+      "inHours_many": "Scade tra {{count}} ore",
+      "inHours_other": "Scade tra {{count}} ore"
+    },
+    "form": {
+      "name": "Nome",
+      "namePlaceholder": "es. Gruppo amici 1",
+      "maxUses": "Usi massimi",
+      "unlimited": "Illimitati",
+      "uses": "usi",
+      "expires": "Scade",
+      "nameLength": "Il nome deve avere tra 1 e 64 caratteri",
+      "maxUsesInteger": "Gli usi massimi devono essere un numero intero positivo",
+      "allowGuest": "Consenti l'accesso senza login (ospite)",
+      "allowGuestHint": "Chi riceve il link può entrare solo con un nickname o uno casuale, senza creare una password."
+    },
+    "createModal": {
+      "title": "Crea link di invito",
+      "description": "Genera un link condivisibile per permettere alle persone di registrarsi su questa istanza. Puoi impostare quante volte può essere usato e quando scade.",
+      "submit": "Crea link",
+      "submitting": "Creazione…",
+      "createdCopied": "Link creato. Copiato negli appunti.",
+      "createdManual": "Link creato. Copialo manualmente dalla riga.",
+      "failed": "Impossibile creare l'invito: {{message}}"
+    },
+    "editModal": {
+      "title": "Modifica \"{{name}}\"",
+      "description": "Modifica i limiti di questo link di invito. L'URL resta uguale: chi ce l'ha già potrà continuare a usarlo con i nuovi limiti.",
+      "used": "({{used}} usati)",
+      "maxUsesBelowUsed": "Gli usi massimi non possono essere inferiori agli usi attuali ({{used}})",
+      "noChanges": "Nessuna modifica da salvare",
+      "updated": "Invito aggiornato",
+      "failed": "Impossibile aggiornare l'invito: {{message}}",
+      "submit": "Salva modifiche",
+      "submitting": "Salvataggio…"
+    },
+    "reinstateModal": {
+      "title": "Riattiva \"{{name}}\"",
+      "descriptionRevoked": "Questo invito è stato revocato. Riattivarlo genera un nuovo link con un URL diverso; il vecchio URL resta inattivo.",
+      "descriptionLapsed": "Questo invito è scaduto. Riattivarlo riabilita lo stesso URL; chi l'aveva salvato potrà usarlo di nuovo.",
+      "newLinkWarning": "Verrà generato un nuovo link. Chi possedeva il vecchio URL non potrà più usarlo.",
+      "maxUsesMeta": "(attuale: {{max}}, usati: {{used}})",
+      "maxUsesMin": "Gli usi massimi devono essere almeno {{min}} (usi attuali: {{used}})",
+      "submit": "Riattiva",
+      "submitNewLink": "Riattiva con nuovo link",
+      "submitting": "Riattivazione…",
+      "doneCopied": "Riattivato con un nuovo link. Copiato negli appunti.",
+      "doneManual": "Riattivato con un nuovo link. Copialo manualmente dalla riga.",
+      "doneSameLink": "Riattivato. Lo stesso link è di nuovo attivo.",
+      "failed": "Impossibile riattivare: {{message}}"
+    },
+    "redemptions": {
+      "title": "Riscatti per \"{{name}}\"",
+      "description": "Utenti registrati con questo link di invito, in ordine di iscrizione.",
+      "revokedNotice": "Questo invito è stato revocato. I riscatti qui sotto mostrano gli utenti registrati prima della revoca.",
+      "revokedNoticeDated": "Questo invito è stato revocato il {{date}}. I riscatti qui sotto mostrano gli utenti registrati prima della revoca.",
+      "usesOfMax_one": "{{count}} su {{max}} usi",
+      "usesOfMax_many": "{{count}} su {{max}} usi",
+      "usesOfMax_other": "{{count}} su {{max}} usi",
+      "uses_one": "{{count}} uso",
+      "uses_many": "{{count}} usi",
+      "uses_other": "{{count}} usi",
+      "loadFailed": "Impossibile caricare i riscatti",
+      "loadFailedInline": "Impossibile caricare i riscatti.",
+      "empty": "Nessun riscatto ancora.",
+      "now": "(ora {{name}})",
+      "deletedUser": "Utente eliminato"
+    },
+    "row": {
+      "usage": "{{usage}} usi",
+      "createdBy": "Creato da {{name}}",
+      "unknownCreator": "Sconosciuto",
+      "subtitleActive": "{{usage}} · {{expiry}} · {{creator}}",
+      "subtitleArchived": "{{usage}} · {{expiry}} · {{when}}",
+      "used": "Usato",
+      "expires": "Scade",
+      "expiredAt": "Scaduto il",
+      "revokedAt": "Revocato il",
+      "exhausted": "Esaurito",
+      "created": "Creato",
+      "createdByLabel": "Creato da",
+      "token": "Token",
+      "lastRedeemed": "Ultimo riscatto",
+      "copyLink": "Copia link",
+      "revoke": "Revoca",
+      "viewRedemptions": "Visualizza riscatti",
+      "reinstate": "Riattiva",
+      "deletePermanently": "Elimina definitivamente",
+      "copied": "Link di invito copiato",
+      "copyFailed": "Impossibile copiare il link",
+      "revoked": "Invito revocato",
+      "revokeFailed": "Impossibile revocare: {{message}}",
+      "deleted": "Invito eliminato",
+      "deleteFailed": "Impossibile eliminare: {{message}}",
+      "revokeDialog": {
+        "title": "Revocare \"{{name}}\"?",
+        "description": "Il link smette di funzionare subito. Chi ha l'URL non potrà più usarlo.<br/><br/>Se cambi idea più tardi, <strong>Riattiva</strong> crea un nuovo link per questa voce; l'URL originale resta inattivo.",
+        "confirm": "Revoca link"
+      },
+      "deleteDialog": {
+        "title": "Eliminare definitivamente \"{{name}}\"?",
+        "description": "Questa azione non può essere annullata. Anche la cronologia dei riscatti verrà rimossa. Se vuoi solo disattivare il link, usa invece <strong>Revoca</strong> per conservare la cronologia.",
+        "confirm": "Elimina definitivamente"
+      },
+      "guestBadge": "Ospite"
+    }
+  },
+  "storage": {
+    "title": "Archiviazione",
+    "description": "Monitora lo spazio su disco e pulisci i file orfani lasciati da contenuti eliminati o avatar/banner sostituiti.",
+    "loading": "Caricamento statistiche di archiviazione…",
+    "loadFailed": "Impossibile caricare le statistiche di archiviazione",
+    "refresh": "Aggiorna statistiche",
+    "overview": {
+      "label": "Panoramica archiviazione",
+      "totalFiles": "File totali",
+      "referenced": "Referenziati",
+      "orphanedFiles": "File orfani",
+      "unlinkedUploads": "Caricamenti non collegati",
+      "danglingRecords": "Record pendenti",
+      "staleUploads": "Caricamenti scaduti"
+    },
+    "breakdown": {
+      "label": "Suddivisione per tipo di file",
+      "entry_one": "{{count}} file — {{size}}",
+      "entry_many": "{{count}} file — {{size}}",
+      "entry_other": "{{count}} file — {{size}}"
+    },
+    "uploadLimit": {
+      "label": "Limite caricamento",
+      "maxFileSize": "Dimensione max. file",
+      "saved": "Limite caricamento impostato a {{limit}}",
+      "saveFailed": "Impossibile aggiornare il limite di caricamento"
+    },
+    "cleanup": {
+      "label": "Pulizia",
+      "nothingFound": "Nessun file orfano, caricamento scaduto o record pendente trovato.",
+      "preview": "Anteprima pulizia",
+      "run": "Pulisci ora",
+      "running": "Pulizia in corso…",
+      "previewResult": "Anteprima — nessun file eliminato",
+      "complete": "Pulizia completata",
+      "orphanedFiles_one": "{{count}} file orfano/pendente ({{size}})",
+      "orphanedFiles_many": "{{count}} file orfani/pendenti ({{size}})",
+      "orphanedFiles_other": "{{count}} file orfani/pendenti ({{size}})",
+      "staleRecords_one": ", {{count}} record di caricamento scaduto",
+      "staleRecords_many": ", {{count}} record di caricamento scaduti",
+      "staleRecords_other": ", {{count}} record di caricamento scaduti",
+      "errors_one": "{{count}} errore: {{first}}",
+      "errors_many": "{{count}} errori: {{first}}",
+      "errors_other": "{{count}} errori: {{first}}",
+      "cleanedToast_one": "Pulito {{count}} file ({{size}})",
+      "cleanedToast_many": "Puliti {{count}} file ({{size}})",
+      "cleanedToast_other": "Puliti {{count}} file ({{size}})",
+      "failed": "Pulizia non riuscita"
+    },
+    "stale": {
+      "label": "Caricamenti scaduti",
+      "description": "Sessioni di caricamento tus abbandonate in <code>.tus/</code> (in pausa o interrotte senza DELETE). La scadenza automatica avviene ogni 24 ore; qui puoi pulirle in anticipo.",
+      "maxAge": "Età massima (ore)",
+      "sessionFiles_one": "{{count}} file di sessione ({{size}})",
+      "sessionFiles_many": "{{count}} file di sessione ({{size}})",
+      "sessionFiles_other": "{{count}} file di sessione ({{size}})",
+      "cleanedToast_one": "Pulita {{count}} sessione di caricamento scaduta ({{size}})",
+      "cleanedToast_many": "Pulite {{count}} sessioni di caricamento scadute ({{size}})",
+      "cleanedToast_other": "Pulite {{count}} sessioni di caricamento scadute ({{size}})",
+      "failed": "Pulizia caricamenti scaduti non riuscita"
+    },
+    "media": {
+      "label": "Conservazione media",
+      "olderThan": "Elimina i media della chat più vecchi di",
+      "days": "giorni",
+      "run": "Elimina ora",
+      "running": "Eliminazione…",
+      "files_one": "{{count}} file ({{size}})",
+      "files_many": "{{count}} file ({{size}})",
+      "files_other": "{{count}} file ({{size}})",
+      "deletedToast_one": "Eliminato {{count}} file ({{size}})",
+      "deletedToast_many": "Eliminati {{count}} file ({{size}})",
+      "deletedToast_other": "Eliminati {{count}} file ({{size}})",
+      "failed": "Pulizia media non riuscita"
+    }
+  },
+  "streaming": {
+    "title": "In diretta",
+    "description": "Questi limiti si applicano a tutti gli utenti di questa istanza. Gli utenti possono scegliere valori entro questi limiti.",
+    "units": {
+      "fps": "{{value}} fps",
+      "kbpsLabel": "kbps"
+    },
+    "bandwidth": {
+      "label": "Larghezza di banda",
+      "description": "Limiti minimo e massimo del bitrate e incremento del cursore di qualità.",
+      "customBitrate": {
+        "label": "Consenti bitrate personalizzato",
+        "description": "Permette agli utenti di impostare il proprio bitrate invece dei valori predefiniti della matrice"
+      },
+      "range": "Intervallo bitrate",
+      "min": "Min.",
+      "max": "Max.",
+      "step": "Passo cursore"
+    },
+    "quality": {
+      "label": "Qualità",
+      "description": "Opzioni di risoluzione e frequenza fotogrammi disponibili per la condivisione schermo.",
+      "resolutions": "Risoluzioni consentite",
+      "framerates": "Frequenze fotogrammi consentite"
+    },
+    "highEndWarning": {
+      "title": "Impostazioni ad alte prestazioni abilitate.",
+      "description": "Trasmettere oltre 1080p o 60 fps richiede molta potenza di codifica CPU/GPU lato client e può saturare la banda del server, soprattutto tramite TURN. Configurazioni elevate (es. 4K a 120 fps) possono richiedere fino a 45 Mbps per flusso attivo. Assicurati che la tua infrastruttura regga questo carico prima di abilitarle per tutti."
+    },
+    "matrix": {
+      "label": "Matrice bitrate",
+      "description": "Bitrate predefiniti per risoluzione e fotogrammi. Modifica singole celle o scala tutti i valori insieme.",
+      "scaleAll": "Scala tutto",
+      "scaleHint": "Trascina per scalare tutti i bitrate. Rifinisci le singole celle qui sotto.",
+      "cellDefault": "Predefinito: {{value}} (clicca × per ripristinare)",
+      "cellEdit": "Clicca per modificare",
+      "resetAll": "Ripristina tutto ai valori predefiniti"
+    },
+    "capWarning": {
+      "title": "I valori della matrice superano il limite globale.",
+      "description": "Alcuni valori di bitrate superano il massimo di {{max}}. I flussi con quelle combinazioni saranno ridotti fino al limite."
+    }
+  },
+  "updates": {
+    "title": "Aggiornamenti",
+    "badge": {
+      "settingsAriaLabel": "Impostazioni, aggiornamento dell'istanza disponibile",
+      "toast": "Axon {{version}} è disponibile per questa istanza",
+      "toastAction": "Visualizza"
+    },
+    "description": "Quale versione sta eseguendo questa istanza e come aggiornarla.",
+    "loading": "Caricamento stato aggiornamenti…",
+    "loadFailed": "Impossibile caricare lo stato degli aggiornamenti.",
+    "copyFailed": "Impossibile copiare. Seleziona il comando e copialo manualmente.",
+    "running": {
+      "label": "In esecuzione",
+      "commit": "commit {{commit}} · ",
+      "channel": {
+        "prebuilt": "immagine precompilata",
+        "source": "compilato dai sorgenti",
+        "unknown": "metodo di installazione non registrato"
+      }
+    },
+    "available": {
+      "label": "Disponibile",
+      "version": "Axon {{version}} è disponibile",
+      "released": "Rilasciato il {{date}} · ",
+      "releaseNotes": "Note di rilascio",
+      "fromInstallDir": "Dalla cartella di installazione:",
+      "scriptDescription": "Crea uno snapshot del database, scarica la nuova immagine e riavvia solo il container Axon. Se la nuova versione non si avvia sana o esegue ancora il vecchio codice, ripristina la versione attuale.",
+      "portableLabel": "Axon Server Portatile:",
+      "portableHint": "Se questa istanza gira su Axon Server Portatile, apri il Pannello Proprietario locale (<code>http://127.0.0.1:8095</code>) per aggiornamenti in 1 clic, oppure esegui <code>Axon.ps1 -Atualizar</code> (Windows) / <code>./axon.sh atualizar</code> (Linux/macOS).",
+      "noScript": "Non ho update.sh",
+      "manualIntro": "update.sh è incluso dalla versione 1.0.5 in poi. Su un repository git, <code>git pull</code> lo scarica. Altrimenti esegui i passaggi manualmente dopo uno snapshot con <code>./backup.sh</code>.",
+      "prebuiltInstall": "Installazione con immagine precompilata:",
+      "sourceInstall": "Installazione dai sorgenti:",
+      "manualWarning": "Indica esplicitamente il servizio <code>backspace</code> e non passare <code>--remove-orphans</code>. Compose lo suggerirà se esegui altri container in questo progetto, eliminandoli."
+    },
+    "upToDate": "Stai usando l'ultima versione.",
+    "disabled": {
+      "title": "Il controllo aggiornamenti è disattivato",
+      "description": "Questa istanza non contatterà GitHub. Imposta <code>BACKSPACE_UPDATE_CHECK=true</code> nel tuo <code>.env</code> per consentire la verifica, o controlla personalmente la pagina dei rilasci."
+    },
+    "rateLimited": {
+      "title": "GitHub ha limitato la richiesta",
+      "description": "Questo non indica se esista o meno un aggiornamento. Riprova più tardi."
+    },
+    "unreachable": {
+      "title": "Impossibile verificare gli aggiornamenti",
+      "description": "Impossibile raggiungere GitHub, quindi questo non indica se esista un aggiornamento. La tua istanza non è interessata."
+    },
+    "lastChecked": "Ultimo controllo {{when}}",
+    "noLookups": "Nessuna verifica eseguita",
+    "checkAgain": "Ricontrolla",
+    "checking": "Controllo…"
+  },
+  "users": {
+    "title": "Utenti",
+    "description": "Visualizza e gestisci gli account utente su questa istanza.",
+    "searchPlaceholder": "Cerca utenti…",
+    "loading": "Caricamento utenti…",
+    "loadFailed": "Impossibile caricare gli utenti",
+    "empty": "Nessun utente trovato",
+    "filters": {
+      "allInstances": "Tutte le istanze",
+      "localOnly": "Solo locali",
+      "allRoles": "Tutti i ruoli",
+      "admin": "Amministratore",
+      "nonAdmin": "Non amministratore",
+      "joinedAfter": "Iscritto dopo il",
+      "joinedBefore": "Iscritto prima del",
+      "newest": "Più recenti prima",
+      "oldest": "Più vecchi prima",
+      "nameDesc": "Nome Z-A",
+      "deleted": "Eliminato",
+      "clear": "Cancella filtri"
+    },
+    "badge": {
+      "admin": "Amministratore",
+      "deleted": "Eliminato"
+    },
+    "badges": {
+      "title": "Badge per {{username}}",
+      "selected": "{{selected}}/{{max}} selezionati",
+      "groupLabel": "Badge assegnati a {{username}}",
+      "granted": "Badge assegnati",
+      "saveFailed": "Impossibile salvare i badge.",
+      "saving": "Salvataggio…"
+    },
+    "actions": {
+      "demote": "Rimuovi da amministratore",
+      "promote": "Promuovi ad amministratore",
+      "federatedNoAdmin": "Gli utenti federati non possono essere amministratori",
+      "resetPassword": "Reimposta password",
+      "federatedNoReset": "Gli utenti federati si autenticano tramite la propria istanza di origine",
+      "delete": "Elimina utente",
+      "selfDelete": "Usa le impostazioni account per eliminare il tuo account",
+      "badges": "Modifica badge",
+      "federatedNoBadges": "I badge degli utenti di altre istanze provengono dalla loro istanza di origine"
+    },
+    "tempPassword": {
+      "label": "Password temporanea:",
+      "note": "Mostrata una sola volta. L'utente è stato disconnesso e deve accedere di nuovo."
+    },
+    "pagination": "Pagina {{page}} di {{total}} ({{users}})",
+    "count_one": "{{count}} utente",
+    "count_many": "{{count}} utenti",
+    "count_other": "{{count}} utenti",
+    "roleFailed": "Impossibile aggiornare il ruolo",
+    "resetFailed": "Impossibile reimpostare la password",
+    "actionFailed": "Azione non riuscita",
+    "resetDialog": {
+      "title": "Reimposta password",
+      "description": "Reimpostare la password di <strong>{{username}}</strong>? Verrà disconnesso subito e dovrà accedere con la nuova password temporanea.",
+      "confirm": "Reimposta password"
+    },
+    "demoteDialog": {
+      "title": "Rimuovi amministratore",
+      "description": "Rimuovere i privilegi di amministratore a <strong>{{username}}</strong>? Perderà l'accesso alle impostazioni dell'istanza.",
+      "confirm": "Degrada"
+    },
+    "deleteDialog": {
+      "title": "Elimina utente",
+      "description": "Eliminare definitivamente <strong>{{username}}</strong>? Verrà rimosso da tutti gli spazi, messaggi diretti e liste amici. Azione irreversibile.",
+      "confirm": "Elimina utente"
+    }
+  },
+  "mobile": {
+    "title": "Istanza",
+    "sections": {
+      "general": "Generale",
+      "registration": "Registrazione",
+      "federation": "Federazione",
+      "streaming": "In diretta",
+      "storage": "Archiviazione",
+      "updates": "Aggiornamenti",
+      "users": "Utenti",
+      "telemetry": "Saluta"
+    }
+  },
+  "ownerPanel": {
+    "sectionLabel": "Pannello Server (Pannello Proprietario)",
+    "title": "Amministrazione locale del server portatile",
+    "description": "Gestisci l'alimentazione del server, backup del database (.db), modalità di rete, Cloudflare Tunnel e log di diagnostica in sicurezza fuori da Docker.",
+    "openButton": "Apri Pannello Server",
+    "openingButton": "Apertura pannello…",
+    "launcherHint": "Si apre in sicurezza su questo PC tramite il collegamento locale Axon Admin.",
+    "hostHint": "Funziona solo sul computer host (127.0.0.1) o tramite l'icona nella barra di sistema.",
+    "openFailed": "Impossibile aprire automaticamente. Sul PC host, apri {{url}} o clicca l'icona Axon nella barra di sistema.",
+    "status": {
+      "running": "In esecuzione locale · 127.0.0.1:{{port}}",
+      "available": "Launcher locale trovato · 127.0.0.1:{{port}}",
+      "hostOnly": "Solo PC host · 127.0.0.1:{{port}}"
+    }
+  }
+}

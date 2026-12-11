@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AxonBrandLockup, type AxonBrandPulseOrigin } from '../ui/AxonBrandLockup';
+import { LanguageQuickSelector } from '../ui/LanguageQuickSelector';
 import { CyberpunkBackdrop } from './CyberpunkBackdrop';
 import { emitAxonEnvEvent, type AxonAccentKey } from '../ui/axonEnvironmentBus';
 import { isElectron } from '../../platform/platform';
@@ -135,6 +136,11 @@ export function AuthShell(props: {
           className="absolute top-0 left-0 right-0 h-8 z-30 titlebar-drag"
         />
 
+        {/* Quick language switcher below native titlebar controls */}
+        <div className="absolute top-10 right-4 z-40">
+          <LanguageQuickSelector noDrag />
+        </div>
+
         <AuthStagePulseContext.Provider value={pulseContextValue}>
           <div className="relative z-10 flex-1 min-h-0 overflow-y-auto flex flex-col">
             {wide ? (
@@ -165,12 +171,17 @@ export function AuthShell(props: {
   }
 
   return (
-    <div className="auth-stage h-full overflow-y-auto">
+    <div className="auth-stage relative h-full overflow-y-auto">
       <CyberpunkBackdrop />
       <div className="auth-orbit" aria-hidden="true" />
+      {!bare && (
+        <div className="fixed top-4 right-4 z-40">
+          <LanguageQuickSelector />
+        </div>
+      )}
 
       <AuthStagePulseContext.Provider value={pulseContextValue}>
-        <main className="min-h-full flex flex-col items-center justify-center px-4 py-10 md:py-14">
+        <main className="min-h-full flex flex-col items-center justify-center px-4 pt-14 pb-10 md:py-14">
           <header className="mb-7">
             <AxonBrandLockup
               size="hero"

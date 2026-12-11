@@ -1,0 +1,513 @@
+{
+  "general": {
+    "title": "Général",
+    "description": "Configurez votre instance Axon. Ces paramètres s'appliquent à tous les utilisateurs.",
+    "instanceName": {
+      "label": "Nom de l'instance",
+      "description": "Le nom affiché sur la page de connexion et aux instances fédérées.",
+      "counter": "{{length}}/{{max}}"
+    },
+    "discovery": {
+      "label": "Découverte des espaces",
+      "description": "Jusqu'où les espaces de cette instance peuvent être trouvés.",
+      "levels": {
+        "invite": {
+          "label": "Sur invitation uniquement",
+          "description": "Les espaces ici ne sont listés nulle part. Les liens d'invitation fonctionnent toujours."
+        },
+        "local": {
+          "label": "Découverte locale des espaces",
+          "description": "Les espaces apparaissent dans Explorer pour les personnes sur cette instance et sur les instances connectées."
+        },
+        "global": {
+          "label": "Autoriser le référencement global",
+          "description": "Chaque espace peut ensuite être listé manuellement dans l'annuaire global Axon depuis ses propres paramètres de Découverte."
+        }
+      },
+      "unconfigured": "Cette instance n'est pas configurée pour joindre un annuaire, rien ne peut donc être listé globalement."
+    },
+    "directory": {
+      "listingHint": "Activer cette option ne liste aucun espace tout seul. Chaque espace doit encore activer « {{setting}} » dans ses paramètres de Découverte.",
+      "showMeWhere": "Me montrer où",
+      "saveAndShowMeWhere": "Enregistrer et me montrer où",
+      "listedCount_one": "{{count}} espace listé",
+      "listedCount_many": "{{count}} espaces listés",
+      "listedCount_other": "{{count}} espaces listés",
+      "registrationClosed": "Les nouveaux comptes depuis d'autres instances sont fermés, les espaces listés apparaîtront donc fermés aux nouveaux comptes.",
+      "openFederatedRegistration": "Ouvrir les comptes fédérés",
+      "disclosure": "Pour chaque espace listé, cela rend publics : son nom, sa description, son icône, sa bannière, le nombre de membres et l'adresse de cette instance. Les visiteurs de l'annuaire chargent l'icône et la bannière depuis cette instance.",
+      "status": {
+        "never": "Jamais signalé",
+        "lastPing": "Dernier signalement {{date}}",
+        "lastError": "Dernière tentative échouée ({{status}})"
+      },
+      "reasons": {
+        "unreachable": "l'annuaire n'a pas pu joindre cette instance",
+        "status": "cette instance a répondu avec une erreur",
+        "invalid": "cette instance a renvoyé un document invalide",
+        "origin-mismatch": "cette instance signale une adresse différente de celle utilisée pour la joindre",
+        "origin": "l'annuaire a refusé l'adresse de cette instance ; ce doit être un domaine https sans port (définissez DOMAIN ou PUBLIC_ORIGIN)",
+        "network": "cette instance n'a pas pu joindre l'annuaire",
+        "timeout": "l'annuaire n'a pas répondu à temps"
+      }
+    },
+    "browse": {
+      "toggleLabel": "Afficher les espaces globaux dans Explorer",
+      "toggleDescription": "Les utilisateurs ici voient les espaces d'autres instances dans l'Espace lointain. Leurs navigateurs chargent les icônes et bannières depuis les instances propriétaires.",
+      "unavailable": "Cette instance n'est pas configurée pour joindre un annuaire, il n'y a donc rien à afficher."
+    },
+    "supportCard": {
+      "label": "Page Axon",
+      "toggleLabel": "Afficher la carte de soutien",
+      "toggleDescription": "Affiche une carte sur la page Axon menant à la page de soutien du projet. La désactiver masque uniquement cette carte."
+    },
+    "gif": {
+      "label": "Recherche de GIF",
+      "description": "Activez la recherche de GIF propulsée par Klipy. Obtenez une clé API gratuite sur le portail développeur Klipy.",
+      "placeholderSaved": "Clé enregistrée — saisissez une nouvelle clé pour la remplacer",
+      "placeholderKey": "Clé API Klipy",
+      "enabled": "Activé",
+      "notConfigured": "Non configuré",
+      "clearKey": "Effacer la clé"
+    }
+  },
+  "registration": {
+    "title": "Inscription",
+    "description": "Contrôlez qui peut créer un compte sur cette instance. L'inscription publique couvre les comptes locaux ; l'inscription fédérée couvre les utilisateurs d'instances appairées créant un compte ici.",
+    "public": {
+      "label": "Inscription publique",
+      "toggleLabel": "Autoriser les nouveaux comptes locaux",
+      "toggleDescription": "Tout le monde peut créer un compte local depuis la page d'inscription. Si désactivé, seuls les liens d'invitation permettent de créer de nouveaux comptes locaux."
+    },
+    "federated": {
+      "label": "Inscription fédérée",
+      "toggleLabel": "Autoriser les nouveaux comptes fédérés",
+      "toggleDescription": "Les utilisateurs d'autres instances peuvent créer un compte fédéré ici via leurs paramètres de Connexions. Les comptes fédérés existants peuvent toujours se connecter quel que soit ce réglage."
+    },
+    "saved": "Paramètres d'inscription enregistrés",
+    "saveFailed": "Impossible de mettre à jour les paramètres d'inscription"
+  },
+  "invites": {
+    "label": "Liens d'invitation",
+    "create": "+ Créer un lien",
+    "tabs": {
+      "active": "Actifs",
+      "archived": "Archivés"
+    },
+    "loadFailed": "Échec du chargement des invitations",
+    "emptyActive": "Aucun lien d'invitation actif.",
+    "emptyArchived": "Aucun lien d'invitation archivé.",
+    "noMatch": "Aucune invitation ne correspond au filtre actuel.",
+    "filter": {
+      "status": "Statut",
+      "sort": {
+        "recent": "Plus récents",
+        "oldest": "Plus anciens",
+        "name": "Nom (A–Z)",
+        "mostUsed": "Les plus utilisés",
+        "expiringSoonest": "Expire bientôt"
+      }
+    },
+    "status": {
+      "active": "Actifs",
+      "expired": "Expiré",
+      "exhausted": "Épuisé",
+      "revoked": "Révoqué"
+    },
+    "expiry": {
+      "preset": {
+        "hour1": "1 heure",
+        "hours24": "24 heures",
+        "days7": "7 jours",
+        "days30": "30 jours",
+        "custom": "Personnalisé…"
+      },
+      "keepCurrent": "Conserver l'actuel",
+      "invalidFuture": "Choisissez une date et une heure futures",
+      "invalidSelection": "Sélection d'expiration invalide",
+      "revokedOn": "Révoqué le {{date}}",
+      "expiredOn": "Expiré le {{date}}",
+      "exhausted": "Épuisé",
+      "noExpiration": "Sans expiration",
+      "inDays_one": "Expire dans {{count}} jour",
+      "inDays_many": "Expire dans {{count}} jours",
+      "inDays_other": "Expire dans {{count}} jours",
+      "inHours_one": "Expire dans {{count}} heure",
+      "inHours_many": "Expire dans {{count}} heures",
+      "inHours_other": "Expire dans {{count}} heures"
+    },
+    "form": {
+      "name": "Nom",
+      "namePlaceholder": "ex. Amis groupe 1",
+      "maxUses": "Utilisations max.",
+      "unlimited": "Illimité",
+      "uses": "utilisations",
+      "expires": "Expire",
+      "nameLength": "Le nom doit contenir entre 1 et 64 caractères",
+      "maxUsesInteger": "Les utilisations max. doivent être un entier positif",
+      "allowGuest": "Autoriser l'accès sans connexion (invité)",
+      "allowGuestHint": "Les destinataires peuvent entrer simplement avec un pseudo ou un pseudo aléatoire, sans créer de mot de passe."
+    },
+    "createModal": {
+      "title": "Créer un lien d'invitation",
+      "description": "Générez un lien partageable pour permettre aux gens de s'inscrire sur cette instance. Vous définirez le nombre d'utilisations et la date d'expiration.",
+      "submit": "Créer le lien",
+      "submitting": "Création…",
+      "createdCopied": "Lien créé. Copié dans le presse-papiers.",
+      "createdManual": "Lien créé. Copiez-le manuellement depuis la ligne.",
+      "failed": "Impossible de créer l'invitation : {{message}}"
+    },
+    "editModal": {
+      "title": "Modifier « {{name}} »",
+      "description": "Ajustez les limites de ce lien d'invitation. L'URL reste identique — toute personne qui la possède déjà pourra l'utiliser sous les nouvelles conditions.",
+      "used": "({{used}} utilisés)",
+      "maxUsesBelowUsed": "Les utilisations max. ne peuvent pas être inférieures aux utilisations actuelles ({{used}})",
+      "noChanges": "Aucune modification à enregistrer",
+      "updated": "Invitation mise à jour",
+      "failed": "Impossible de mettre à jour l'invitation : {{message}}",
+      "submit": "Enregistrer les modifications",
+      "submitting": "Enregistrement…"
+    },
+    "reinstateModal": {
+      "title": "Réactiver « {{name}} »",
+      "descriptionRevoked": "Cette invitation a été révoquée. La réactiver génère un nouveau lien avec une autre URL — l'ancienne URL reste inactive.",
+      "descriptionLapsed": "Cette invitation a expiré. La réactiver remet en service la même URL — ceux qui l'avaient gardée pourront l'utiliser à nouveau.",
+      "newLinkWarning": "Un nouveau lien sera généré. Quiconque possédait l'ancienne URL ne pourra plus l'utiliser.",
+      "maxUsesMeta": "(actuel : {{max}}, utilisés : {{used}})",
+      "maxUsesMin": "Les utilisations max. doivent être au moins {{min}} (utilisations actuelles : {{used}})",
+      "submit": "Réactiver",
+      "submitNewLink": "Réactiver avec un nouveau lien",
+      "submitting": "Réactivation…",
+      "doneCopied": "Réactivée avec un nouveau lien. Copié dans le presse-papiers.",
+      "doneManual": "Réactivée avec un nouveau lien. Copiez-le manuellement depuis la ligne.",
+      "doneSameLink": "Réactivée. Le même lien est de nouveau actif.",
+      "failed": "Échec de la réactivation : {{message}}"
+    },
+    "redemptions": {
+      "title": "Utilisations de « {{name}} »",
+      "description": "Utilisateurs inscrits via ce lien d'invitation, dans l'ordre d'inscription.",
+      "revokedNotice": "Cette invitation a été révoquée. Les utilisations ci-dessous correspondent aux personnes inscrites avant la révocation.",
+      "revokedNoticeDated": "Cette invitation a été révoquée le {{date}}. Les utilisations ci-dessous correspondent aux personnes inscrites avant la révocation.",
+      "usesOfMax_one": "{{count}} sur {{max}} utilisations",
+      "usesOfMax_many": "{{count}} sur {{max}} utilisations",
+      "usesOfMax_other": "{{count}} sur {{max}} utilisations",
+      "uses_one": "{{count}} utilisation",
+      "uses_many": "{{count}} utilisations",
+      "uses_other": "{{count}} utilisations",
+      "loadFailed": "Impossible de charger les utilisations",
+      "loadFailedInline": "Impossible de charger les utilisations.",
+      "empty": "Aucune utilisation pour le moment.",
+      "now": "(maintenant {{name}})",
+      "deletedUser": "Utilisateur supprimé"
+    },
+    "row": {
+      "usage": "{{usage}} utilisations",
+      "createdBy": "Créé par {{name}}",
+      "unknownCreator": "Inconnu",
+      "subtitleActive": "{{usage}} · {{expiry}} · {{creator}}",
+      "subtitleArchived": "{{usage}} · {{expiry}} · {{when}}",
+      "used": "Utilisé",
+      "expires": "Expire",
+      "expiredAt": "Expiré le",
+      "revokedAt": "Révoqué le",
+      "exhausted": "Épuisé",
+      "created": "Créé",
+      "createdByLabel": "Créé par",
+      "token": "Token",
+      "lastRedeemed": "Dernière utilisation",
+      "copyLink": "Copier le lien",
+      "revoke": "Révoquer",
+      "viewRedemptions": "Voir les utilisations",
+      "reinstate": "Réactiver",
+      "deletePermanently": "Supprimer définitivement",
+      "copied": "Lien d'invitation copié",
+      "copyFailed": "Échec de la copie du lien",
+      "revoked": "Invitation révoquée",
+      "revokeFailed": "Échec de la révocation : {{message}}",
+      "deleted": "Invitation supprimée",
+      "deleteFailed": "Échec de la suppression : {{message}}",
+      "revokeDialog": {
+        "title": "Révoquer « {{name}} » ?",
+        "description": "Le lien cesse de fonctionner immédiatement. Quiconque possède l'URL ne peut plus l'utiliser.<br/><br/>Si vous changez d'avis plus tard, <strong>Réactiver</strong> génère un nouveau lien sous cette entrée — l'URL d'origine reste inactive.",
+        "confirm": "Révoquer le lien"
+      },
+      "deleteDialog": {
+        "title": "Supprimer définitivement « {{name}} » ?",
+        "description": "Cette action est irréversible. L'historique d'utilisation de ce lien sera aussi supprimé. Si vous souhaitez seulement désactiver le lien, utilisez plutôt <strong>Révoquer</strong> afin de conserver l'historique.",
+        "confirm": "Supprimer définitivement"
+      },
+      "guestBadge": "Invité"
+    }
+  },
+  "storage": {
+    "title": "Stockage",
+    "description": "Surveillez l'utilisation du disque et nettoyez les fichiers orphelins laissés par du contenu supprimé ou des avatars/bannières remplacés.",
+    "loading": "Chargement des statistiques de stockage…",
+    "loadFailed": "Échec du chargement des statistiques de stockage",
+    "refresh": "Actualiser les statistiques",
+    "overview": {
+      "label": "Aperçu du stockage",
+      "totalFiles": "Fichiers totaux",
+      "referenced": "Référencés",
+      "orphanedFiles": "Fichiers orphelins",
+      "unlinkedUploads": "Envois non liés",
+      "danglingRecords": "Enregistrements orphelins",
+      "staleUploads": "Envois obsolètes"
+    },
+    "breakdown": {
+      "label": "Répartition par type de fichier",
+      "entry_one": "{{count}} fichier — {{size}}",
+      "entry_many": "{{count}} fichiers — {{size}}",
+      "entry_other": "{{count}} fichiers — {{size}}"
+    },
+    "uploadLimit": {
+      "label": "Limite d'envoi",
+      "maxFileSize": "Taille max. de fichier",
+      "saved": "Limite d'envoi définie sur {{limit}}",
+      "saveFailed": "Échec de la mise à jour de la limite d'envoi"
+    },
+    "cleanup": {
+      "label": "Nettoyage",
+      "nothingFound": "Aucun fichier orphelin, envoi obsolète ou enregistrement orphelin trouvé.",
+      "preview": "Aperçu du nettoyage",
+      "run": "Nettoyer maintenant",
+      "running": "Nettoyage…",
+      "previewResult": "Aperçu — aucun fichier supprimé",
+      "complete": "Nettoyage terminé",
+      "orphanedFiles_one": "{{count}} fichier orphelin ({{size}})",
+      "orphanedFiles_many": "{{count}} fichiers orphelins ({{size}})",
+      "orphanedFiles_other": "{{count}} fichiers orphelins ({{size}})",
+      "staleRecords_one": ", {{count}} enregistrement d'envoi obsolète",
+      "staleRecords_many": ", {{count}} enregistrements d'envoi obsolètes",
+      "staleRecords_other": ", {{count}} enregistrements d'envoi obsolètes",
+      "errors_one": "{{count}} erreur : {{first}}",
+      "errors_many": "{{count}} erreurs : {{first}}",
+      "errors_other": "{{count}} erreurs : {{first}}",
+      "cleanedToast_one": "{{count}} fichier nettoyé ({{size}})",
+      "cleanedToast_many": "{{count}} fichiers nettoyés ({{size}})",
+      "cleanedToast_other": "{{count}} fichiers nettoyés ({{size}})",
+      "failed": "Échec du nettoyage"
+    },
+    "stale": {
+      "label": "Envois obsolètes",
+      "description": "Sessions d'envoi tus abandonnées dans <code>.tus/</code> (en pause ou plantées sans DELETE). L'expiration automatique tourne toutes les 24 heures ; vous pouvez nettoyer par anticipation.",
+      "maxAge": "Âge maximal (heures)",
+      "sessionFiles_one": "{{count}} fichier de session ({{size}})",
+      "sessionFiles_many": "{{count}} fichiers de session ({{size}})",
+      "sessionFiles_other": "{{count}} fichiers de session ({{size}})",
+      "cleanedToast_one": "{{count}} session d'envoi obsolète nettoyée ({{size}})",
+      "cleanedToast_many": "{{count}} sessions d'envoi obsolètes nettoyées ({{size}})",
+      "cleanedToast_other": "{{count}} sessions d'envoi obsolètes nettoyées ({{size}})",
+      "failed": "Échec du nettoyage des envois obsolètes"
+    },
+    "media": {
+      "label": "Conservation des médias",
+      "olderThan": "Supprimer les médias de discussion de plus de",
+      "days": "jours",
+      "run": "Supprimer maintenant",
+      "running": "Suppression…",
+      "files_one": "{{count}} fichier ({{size}})",
+      "files_many": "{{count}} fichiers ({{size}})",
+      "files_other": "{{count}} fichiers ({{size}})",
+      "deletedToast_one": "{{count}} fichier supprimé ({{size}})",
+      "deletedToast_many": "{{count}} fichiers supprimés ({{size}})",
+      "deletedToast_other": "{{count}} fichiers supprimés ({{size}})",
+      "failed": "Échec du nettoyage des médias"
+    }
+  },
+  "streaming": {
+    "title": "En diffusion",
+    "description": "Ces limites s'appliquent à tous les utilisateurs de cette instance. Les utilisateurs peuvent choisir des valeurs dans ces bornes.",
+    "units": {
+      "fps": "{{value}} fps",
+      "kbpsLabel": "kbps"
+    },
+    "bandwidth": {
+      "label": "Bande passante",
+      "description": "Bornes minimale et maximale de débit, ainsi que le pas du curseur de qualité.",
+      "customBitrate": {
+        "label": "Autoriser un débit personnalisé",
+        "description": "Permet aux utilisateurs de définir leur propre débit au lieu des valeurs par défaut de la matrice"
+      },
+      "range": "Plage de débit",
+      "min": "Min.",
+      "max": "Max.",
+      "step": "Pas du curseur"
+    },
+    "quality": {
+      "label": "Qualité",
+      "description": "Options de résolution et de fréquence d'images disponibles pour le partage d'écran.",
+      "resolutions": "Résolutions autorisées",
+      "framerates": "Fréquences d'images autorisées"
+    },
+    "highEndWarning": {
+      "title": "Paramètres haute performance activés.",
+      "description": "Diffuser au-delà de 1080p ou 60 ips demande une forte puissance d'encodage CPU/GPU côté client et peut saturer la bande passante du serveur, surtout via TURN. Les réglages élevés (ex. 4K à 120 ips) peuvent consommer jusqu'à 45 Mbit/s par flux actif. Assurez-vous que votre infrastructure peut supporter cette charge avant de les activer pour tous."
+    },
+    "matrix": {
+      "label": "Matrice de débits",
+      "description": "Débits par défaut par résolution et fréquence d'images. Modifiez chaque cellule ou ajustez toutes les valeurs en une fois.",
+      "scaleAll": "Tout ajuster",
+      "scaleHint": "Faites glisser pour ajuster tous les débits. Affinez les cellules individuelles ci-dessous.",
+      "cellDefault": "Par défaut : {{value}} (cliquez sur × pour réinitialiser)",
+      "cellEdit": "Cliquer pour modifier",
+      "resetAll": "Tout réinitialiser par défaut"
+    },
+    "capWarning": {
+      "title": "Les valeurs de la matrice dépassent le plafond global.",
+      "description": "Certains débits dépassent votre maximum de {{max}}. Les flux sur ces combinaisons seront limités à votre plafond."
+    }
+  },
+  "updates": {
+    "title": "Mises à jour",
+    "badge": {
+      "settingsAriaLabel": "Paramètres, mise à jour d'instance disponible",
+      "toast": "Axon {{version}} est disponible pour cette instance",
+      "toastAction": "Voir"
+    },
+    "description": "La version exécutée par cette instance et comment la mettre à jour.",
+    "loading": "Chargement de l'état des mises à jour…",
+    "loadFailed": "Impossible de charger l'état des mises à jour.",
+    "copyFailed": "Impossible de copier. Sélectionnez la commande et copiez-la manuellement.",
+    "running": {
+      "label": "En cours d'exécution",
+      "commit": "commit {{commit}} · ",
+      "channel": {
+        "prebuilt": "image précompilée",
+        "source": "compilé depuis les sources",
+        "unknown": "méthode d'installation non enregistrée"
+      }
+    },
+    "available": {
+      "label": "Disponible",
+      "version": "Axon {{version}} est disponible",
+      "released": "Publié le {{date}} · ",
+      "releaseNotes": "Notes de version",
+      "fromInstallDir": "Depuis votre dossier d'installation :",
+      "scriptDescription": "Prend un instantané de la base de données, télécharge la nouvelle image et redémarre uniquement le conteneur Axon. Si la nouvelle version ne démarre pas sainement ou reste sur l'ancien code, votre version actuelle est restaurée.",
+      "portableLabel": "Axon Serveur Portable :",
+      "portableHint": "Si cette instance tourne sur Axon Serveur Portable, ouvrez le Panneau Propriétaire local (<code>http://127.0.0.1:8095</code>) pour une mise à jour en 1 clic, ou lancez <code>Axon.ps1 -Atualizar</code> (Windows) / <code>./axon.sh atualizar</code> (Linux/macOS).",
+      "noScript": "Je n'ai pas update.sh",
+      "manualIntro": "update.sh est livré à partir de la 1.0.5. Sur un dépôt git, <code>git pull</code> l'ajoute. Sinon, exécutez les étapes manuellement après un instantané via <code>./backup.sh</code>.",
+      "prebuiltInstall": "Installation par image précompilée :",
+      "sourceInstall": "Installation depuis les sources :",
+      "manualWarning": "Nommez explicitement le service <code>backspace</code> et ne passez pas <code>--remove-orphans</code>. Compose le suggérera si d'autres conteneurs tournent dans ce projet, et cela les supprimerait."
+    },
+    "upToDate": "Vous utilisez la dernière version.",
+    "disabled": {
+      "title": "La vérification des mises à jour est désactivée",
+      "description": "Cette instance ne contactera pas GitHub. Définissez <code>BACKSPACE_UPDATE_CHECK=true</code> dans votre <code>.env</code> pour autoriser la vérification, ou consultez vous-même la page des versions."
+    },
+    "rateLimited": {
+      "title": "GitHub a limité la requête",
+      "description": "Cela n'indique pas si une mise à jour existe. Réessayez plus tard."
+    },
+    "unreachable": {
+      "title": "Impossible de vérifier les mises à jour",
+      "description": "GitHub est inaccessible, cela n'indique donc pas si une mise à jour existe. Votre instance n'est pas affectée."
+    },
+    "lastChecked": "Dernière vérification {{when}}",
+    "noLookups": "Aucune vérification effectuée",
+    "checkAgain": "Vérifier à nouveau",
+    "checking": "Vérification…"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "description": "Consultez et gérez les comptes utilisateurs de cette instance.",
+    "searchPlaceholder": "Rechercher des utilisateurs…",
+    "loading": "Chargement des utilisateurs…",
+    "loadFailed": "Échec du chargement des utilisateurs",
+    "empty": "Aucun utilisateur trouvé",
+    "filters": {
+      "allInstances": "Toutes les instances",
+      "localOnly": "Locaux uniquement",
+      "allRoles": "Tous les rôles",
+      "admin": "Administrateur",
+      "nonAdmin": "Non-administrateur",
+      "joinedAfter": "Inscrit après le",
+      "joinedBefore": "Inscrit avant le",
+      "newest": "Plus récents d'abord",
+      "oldest": "Plus anciens d'abord",
+      "nameDesc": "Nom Z-A",
+      "deleted": "Supprimé",
+      "clear": "Effacer les filtres"
+    },
+    "badge": {
+      "admin": "Administrateur",
+      "deleted": "Supprimé"
+    },
+    "badges": {
+      "title": "Badges de {{username}}",
+      "selected": "{{selected}}/{{max}} sélectionnés",
+      "groupLabel": "Badges attribués à {{username}}",
+      "granted": "Badges attribués",
+      "saveFailed": "Impossible d'enregistrer les badges.",
+      "saving": "Enregistrement…"
+    },
+    "actions": {
+      "demote": "Retirer les droits d'administrateur",
+      "promote": "Promouvoir administrateur",
+      "federatedNoAdmin": "Les utilisateurs fédérés ne peuvent pas être administrateurs",
+      "resetPassword": "Réinitialiser le mot de passe",
+      "federatedNoReset": "Les utilisateurs fédérés s'authentifient via leur instance d'origine",
+      "delete": "Supprimer l'utilisateur",
+      "selfDelete": "Utilisez les paramètres du compte pour supprimer votre propre compte",
+      "badges": "Modifier les badges",
+      "federatedNoBadges": "Les badges des utilisateurs d'autres instances proviennent de leur instance d'origine"
+    },
+    "tempPassword": {
+      "label": "Mot de passe temporaire :",
+      "note": "Affiché une seule fois. L'utilisateur a été déconnecté et doit se reconnecter."
+    },
+    "pagination": "Page {{page}} sur {{total}} ({{users}})",
+    "count_one": "{{count}} utilisateur",
+    "count_many": "{{count}} utilisateurs",
+    "count_other": "{{count}} utilisateurs",
+    "roleFailed": "Échec de la mise à jour du rôle",
+    "resetFailed": "Échec de la réinitialisation du mot de passe",
+    "actionFailed": "L'action a échoué",
+    "resetDialog": {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Réinitialiser le mot de passe de <strong>{{username}}</strong> ? L'utilisateur sera déconnecté immédiatement et devra se connecter avec le nouveau mot de passe temporaire.",
+      "confirm": "Réinitialiser le mot de passe"
+    },
+    "demoteDialog": {
+      "title": "Rétrograder l'administrateur",
+      "description": "Retirer les droits d'administrateur à <strong>{{username}}</strong> ? L'utilisateur perdra l'accès aux paramètres de l'instance.",
+      "confirm": "Rétrograder"
+    },
+    "deleteDialog": {
+      "title": "Supprimer l'utilisateur",
+      "description": "Supprimer définitivement <strong>{{username}}</strong> ? Cette personne sera retirée de tous les espaces, messages privés et listes d'amis. Cette action est irréversible.",
+      "confirm": "Supprimer l'utilisateur"
+    }
+  },
+  "mobile": {
+    "title": "Instance locale",
+    "sections": {
+      "general": "Général",
+      "registration": "Inscription",
+      "federation": "Fédération",
+      "streaming": "En diffusion",
+      "storage": "Stockage",
+      "updates": "Mises à jour",
+      "users": "Utilisateurs",
+      "telemetry": "Dire bonjour"
+    }
+  },
+  "ownerPanel": {
+    "sectionLabel": "Panneau Serveur (Panneau Propriétaire)",
+    "title": "Administration locale du serveur portable",
+    "description": "Gérez l'alimentation du serveur, les sauvegardes de base de données (.db), le mode réseau, Cloudflare Tunnel et les journaux de diagnostic en toute sécurité hors de Docker.",
+    "openButton": "Ouvrir le Panneau Serveur",
+    "openingButton": "Ouverture du panneau…",
+    "launcherHint": "S'ouvre en toute sécurité sur ce PC via le raccourci local Axon Admin.",
+    "hostHint": "Fonctionne uniquement sur l'ordinateur hôte (127.0.0.1) ou via l'icône de la barre système.",
+    "openFailed": "Impossible d'ouvrir automatiquement. Sur le PC hôte, ouvrez {{url}} ou cliquez sur l'icône Axon dans la barre système.",
+    "status": {
+      "running": "Actif localement · 127.0.0.1:{{port}}",
+      "available": "Lanceur local détecté · 127.0.0.1:{{port}}",
+      "hostOnly": "PC hôte uniquement · 127.0.0.1:{{port}}"
+    }
+  }
+}

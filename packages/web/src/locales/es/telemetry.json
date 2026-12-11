@@ -1,0 +1,46 @@
+{
+  "ask": {
+    "title": "Hola desde Axon.",
+    "p1": "Axon no rastrea a nadie, y eso me incluye a mí. Sin cifras, sin paneles, nada. Solo veo el contador de descargas y luego el silencio. Construir esto se siente como gritar al espacio sin oír nada de vuelta.",
+    "p2": "Así que te lo pido directamente. Una vez al día, ¿tu instancia podría enviarme un pequeño saludo? No quién eres ni qué dijo nadie. Solo totales redondeados: cuántas personas hay aquí, qué versión corre, si voz y federación están activas, y desde qué país llegó el saludo. Sin nombres, sin mensajes, sin dirección de ningún tipo.",
+    "previewLead": "Esto es exactamente lo que enviaría hoy:",
+    "previewToggleShow": "Mostrar el mensaje",
+    "previewToggleHide": "Ocultar el mensaje",
+    "previewLoading": "Preparando el mensaje",
+    "previewError": "No se pudo preparar el mensaje ahora mismo. No se envió nada y aún puedes decidir lo que prefieras.",
+    "p3": "Todo lo que llega se publica como datos abiertos en la página de estadísticas del proyecto, y los gráficos aparecen cuando al menos diez instancias saludan. Permanece apagado hasta que digas que sí, y puedes desactivarlo cuando quieras.",
+    "yes": "¡Holaa 👋!",
+    "no": "Silencio de radio",
+    "later": "Decidir después",
+    "footnote": "El receptor corre en Cloudflare, que ve la solicitud como cualquier servidor web y deduce el país a partir de ella. No se guarda nada más sobre ti. Puedes cambiar esto en cualquier momento en Ajustes de la instancia.",
+    "saving": "Guardando tu elección",
+    "error": "No se pudo guardar tu elección. No se envió nada. Inténtalo de nuevo."
+  },
+  "yes": {
+    "title": "Señal recibida.",
+    "body": "El primer saludo sale en un minuto al azar, y después una vez al día. Gracias. Ahora hay mucho menos silencio por aquí.",
+    "close": "Cerrar"
+  },
+  "no": {
+    "title": "Entendido.",
+    "body": "No se enviará nada. Seguiré a la deriva, y si algún día cambias de opinión, estoy a un interruptor en Ajustes de la instancia.",
+    "close": "Cerrar"
+  },
+  "panel": {
+    "title": "Saludar a Axon",
+    "intro": "Un informe diario opcional de uso para quien mantiene el proyecto: conteos redondeados y la versión, nada sobre personas. Apagado hasta que lo actives.",
+    "toggle": "Enviar un saludo diario",
+    "status": {
+      "never": "Nunca preguntado",
+      "off": "Desactivado",
+      "on": "Activado",
+      "lastDay": "Último saludo enviado el {{date}}",
+      "none": "Aún no se envió ningún saludo",
+      "error": "El último intento del {{date}} falló con estado {{status}}. Se volverá a intentar mañana.",
+      "id": "ID de instancia (aleatorio, no tu dominio): {{id}}"
+    },
+    "previewTitle": "Qué se enviaría hoy",
+    "learnMore": "Qué se envía y por qué",
+    "refreshPreview": "Actualizar"
+  }
+}

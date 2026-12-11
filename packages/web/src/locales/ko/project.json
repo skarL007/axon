@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "label": "Axon",
+    "updatedDot": "Axon이 업데이트되었습니다"
+  },
+  "header": {
+    "title": "Axon",
+    "tagline": "직접 호스팅할 수 있는 오픈소스 채팅."
+  },
+  "whatsNew": {
+    "title": "새로운 기능",
+    "updated": "{{version}}(으)로 업데이트됨",
+    "current": "현재 버전: {{version}}",
+    "noVersion": "모든 버전의 릴리스 노트",
+    "action": "릴리스 노트 읽기"
+  },
+  "community": {
+    "title": "Axon 커뮤니티 참여",
+    "body": "Axon 개발자들과 대화하고 질문하며 피드백을 공유하세요.",
+    "join": "참가",
+    "open": "열기",
+    "pending": "요청 전송됨",
+    "retry": "다시 시도",
+    "unreachable": "커뮤니티 인스턴스에 연결할 수 없습니다.",
+    "notListed": "커뮤니티 스페이스를 지금 이용할 수 없습니다."
+  },
+  "support": {
+    "title": "프로젝트 후원",
+    "body": "Axon 앱을 앱 스토어에 등록하기 위한 개발자 라이선스 비용과 프로젝트 운영 비용에 보탬이 됩니다.",
+    "action": "후원 페이지 열기"
+  },
+  "insights": {
+    "title": "통계",
+    "body": "다운로드, 인스턴스, 활동에 대한 공개 통계입니다.",
+    "action": "통계 열기"
+  },
+  "report": {
+    "title": "버그 신고 또는 기능 요청",
+    "body": "현재 버전과 브라우저 정보가 자동으로 채워집니다.",
+    "bug": "버그 신고",
+    "feature": "기능 요청"
+  },
+  "host": {
+    "title": "직접 인스턴스 호스팅",
+    "body": "내 서버에서 Axon을 실행하고 원하는 사람을 초대하세요.",
+    "action": "설치 가이드 읽기"
+  },
+  "desktop": {
+    "title": "데스크톱 앱 받기",
+    "body": "눌러서 말하기, 전역 단축키, 활동 상태를 지원합니다.",
+    "action": "다운로드"
+  },
+  "instance": {
+    "title": "이 인스턴스"
+  },
+  "footer": {
+    "license": "라이선스 (AGPL-3.0)",
+    "security": "보안 문제 신고",
+    "contributors": "기여자",
+    "source": "GitHub 소스 코드"
+  }
+}

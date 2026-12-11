@@ -1,0 +1,299 @@
+{
+  "title": "Mode étude",
+  "header": {
+    "today": "{{minutes}} / {{goal}} min aujourd'hui",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "Concentration",
+    "shortBreak": "Pause courte",
+    "longBreak": "Pause longue"
+  },
+  "mode": {
+    "pomodoro": "Pomodoro",
+    "countdown": "Minuteur",
+    "stopwatch": "Chronomètre"
+  },
+  "actions": {
+    "start": "Démarrer",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "reset": "Réinitialiser",
+    "skip": "Passer à la phase suivante",
+    "finish": "Terminer et enregistrer"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "Cycle de concentration terminé",
+      "body": "C'est l'heure de la pause. Levez-vous et buvez un verre d'eau."
+    },
+    "breakDone": {
+      "title": "La pause est terminée",
+      "body": "Retour à la concentration."
+    },
+    "countdownDone": {
+      "title": "Minuteur terminé",
+      "body": "Votre bloc d'étude est terminé."
+    }
+  },
+  "dock": {
+    "label": "Minuteur d'étude et radio",
+    "open": "Ouvrir le mode étude",
+    "expand": "Développer",
+    "collapse": "Réduire",
+    "popOut": "Garder au-dessus des autres apps",
+    "drag": "Glissez pour déplacer dans un autre coin"
+  },
+  "timer": {
+    "title": "Minuteur",
+    "modes": "Mode minuteur",
+    "heldHidden": "En attente tant que la fenêtre est masquée",
+    "paused": "En pause",
+    "rounds": "{{done}} sur {{total}} cycles avant la pause longue",
+    "roundsToday": "Cycles : {{n}}",
+    "spaceHint": "Espace lance et met en pause",
+    "presets": "Rythme",
+    "duration": "Durée",
+    "customMinutes": "Minutes personnalisées",
+    "popOut": "Flotter au-dessus des autres apps"
+  },
+  "preset": {
+    "classic": "Classique",
+    "deep": "Travail profond",
+    "ultradian": "Ultradian",
+    "sprint": "Sprint",
+    "detail": "{{focus}} + {{short}} min"
+  },
+  "units": {
+    "minutesShort": "{{n}} min",
+    "min": "min"
+  },
+  "plan": {
+    "title": "Plan",
+    "subject": "Matière",
+    "noSubject": "Aucune matière",
+    "removeSubject": "Retirer {{subject}}",
+    "subjectPlaceholder": "Calcul, Anglais, Biologie…",
+    "addSubject": "Ajouter une matière",
+    "add": "Ajouter",
+    "goal": "Objectif de cette séance",
+    "goalPlaceholder": "ex. finir les exercices du chapitre 3",
+    "goalHint": "Annoncer l'objectif à l'avance (et le partager avec le groupe) augmente les chances de l'atteindre.",
+    "tasks": "Tâches",
+    "roundsLeft": "🍅 {{n}} restants",
+    "taskPlaceholder": "Que faut-il faire ?",
+    "addTask": "Ajouter une tâche",
+    "estimate": "Pomodoros prévus",
+    "noTasks": "Aucune tâche pour le moment.",
+    "markDone": "Marquer \"{{task}}\" comme terminée",
+    "currentTask": "Tâche actuelle : les cycles de concentration comptent pour elle",
+    "makeCurrent": "Définir comme tâche actuelle",
+    "progress": "Pomodoros faits / prévus",
+    "removeTask": "Supprimer \"{{task}}\"",
+    "clearDone": "Effacer les terminées ({{n}})"
+  },
+  "radio": {
+    "title": "Radio lofi",
+    "stations": "Radios",
+    "play": "Lire",
+    "pause": "Pause",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "Votre lien YouTube"
+    },
+    "stationHint": {
+      "lofiGirl": "Les rythmes classiques 24/7 pour se détendre et étudier",
+      "studyWithMe": "Un pomodoro en direct pour étudier ensemble",
+      "jazz": "Accords de jazz chaleureux pour se détendre et étudier",
+      "piano": "Piano solo calme pour se concentrer",
+      "asian": "Instruments orientaux sur rythmes lofi",
+      "rainy": "Rythmes mélancoliques pour jours de pluie",
+      "lofiSleep": "Plus lent et plus doux, pour tard le soir",
+      "synthwave": "Synthés rétro avec plus d'énergie"
+    },
+    "custom": "N'importe quelle vidéo ou flux en direct YouTube",
+    "customPlaceholder": "Coller un lien YouTube",
+    "tune": "Écouter",
+    "invalidLink": "Ce n'est pas un lien YouTube.",
+    "customActive": "Lecture de votre lien.",
+    "volume": "Volume",
+    "duck": {
+      "label": "Baisser la musique quand quelqu'un parle",
+      "description": "En appel, la musique s'atténue quand quelqu'un parle et remonte dans le silence."
+    },
+    "credit": "Les flux proviennent de YouTube ; les stations appartiennent à Lofi Girl.",
+    "error": "Impossible de charger le flux",
+    "ducked": "Atténuée : quelqu'un parle",
+    "live": "En direct",
+    "paused": "Radio en pause",
+    "fallback": "Ce flux est terminé ; lecture du direct actuel de la chaîne."
+  },
+  "group": {
+    "title": "Étudier ensemble",
+    "joinCall": "Rejoignez un salon vocal pour étudier avec d'autres : voyez qui se concentre, partagez un minuteur et motivez-vous.",
+    "studyingNow": "En concentration : {{n}}",
+    "hint": "Caméras sur le bureau, micros coupés pendant la concentration, discussion à la pause. Votre statut n'est partagé qu'avec cet appel.",
+    "silence": {
+      "label": "Micro coupé en concentration",
+      "description": "Coupe votre micro au début de la concentration et le réactive à la pause."
+    },
+    "awayTitle": "Statut rapide",
+    "members": "Personnes dans l'appel",
+    "you": "vous",
+    "state": {
+      "focus": "En concentration",
+      "break": "En pause",
+      "paused": "En pause",
+      "away": "Absent",
+      "idle": "N'étudie pas"
+    },
+    "today": "{{minutes}} min aujourd'hui",
+    "notSharing": "Vous ne partagez pas votre statut (voir Paramètres)."
+  },
+  "away": {
+    "water": "Prendre de l'eau",
+    "restroom": "Toilettes",
+    "fiveMinutes": "De retour dans 5 min",
+    "call": "Au téléphone",
+    "back": "Je suis de retour"
+  },
+  "metrics": {
+    "title": "Votre progression",
+    "today": "Aujourd'hui",
+    "hm": "{{h}} h {{m}} min",
+    "goalProgress": "Progression vers l'objectif quotidien",
+    "ofGoal": "{{pct}}% de {{goal}} min",
+    "week": "7 derniers jours",
+    "noLastWeek": "Rien à comparer pour l'instant",
+    "vsLastWeek": "{{delta}}% par rapport aux 7 jours précédents",
+    "streak": "Série",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} jours",
+    "days_other": "{{count}} jours",
+    "bestStreak": "Record : {{n}}",
+    "restUsed": "jours de repos utilisés : {{n}}",
+    "total": "Depuis le début",
+    "completion": "{{done}} sur {{total}} séances terminées cette semaine",
+    "last14": "14 derniers jours",
+    "goalLine": "Objectif quotidien",
+    "minutes": "{{n}} min",
+    "subjects": "Matières (30 jours)",
+    "empty": "Aucune étude enregistrée pour l'instant.",
+    "hours": "Quand vous étudiez (30 jours)",
+    "bestHour": "Vous vous concentrez le mieux entre {{from}} h et {{to}} h.",
+    "manual": "Vous avez étudié ailleurs ?",
+    "manualMinutes": "Durée (min)",
+    "addManual": "Enregistrer",
+    "hideLog": "Masquer le journal",
+    "showLog": "Journal des séances ({{n}})",
+    "completed": "complète",
+    "partial": "partielle",
+    "deleteSession": "Supprimer cette séance",
+    "delete": "Supprimer"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "focusMinutes": "Concentration (min)",
+    "shortBreakMinutes": "Pause courte (min)",
+    "longBreakMinutes": "Pause longue (min)",
+    "roundsBeforeLongBreak": "Cycles avant la pause longue",
+    "dailyGoalMinutes": "Objectif quotidien (min)",
+    "streakMinimumMinutes": "Minimum pour la série (min)",
+    "chimeVolume": "Volume de la cloche",
+    "autoStartBreaks": {
+      "label": "Démarrer les pauses automatiquement",
+      "description": "La pause commence dès la fin de la concentration."
+    },
+    "autoStartFocus": {
+      "label": "Démarrer la concentration automatiquement",
+      "description": "Le cycle de concentration suivant démarre juste après la pause."
+    },
+    "chime": {
+      "label": "Cloche entre les phases",
+      "description": "Une douce cloche à deux notes lorsqu'une phase se termine."
+    },
+    "notifications": {
+      "label": "Notifier en fin de phase",
+      "description": "Une notification système lorsque l'app est en arrière-plan."
+    },
+    "pureTime": {
+      "label": "Temps d'étude pur",
+      "description": "Le chronomètre de concentration s'arrête quand cette fenêtre est masquée, afin que seul le temps passé ici compte."
+    },
+    "autoMuteInFocus": {
+      "label": "Micro coupé en concentration",
+      "description": "En appel, couper le micro en concentration et le réactiver en pause."
+    },
+    "shareStatus": {
+      "label": "Partager mon statut dans les appels",
+      "description": "Les personnes dans votre appel voient si vous vous concentrez, votre matière, votre objectif et votre temps du jour."
+    }
+  },
+  "mini": {
+    "showCall": "Afficher l'appel",
+    "openApp": "Ouvrir l'application",
+    "close": "Fermer",
+    "showTimer": "Afficher le minuteur d'étude"
+  },
+  "presence": {
+    "solo": "En étude · {{phase}}",
+    "group": "Étude en groupe · {{phase}}"
+  },
+  "room": {
+    "title": "Séance de salle",
+    "label": "Séance d'étude de salle",
+    "hint": "Un pomodoro pour tout le monde dans l'appel. N'importe qui peut le mettre en pause, passer ou y mettre fin.",
+    "start": "Démarrer une séance de salle",
+    "end": "Terminer pour tout le monde",
+    "confirmEnd": "Cliquez à nouveau pour terminer",
+    "by": "Dernière modification : {{name}}",
+    "modeLocked": "La séance de salle utilise un pomodoro. Terminez-la pour utiliser un autre minuteur."
+  },
+  "bar": {
+    "start": "Démarrer l'étude en groupe",
+    "pause": "Mettre en pause l'étude en groupe",
+    "resume": "Reprendre l'étude en groupe"
+  },
+  "hud": {
+    "title": "Minuteur dans l'appel",
+    "styleTitle": "Apparence",
+    "positionTitle": "Position",
+    "synced": "Chacun choisit son apparence ; le temps est le même pour tout le monde dans l'appel.",
+    "style": {
+      "capsule": {
+        "label": "Pilule",
+        "description": "Anneau, horloge, qui se concentre et contrôles, dans une capsule."
+      },
+      "minimal": {
+        "label": "Minimal",
+        "description": "Uniquement l'horloge sur la vidéo ; contrôles au survol."
+      },
+      "dial": {
+        "label": "Cadran",
+        "description": "Un grand cadran avec l'horloge à l'intérieur, pensé pour un coin."
+      },
+      "bar": {
+        "label": "Barre",
+        "description": "Une fine ligne de progression en haut et une petite horloge. Le plus discret."
+      },
+      "hidden": {
+        "label": "Masqué",
+        "description": "Non affiché pour vous. La séance continue pour tous les autres."
+      }
+    },
+    "position": {
+      "topLeft": "En haut à gauche",
+      "top": "En haut",
+      "topRight": "En haut à droite",
+      "bottomLeft": "En bas à gauche",
+      "bottomRight": "En bas à droite"
+    }
+  }
+}

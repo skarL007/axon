@@ -81,7 +81,7 @@ import {
   type PendingScreenSelection,
   type ScreenSharePickerMode,
 } from './screenSharePolicy';
-import { getDesktopLanguage, isDesktopLanguage, saveStoredLanguage, translateDesktop } from './l10n';
+import { getDesktopLanguage, isDesktopLanguage, loadStoredLanguage, saveStoredLanguage, translateDesktop } from './l10n';
 import { SystemAudioLoopback, type SystemAudioStartResult } from './systemAudioLoopback';
 import {
   APP_WINDOW_MIN_SIZE,
@@ -2063,9 +2063,14 @@ if (!gotTheLock) {
     recoveryStore.subscribe(applyMenusForState);
     applyMenusForState(recoveryStore.get());  // initial fire — subscribers don't auto-fire on subscribe
 
-    // The renderer owns the language choice (settings → Language). Remember
-    // it so the tray is right from the first paint next launch, and relabel
-    // everything main draws right now.
+    // Bidirectional language sync: both the desktop launcher (`instance-picker.html`)
+    // and connected web instances can read and persist the chosen language so
+    // the tray, launcher screens, and web app stay aligned across restarts.
+    ipcMain.handle('get-language', (event) => {
+      if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+      return loadStoredLanguage();
+    });
+
     ipcMain.on('set-language', (event, language: unknown) => {
       if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
       if (!isDesktopLanguage(language)) return;

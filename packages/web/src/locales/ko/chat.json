@@ -1,0 +1,156 @@
+{
+  "message": {
+    "edit": {
+      "hint": "Esc로 <cancel>취소</cancel> • Enter로 <save>저장</save>"
+    },
+    "edited": "(수정됨)",
+    "gifAlt": "GIF",
+    "upload": {
+      "failed": "업로드 실패",
+      "discard": "버리기"
+    },
+    "actions": {
+      "confirmDelete": "삭제 확인"
+    },
+    "reply": {
+      "jump": "원본 메시지로 이동"
+    },
+    "mention": {
+      "unknownUser": "알 수 없는 사용자"
+    },
+    "reactions": {
+      "you": "나",
+      "others_other": "외 {{count}}명",
+      "bySelf": "내가 반응함",
+      "byOne": "{{name}}님이 반응함",
+      "byMany": "{{names}}님이 반응함",
+      "superLabel": "슈퍼 반응",
+      "superHint": "보고 있는 모든 사람에게 이펙트를 재생합니다"
+    }
+  },
+  "list": {
+    "noHistoryPermission": "이 채널의 메시지 기록을 볼 권한이 없습니다",
+    "loading": "메시지 불러오는 중",
+    "loadingOlder": "이전 메시지 불러오는 중",
+    "jumpToPresent": "최신 메시지로 이동",
+    "jump": {
+      "unavailable": "해당 메시지를 더 이상 사용할 수 없습니다",
+      "failed": "해당 메시지를 불러올 수 없습니다",
+      "presentFailed": "최신 메시지를 불러올 수 없습니다"
+    },
+    "welcome": {
+      "channel": {
+        "title": "채널에 오신 것을 환영합니다!",
+        "description": "대화가 여기서 시작됩니다."
+      },
+      "group": {
+        "intro": "그룹 대화가 여기서 시작됩니다.",
+        "owner": "소유자: <owner>@{{name}}</owner>",
+        "federatedNotice": "메시지는 회원님과 수신자의 홈 인스턴스에 저장됩니다. 종단간 암호화되지 않습니다.",
+        "openSettings": "그룹 설정 열기",
+        "leave": "그룹 나가기"
+      },
+      "dm": {
+        "fallbackName": "다이렉트 메시지",
+        "intro": "<strong>@{{name}}</strong>님과의 다이렉트 메시지 기록이 여기서 시작됩니다.",
+        "federatedNotice": "메시지는 회원님과 상대방의 홈 인스턴스에 저장됩니다. 종단간 암호화되지 않습니다.",
+        "removeFriend": "친구 삭제"
+      }
+    }
+  },
+  "composer": {
+    "noPermission": "이 채널에 메시지를 보낼 권한이 없습니다",
+    "placeholder": {
+      "channel": "#{{name}}에 메시지 보내기",
+      "dm": "@{{name}}에게 메시지 보내기"
+    },
+    "replyingTo": "답장 대상",
+    "cancelReply": "답장 취소",
+    "removeAttachment": "첨부 파일 제거",
+    "attachFile": "파일 첨부",
+    "uploading": "업로드 중…",
+    "uploadingLabel": "업로드 중",
+    "failedCount_other": "{{count}}개 실패",
+    "failedHint": "보내려면 실패한 첨부 파일을 제거하거나 다시 시도하세요",
+    "gif": "GIF",
+    "gifPicker": "GIF 선택기",
+    "emoji": "이모지",
+    "emojiPicker": "이모지 선택기",
+    "send": "보내기",
+    "sendMessage": "메시지 보내기",
+    "uploadFailed": "{{file}} 업로드 실패: {{reason}}",
+    "uploadFailedReason": "업로드 실패",
+    "sendFailed": "메시지 전송 실패",
+    "typing": {
+      "named_other": "{{names}}님이 입력 중",
+      "several": "여러 명이 입력 중"
+    }
+  },
+  "menu": {
+    "saveImage": "이미지 저장",
+    "copyImage": "이미지 복사",
+    "openOriginal": "원본 열기",
+    "saveVideo": "동영상 저장",
+    "saveAudio": "오디오 저장",
+    "copyLink": "링크 복사",
+    "openLink": "링크 열기",
+    "copySelectedText": "선택한 텍스트 복사",
+    "copyText": "텍스트 복사",
+    "markUnread": "읽지 않음으로 표시",
+    "editMessage": "메시지 수정",
+    "deleteMessage": "메시지 삭제",
+    "linkCopied": "링크 복사됨",
+    "linkCopyFailed": "링크 복사 실패"
+  },
+  "attachment": {
+    "progress": {
+      "pausedTitle": "일시정지됨 — {{percent}}"
+    },
+    "video": {
+      "cannotPlayDownload": "여기서 재생 불가 — 다운로드",
+      "unsupportedFormat": "지원되지 않는 동영상 형식",
+      "unsupportedBrowser": "브라우저에서 동영상 재생을 지원하지 않습니다."
+    },
+    "audio": {
+      "unsupportedBrowser": "브라우저에서 오디오 재생을 지원하지 않습니다."
+    },
+    "federation": {
+      "remoteNamed": "{{sender}}님의 인스턴스에 호스팅되어 있습니다. 로컬에 보관하려면 다운로드하세요.",
+      "remoteUnknown": "보낸 사람의 인스턴스에 호스팅되어 있습니다. 로컬에 보관하려면 다운로드하세요.",
+      "partialGeneric": "일부 수신자는 이 파일을 로컬에 캐시할 수 없습니다.",
+      "partialInstance": "{{username}}님의 인스턴스 (제한: {{limit}})",
+      "partialList": "{{instances}}에 파일을 캐시할 수 없습니다. 회원님의 인스턴스에서는 계속 볼 수 있습니다.",
+      "listPair": "{{first}} 및 {{second}}"
+    }
+  },
+  "gif": {
+    "searchPlaceholder": "GIF 검색",
+    "noResults": "GIF를 찾을 수 없습니다",
+    "noTrending": "인기 GIF가 없습니다",
+    "attribution": "Klipy 제공"
+  },
+  "preview": {
+    "save": "이미지 저장",
+    "copy": "이미지 복사",
+    "alt": "이미지 미리보기"
+  },
+  "invite": {
+    "sentBy": "{{name}}님이 초대를 보냈습니다",
+    "memberCount_other": "멤버 {{count}}명",
+    "revoked": "더 이상 유효하지 않은 초대",
+    "join": "참가",
+    "joining": "참가 중…",
+    "joinFailed": "참가 실패"
+  },
+  "notification": {
+    "unknownSender": "누군가",
+    "attachmentOnly": "첨부 파일을 보냈습니다"
+  },
+  "toasts": {
+    "uploadExpired": "\"{{content}}\"을(를) 보낼 수 없습니다 — 업로드가 만료되었습니다.",
+    "uploadExpiredAttachmentOnly": "첨부 파일을 보낼 수 없습니다 — 업로드가 만료되었습니다.",
+    "openedInNewTab": "새 탭에서 열림",
+    "copiedGifLink": "GIF 링크 복사됨",
+    "copiedImageLink": "이미지 링크 복사됨"
+  }
+}

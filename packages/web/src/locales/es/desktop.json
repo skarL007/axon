@@ -1,0 +1,24 @@
+{
+  "update": {
+    "laterHint": "Puedes instalarla más tarde desde Ajustes, Escritorio",
+    "dismiss": "Descartar esta actualización",
+    "failed": {
+      "title": "No se pudo instalar la actualización",
+      "body": "Se descargó Axon {{version}}, pero falló la instalación. Puedes instalarla manualmente."
+    },
+    "ready": {
+      "title": "Actualización lista",
+      "body": "Axon {{version}} se descargó y está listo para instalarse."
+    },
+    "available": {
+      "title": "Axon {{version}} está disponible",
+      "body": "Esta compilación no puede actualizarse sola; descarga la nueva versión para actualizar.",
+      "bodyWithCurrent": "Estás en {{currentVersion}}. Esta compilación no puede actualizarse sola; descarga la nueva versión para actualizar."
+    },
+    "restartNow": "Reiniciar ahora",
+    "confirmRestartInSession": "Tienes una llamada, grabación o transferencia activa. Reiniciar ahora la interrumpirá.",
+    "confirmRestartButton": "Reiniciar de todos modos",
+    "download": "Descargar",
+    "later": "Más tarde"
+  }
+}

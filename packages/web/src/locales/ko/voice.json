@@ -1,0 +1,624 @@
+{
+  "chatPanel": {
+    "title": "채팅",
+    "close": "채팅 닫기"
+  },
+  "badges": {
+    "mutedNoPermission": "음소거됨 (말하기 권한 없음)",
+    "spaceMuted": "스페이스에서 음소거됨",
+    "mutedSpaceDeafened": "음소거됨 (스페이스 헤드셋 음소거)",
+    "spaceDeafened": "스페이스에서 헤드셋 음소거됨",
+    "locallyMuted": "로컬 음소거됨",
+    "live": "라이브",
+    "you": "(나)"
+  },
+  "moderation": {
+    "spaceMute": "스페이스 음소거",
+    "spaceUnmute": "스페이스 음소거 해제",
+    "spaceDeafen": "스페이스 헤드셋 음소거",
+    "spaceUndeafen": "스페이스 헤드셋 음소거 해제",
+    "disconnect": "연결 해제",
+    "moveTo": "이동"
+  },
+  "participantMenu": {
+    "watchCamera": "카메라 보기",
+    "stopWatchingCamera": "카메라 보기 중지",
+    "muteUser": "사용자 음소거",
+    "userVolume": "사용자 볼륨"
+  },
+  "incomingCall": {
+    "status": "음성 통화 수신 중...",
+    "notificationTitle": "수신 통화",
+    "notificationBody": "{{name}}님이 전화하는 중"
+  },
+  "grid": {
+    "waitingForOthers": "다른 사람들이 자리를 잡기를 기다리는 중…",
+    "returnToGridHint": "클릭하여 그리드 보기로 돌아가기",
+    "backToGrid": "그리드 보기로 돌아가기",
+    "gridButton": "그리드",
+    "showMembers": "멤버 표시",
+    "hideMembers": "멤버 숨기기",
+    "waitingTitle": "방 준비 완료",
+    "noVideoTitle": "켜진 카메라나 화면 공유가 없습니다",
+    "noVideoBody": "\"비디오만\" 옵션으로 카메라나 화면 공유가 없는 사람이 숨겨졌습니다.",
+    "showEveryone": "모두 표시",
+    "pinHint": "클릭하여 이 타일을 무대에 고정"
+  },
+  "connectionInfo": {
+    "title": "연결 정보",
+    "notConnected": "연결되지 않음",
+    "gathering": "통계 수집 중...",
+    "section": {
+      "network": "네트워크",
+      "audio": "오디오",
+      "video": "비디오"
+    },
+    "network": {
+      "ping": "Ping",
+      "packetLoss": "패킷 손실",
+      "jitter": "Jitter",
+      "server": "서버",
+      "protocol": "프로토콜"
+    },
+    "video": {
+      "requestedCodec": "요청 코덱",
+      "negotiatedCodec": "협상 코덱",
+      "encoderImplementation": "인코더 구현",
+      "qpDelta": "QP 합계 델타",
+      "nackDelta": "NACK 델타",
+      "pliDelta": "PLI 델타"
+    },
+    "source": {
+      "microphone": "마이크",
+      "camera": "카메라",
+      "screen": "화면",
+      "screenAudio": "화면 오디오",
+      "unknown": "알 수 없음"
+    },
+    "remoteParticipant": "원격"
+  },
+  "screenPicker": {
+    "title": "화면 공유",
+    "tabs": {
+      "screens": "화면 목록",
+      "windows": "Windows"
+    },
+    "searchWindows": "창 검색...",
+    "noWindowsMatch": "검색과 일치하는 창이 없습니다",
+    "noScreens": "사용 가능한 화면이 없습니다",
+    "noWindows": "사용 가능한 창이 없습니다",
+    "loadingSources": "화면과 창 찾는 중…",
+    "chooseTitle": "공유할 대상 선택",
+    "chooseHint": "브라우저에서 공유할 화면, 창 또는 탭을 묻습니다.",
+    "chooseHintSystem": "시스템에서 공유할 화면 또는 창을 묻습니다.",
+    "choose": "선택",
+    "chooseAgain": "다른 대상 선택",
+    "preview": "미리보기",
+    "audioNeedsRepick": "시스템 오디오 설정은 다시 선택할 때 적용됩니다.",
+    "audioIncluded": "시스템 오디오 포함됨",
+    "audioNotCaptured": "시스템 오디오가 캡처되지 않았습니다. \"다른 대상 선택\"을 클릭해 전체 화면이나 탭을 고르고 \"시스템 오디오 공유\"를 켜세요 (기본값은 꺼짐).",
+    "cancelled": "아무것도 선택되지 않았습니다.",
+    "unsupported": "이 브라우저는 화면 공유를 지원하지 않습니다.",
+    "captureFailed": "캡처를 시작할 수 없습니다.",
+    "startFailed": "스트림을 시작할 수 없습니다.",
+    "audioCaptureFailed": "시스템 오디오와 함께 캡처를 시작할 수 없습니다. 이 플랫폼이 지원하지 않으면 시스템 오디오를 꺼주세요.",
+    "audioLoopbackFailed": "시스템 오디오를 캡처할 수 없습니다 — 출력 장치가 꺼져 있거나 사용 중(예: 무선 헤드셋)일 수 있습니다. 소리 없이 공유를 계속합니다.",
+    "audioLoopbackNotReadable": "시스템 오디오를 캡처할 수 없습니다: 현재 Windows 출력(보통 5.1이나 7.1 서라운드 출력)에서는 브라우저가 녹음할 수 없습니다. 설정한 방식대로 선택기가 다시 열립니다(소리 포함 탭 또는 소리 없는 화면/창). 전체 화면에 소리를 포함하려면 출력을 스테레오로 바꾸거나 데스크톱 앱을 사용하세요.",
+    "retrySystemAudio": "시스템 오디오 다시 시도",
+    "audioTabOnly": "소리 없음: 이 PC의 브라우저에서는 탭만 오디오를 포함할 수 있습니다. “다른 대상 선택”을 클릭해 탭을 선택하세요.",
+    "audioTabIncluded": "탭 오디오 포함됨",
+    "audioChoiceLegend": "시스템 오디오를 사용할 수 없을 때 공유할 대상",
+    "audioChoiceScreen": "전체 화면 또는 창, 소리 없음",
+    "audioChoiceScreenHint": "탭 우선 없이, 시스템 오디오를 요청하지 않고 선택기를 엽니다.",
+    "audioChoiceTab": "단일 탭, 소리 포함",
+    "audioChoiceTabHint": "탭 목록으로 선택기를 열고 해당 탭의 소리를 함께 전송합니다.",
+    "audioFullScreenWay": "전체 화면을 소리와 함께 공유하려면: Windows 출력을 스테레오로 설정하거나(소리 설정 → 재생) 데스크톱 앱을 사용하세요.",
+    "audioScreenNoSound": "소리 없음: 소리 없는 화면이나 창을 선택했습니다. 소리 포함 탭을 공유하려면 위에서 \"단일 탭, 소리 포함\"을 선택하고 다시 고르세요.",
+    "audioUnsupportedBrowser": "이 브라우저는 화면 공유 시 오디오를 캡처할 수 없습니다. 소리와 함께 방송하려면 Chrome, Edge 같은 Chromium 기반 브라우저나 데스크톱 앱을 사용하세요.",
+    "start": "방송 시작",
+    "subtitle": "공유할 대상을 고르고 화질을 조정한 뒤 시작하세요.",
+    "stageIdle": "아직 선택된 항목 없음",
+    "stageReady": "방송 시작 준비 완료",
+    "permissionHintMac": "macOS에서 화면을 캡처하려면 Axon에 화면 기록 권한이 필요합니다. 시스템 설정 → 개인정보 보호 및 보안 → 화면 기록에서 허용한 뒤 다시 시도하세요.",
+    "retrySources": "다시 시도",
+    "kind": {
+      "monitor": "화면",
+      "window": "창"
+    },
+    "intentTabAudio": "영상이 있는 탭을 선택하고 브라우저 창에서 “탭 오디오 공유”를 체크하세요. 보호된 서비스에서는 화면이 검게 나올 수 있습니다.",
+    "chooseTabNoEcho": "에코 없는 탭 (분리 오디오)",
+    "browserSystemAudioEchoHint": "브라우저 전체 화면 캡처에는 통화 음성이 섞일 수 있습니다. 에코 없는 오디오를 위해 브라우저 탭을 공유하거나 Axon 데스크톱 앱을 사용하세요.",
+    "audioSupport": {
+      "title": "소리 지원 대상",
+      "tab": "탭",
+      "screen": "전체 화면",
+      "window": "창",
+      "yes": "소리 포함",
+      "no": "소리 없음",
+      "stereoOnly": "스테레오 출력에서만",
+      "stereoOnlySurround": "스테레오 출력에서만 (현재 {{channels}}채널)",
+      "desktopOnly": "데스크톱 앱에서만"
+    }
+  },
+  "streamSettings": {
+    "title": "방송 설정",
+    "hostLimits": "{{host}}에서 설정한 제한",
+    "resolution": "해상도",
+    "frameRate": "프레임 속도",
+    "uhdHint": "4K {{fps}} fps는 약 {{bitrate}} 업로드를 목표로 합니다. 하드웨어 인코딩은 기기와 코덱에 따라 다릅니다.",
+    "uhdCapped": "이 호스트는 방송을 {{cap}}(으)로 제한하고 있어 4K 권장치 {{bitrate}}보다 낮습니다.",
+    "contentMode": "콘텐츠 모드",
+    "mode": {
+      "gaming": "게임",
+      "text": "텍스트"
+    },
+    "codec": "코덱",
+    "codecOption": {
+      "vp9": "VP9",
+      "h264": "H264",
+      "av1": "AV1"
+    },
+    "bitrate": "비트레이트",
+    "custom": "사용자 지정",
+    "auto": "자동",
+    "customBitrateDisabled": "관리자가 사용자 지정 비트레이트를 비활성화했습니다",
+    "customBitrateDisabledByHost": "{{host}}에서 사용자 지정 비트레이트를 껐습니다",
+    "advanced": "고급 네트워크",
+    "layers": "적응형 레이어 (시뮬캐스트)",
+    "layersHint": "절반 해상도 사본을 함께 전송해 느린 연결의 시청자도 부드럽게 볼 수 있습니다. 업로드와 CPU를 더 사용합니다. 방송 중 변경하면 영상이 잠시 재시작됩니다.",
+    "underLoad": "부하 시 유지 항목",
+    "degradationOption": {
+      "auto": "자동",
+      "sharpness": "선명도",
+      "fluidity": "부드러움",
+      "balanced": "균형"
+    },
+    "networkPriority": "높은 네트워크 우선순위",
+    "networkPriorityHint": "지원하는 라우터에서 방송 패킷을 우선 트래픽(DSCP)으로 표시합니다.",
+    "adaptiveNote": "Dynacast와 적응형 스트림은 항상 켜져 있습니다. 아무도 보지 않는 레이어는 일시 중지되며 각 시청자 창에 맞는 크기가 전송됩니다.",
+    "systemAudio": "시스템 오디오",
+    "chromeEchoNote": "캡처 유형이 지원하는 경우 Chrome이 Axon 오디오를 제외할 수 있습니다",
+    "electronWindowsAudioNote": "restrictOwnAudio 미지원 시 Windows 루프백이 통화 오디오를 함께 캡처할 수 있습니다",
+    "electronMacAudioNote": "macOS 13 이상에서는 화면 및 시스템 오디오 기록 권한이 필요합니다",
+    "electronLinuxAudioNote": "Linux에서는 PulseAudio 호환이 필요하며 Axon 오디오가 함께 캡처될 수 있습니다",
+    "systemAudioStartFailed": "시스템 오디오와 함께 방송을 시작할 수 없습니다. 이 플랫폼이 지원하지 않으면 시스템 오디오 공유를 꺼주세요.",
+    "systemAudioAddFailed": "방송에 시스템 오디오를 추가할 수 없습니다.",
+    "systemAudioAdding": "시스템 오디오 추가 중…",
+    "systemAudioLiveUnavailable": "시스템 오디오는 방송을 시작할 때만 추가할 수 있습니다. 포함하려면 방송을 다시 시작하세요.",
+    "restartWithAudio": "오디오 포함해 화면 다시 선택",
+    "softwareH264Fallback": "하드웨어 H264 인코딩을 사용할 수 없습니다. 소프트웨어 OpenH264가 사용 중이며 VP9이 더 나을 수 있습니다.",
+    "degradation": {
+      "maintainResolution": "해상도 유지",
+      "maintainFramerate": "프레임 유지",
+      "balanced": "균형"
+    },
+    "summary": "{{bitrate}} · {{degradation}}",
+    "signal": {
+      "capturing": "방송 소리: 확인 중…",
+      "signal": "방송 소리: 수신 중",
+      "silentQuiet": "{{seconds}}초 동안 오디오 신호가 없습니다. 재생 중인 소리가 없거나 탭이 음소거되었습니다.",
+      "silentSurround": "{{seconds}}초 동안 오디오 신호가 없습니다. 브라우저는 {{channels}}채널 출력에서 시스템 소리를 녹음할 수 없습니다. 소리 포함 탭을 공유하거나 데스크톱 앱을 사용하세요.",
+      "shareTab": "소리 포함 탭 공유"
+    }
+  },
+  "stream": {
+    "quality": "방송 화질",
+    "qualityValue": "{{height}}p {{fps}}fps",
+    "volume": "방송 볼륨",
+    "attenuation": "방송 음량 감쇠",
+    "attenuationStrength": "감쇠 강도",
+    "stop": "방송 중지",
+    "change": "방송 변경",
+    "stopWatching": "시청 중지",
+    "watch": "방송 보기",
+    "watchShort": "보기",
+    "mute": "방송 음소거",
+    "isStreaming": "{{name}}님이 방송 중",
+    "ducking": "대화 중 음량 낮춤",
+    "hasSound": "이 방송에 소리가 있습니다 — 클릭해서 보기",
+    "soundOffAction": "이 방송의 소리가 꺼져 있습니다 — 켜기"
+  },
+  "streamDiagnostics": {
+    "publisherNetwork": "방송자의 네트워크가 불안정합니다",
+    "publisherCpu": "방송자의 컴퓨터가 영상을 충분히 빠르게 인코딩하지 못하고 있습니다",
+    "viewerNetwork": "내 연결이 불안정합니다",
+    "reconnecting": "연결 끊김 — 다시 연결 중…",
+    "unknown": "연결이 불안정하며 원인 측을 확인할 수 없습니다"
+  },
+  "voiceDiagnostics": {
+    "selfNetwork": "내 연결이 불안정합니다",
+    "participantNetwork": "{{name}}님의 연결이 불안정합니다",
+    "reconnecting": "음성 서버와의 연결이 중단되었습니다 — 다시 연결 중…"
+  },
+  "channelDuration": "채널 활성 시간 {{duration}}",
+  "controls": {
+    "spaceMutedSelfMuted": "스페이스 음소거 (본인 음소거)",
+    "unmuteShortcut": "음소거 해제 (M)",
+    "muteShortcut": "음소거 (M)",
+    "undeafenShortcut": "헤드셋 음소거 해제 (D)",
+    "deafenShortcut": "헤드셋 음소거 (D)",
+    "unmute": "음소거 해제",
+    "mute": "음소거",
+    "undeafen": "헤드셋 음소거 해제",
+    "deafen": "헤드셋 음소거",
+    "cameraOff": "카메라 끄기",
+    "cameraOn": "카메라 켜기",
+    "stopSharing": "공유 중지",
+    "shareScreen": "화면 공유",
+    "shareOptions": "화면 공유 옵션",
+    "toggleChat": "채팅 전환",
+    "exitFullscreen": "전체 화면 종료 (Esc)",
+    "fullscreen": "전체 화면",
+    "disconnect": "연결 해제",
+    "connectionInfo": "연결 정보",
+    "noiseSuppressionOff": "AI 노이즈 억제 끄기",
+    "noiseSuppressionOn": "AI 노이즈 억제 켜기"
+  },
+  "miniWindow": {
+    "open": "통화 미니 창으로 띄우기",
+    "close": "미니 창 닫기",
+    "backToApp": "앱으로 돌아가기",
+    "openCamera": "카메라 띄우기",
+    "closeCamera": "플로팅 카메라 닫기",
+    "openCameraWindow": "별도 창에서 카메라 열기",
+    "openStream": "방송 띄우기",
+    "closeStream": "플로팅 방송 닫기",
+    "openStreamWindow": "별도 창에서 방송 열기",
+    "showAllCall": "전체 통화 보기",
+    "cameraOffWaiting": "카메라가 꺼져 있습니다",
+    "streamEnded": "방송 종료됨"
+  },
+  "status": {
+    "dmCall": "DM 통화",
+    "voiceChannel": "음성 채널",
+    "voiceCall": "음성 통화",
+    "connectionFailed": "연결 실패",
+    "connected": "음성 연결됨",
+    "connecting": "연결 중...",
+    "reconnecting": "다시 연결 중…",
+    "disconnected": "연결 끊김",
+    "connectionLost": "연결이 끊어졌습니다. 다시 시도하세요.",
+    "retry": "다시 시도"
+  },
+  "camera": {
+    "auto": "자동",
+    "autoSystemDefault": "자동 (시스템 기본값)",
+    "selected": "선택된 카메라",
+    "fallbackName": "카메라 {{index}}",
+    "select": "카메라 선택",
+    "switch": "카메라 전환",
+    "turnOn": "카메라 켜기",
+    "turnOff": "카메라 끄기",
+    "error": {
+      "notFound": "카메라를 찾을 수 없습니다. 연결하거나 음성 및 비디오 설정에서 다른 카메라를 선택하세요.",
+      "permissionDeniedDesktop": "Axon에 카메라 사용 권한이 없습니다. 시스템 개인정보 설정에서 Axon의 카메라 접근을 허용한 뒤 다시 시도하세요.",
+      "permissionDeniedBrowser": "브라우저가 카메라를 차단했습니다. 주소창에서 이 사이트의 카메라 접근을 허용한 뒤 다시 시도하세요.",
+      "inUse": "다른 앱에서 카메라를 사용 중입니다. 종료한 뒤 다시 시도하세요.",
+      "failed": "카메라를 켤 수 없습니다."
+    }
+  },
+  "joinSheet": {
+    "peopleInVoice_other": "음성 참여 {{count}}명",
+    "switchNotice": "<current>{{current}}</current> 채널을 나가고 <target>{{target}}</target> 채널에 참가합니다",
+    "checkingCamera": "카메라 확인 중…",
+    "tapToPreview": "탭하여 카메라 미리보기",
+    "cameraDenied": "카메라 권한이 거부되었습니다.",
+    "stopPreview": "미리보기 중지",
+    "enablePreview": "카메라 미리보기 활성화",
+    "previewError": {
+      "inUse": "다른 앱에서 카메라를 사용 중입니다.",
+      "unavailable": "선택한 카메라를 사용할 수 없습니다.",
+      "notFound": "감지된 카메라가 없습니다.",
+      "failed": "카메라 미리보기를 시작할 수 없습니다."
+    },
+    "empty": {
+      "title": "아직 아무도 없습니다.",
+      "hint": "가장 좋은 자리를 잡으세요."
+    },
+    "unmuteMicrophone": "마이크 음소거 해제",
+    "muteMicrophone": "마이크 음소거",
+    "switchChannel": "채널 전환",
+    "join": "음성 참가"
+  },
+  "mobileCall": {
+    "collapse": "통화 접기",
+    "connectedCount_other": "{{count}}명 연결됨",
+    "viewMembers": "멤버 보기",
+    "micDenied": {
+      "title": "마이크 접근 거부됨",
+      "description": "듣기 전용으로 참가 중 — 다른 사람에게 목소리가 들리지 않습니다.",
+      "allow": "마이크 허용"
+    },
+    "shareScreen": "화면 공유",
+    "stopSharingScreen": "화면 공유 중지",
+    "disconnect": "통화 연결 끊기",
+    "more": {
+      "open": "통화 옵션 더보기",
+      "title": "더보기",
+      "back": "더보기 옵션으로 돌아가기",
+      "watchTogetherHint": "채널의 모든 사람이 동기화되어 영상을 함께 봅니다",
+      "watchTogetherActiveHint": "이 채널에서 영상이 재생 중입니다",
+      "soundboardHint": "채널 모두에게 들리는 짧은 효과음"
+    }
+  },
+  "soundboard": {
+    "open": "사운드보드",
+    "title": "사운드보드",
+    "searchPlaceholder": "사운드 검색",
+    "noResults": "“{{query}}”와(과) 일치하는 사운드가 없습니다.",
+    "loading": "사운드 불러오는 중…",
+    "loadFailed": "이 스페이스의 사운드를 불러올 수 없습니다.",
+    "retry": "다시 시도",
+    "empty": {
+      "title": "사운드 부스가 비어 있습니다",
+      "body": "사운드는 최대 5초 길이의 짧은 클립으로, 재생하면 이 음성 채널의 모든 사람이 듣습니다. '사운드보드 관리' 권한이 있는 멤버가 스페이스 설정 → 사운드보드에서 추가할 수 있습니다.",
+      "manage": "사운드 추가"
+    },
+    "playAria": "{{name}} 재생",
+    "cooldown": "{{seconds}}초 대기",
+    "restricted": "관리자에 의해 음소거되었거나 이 채널에서 말하기 권한이 없어 사운드를 재생할 수 없습니다.",
+    "listenerMuted": "음성 설정에서 사운드보드를 음소거해 내게는 소리가 들리지 않습니다. 내가 재생한 소리는 다른 사람에게 계속 들립니다."
+  },
+  "cinema": {
+    "watchTogether": "함께 보기",
+    "watchTogetherActive": "워치 파티 옵션",
+    "returnToParty": "워치 파티로 돌아가기",
+    "toast": {
+      "endedBy": "{{name}}님이 워치 파티를 종료했습니다",
+      "ended": "워치 파티가 종료되었습니다"
+    },
+    "reactions": {
+      "label": "반응",
+      "open": "반응하기",
+      "send": "{{emoji}}(으)로 반응"
+    },
+    "darkRoom": {
+      "label": "다크 룸",
+      "enable": "다크 룸 켜기",
+      "disable": "다크 룸 끄기"
+    },
+    "dialog": {
+      "title": "함께 보기",
+      "description": "이 음성 채널의 모든 사람이 각자의 플레이어에서 원본 화질 그대로 동기화하여 시청합니다.",
+      "urlLabel": "영상 링크",
+      "multiUrlLabel": "영상 링크 목록",
+      "urlPlaceholder": "YouTube 영상/재생목록 링크 또는 동영상 직접 링크 붙여넣기",
+      "multiUrlPlaceholder": "YouTube 또는 동영상 링크를 한 줄에 하나씩 붙여넣기…",
+      "addToSelection": "목록에 추가",
+      "clearSelection": "목록 비우기",
+      "removeFromSelection": "링크 제거",
+      "selectedCount_other": "영상 {{count}}개 선택됨",
+      "startQueue_other": "대기열 시작 (영상 {{count}}개)",
+      "replaceQueue_other": "대기열 교체 (영상 {{count}}개)",
+      "addBatchToQueue_other": "대기열에 영상 {{count}}개 추가",
+      "invalidLinksSkipped_other": "유효하지 않거나 보호된 링크 {{count}}개가 제외되었습니다.",
+      "batchLimitReached": "한 번에 최대 {{max}}개 영상까지 가능합니다.",
+      "youtubePlaylistBadge": "YouTube 재생목록",
+      "titleLabel": "제목 (선택)",
+      "titlePlaceholder": "플레이어 위에 표시됨",
+      "sourcesHint": "YouTube 영상·재생목록, mp4·webm 파일, Jellyfin 등 개인 미디어 서버 링크를 지원합니다. 채널의 모든 사람이 링크를 볼 수 있습니다.",
+      "replaceOrQueueNote_other": "재생목록에 영상 {{count}}개가 있습니다. 목록에 추가하거나 현재 재생을 교체하세요.",
+      "addToPlaylist": "재생목록에 추가",
+      "addedToPlaylist": "재생목록에 추가되었습니다.",
+      "importPlaylistLabel": "이 YouTube 재생목록의 나머지 영상도 함께 가져오기",
+      "playlistDetected": "YouTube 재생목록이 감지되었습니다 — 영상들이 순서대로 자동 재생됩니다.",
+      "start": "시작",
+      "starting": "시작 중…",
+      "replace": "영상 교체",
+      "stop": "워치 파티 종료",
+      "noResponse": "이 채널의 서버가 응답하지 않았습니다. 워치 파티를 지원하지 않는 버전일 수 있습니다.",
+      "invalidUrl": "동영상의 http 또는 https 링크를 입력하세요.",
+      "unsupportedYoutube": "YouTube 영상 또는 재생목록 링크만 지원하며 채널 링크는 지원하지 않습니다.",
+      "notInChannel": "먼저 음성 채널에 참가하세요.",
+      "protectedTitle": "이 서비스는 외부 사이트에서의 재생을 허용하지 않습니다",
+      "protectedBody": "Netflix, Max, Disney+, Prime Video 등은 영상이 보호되어 여기서 재생할 수 없습니다. 각자 본인 계정으로 열거나 시청 중인 사람이 브라우저 탭을 소리와 함께 공유하세요.",
+      "protectedBlackNote": "서비스 보호 기능으로 인해 화면이 검게 보일 수 있으나 소리는 정상 전송됩니다.",
+      "protectedShareTab": "소리 포함 탭 공유",
+      "protectedNoTabAudio": "이 브라우저는 탭 소리를 공유할 수 없습니다. 데스크톱 앱을 사용하거나 각자 본인 계정으로 작품을 여세요."
+    },
+    "player": {
+      "play": "재생",
+      "pause": "일시정지",
+      "replay": "다시 재생",
+      "previous": "이전 영상",
+      "next": "다음 영상",
+      "seek": "영상 재생 위치",
+      "volume": "영상 볼륨",
+      "mute": "영상 음소거",
+      "unmute": "영상 음소거 해제",
+      "rate": "재생 속도",
+      "rateValue": "{{rate}}×",
+      "stop": "워치 파티 종료",
+      "startedBy": "{{name}}님이 시작함",
+      "watchingTogether": "함께 시청 중",
+      "loading": "영상 불러오는 중…",
+      "clickToSync": "클릭하여 재생 동기화",
+      "clickToSyncHint": "클릭하기 전까지 브라우저가 자동 재생과 소리를 차단했습니다.",
+      "ended": "영상이 끝났습니다",
+      "unsupported": "브라우저에서 이 동영상 형식을 재생할 수 없습니다.",
+      "loadFailed": "이 영상을 불러올 수 없습니다.",
+      "youtubeUnavailable": "YouTube에 연결할 수 없습니다. 광고 차단기가 youtube.com을 차단하고 있을 수 있습니다.",
+      "youtubeNotFound": "이 YouTube 영상은 비공개이거나 삭제되었거나 존재하지 않습니다.",
+      "youtubeEmbedBlocked": "영상 소유자가 YouTube 외부 재생을 허용하지 않았습니다.",
+      "fallbackTitle": "워치 파티",
+      "stageLabel": "워치 파티: {{title}}",
+      "lastAction": {
+        "play": "{{name}}님이 재개함",
+        "pause": "{{name}}님이 일시정지함",
+        "seek": "{{name}}님이 {{time}}(으)로 이동함",
+        "rate": "{{name}}님이 속도를 {{rate}}×로 설정함",
+        "next": "{{name}}님이 다음 영상으로 건너뜀",
+        "prev": "{{name}}님이 이전 영상으로 돌아감",
+        "select": "{{name}}님이 영상을 전환함",
+        "queueAdd": "{{name}}님이 재생목록에 추가함",
+        "queueRemove": "{{name}}님이 재생목록에서 영상을 제거함",
+        "queueReorder": "{{name}}님이 재생목록 순서를 변경함",
+        "queueClear": "{{name}}님이 재생목록을 비움"
+      },
+      "soundOffAction": "소리가 꺼져 있습니다 — 켜기",
+      "duckedNote": "대화 중 음량 낮춤"
+    },
+    "playlist": {
+      "title": "재생목록",
+      "open": "재생목록 열기",
+      "upNext": "다음 영상: {{title}}",
+      "upNextBy": "다음 영상: {{title}} · {{name}} 추가",
+      "nowPlaying": "지금 재생 중",
+      "addedBy": "{{name}}님이 추가함",
+      "addedByShort": "{{name}} 추가",
+      "youTag": "나",
+      "unknownContributor": "참여자",
+      "filterAll": "전체 ({{total}})",
+      "filterMine": "내가 추가 ({{total}})",
+      "contributorsCount_other": "{{count}}명 참여 중",
+      "emptyMine": "아직 추가한 영상이 없습니다.",
+      "collaborativeHint": "통화 중인 누구나 이 대기열에 링크를 추가할 수 있습니다.",
+      "youtubeVideo": "YouTube 영상",
+      "directVideo": "직접 영상",
+      "addPlaceholder": "영상 또는 YouTube 재생목록 링크 붙여넣기…",
+      "addMultiPlaceholder": "링크 1개 이상 붙여넣기 (한 줄에 하나씩)…",
+      "stageLink": "링크 대기열 준비",
+      "fullPlaceholder": "재생목록이 가득 찼습니다",
+      "add": "추가",
+      "addMany_other": "추가 ({{count}})",
+      "adding": "추가 중…",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
+      "remove": "재생목록에서 제거",
+      "clear": "지우기",
+      "skipToNext": "다음 영상으로 건너뛰기"
+    },
+    "audience": {
+      "label": "카메라",
+      "you": "{{name}} (나)",
+      "show": "카메라 표시",
+      "hide": "카메라 숨기기",
+      "moveRight": "카메라를 옆으로 이동",
+      "moveBottom": "카메라를 아래로 이동",
+      "more_other": "+{{count}}",
+      "cameraOff_other": "카메라 꺼짐 {{count}}명"
+    }
+  },
+  "toasts": {
+    "micDeniedListener": "마이크 접근이 거부되어 듣기 전용으로 참가했습니다 — 접근을 허용하려면 \"마이크 허용\"을 탭하세요.",
+    "micNotFoundListener": "감지된 마이크가 없어 듣기 전용으로 참가했습니다.",
+    "micStillDenied": "마이크 접근이 여전히 차단되어 있습니다. 브라우저나 시스템 설정에서 허용한 뒤 다시 시도하세요.",
+    "micNotFound": "감지된 마이크가 없습니다.",
+    "micFailed": "마이크에 접근할 수 없습니다.",
+    "micRevoked": "마이크 권한이 취소되었습니다",
+    "micDisconnectedFallback": "마이크 연결 끊김 — 시스템 기본값으로 전환됨",
+    "micDisconnected": "마이크 연결이 끊어졌습니다",
+    "micNotRestored": "마이크를 복구할 수 없습니다",
+    "cameraSwitchFailed": "카메라를 전환할 수 없습니다",
+    "cameraUnavailable": "카메라를 사용할 수 없음",
+    "cameraRevoked": "카메라 권한이 취소되었습니다",
+    "cameraDisconnected": "카메라 연결이 끊어졌습니다",
+    "displaced": "음성 연결 끊김 — 다른 세션에서 참가했습니다"
+  },
+  "callUndeliverable": {
+    "remoteInstance": "원격 인스턴스",
+    "hostInstance": "호스트 인스턴스",
+    "acceptDropped": "{{label}}와(과) 수락을 확인하지 못해 통화가 끊어졌습니다.",
+    "rejectNotDelivered": "{{labels}}에게 거절을 알리지 못했습니다. 발신자에게 잠시 계속 울리는 것으로 보일 수 있습니다.",
+    "endNotDelivered": "{{labels}}에게 통화 종료를 알리지 못했습니다. 원격 참여자에게 최대 60초간 통화가 표시될 수 있습니다.",
+    "hostUnreachableGeneric": "통화 종료 — 호스트 인스턴스에 연결할 수 없습니다.",
+    "hostNoLongerPeered": "통화 종료 — 이 인스턴스는 더 이상 {{label}}와(과) 피어링되어 있지 않습니다.",
+    "hostUnreachable": "통화 종료 — {{label}}에 연결할 수 없습니다.",
+    "someUnreachable": "일부 참여자에게 연결할 수 없습니다: {{labels}}.",
+    "manyUnreachable_other": "인스턴스 {{count}}곳에 연결할 수 없습니다: {{labels}}.",
+    "notPlaced": "전화를 걸 수 없습니다.",
+    "peerRejected": "{{label}}에 연결할 수 없습니다 — 이 인스턴스는 수동 피어링 승인이 필요합니다.",
+    "awaitingApproval": "{{label}} 관리자가 내 인스턴스를 승인하기를 기다리는 중입니다. 승인되면 통화가 가능합니다.",
+    "transient": "{{label}}에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
+    "voiceUnavailable": "이 인스턴스에는 음성 기능이 설정되어 있지 않습니다.",
+    "noRecipient": "{{label}}에서 누구에게도 전화를 걸지 못했습니다.",
+    "placeFailed": "{{label}}(으)로 전화를 걸 수 없습니다."
+  },
+  "view": {
+    "button": "통화 레이아웃",
+    "layoutTitle": "배치",
+    "layout": {
+      "grid": {
+        "label": "그리드",
+        "description": "모두 같은 크기로 화면 영역을 채웁니다."
+      },
+      "speaker": {
+        "label": "무대",
+        "description": "화면 공유나 말하는 사람이 무대에 올라가고 나머지는 아래에 배치됩니다."
+      },
+      "sidebar": {
+        "label": "무대 + 측면 열",
+        "description": "동일한 무대 위에 나머지를 옆 열에 배치합니다."
+      }
+    },
+    "videoFit": {
+      "title": "비디오 프레이밍",
+      "auto": "스마트",
+      "fill": "타일 채우기",
+      "fit": "전체 화면 보기",
+      "autoHint": "스마트: 카메라 비율이 맞으면 타일을 채우고 다르면 전체를 보여줍니다."
+    },
+    "hideNoVideo": {
+      "label": "비디오만",
+      "description": "카메라나 화면 공유가 없는 사람을 숨깁니다."
+    },
+    "focus": {
+      "enter": "집중 모드 (사이드바 숨기기)",
+      "exit": "집중 모드 종료",
+      "autoLabel": "좁은 창에서 자동 집중",
+      "autoDescription": "분할 창이나 좁은 창에서는 통화 중 사이드바를 자동으로 숨깁니다."
+    }
+  },
+  "recording": {
+    "open": "화면 녹화",
+    "recordingTitle": "녹화 중 · 클릭하여 중지",
+    "title": "화면 녹화",
+    "source": {
+      "label": "녹화 대상",
+      "screen": "화면 선택",
+      "share": "내 화면 공유",
+      "pickHint": "브라우저에서 녹화할 화면, 창 또는 탭을 묻습니다.",
+      "shareHint": "현재 공유 중인 화면을 그대로의 화질로 녹화합니다.",
+      "needShare": "여기서 녹화하려면 먼저 화면 공유를 시작하세요."
+    },
+    "quality": {
+      "label": "품질",
+      "low": "낮음",
+      "medium": "보통",
+      "high": "높음",
+      "detail": "{{height}}p · {{fps}} fps · ~{{size}}/min"
+    },
+    "audio": {
+      "label": "오디오",
+      "system": "시스템 또는 탭 오디오",
+      "microphone": "마이크"
+    },
+    "privacy": "내 기기에 저장됩니다. 아무것도 업로드되지 않습니다.",
+    "start": "녹화 시작",
+    "starting": "시작 중…",
+    "saving": "저장 중…",
+    "stop": "중지 및 저장",
+    "live": "녹화 중",
+    "indicator": {
+      "rec": "REC",
+      "stop": "녹화 중지",
+      "size": "{{size}} 녹화됨"
+    },
+    "unsupported": "이 브라우저는 화면 녹화를 지원하지 않습니다.",
+    "toasts": {
+      "unsupported": "이 브라우저는 화면 녹화를 지원하지 않습니다.",
+      "needShare": "먼저 화면 공유를 시작한 뒤 녹화하세요.",
+      "noFormat": "이 브라우저에 녹화할 수 있는 비디오 형식이 없습니다.",
+      "startFailed": "녹화를 시작할 수 없습니다.",
+      "noSystemAudio": "시스템 오디오가 입력되지 않았습니다. 선택기에서 \"오디오 공유\"를 체크하세요.",
+      "noMicrophone": "마이크를 사용할 수 없어 마이크 없이 녹화합니다.",
+      "empty": "아무것도 녹화되지 않았습니다.",
+      "saved": "녹화가 저장되었습니다 ({{size}}).",
+      "saveAgain": "다시 다운로드",
+      "saveFailed": "녹화를 저장할 수 없습니다.",
+      "gone": "해당 녹화는 더 이상 사용할 수 없습니다.",
+      "softLimit": "녹화 크기가 {{size}}을(를) 넘었습니다. 긴 녹화는 디스크 공간을 많이 차지합니다.",
+      "hardLimit": "{{size}}에 도달해 녹화를 중지하고 저장했습니다."
+    }
+  }
+}

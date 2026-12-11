@@ -1,0 +1,32 @@
+{
+  "input": {
+    "placeholder": "메시지 검색…"
+  },
+  "filters": {
+    "toggle": "필터",
+    "from": {
+      "label": "보낸 사람",
+      "placeholder": "사용자 이름"
+    },
+    "has": {
+      "label": "포함 항목",
+      "any": "전체",
+      "file": "파일",
+      "image": "이미지",
+      "link": "링크"
+    },
+    "before": {
+      "label": "이전 날짜"
+    },
+    "after": {
+      "label": "이후 날짜"
+    }
+  },
+  "results": {
+    "empty": "검색 결과가 없습니다",
+    "hint": "입력하여 이 채널의 메시지 검색",
+    "count_other": "결과 {{count}}개",
+    "loadMore": "더 불러오기 ({{remaining}}개 남음)",
+    "attachments_other": "첨부파일 {{count}}개"
+  }
+}

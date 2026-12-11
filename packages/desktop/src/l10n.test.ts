@@ -20,8 +20,22 @@ describe('resolveDesktopLanguage', () => {
   });
 
   it('falls back to English when neither is shipped', () => {
-    expect(resolveDesktopLanguage(null, 'fr-FR')).toBe('en');
+    expect(resolveDesktopLanguage(null, 'sv-SE')).toBe('en');
     expect(resolveDesktopLanguage(null, '')).toBe('en');
+    expect(resolveDesktopLanguage('__proto__', 'ar-SA')).toBe('en');
+    expect(resolveDesktopLanguage('../../etc/passwd', '')).toBe('en');
+  });
+
+  it('resolves all 10 shipped languages from regional OS locales', () => {
+    expect(resolveDesktopLanguage(null, 'pt-BR')).toBe('pt-BR');
+    expect(resolveDesktopLanguage(null, 'es-MX')).toBe('es');
+    expect(resolveDesktopLanguage(null, 'fr-CA')).toBe('fr');
+    expect(resolveDesktopLanguage(null, 'de-CH')).toBe('de');
+    expect(resolveDesktopLanguage(null, 'it-IT')).toBe('it');
+    expect(resolveDesktopLanguage(null, 'ja-JP')).toBe('ja');
+    expect(resolveDesktopLanguage(null, 'ko-KR')).toBe('ko');
+    expect(resolveDesktopLanguage(null, 'ru-RU')).toBe('ru');
+    expect(resolveDesktopLanguage(null, 'zh-TW')).toBe('zh');
   });
 });
 
@@ -30,16 +44,25 @@ describe('translateDesktop', () => {
     expect(translateDesktop('en', 'tray.show')).toBe('Show Axon');
     expect(translateDesktop('ru', 'tray.show')).toBe('Показать Axon');
     expect(translateDesktop('de', 'tray.show')).toBe('Axon anzeigen');
+    expect(translateDesktop('es', 'tray.show')).toBe('Mostrar Axon');
+    expect(translateDesktop('fr', 'tray.show')).toBe('Afficher Axon');
+    expect(translateDesktop('it', 'tray.show')).toBe('Mostra Axon');
+    expect(translateDesktop('ja', 'tray.show')).toBe('Axon を表示');
+    expect(translateDesktop('ko', 'tray.show')).toBe('Axon 표시');
   });
 
   it('interpolates a version into the download item', () => {
     expect(translateDesktop('en', 'update.downloadVersion', { version: '1.2.3' })).toBe('Download Axon 1.2.3…');
     expect(translateDesktop('de', 'update.downloadVersion', { version: '1.2.3' })).toBe('Axon 1.2.3 herunterladen…');
+    expect(translateDesktop('ja', 'update.downloadVersion', { version: '1.2.3' })).toBe('Axon 1.2.3 をダウンロード…');
   });
 });
 
 describe('DESKTOP_CATALOGS', () => {
-  it('has every English key in every other language, and nothing extra', () => {
+  it('ships all 10 languages with every English key and nothing extra', () => {
+    expect(Object.keys(DESKTOP_CATALOGS).sort()).toEqual(
+      ['de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt-BR', 'ru', 'zh'],
+    );
     const english = Object.keys(DESKTOP_CATALOGS.en).sort();
     for (const language of Object.keys(DESKTOP_CATALOGS) as DesktopLanguage[]) {
       expect(Object.keys(DESKTOP_CATALOGS[language]).sort(), language).toEqual(english);

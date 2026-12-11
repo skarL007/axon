@@ -1,0 +1,803 @@
+{
+  "create": {
+    "title": "スペースを作成",
+    "icon": {
+      "upload": "アップロード",
+      "previewAlt": "アイコンプレビュー",
+      "colorLabel": "アイコンカラー",
+      "cropTitle": "スペースアイコンをトリミング",
+      "uploadFailed": "アイコンのアップロードに失敗しました"
+    },
+    "name": {
+      "label": "スペース名",
+      "placeholder": "マイスペース",
+      "required": "スペース名は必須です"
+    },
+    "visibilityLabel": "公開範囲",
+    "description": {
+      "label": "説明",
+      "placeholder": "スペースの簡単な説明...",
+      "counter": "{{length}}/{{max}}"
+    },
+    "submit": "作成",
+    "submitting": "作成中..."
+  },
+  "channel": {
+    "create": {
+      "title": "チャンネルを作成",
+      "typeLabel": "チャンネルの種類",
+      "types": {
+        "text": {
+          "name": "テキスト",
+          "description": "メッセージ・画像・ファイルを送信"
+        },
+        "voice": {
+          "name": "ボイス",
+          "description": "音声とビデオで交流"
+        }
+      },
+      "nameLabel": "チャンネル名",
+      "namePlaceholder": "新しいチャンネル",
+      "topicLabel": "トピック（任意）",
+      "topicPlaceholder": "このチャンネルの話題は？",
+      "categoryLabel": "カテゴリー",
+      "noCategory": "カテゴリーなし",
+      "nameRequired": "チャンネル名は必須です",
+      "noSpaceSelected": "スペースが選択されていません",
+      "submit": "チャンネルを作成",
+      "submitting": "作成中..."
+    },
+    "settings": {
+      "title": "チャンネル設定",
+      "rename": "チャンネル名を変更",
+      "nameLabel": "チャンネル名",
+      "channelLabel": "チャンネル",
+      "private": {
+        "label": "プライベートチャンネル",
+        "description": "選択したメンバーとロールのみがこのチャンネルを閲覧できます。",
+        "note": "明示的なアクセス権がないメンバーには表示されません。管理者権限を持つユーザーまたはスペース所有者は常にすべてのチャンネルを見られます。",
+        "unhideOnSave": "保存するとすべてのメンバーにこのチャンネルが表示されるようになります。"
+      },
+      "deleteButton": "チャンネルを削除"
+    },
+    "delete": {
+      "title": "#{{name}} を削除しますか？",
+      "description": "<strong>#{{name}}</strong> とすべてのメッセージを完全に削除します。この操作は取り消せません。",
+      "descriptionVoice": "<strong>#{{name}}</strong> とすべてのメッセージを完全に削除します。現在このボイスチャンネルにいるユーザーは切断されます。この操作は取り消せません。",
+      "confirm": "チャンネルを削除"
+    }
+  },
+  "category": {
+    "create": {
+      "title": "カテゴリーを作成",
+      "nameLabel": "カテゴリー名",
+      "namePlaceholder": "新しいカテゴリー",
+      "nameRequired": "カテゴリー名は必須です",
+      "noSpaceSelected": "スペースが選択されていません",
+      "submit": "カテゴリーを作成",
+      "submitting": "作成中..."
+    },
+    "settings": {
+      "title": "カテゴリー設定",
+      "rename": "カテゴリー名を変更",
+      "nameLabel": "カテゴリー名",
+      "categoryLabel": "カテゴリー",
+      "private": {
+        "label": "プライベートカテゴリー",
+        "description": "選択したメンバーとロールのみがこのカテゴリー内のチャンネルを閲覧できます。",
+        "note": "明示的なアクセス権がないメンバーには非表示になります。内部のチャンネルは個別に上書きしない限りこの制限を引き継ぎます。",
+        "unhideOnSave": "保存するとこのカテゴリーと非公開でない内部チャンネルがすべてのメンバーに表示されます。"
+      },
+      "deleteButton": "カテゴリーを削除"
+    },
+    "delete": {
+      "title": "「{{name}}」を削除しますか？",
+      "description": "カテゴリー <strong>{{name}}</strong> を完全に削除します。中のチャンネルは最上位へ移動されます。この操作は取り消せません。",
+      "confirm": "カテゴリーを削除"
+    }
+  },
+  "invite": {
+    "title": "フレンドを招待",
+    "intro": "フレンドに送るか、リンクを共有しましょう。",
+    "requestOnly": {
+      "notice": "このスペースは参加申請制です。管理者の承認を得て参加するため、共有できる招待リンクはありません。",
+      "dismiss": "わかりました"
+    },
+    "searchPlaceholder": "フレンドを検索...",
+    "noMatches": "検索に一致するフレンドがいません",
+    "noFriends": "まだフレンドがいません",
+    "alreadyMember": "すでに参加済み",
+    "removeSelected": "{{name}} を削除",
+    "selectFriends": "フレンドを選択",
+    "send_other": "{{count}} 件の招待を送信",
+    "sending": "送信中...",
+    "retryFailed": "失敗分を再試行",
+    "status": {
+      "sent": "✓ 送信済み",
+      "failed": "✗ {{reason}}"
+    },
+    "shareLink": "またはリンクを共有",
+    "generating": "生成中...",
+    "generateFailed": "招待リンクの生成に失敗しました",
+    "failure": {
+      "inviteInvalid": "招待リンクはすでに無効です",
+      "notAFriend": "フレンドではありません",
+      "userNotFound": "ユーザーが見つかりません",
+      "alreadyMember": "すでにメンバーです",
+      "upstream": "招待を確認できませんでした。もう一度お試しください",
+      "cannotInviteSelf": "自分自身は招待できません",
+      "invalidBody": "無効なリクエストです",
+      "invalidTarget": "無効な宛先です",
+      "unreachable": "インスタンスに接続できませんでした",
+      "serverError": "送信できませんでした（サーバーエラー）"
+    },
+    "allowGuest": {
+      "label": "ログインなしで参加を許可",
+      "hint": "このリンクを持つ人はニックネームを入力するかランダムなニックネームで参加できます。"
+    }
+  },
+  "join": {
+    "title": "スペースに参加",
+    "discoverIntro": "参加できるスペースを見つけるか、「探索」ですべて閲覧しましょう。",
+    "discoverError": "現在スペース一覧を読み込めませんでした。下の招待コードから参加することはできます。",
+    "discoverEmpty": "まだ公開スペースがありません。下の招待コードを試すか後ほど確認してください。",
+    "browseExplore": "「探索」ですべて見る",
+    "discoveryOff": "このインスタンスではスペース探索がオフです。招待コードを使って参加できます。",
+    "inviteDivider": "招待コードをお持ちですか？",
+    "invitePlaceholder": "例: abc123 または https://instance.com/join/abc123",
+    "submit": "スペースに参加",
+    "submitting": "参加中...",
+    "connect": {
+      "intro": "このスペースに参加するには <host>{{host}}</host> に接続してください。",
+      "passwordLabel": "接続するにはパスワードを入力してください",
+      "passwordPlaceholder": "アカウントのパスワード",
+      "passwordNote": "パスワードはホームインスタンスでのみ検証され、{{host}} には送信されません。接続先には専用の認証情報のみが発行されます。",
+      "submit": "接続して参加",
+      "submitting": "接続中..."
+    },
+    "fallback": {
+      "usernamePlaceholder": "このインスタンスでのユーザー名",
+      "passwordLabel": "このインスタンス用のパスワード",
+      "passwordPlaceholder": "リモートインスタンスのパスワード",
+      "submit": "ログインして参加",
+      "submitting": "ログイン中..."
+    }
+  },
+  "explore": {
+    "title": "探索",
+    "searchPlaceholder": "スペースを検索...",
+    "discoveryOff": {
+      "member": "インスタンス管理者がスペース探索をオフにしています。ここのスペースは招待リンクからのみ参加できます。",
+      "admin": "このインスタンスではスペース探索がオフです。招待リンクからのみ参加できます。",
+      "enable": "スペース探索をオンにする",
+      "failed": "設定を変更できませんでした。"
+    },
+    "browseOff": {
+      "member": "インスタンス管理者がオフにしているため、他インスタンスのスペースは表示されません。",
+      "admin": "他インスタンスのスペースはここに表示されません。",
+      "action": "探索にグローバルスペースを表示",
+      "confirm": {
+        "title": "他インスタンスのスペースをここに表示しますか？",
+        "exposure": "それらを読み込んだブラウザの IP アドレスは相手インスタンスに見えるため、このインスタンスの管理者は制御できません。",
+        "off": "後でオフにするには: 設定 → インスタンス → 一般 で「探索のグローバルスペース」を切り替えてください。",
+        "action": "グローバルスペースを表示"
+      }
+    },
+    "notListed": {
+      "text": "ここのスペースは公開ディレクトリに掲載されていません。",
+      "action": "掲載する",
+      "confirm": {
+        "title": "このインスタンスのスペースを公開ディレクトリに掲載しますか？",
+        "optIn": "所有者が掲載をオンにしたスペースのみ送信されるため、この設定だけで勝手に掲載されることはありません。",
+        "off": "後で停止するには: 設定 → インスタンス → 一般 でスペース探索の設定を変更してください。",
+        "action": "スペースを掲載"
+      }
+    },
+    "noMatches": "検索に一致するスペースはありません。",
+    "empty": "まだ公開されているスペースはありません。",
+    "joinedSection": "参加済み",
+    "notConnected": "{{host}} に未接続",
+    "inner": {
+      "title": "インナースペース",
+      "subtitle": "利用中インスタンスのスペース",
+      "noneAnswered": "応答したインスタンスがありません。応答があるまでインナースペースは空です。",
+      "unreachable_other": "{{hosts}} に到達できませんでした。これらのインスタンスのスペースは表示されません。"
+    },
+    "outer": {
+      "title": "アウタースペース",
+      "subtitle": "Axon 全体のコミュニティ",
+      "empty": "まだ何もありません。ディレクトリ掲載を有効にしたスペースがここに表示されます。",
+      "noMatches": "アウタースペースで検索に一致するものは見つかりませんでした。",
+      "showMore": "もっと見る",
+      "connectAndJoin": "接続して参加",
+      "connectAndRequest": "接続して申請",
+      "closedBadge": "新規アカウント受付停止中"
+    },
+    "connections": {
+      "title": "確認が必要な接続",
+      "sessionExpired": "セッション期限切れ",
+      "unreachable": "到達不能",
+      "reconnect": "再接続",
+      "retry": "再試行"
+    },
+    "connect": {
+      "title": "{{name}} に参加",
+      "intro": "このスペースは <host>{{host}}</host> 上にあります。接続すると <home>{{home}}</home> のアカウントと連携されたIDが作成されます。",
+      "probing": "{{host}} に接続中…",
+      "connecting": "接続中…",
+      "requested": "{{name}} への参加申請を送信しました。"
+    },
+    "badges": {
+      "joined": "参加済み",
+      "public": "公開",
+      "request": "承認制"
+    },
+    "noDescription": "説明なし",
+    "memberCount_other": "{{count}}人のメンバー",
+    "viewSpace": "スペースを見る",
+    "join": "スペースに参加",
+    "joining": "参加中...",
+    "requestPending": "申請保留中",
+    "requestMessagePlaceholder": "参加したい理由（任意）",
+    "sendRequest": "申請を送る",
+    "sendingRequest": "送信中...",
+    "requestToJoin": "参加を申請",
+    "preview": {
+      "join": "参加",
+      "joining": "参加中…",
+      "pending": "保留中",
+      "request": "承認制",
+      "sending": "送信中…"
+    }
+  },
+  "settings": {
+    "title": "スペース設定",
+    "backAria": "スペース設定メニューに戻る",
+    "nav": {
+      "general": "一般",
+      "management": "管理",
+      "tabs": {
+        "overview": "概要",
+        "discovery": "検索・発見",
+        "emoji": "絵文字",
+        "roles": "ロール",
+        "bans": "BAN 一覧",
+        "soundboard": "サウンドボード",
+        "profile": "スペースプロフィール"
+      }
+    },
+    "discardChanges": "破棄",
+    "overview": {
+      "identity": "スペースの基本情報",
+      "iconLabel": "スペースアイコン",
+      "iconAlt": "スペースアイコン",
+      "colorLabel": "アイコンカラー",
+      "bannerLabel": "スペースバナー",
+      "bannerAlt": "スペースバナー",
+      "uploadBanner": "バナーをアップロード（16:9）",
+      "removeBanner": "バナーを削除",
+      "nameLabel": "スペース名",
+      "iconUploadFailed": "アイコンのアップロードに失敗しました",
+      "bannerUploadFailed": "バナーのアップロードに失敗しました",
+      "cropIconTitle": "スペースアイコンをトリミング",
+      "cropBannerTitle": "スペースバナーをトリミング",
+      "transfer": {
+        "description": "所有権を別のメンバーに譲渡します。あなたは一般メンバーになります。",
+        "prompt": "所有権を <strong>{{name}}</strong> に譲渡しますか？",
+        "button": "オーナー権限を譲渡",
+        "confirm": "譲渡",
+        "transferring": "譲渡中...",
+        "success": "{{name}} にオーナー権限を譲渡しました",
+        "failed": "オーナー権限の譲渡に失敗しました"
+      },
+      "delete": {
+        "description": "このスペースとすべてのデータを完全に削除します。元に戻せません。",
+        "button": "スペースを削除",
+        "confirmAgain": "もう一度クリックして削除を確定",
+        "failed": "スペースの削除に失敗しました"
+      }
+    },
+    "discovery": {
+      "title": "検索・発見",
+      "disabledNotice": "インスタンス管理者によりスペース探索が無効化されています。再度有効になるまで公開範囲の変更は反映されません。",
+      "visibility": {
+        "label": "公開範囲",
+        "hint": "このスペースを発見・参加できる範囲を設定します。",
+        "options": {
+          "private": {
+            "label": "非公開",
+            "description": "招待リンクを持つ人のみ参加可能"
+          },
+          "request": {
+            "label": "参加を申請",
+            "description": "探索に表示され、参加申請を送れる"
+          },
+          "public": {
+            "label": "公開",
+            "description": "探索に表示され、誰でもすぐ参加できる"
+          }
+        }
+      },
+      "directory": {
+        "label": "グローバル Axon ディレクトリに掲載",
+        "hint": "すべての Axon インスタンスのアウタースペースにこのスペースを表示します。",
+        "notConfigured": "このインスタンスはディレクトリ接続が設定されていないため、掲載してもどこにも届きません。",
+        "adminOff": "インスタンス管理者がグローバル掲載を許可する必要があります。",
+        "adminOffSelf": "このインスタンスではグローバル掲載が許可されていません。",
+        "adminOffSelfAction": "オンにする",
+        "adminOffSelfIntro": "インスタンス全体でグローバル掲載を許可します。探索に表示されるようになり、公開ディレクトリへ報告を始めます。",
+        "privateSpace": "まず公開範囲を「公開」または「承認制」にしてください。",
+        "disclosure": "掲載すると、スペース名・説明・アイコン・バナー・メンバー数・このインスタンスのアドレスが公開されます。ディレクトリ閲覧者はこのインスタンスからアイコンとバナーを読み込みます。"
+      },
+      "description": {
+        "label": "説明",
+        "hint": "探索ページに表示される短い概要です。",
+        "placeholder": "探索ページ用の簡単な説明...",
+        "counter": "{{length}}/{{max}}"
+      },
+      "requests": {
+        "title": "保留中の参加申請",
+        "empty": "保留中の参加申請はありません",
+        "actionFailed": "操作に失敗しました"
+      }
+    },
+    "members": {
+      "description": "このスペースのメンバーを管理します。メンバーをクリックするとロールを編集できます。",
+      "listHeading": "メンバー（{{total}}）",
+      "owner": "オーナー",
+      "noRoles": "ロールなし",
+      "ban": "BAN",
+      "kick": "キック",
+      "confirm": {
+        "banTitle": "{{name}} を BAN",
+        "kickTitle": "{{name}} をキック",
+        "banDescription": "解除されるまでこのスペースから永久に BAN されます。",
+        "kickDescription": "招待リンクがあれば再参加できます。"
+      },
+      "updateRolesFailed": "ロールの更新に失敗しました",
+      "kickFailed": "メンバーのキックに失敗しました",
+      "banFailed": "メンバーの BAN に失敗しました",
+      "rolesAboveYou": "自分の最高ロール以上のロールはロックされています。",
+      "rolesUnheld": "自分が持っていない権限を含むロールは付与できません。"
+    },
+    "emoji": {
+      "title": "絵文字",
+      "description": "メンバーがメッセージやリアクションで使えるカスタム絵文字です。このスペースでも他の場所でも使えます。",
+      "addTitle": "絵文字を追加",
+      "usage": "{{used}} / {{max}}",
+      "limitReached": "このスペースは上限の {{max}} 個に達しています。追加するには1つ削除してください。",
+      "chooseFile": "画像を選択",
+      "fileHint": "PNG、GIF、WebP または JPEG、最大 {{kb}} KB。アニメーション GIF / WebP もそのまま動きます。",
+      "nameLabel": "名前",
+      "nameRules": "名前は {{min}}〜{{max}} 文字の英数字またはアンダースコアです。",
+      "nameTaken": "このスペースにはすでに「{{name}}」という絵文字があります。",
+      "upload": "絵文字をアップロード",
+      "uploading": "アップロード中…",
+      "added": ":{{name}}: を追加しました",
+      "deleted": ":{{name}}: を削除しました",
+      "listTitle": "絵文字",
+      "empty": "まだ絵文字がありません。上から最初の1つを追加しましょう。",
+      "emptyReadOnly": "このスペースにはまだカスタム絵文字がありません。",
+      "readOnly": "これらの絵文字はどこでも使えます。追加・名前変更・削除には「絵文字を管理」権限が必要です。",
+      "loadFailed": "絵文字を読み込めませんでした。",
+      "retry": "もう一度試す",
+      "nameFor": ":{{name}}: の名前",
+      "animated": "アニメーション",
+      "delete": "絵文字を削除",
+      "deleteNamed": ":{{name}}: を削除",
+      "confirmDelete": "削除しますか？",
+      "problems": {
+        "wrongType": "PNG、GIF、WebP または JPEG 画像を選んでください。",
+        "tooLarge": "この画像は {{kb}} KB を超えています。"
+      }
+    },
+    "soundboard": {
+      "title": "サウンドボード",
+      "description": "このスペースのボイスチャンネルで再生できる短い効果音です。チャンネル全員に各自のサウンドボード音量で聞こえます。",
+      "addTitle": "サウンドを追加",
+      "usage": "{{used}} / {{max}} サウンド",
+      "limitReached": "このスペースは上限の {{max}} 件に達しています。追加するには1つ削除してください。",
+      "chooseFile": "音声ファイルを選択",
+      "checking": "ファイルを確認中…",
+      "fileHint": "MP3、Ogg、WAV または WebM、最大 {{seconds}} 秒・{{kb}} KB。",
+      "pickedFile": "{{name}} · {{seconds}} 秒",
+      "nameLabel": "名前",
+      "emojiLabel": "絵文字",
+      "clearEmoji": "絵文字を外す",
+      "volumeLabel": "音量",
+      "preview": "プレビュー",
+      "previewNamed": "{{name}} を試聴",
+      "upload": "サウンドをアップロード",
+      "uploading": "アップロード中…",
+      "added": "「{{name}}」を追加しました",
+      "deleted": "「{{name}}」を削除しました",
+      "listTitle": "サウンド",
+      "empty": "まだサウンドがありません。上から最初の1つを追加しましょう。",
+      "loadFailed": "サウンドを読み込めませんでした。",
+      "retry": "もう一度試す",
+      "emojiFor": "{{name}} の絵文字",
+      "nameFor": "{{name}} の名前",
+      "volumeFor": "{{name}} の音量",
+      "duration": "{{seconds}} 秒",
+      "delete": "サウンドを削除",
+      "deleteNamed": "{{name}} を削除",
+      "confirmDelete": "削除しますか？",
+      "problems": {
+        "wrongType": "MP3、Ogg、WAV または WebM の音声ファイルを選んでください。",
+        "tooLarge": "このファイルは {{kb}} KB を超えています。",
+        "undecodable": "このファイルは音声として読み込めませんでした。",
+        "tooLong": "このサウンドは {{seconds}} 秒です。最大 {{max}} 秒までです。"
+      }
+    },
+    "profile": {
+      "description": "このスペース内でのみ表示されるプロフィールを変更します。空欄はメインプロフィールを使用します。",
+      "nickname": "ニックネーム",
+      "nicknamePlaceholder": "表示名を使用: {{name}}",
+      "bio": "自己紹介",
+      "bioPlaceholder": "メインの自己紹介を使用",
+      "avatar": "アバター",
+      "uploadAvatar": "アバターをアップロード",
+      "changeAvatar": "アバターを変更",
+      "removeAvatar": "アバターを削除",
+      "uploading": "アップロード中…",
+      "preview": "プレビュー",
+      "previewHint": "このスペースでの見え方",
+      "save": "変更を保存",
+      "saving": "保存中…",
+      "resetFields": "メインプロフィールに戻す",
+      "saved": "スペースプロフィールを保存しました",
+      "avatarSaved": "スペースアバターを更新しました",
+      "avatarRemoved": "スペースアバターを削除しました",
+      "usingMainAvatar": "メインアバターを使用中",
+      "counter": "{{length}}/{{max}}",
+      "cropTitle": "スペースアバターをトリミング"
+    }
+  },
+  "bans": {
+    "title": "BAN 一覧",
+    "description": "BAN されたユーザーは解除されるまでこのスペースに再参加できません。",
+    "loading": "BAN 一覧を読み込み中...",
+    "empty": "BAN されたユーザーはいません",
+    "listHeading": "BAN（{{total}}）",
+    "bannedBy": "{{date}} に {{moderator}} が BAN",
+    "bannedByWithReason": "{{date}} に {{moderator}} が BAN: {{reason}}",
+    "unban": "BAN を解除",
+    "loadFailed": "BAN 一覧の読み込みに失敗しました",
+    "unbanFailed": "BAN 解除に失敗しました"
+  },
+  "roles": {
+    "title": "ロール",
+    "create": "ロールを作成",
+    "creating": "作成中...",
+    "listHeading": "ロール",
+    "description": "ロールはメンバーが持つ権限を定義します。",
+    "hierarchyHint": "一覧の上にあるロールほど、下にあるロールより上位になります。",
+    "defaultName": "新しいロール",
+    "copyName": "{{name}} のコピー",
+    "backToList": "ロール一覧に戻る",
+    "created": "ロールを作成しました。下でカスタマイズできます。",
+    "aboveYou": "このロールはあなたの最高ロール以上です。閲覧のみ可能で変更できません。",
+    "reorder": {
+      "handle": "{{name}} を移動",
+      "handleHint": "ドラッグまたは上下矢印キーで移動",
+      "up": "{{name}} を上へ移動",
+      "down": "{{name}} を下へ移動",
+      "locked": "{{name}} はあなたの最高ロール以上の順位です",
+      "moved": "{{name}} を {{total}} 件中 {{position}} 番目に移動しました"
+    },
+    "identity": "基本情報",
+    "nameLabel": "ロール名",
+    "colorLabel": "ロールカラー",
+    "nameEmpty": "ロール名は空にできません",
+    "nameDuplicate": "同じ名前のロールがすでに存在します",
+    "groups": {
+      "general": "一般",
+      "text": "テキスト",
+      "voice": "ボイス"
+    },
+    "saved": "ロールを保存しました",
+    "copy": "ロールをコピー",
+    "copying": "コピー中...",
+    "delete": "ロールを削除",
+    "deleting": "削除中...",
+    "confirmDelete": "確定しますか？",
+    "createFailed": "ロールの作成に失敗しました",
+    "saveFailed": "ロールの保存に失敗しました",
+    "deleteFailed": "ロールの削除に失敗しました",
+    "copyFailed": "ロールのコピーに失敗しました",
+    "unheldLocked": "自分が持っている権限のみ切り替えられます。その他はロックされています。",
+    "unheldPermission": "この権限を持っていません",
+    "copyUnheld": "自分が持っていない権限が含まれているためコピーできません。",
+    "copyDeleteUnheld": "自分が持っていない権限が含まれているためコピーも削除もできません。"
+  },
+  "memberRoles": {
+    "title": "{{name}} のロールを編集",
+    "viewProfile": "プロフィールを表示",
+    "affectsAll": "権限の変更はこのロールを持つすべてのメンバーに適用されます。",
+    "selectRole": "権限を編集するロールを選択してください。",
+    "saved": "変更を保存しました"
+  },
+  "permissions": {
+    "title": "権限",
+    "names": {
+      "administrator": "管理者",
+      "viewChannel": "チャンネルを閲覧",
+      "manageChannels": "チャンネルを管理",
+      "manageEvents": "イベントを管理",
+      "manageRoles": "ロールを管理",
+      "manageSpace": "スペースを管理",
+      "createInvite": "招待を作成",
+      "kickMembers": "メンバーをキック",
+      "banMembers": "メンバーを BAN",
+      "sendMessages": "メッセージを送信",
+      "manageMessages": "メッセージを管理",
+      "attachFiles": "ファイルを添付",
+      "readMessageHistory": "メッセージ履歴を閲覧",
+      "addReactions": "リアクションを追加",
+      "connect": "接続",
+      "speak": "発言",
+      "muteMembers": "メンバーをミュート",
+      "deafenMembers": "メンバーをスピーカーミュート",
+      "moveMembers": "メンバーを移動",
+      "stream": "配信",
+      "disconnectMembers": "メンバーを切断",
+      "manageSoundboard": "サウンドボードを管理",
+      "manageEmojis": "絵文字を管理"
+    },
+    "tristate": {
+      "deny": "拒否",
+      "neutral": "中立（継承）",
+      "allow": "許可"
+    },
+    "overrideCount_other": "上書き {{count}} 件",
+    "removeOverride": "上書きを削除",
+    "removeOverrideFor": "{{name}} の上書きを削除",
+    "removeOverrideHint": "削除するとスペース全体の権限がここにも適用されます。",
+    "noRoleOverrides": "ロールの上書きはありません。各ロールはスペース全体の権限を使用します。",
+    "noMemberOverrides": "メンバーの上書きはありません。",
+    "roleOverrides": "ロールの上書き",
+    "memberOverrides": "メンバーの上書き",
+    "addRole": "ロールを追加",
+    "addMember": "メンバーを追加",
+    "noMoreRoles": "追加できるロールはもうありません",
+    "loadFailed": "上書きの読み込みに失敗しました",
+    "saveFailed": "上書きの保存に失敗しました",
+    "partialFailure_other": "{{count}} 件の上書きの保存に失敗しました",
+    "unheldLocked": "自分が持っている権限のみ切り替えられます。その他はロックされています。",
+    "unheldPermission": "この権限を持っていません",
+    "removeUnheld": "この上書きにはあなたが持っていない権限が含まれています。その権限を持つ人だけが削除できます。",
+    "removeUnheldShort": "これらの権限を持つ人だけが削除できます",
+    "aboveYouRole": "このロールはあなたの最高ロール以上です。上書きは閲覧のみで変更・削除できません。",
+    "aboveYouMember": "このメンバーはあなた以上の順位です。上書きは閲覧のみで変更・削除できません。",
+    "aboveYouShort": "あなたの最高ロール以上"
+  },
+  "sidebar": {
+    "directMessages": "ダイレクトメッセージ",
+    "addSpace": "スペースを追加",
+    "joinSpace": "スペースに参加",
+    "exploreSpaces": "スペースを探索",
+    "downloadApp": "アプリをダウンロード",
+    "folder": {
+      "tooltip_other": "フォルダ（{{count}}）",
+      "spaceCount_other": "スペース {{count}} 件",
+      "unnamed": "無題のフォルダ",
+      "rename": "フォルダ名を変更",
+      "color": "フォルダカラー",
+      "create": "フォルダを作成",
+      "moveTo": "フォルダへ移動",
+      "removeFrom": "フォルダから外す",
+      "ungroup": "グループ解除",
+      "created": "フォルダを作成しました",
+      "moved": "フォルダに移動しました",
+      "removed": "フォルダから外しました",
+      "ungrouped": "フォルダを解除しました"
+    },
+    "space": {
+      "inviteCopied": "招待リンクをクリップボードにコピーしました",
+      "inviteFailed": "招待の生成に失敗しました",
+      "transferOwnership": "オーナー権限を譲渡",
+      "settings": "スペース設定",
+      "leave": "スペースを退出",
+      "reconnecting": "{{instance}} に再接続中…",
+      "remoteInstance": "リモートインスタンス",
+      "leaveConfirm": {
+        "title": "スペースを退出",
+        "titleNamed": "{{name}} を退出",
+        "description": "本当にこのスペースを退出しますか？再参加するには新しい招待が必要です。"
+      },
+      "left": "スペースを退出しました",
+      "leaveFailed": "スペースの退出に失敗しました",
+      "editProfile": "スペースプロフィールを編集",
+      "activeVoice": "進行中のボイス通話"
+    },
+    "dmList": {
+      "explore": "探索",
+      "newDm": "新しいダイレクトメッセージ",
+      "empty": "まだ会話がありません。誰かに挨拶してみましょう。",
+      "leaveGroup": "グループを退出",
+      "leaveGroupConfirm": {
+        "title": "グループ DM を退出",
+        "description": "本当に退出しますか？誰かが再度追加しない限り戻れません。"
+      }
+    },
+    "userArea": {
+      "inputDevice": "入力デバイス",
+      "outputDevice": "出力デバイス",
+      "inputDevices": "入力デバイス",
+      "outputDevices": "出力デバイス",
+      "inputVolume": "入力音量",
+      "outputVolume": "出力音量",
+      "systemDefault": "システム既定",
+      "microphonePermission": "マイク権限が必要です。",
+      "audioPermission": "音声権限が必要です。",
+      "enable": "有効化",
+      "voiceSettings": "音声設定",
+      "mute": "ミュート",
+      "unmute": "ミュート解除",
+      "deafen": "スピーカーミュート",
+      "undeafen": "スピーカーミュート解除",
+      "spaceMuted": "スペースによりミュート",
+      "spaceDeafened": "スペースによりスピーカーミュート",
+      "permissionMuted": "ミュート（発言権限なし）"
+    },
+    "studyMode": "スタディモード",
+    "adminPanel": "インスタンス管理パネル"
+  },
+  "channels": {
+    "loading": "チャンネルを読み込み中",
+    "create": "チャンネルを作成",
+    "createCategory": "カテゴリーを作成",
+    "settings": "チャンネル設定",
+    "categorySettings": "カテゴリー設定",
+    "delete": "チャンネルを削除",
+    "deleteCategory": "カテゴリーを削除",
+    "emptyCategory": "チャンネルなし",
+    "empty": "まだチャンネルがありません。",
+    "deleteConfirm": {
+      "title": "チャンネルを削除",
+      "description": "よろしいですか？このチャンネルとすべてのメッセージが完全に削除されます。"
+    },
+    "deleteCategoryConfirm": {
+      "title": "カテゴリーを削除",
+      "description": "このカテゴリーを削除してもよろしいですか？中のチャンネルは未分類に移動され、チャンネル自体は削除されません。"
+    },
+    "deleted": "チャンネルを削除しました",
+    "deleteFailed": "チャンネルの削除に失敗しました",
+    "categoryDeleted": "カテゴリーを削除しました",
+    "categoryDeleteFailed": "カテゴリーの削除に失敗しました"
+  },
+  "members": {
+    "titleWithCount_other": "メンバー — {{count}}",
+    "loading": "メンバーを読み込み中",
+    "groups": {
+      "owner": "オーナー"
+    }
+  },
+  "mobile": {
+    "addSheet": {
+      "createSpace": "スペースを作成",
+      "joinSpace": "スペースに参加",
+      "exploreSpaces": "スペースを探索"
+    },
+    "muteUser": "ユーザーをミュート"
+  },
+  "main": {
+    "selectChannel": "チャンネルを選択",
+    "selectChannelHint": "テキストまたはボイスチャンネルを選んで始めましょう",
+    "notificationSettings": "通知設定",
+    "voice": {
+      "connectionFailed": "接続失敗",
+      "connected": "接続済み",
+      "connecting": "接続中…",
+      "participants_other": "{{count}} 人接続中",
+      "inCall_other": "{{count}} 人通話中",
+      "empty": "席は空いています。まず座ってみればみんなも集まります。",
+      "join": "ボイスに参加"
+    },
+    "dm": {
+      "fallbackName": "ダイレクトメッセージ",
+      "composerPlaceholder": "{{target}} にメッセージ",
+      "calling": "{{name}} に発信中…",
+      "groupSettings": "グループ設定",
+      "openGroupSettings": "グループ設定を開く",
+      "memberCount_other": "（{{count}} 人）",
+      "startVoiceCall": "音声通話を開始",
+      "startVideoCall": "ビデオ通話を開始",
+      "addFriends": "DMにフレンドを追加"
+    }
+  },
+  "ownership": {
+    "title": "オーナー権限を譲渡",
+    "description": "<name>{{name}}</name> の新しい所有者にするメンバーを選択してください",
+    "confirmQuestion": "<name>{{space}}</name> の所有権を <name>{{member}}</name> に譲渡しますか？",
+    "regularMember": "あなたは一般メンバーになります。",
+    "transferring": "譲渡中…",
+    "confirm": "譲渡",
+    "loading": "メンバーを読み込み中…",
+    "success": "{{name}} にオーナー権限を譲渡しました",
+    "failed": "オーナー権限の譲渡に失敗しました"
+  },
+  "events": {
+    "title": "イベント",
+    "headerButton": "イベント",
+    "headerButtonLive": "イベント: セッションが開催中またはまもなく開始",
+    "loading": "イベントを読み込み中…",
+    "loadFailed": "イベントを読み込めませんでした。",
+    "retry": "もう一度試す",
+    "unsupported": "このスペースのあるインスタンスは予定セッションにまだ対応していません。",
+    "emptyTitle": "予定された上映会はありません",
+    "emptyBody": "誰かがこのスペースのボイスチャンネルで予定を作成するとここに表示されます。",
+    "emptyBodyCanCreate": "映画ナイトはいかがですか？ボイスチャンネルで予定を作ると全員が出欠を答えられます。",
+    "create": "セッションを予定する",
+    "live": "開催中",
+    "startsRelative": "{{relative}} に開始",
+    "until": "{{time}} まで",
+    "inChannel": "{{channel}} 内",
+    "unknownChannel": "不明なチャンネル",
+    "hostedBy": "主催: {{name}}",
+    "counts": {
+      "going_other": "参加 {{count}} 人",
+      "maybe_other": "未定 {{count}} 人",
+      "declined_other": "不参加 {{count}} 人"
+    },
+    "rsvp": {
+      "label": "参加しますか？",
+      "going": "参加する",
+      "maybe": "未定",
+      "declined": "不参加",
+      "selectedHint": "あなたの回答です。もう一度クリックすると取り消せます。",
+      "failed": "回答を保存できませんでした。"
+    },
+    "join": "参加",
+    "joinChannel": "ボイスチャンネルに参加",
+    "edit": "編集",
+    "cancel": "セッションをキャンセル",
+    "cancelConfirm": {
+      "title": "このセッションをキャンセルしますか？",
+      "description": "「{{title}}」が全員のイベント一覧から消えます。この操作は取り消せません。",
+      "confirm": "セッションをキャンセル"
+    },
+    "cancelFailed": "セッションをキャンセルできませんでした。",
+    "editor": {
+      "createTitle": "セッションを予定する",
+      "editTitle": "セッションを編集",
+      "titleLabel": "タイトル",
+      "titlePlaceholder": "映画ナイト",
+      "descriptionLabel": "説明",
+      "descriptionPlaceholder": "何を観ますか？持ち物はありますか？",
+      "charactersLeft_other": "残り {{count}} 文字",
+      "channelLabel": "ボイスチャンネル",
+      "noChannels": "セッションを予定できるボイスチャンネルがありません。",
+      "startLabel": "開始",
+      "endLabel": "終了",
+      "endHint_other": "任意。終了時刻を設定しない場合、{{count}} 時間開催中として扱われます。",
+      "clearEnd": "終了時刻を削除",
+      "submitCreate": "予定を作成",
+      "submitSave": "保存",
+      "submitting": "保存中…",
+      "errors": {
+        "titleRequired": "セッションのタイトルを入力してください。",
+        "startRequired": "セッションの開始時刻を選んでください。",
+        "startInPast": "将来の開始時刻を選択してください。",
+        "endBeforeStart": "終了時刻は開始時刻より後にしてください。",
+        "channelRequired": "ボイスチャンネルを選んでください。"
+      }
+    },
+    "badge": {
+      "live": "ライブ",
+      "soon": "{{relative}} に開始",
+      "join": "参加",
+      "joinLabel": "{{title}} に参加",
+      "openLabel": "イベントで {{title}} を表示"
+    },
+    "reminder": {
+      "soonTitle": "まもなく開始: {{title}}",
+      "soonBody": "{{space}} で {{relative}} に開始します。",
+      "startedTitle": "今開始: {{title}}",
+      "startedBody": "{{space}} でセッションが始まりました。",
+      "toastSoon": "{{title}} は {{relative}} に始まります。",
+      "toastStarted": "{{title}} が始まりました。",
+      "join": "参加"
+    }
+  }
+}

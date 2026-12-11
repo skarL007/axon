@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/skarL007/axon/releases/latest"><img src="https://img.shields.io/badge/version-v1.8.7-0284C7?style=for-the-badge" alt="Version v1.8.7" /></a>
+  <a href="https://github.com/skarL007/axon/releases/latest"><img src="https://img.shields.io/badge/version-v1.8.8-0284C7?style=for-the-badge" alt="Version v1.8.8" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GNU%20AGPL--3.0-7C3AED?style=for-the-badge" alt="License GNU AGPL-3.0" /></a>
   <img src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Web%20PWA-1E293B?style=for-the-badge" alt="Platforms" />
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-Hardened%20%C2%B7%20Zero%20Telemetry-059669?style=for-the-badge" alt="Hardened Zero Telemetry" /></a>
@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
   <a href="#início-rápido-português">Início Rápido PT-BR</a> &nbsp;·&nbsp;
-  <a href="#downloads-v187">Downloads</a> &nbsp;·&nbsp;
+  <a href="#downloads-v188">Downloads</a> &nbsp;·&nbsp;
   <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#security--hardening">Security</a> &nbsp;·&nbsp;
   <a href="docs/Axon-Guia-Completo-v1.8.7.pdf">Guia Completo PDF</a>
@@ -26,16 +26,18 @@
 
 ## Highlights & Capabilities
 
-- **Voice, Video & Screen Sharing up to 4K / 120 fps** — Powered by LiveKit WebRTC SFU with per-stream codec, bitrate, and resolution presets (`720p`, `1080p`, `1440p/2K`, `4K`), RNNoise suppression, live connection telemetry, and NAT traversal (or optional LiveKit Cloud fallback).
+- **Voice, Video & Screen Sharing up to 4K / 120 fps (with WASAPI Audio Isolation)** — Powered by LiveKit WebRTC SFU with per-stream codec, bitrate, and resolution presets (`720p`, `1080p`, `1440p/2K`, `4K`), RNNoise suppression, Windows per-process WASAPI loopback isolation (excluding Axon's own voice audio from screen/window shares to eliminate voice echo), browser anti-echo mode, live connection telemetry, and NAT traversal (or optional LiveKit Cloud fallback).
+- **10 Shipped Languages with Persistent Guest & Launcher Selector** — Complete translations in **English, Português (BR), Español, Français, Deutsch, Italiano, 日本語, 한국어, Русский, and 中文** with a frosted-glass language switcher directly on invite/guest/login pages and the Desktop Launcher picker, synced seamlessly across Web and Desktop.
+- **Opt-In Guest Join Without Login** — Admins and Portable Server owners can opt-in per invite link to allow invited guests to enter immediately with a custom nickname or generated random nickname (zero password required; fail-closed by default).
 - **Collaborative Multi-Link Watch Party** — Watch YouTube and compatible media links in sync inside any voice channel, with a shared collaborative playlist queue and attribution showing who added each video.
 - **Group Study Mode** — Dedicated low-distraction focus/study room layout with synchronized timers, ambient audio controls, and clean presence alongside text and voice.
 - **Exclusive Picture-in-Picture (PiP) Camera** — Keep a pinned video feed floating cleanly over chat while browsing channels or switching spaces.
 - **Discreet & Intelligent Resource Monitor (CPU / RAM / GPU)** — Live top-bar telemetry pill & obsidian glass popover comparing total machine load against Axon's own isolated share (CPU %, RAM MB & %, Windows WDDM GPU & VRAM %, and per-module process breakdown) with smart optimization tips.
-- **1-Click Instance Admin Shortcut** — Server admins get a dedicated shield shortcut directly in the workspace rail opening **Instance Settings** (in addition to `⚙️ › Administration › Instance`), complementing the local **Owner Admin Panel v2** (`http://127.0.0.1:8095`) for Portable Server hosts.
+- **1-Click Instance Admin & Owner Server Panel Integration** — Server admins get a dedicated shield shortcut directly in the workspace rail opening **Instance Settings** (in addition to `⚙️ › Administration › Instance`), plus a direct directional button in **Instance Settings** that opens the local **Owner Admin Panel v2** (`http://127.0.0.1:8095`) on Portable Server hosts.
 - **Live25D Interactive Axo Mascot & 3-Act Glass Capsule Loading** — High-polish 60fps 2.5D neural axolotl companion (`Live25D v13`), edge-to-edge Desktop Launcher experience (`splash.html`, `860×596` login frame, compact server picker & recovery), and synchronized Variation C boot ceremony.
 - **1-F5 PWA Auto-Update** — Network-first HTML navigation combined with a prompt-mode Service Worker and Web Lock guard ensures fresh deploys apply cleanly on a single refresh without ever dropping an active voice call, Watch Party, recording, or file transfer.
 - **Opt-In Federation (`autoAcceptPeering = 0`)** — Connect independently hosted Axon instances when desired, with mutual HMAC-SHA256 peering, explicit admin approval by default, and per-remote isolated credentials.
-- **Axon Portable Server (`Axon-Servidor-1.8.7.zip`)** — Host a complete private server in minutes on Windows 10/11 (WSL2), Linux, or macOS with zero monthly fees:
+- **Axon Portable Server (`Axon-Servidor-1.8.8.zip`)** — Host a complete private server in minutes on Windows 10/11 (WSL2), Linux, or macOS with zero monthly fees:
   - **Guided 3-Step Setup Wizard & System Tray (`Axon Servidor.exe`)** — Server name and invite-only privacy by default, access mode (automatic Cloudflare Quick Tunnel, fixed Cloudflare Tunnel domain, or local-only), hardware-matched stream quality presets, disk picker, and preflight checks.
   - **Owner Admin Panel v2 (`http://127.0.0.1:8095`)** — Local-only 5-view console (**Visão Geral**, **Pessoas & Convites**, **Rede, Voz & Qualidade**, **Backups & Atualizações**, **Diagnóstico & Serviços**) with strict SHA-256 CSP, zero third-party Python dependencies, offline SVG QR Code invites, Upload Bandwidth Calculator, live CPU/RAM sparklines, active call detector, 1-click verified SQLite backups, and atomic auto-updates.
 - **Hardened Desktop App (Windows x64 NSIS & Portable)** — Built with Electron Fuses (`RunAsNode=off`, `EnableNodeCliInspectArguments=off`, `OnlyLoadAppFromAsar=on`), fail-closed IPC origin/frame checks, strict protocol handling (`axon://`), and automatic updates directly via GitHub Releases.
@@ -79,17 +81,17 @@ flowchart LR
 
 ---
 
-## Downloads (`v1.8.7`)
+## Downloads (`v1.8.8`)
 
 All official builds are published exclusively on **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** with verified SHA-256 checksums:
 
 | Package | Platform | Description |
 | --- | --- | --- |
-| **[`Axon-Servidor-1.8.7.zip`](https://github.com/skarL007/axon/releases/latest/download/Axon-Servidor-1.8.7.zip)** | Windows 10/11 (x64), Linux (x64), macOS | Complete turnkey self-hosted Portable Server (`Axon Servidor.exe`, `axon.sh`, `Axon Servidor.command`, Owner Admin Panel v2, `LICENSE`, `NOTICE`) |
-| **[`Axon-Servidor.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-Servidor.exe)** | Windows 10/11 (x64) | Standalone Windows launcher & System Tray controller (`FileVersion 1.8.7.0`) |
+| **[`Axon-Servidor-1.8.8.zip`](https://github.com/skarL007/axon/releases/latest/download/Axon-Servidor-1.8.8.zip)** | Windows 10/11 (x64), Linux (x64), macOS | Complete turnkey self-hosted Portable Server (`Axon Servidor.exe`, `axon.sh`, `Axon Servidor.command`, Owner Admin Panel v2, `LICENSE`, `NOTICE`) |
+| **[`Axon-Servidor.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-Servidor.exe)** | Windows 10/11 (x64) | Standalone Windows launcher & System Tray controller (`FileVersion 1.8.8.0`) |
 | **[`Migrar-Axon-Servidor.zip`](https://github.com/skarL007/axon/releases/latest/download/Migrar-Axon-Servidor.zip)** | Windows 10/11 (x64) | Lightweight legacy migration updater (~212 KB) for older Portable Server installs (preserves 100% of accounts, messages, media, and `axon.conf`) |
-| **[`Axon-1.8.7-win-x64.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-1.8.7-win-x64.exe)** | Windows 10/11 (x64) | Desktop NSIS installer with automatic updates via `latest.yml` |
-| **[`Axon-1.8.7-win-x64-portable.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-1.8.7-win-x64-portable.exe)** | Windows 10/11 (x64) | Standalone portable Desktop client with self-update via `latest-portable.yml` |
+| **[`Axon-1.8.8-win-x64.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-1.8.8-win-x64.exe)** | Windows 10/11 (x64) | Desktop NSIS installer with automatic updates via `latest.yml` |
+| **[`Axon-1.8.8-win-x64-portable.exe`](https://github.com/skarL007/axon/releases/latest/download/Axon-1.8.8-win-x64-portable.exe)** | Windows 10/11 (x64) | Standalone portable Desktop client with self-update via `latest-portable.yml` |
 | **[`Atualizar-Axon-Portatil.zip`](https://github.com/skarL007/axon/releases/latest/download/Atualizar-Axon-Portatil.zip)** | Windows 10/11 (x64) | One-off updater helper for legacy portable Desktop builds (`1.8.0` and earlier) |
 | **[`SHA256SUMS.txt`](https://github.com/skarL007/axon/releases/latest/download/SHA256SUMS.txt)** | All platforms | Canonical SHA-256 digest manifest covering every release artifact |
 
@@ -99,8 +101,8 @@ All official builds are published exclusively on **[GitHub Releases](https://git
 
 ```powershell
 # Compare any downloaded file against SHA256SUMS.txt
-Get-FileHash .\Axon-Servidor-1.8.7.zip -Algorithm SHA256
-Select-String -Path .\SHA256SUMS.txt -Pattern "Axon-Servidor-1.8.7.zip"
+Get-FileHash .\Axon-Servidor-1.8.8.zip -Algorithm SHA256
+Select-String -Path .\SHA256SUMS.txt -Pattern "Axon-Servidor-1.8.8.zip"
 ```
 
 **Linux / macOS:**
@@ -116,7 +118,7 @@ sha256sum -c --ignore-missing SHA256SUMS.txt
 
 ### Option 1 — Axon Portable Server (1-Click, Windows / Linux / macOS)
 
-1. Download **`Axon-Servidor-1.8.7.zip`** from **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** and extract all files.
+1. Download **`Axon-Servidor-1.8.8.zip`** from **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** and extract all files.
 2. **Windows:** Double-click **`Axon Servidor.exe`** and complete the guided 3-step setup wizard.
    **Linux:** Run `bash axon.sh` (requires Docker Engine).
    **macOS:** Double-click **`Axon Servidor.command`** or run `bash axon.sh` (requires Docker Desktop or OrbStack).
@@ -158,7 +160,7 @@ pnpm -r test
 
 Quer criar seu próprio servidor privado do **Axon** em casa, sem mensalidade e com controle total dos seus dados?
 
-1. Baixe o **`Axon-Servidor-1.8.7.zip`** em **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** e clique com o botão direito → **Extrair tudo…**.
+1. Baixe o **`Axon-Servidor-1.8.8.zip`** em **[GitHub Releases](https://github.com/skarL007/axon/releases/latest)** e clique com o botão direito → **Extrair tudo…**.
 2. Abra **`Axon Servidor.exe`** (Windows), **`Axon Servidor.command`** (macOS) ou rode `bash axon.sh` (Linux).
 3. Complete o **assistente guiado de 3 passos** (nome do servidor e privacidade por convite, acesso via link público automático ou domínio fixo, qualidade de stream recomendada e pré-voo automático).
 4. Ao finalizar, o **Painel do Dono v2** (`http://127.0.0.1:8095`) abre automaticamente com o link de convite, **QR Code offline**, calculadora de upload, backups SQLite em 1 clique e atualizações automáticas com rollback!
@@ -186,7 +188,7 @@ Axon distributes signed/checksummed release feeds directly from **GitHub Release
 
 ## Security & Hardening
 
-Axon `v1.8.7` incorporates a comprehensive **10-domain security audit** and ships hardened out of the box:
+Axon `v1.8.8` incorporates a comprehensive **10-domain security audit** and ships hardened out of the box:
 
 | Domain | Protections Implemented |
 | --- | --- |

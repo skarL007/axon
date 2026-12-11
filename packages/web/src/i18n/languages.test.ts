@@ -12,35 +12,42 @@ describe('resolveSupportedLanguage', () => {
   });
 
   it('returns null for a language that is not shipped', () => {
-    expect(resolveSupportedLanguage('fr')).toBeNull();
+    expect(resolveSupportedLanguage('sv')).toBeNull();
     expect(resolveSupportedLanguage('')).toBeNull();
+    expect(resolveSupportedLanguage('__proto__')).toBeNull();
+    expect(resolveSupportedLanguage('../../etc/passwd')).toBeNull();
   });
 });
 
 describe('pickLanguage', () => {
-  const allReleased = new Set(['en', 'ru', 'de', 'zh', 'pt-BR']);
+  const allReleased = new Set(['en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'ru', 'zh']);
 
   it('prefers the stored choice over the browser languages', () => {
     expect(pickLanguage('de', ['ru-RU'], allReleased)).toBe('de');
+    expect(pickLanguage('ja', ['es-MX'], allReleased)).toBe('ja');
   });
 
   it('ignores a stored value that is not a shipped language', () => {
-    expect(pickLanguage('fr', ['ru-RU'], allReleased)).toBe('ru');
+    expect(pickLanguage('sv', ['ru-RU'], allReleased)).toBe('ru');
+    expect(pickLanguage('__proto__', ['es-ES'], allReleased)).toBe('es');
   });
 
   it('takes the first browser language that is shipped, in order', () => {
-    expect(pickLanguage(null, ['fr-FR', 'de-DE', 'ru'], allReleased)).toBe('de');
+    expect(pickLanguage(null, ['sv-SE', 'de-DE', 'ru'], allReleased)).toBe('de');
+    expect(pickLanguage(null, ['ar-SA', 'ko-KR', 'en'], allReleased)).toBe('ko');
   });
 
   it('falls back to English when nothing matches', () => {
-    expect(pickLanguage(null, ['fr-FR', 'ja'])).toBe('en');
+    expect(pickLanguage(null, ['sv-SE', 'ar'])).toBe('en');
     expect(pickLanguage(null, [])).toBe('en');
   });
 });
 
 describe('availableLanguages', () => {
-  it('offers every released language to users', () => {
-    expect(availableLanguages.map((l) => l.code)).toEqual(['en', 'ru', 'de', 'zh', 'pt-BR']);
+  it('offers every released language to users (10 languages)', () => {
+    expect(availableLanguages.map((l) => l.code)).toEqual([
+      'en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'ru', 'zh',
+    ]);
   });
 
   it('never lets detection pick a language that is not released', () => {
@@ -54,17 +61,27 @@ describe('availableLanguages', () => {
   it('lets detection pick a released language', () => {
     expect(pickLanguage('ru', ['en'])).toBe('ru');
     expect(pickLanguage(null, ['de-DE'])).toBe('de');
+    expect(pickLanguage(null, ['es-AR'])).toBe('es');
+    expect(pickLanguage(null, ['fr-CA'])).toBe('fr');
+    expect(pickLanguage(null, ['it-IT'])).toBe('it');
+    expect(pickLanguage(null, ['ja-JP'])).toBe('ja');
+    expect(pickLanguage(null, ['ko-KR'])).toBe('ko');
   });
 
   it('still lets code select any supported language explicitly', () => {
     expect(isSupportedLanguage('ru')).toBe(true);
+    expect(isSupportedLanguage('es')).toBe(true);
+    expect(isSupportedLanguage('ja')).toBe(true);
+    expect(isSupportedLanguage('constructor')).toBe(false);
     expect(resolveSupportedLanguage('de-CH')).toBe('de');
   });
 });
 
 describe('supportedLanguages', () => {
   it('lists every language by its own name and text direction', () => {
-    expect(supportedLanguages.map((l) => l.code)).toEqual(['en', 'ru', 'de', 'zh', 'pt-BR']);
+    expect(supportedLanguages.map((l) => l.code)).toEqual([
+      'en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'ru', 'zh',
+    ]);
     for (const language of supportedLanguages) {
       expect(language.nativeName.length).toBeGreaterThan(0);
       expect(['ltr', 'rtl']).toContain(language.dir);
@@ -76,6 +93,7 @@ describe('readPreviewLanguage', () => {
   it('reads ?lang= in development so unreleased languages can be reviewed', () => {
     expect(readPreviewLanguage('?lang=de', true)).toBe('de');
     expect(readPreviewLanguage('?foo=1&lang=ru-RU', true)).toBe('ru');
+    expect(readPreviewLanguage('?lang=fr-FR', true)).toBe('fr');
   });
 
   it('ignores the parameter in production builds', () => {
@@ -83,7 +101,7 @@ describe('readPreviewLanguage', () => {
   });
 
   it('ignores values that are not shipped languages', () => {
-    expect(readPreviewLanguage('?lang=fr', true)).toBeNull();
+    expect(readPreviewLanguage('?lang=sv', true)).toBeNull();
     expect(readPreviewLanguage('', true)).toBeNull();
   });
 });

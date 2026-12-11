@@ -1,0 +1,624 @@
+{
+  "chatPanel": {
+    "title": "チャット",
+    "close": "チャットを閉じる"
+  },
+  "badges": {
+    "mutedNoPermission": "ミュート（発言権限なし）",
+    "spaceMuted": "スペースによりミュート",
+    "mutedSpaceDeafened": "ミュート（スペースによりスピーカーミュート）",
+    "spaceDeafened": "スペースによりスピーカーミュート",
+    "locallyMuted": "ローカルミュート中",
+    "live": "ライブ",
+    "you": "（あなた）"
+  },
+  "moderation": {
+    "spaceMute": "スペースミュート",
+    "spaceUnmute": "スペースミュート解除",
+    "spaceDeafen": "スペーススピーカーミュート",
+    "spaceUndeafen": "スペーススピーカーミュート解除",
+    "disconnect": "切断",
+    "moveTo": "移動先"
+  },
+  "participantMenu": {
+    "watchCamera": "カメラを見る",
+    "stopWatchingCamera": "カメラ視聴をやめる",
+    "muteUser": "ユーザーをミュート",
+    "userVolume": "ユーザー音量"
+  },
+  "incomingCall": {
+    "status": "音声通話の着信...",
+    "notificationTitle": "着信",
+    "notificationBody": "{{name}} から着信中"
+  },
+  "grid": {
+    "waitingForOthers": "他のメンバーが席に着くのを待っています…",
+    "returnToGridHint": "クリックしてグリッド表示に戻る",
+    "backToGrid": "グリッド表示に戻る",
+    "gridButton": "グリッド",
+    "showMembers": "メンバーを表示",
+    "hideMembers": "メンバーを隠す",
+    "waitingTitle": "ルームの準備ができました",
+    "noVideoTitle": "カメラ・画面共有がオンの人はいません",
+    "noVideoBody": "「映像のみ」がカメラや画面共有のない人を非表示にしています。",
+    "showEveryone": "全員を表示",
+    "pinHint": "クリックしてこのタイルをステージに固定"
+  },
+  "connectionInfo": {
+    "title": "接続情報",
+    "notConnected": "未接続",
+    "gathering": "統計を取得中...",
+    "section": {
+      "network": "ネットワーク",
+      "audio": "音声",
+      "video": "ビデオ"
+    },
+    "network": {
+      "ping": "Ping",
+      "packetLoss": "パケット損失",
+      "jitter": "Jitter",
+      "server": "サーバー",
+      "protocol": "プロトコル"
+    },
+    "video": {
+      "requestedCodec": "要求コーデック",
+      "negotiatedCodec": "交渉済みコーデック",
+      "encoderImplementation": "エンコーダー実装",
+      "qpDelta": "QP 合計デルタ",
+      "nackDelta": "NACK デルタ",
+      "pliDelta": "PLI デルタ"
+    },
+    "source": {
+      "microphone": "マイク",
+      "camera": "カメラ",
+      "screen": "画面",
+      "screenAudio": "画面音声",
+      "unknown": "不明"
+    },
+    "remoteParticipant": "リモート"
+  },
+  "screenPicker": {
+    "title": "画面を共有",
+    "tabs": {
+      "screens": "画面一覧",
+      "windows": "Windows"
+    },
+    "searchWindows": "ウィンドウを検索...",
+    "noWindowsMatch": "検索に一致するウィンドウはありません",
+    "noScreens": "利用可能な画面がありません",
+    "noWindows": "利用可能なウィンドウがありません",
+    "loadingSources": "画面とウィンドウを検索中…",
+    "chooseTitle": "共有する対象を選択",
+    "chooseHint": "共有する画面・ウィンドウ・タブをブラウザが尋ねます。",
+    "chooseHintSystem": "共有する画面またはウィンドウをシステムが尋ねます。",
+    "choose": "選択",
+    "chooseAgain": "別の対象を選択",
+    "preview": "プレビュー",
+    "audioNeedsRepick": "システム音声の設定は次に選択し直したときに適用されます。",
+    "audioIncluded": "システム音声を含む",
+    "audioNotCaptured": "システム音声が取得されていません。「別の対象を選択」をクリックして画面全体またはタブを選び、「システム音声を共有」をオンにしてください（初期状態はオフです）。",
+    "cancelled": "何も選択されませんでした。",
+    "unsupported": "このブラウザは画面共有に対応していません。",
+    "captureFailed": "キャプチャを開始できませんでした。",
+    "startFailed": "配信を開始できませんでした。",
+    "audioCaptureFailed": "システム音声付きでキャプチャを開始できませんでした。お使いの環境が非対応の場合はシステム音声をオフにしてください。",
+    "audioLoopbackFailed": "システム音声を取得できませんでした — 出力デバイスがオフまたは使用中（ワイヤレスヘッドセットなど）の可能性があります。音声なしで共有を続けます。",
+    "audioLoopbackNotReadable": "システム音声を取得できませんでした: 現在の Windows 出力（5.1 や 7.1 などのサラウンド出力が主な原因）ではブラウザが録音できません。設定画面の選択どおりピッカーを再度開きます（音声付きタブ、または音声なし画面／ウィンドウ）。画面全体を音声付きで共有するには出力をステレオにするかデスクトップアプリをお使いください。",
+    "retrySystemAudio": "システム音声を再試行",
+    "audioTabOnly": "音声なし: この PC のブラウザではタブのみ音声を共有できます。「別の対象を選択」をクリックしてタブを選んでください。",
+    "audioTabIncluded": "タブ音声を含む",
+    "audioChoiceLegend": "システム音声が使えないときの共有方法",
+    "audioChoiceScreen": "画面全体またはウィンドウ（音声なし）",
+    "audioChoiceScreenHint": "タブを優先せず、システム音声を要求せずにピッカーを開きます。",
+    "audioChoiceTab": "1つのタブ（音声あり）",
+    "audioChoiceTabHint": "タブ選択画面でピッカーを開き、タブの音声を一緒に送ります。",
+    "audioFullScreenWay": "画面全体を音声付きで共有するには: Windows の出力をステレオにする（サウンド設定 → 再生）か、デスクトップアプリをお使いください。",
+    "audioScreenNoSound": "音声なし: 音声なしの画面またはウィンドウを選びました。タブを音声付きで共有するには上の「1つのタブ（音声あり）」を選んで再選択してください。",
+    "audioUnsupportedBrowser": "このブラウザは画面共有時の音声取得に対応していません。音声付きで配信するには Chrome や Edge などの Chromium 系ブラウザかデスクトップアプリをお使いください。",
+    "start": "配信を開始",
+    "subtitle": "共有対象を選んで画質を調整し、開始してください。",
+    "stageIdle": "未選択",
+    "stageReady": "配信準備完了",
+    "permissionHintMac": "macOS で画面共有するには Axon に「画面収録」権限が必要です。システム設定 → プライバシーとセキュリティ → 画面収録 で許可してから再試行してください。",
+    "retrySources": "もう一度試す",
+    "kind": {
+      "monitor": "画面",
+      "window": "ウィンドウ"
+    },
+    "intentTabAudio": "動画のあるタブを選び、ブラウザ確認画面で「タブの音声を共有」にチェックを入れてください。保護されたサービスでは映像が黒くなる場合があります。",
+    "chooseTabNoEcho": "エコーなしタブ（分離音声）",
+    "browserSystemAudioEchoHint": "ブラウザの全画面キャプチャでは通話の声が混入する場合があります。エコーを防ぐにはブラウザのタブ共有か Axon デスクトップアプリをご利用ください。",
+    "audioSupport": {
+      "title": "音声が付く対象",
+      "tab": "タブ",
+      "screen": "画面全体",
+      "window": "ウィンドウ",
+      "yes": "音声あり",
+      "no": "音声なし",
+      "stereoOnly": "ステレオ出力時のみ",
+      "stereoOnlySurround": "ステレオ出力時のみ（現在は {{channels}} チャンネル）",
+      "desktopOnly": "デスクトップアプリのみ"
+    }
+  },
+  "streamSettings": {
+    "title": "配信設定",
+    "hostLimits": "{{host}} が設定した上限",
+    "resolution": "解像度",
+    "frameRate": "フレームレート",
+    "uhdHint": "{{fps}} fps の 4K 配信はアップロード約 {{bitrate}} が目安です。ハードウェアエンコードは端末とコーデックに依存します。",
+    "uhdCapped": "このホストは配信上限を {{cap}} に制限しています（4K 推奨の {{bitrate}} 未満）。",
+    "contentMode": "コンテンツモード",
+    "mode": {
+      "gaming": "ゲーム",
+      "text": "テキスト"
+    },
+    "codec": "コーデック",
+    "codecOption": {
+      "vp9": "VP9",
+      "h264": "H264",
+      "av1": "AV1"
+    },
+    "bitrate": "ビットレート",
+    "custom": "カスタム",
+    "auto": "自動",
+    "customBitrateDisabled": "カスタムビットレートは管理者により無効化されています",
+    "customBitrateDisabledByHost": "カスタムビットレートは {{host}} により無効化されています",
+    "advanced": "高度なネットワーク設定",
+    "layers": "適応レイヤー（サイマルキャスト）",
+    "layersHint": "半分の解像度の映像も同時に送信し、低速回線の視聴者でも滑らかに見られるようにします。上り帯域と CPU を多く使います。配信中に切り替えると映像が一瞬再起動します。",
+    "underLoad": "高負荷時の優先",
+    "degradationOption": {
+      "auto": "自動",
+      "sharpness": "鮮明さ",
+      "fluidity": "滑らかさ",
+      "balanced": "バランス"
+    },
+    "networkPriority": "ネットワーク高優先度",
+    "networkPriorityHint": "対応ルーター向けに配信パケットへ優先トラフィック（DSCP）マークを付けます。",
+    "adaptiveNote": "Dynacast と適応ストリームは常に有効です。誰も見ていないレイヤーは停止し、各視聴者のウィンドウサイズに最適化されます。",
+    "systemAudio": "システム音声",
+    "chromeEchoNote": "キャプチャ方式が対応している場合、Chrome は Axon の音声を除外できます",
+    "electronWindowsAudioNote": "restrictOwnAudio 非対応時は Windows ループバックに通話音声が混ざる場合があります",
+    "electronMacAudioNote": "macOS 13 以降では画面とシステム音声の収録権限が必要です",
+    "electronLinuxAudioNote": "Linux では PulseAudio 互換環境が必要で、Axon の音声も収録される場合があります",
+    "systemAudioStartFailed": "システム音声付きで配信を開始できませんでした。この環境が非対応の場合はシステム音声共有をオフにしてください。",
+    "systemAudioAddFailed": "配信にシステム音声を追加できませんでした。",
+    "systemAudioAdding": "システム音声を追加中…",
+    "systemAudioLiveUnavailable": "システム音声は配信開始時にのみ追加できます。含めるには配信を再開してください。",
+    "restartWithAudio": "音声付きで画面を再選択",
+    "softwareH264Fallback": "ハードウェア H264 エンコードが利用できません。ソフトウェア OpenH264 を使用中です。VP9 の方が快適な場合があります。",
+    "degradation": {
+      "maintainResolution": "解像度を維持",
+      "maintainFramerate": "フレームレートを維持",
+      "balanced": "バランス重視"
+    },
+    "summary": "{{bitrate}} · {{degradation}}",
+    "signal": {
+      "capturing": "配信音声: 確認中…",
+      "signal": "配信音声: 受信中",
+      "silentQuiet": "{{seconds}} 秒間音声信号がありません。再生されていないかタブがミュートされています。",
+      "silentSurround": "{{seconds}} 秒間音声信号がありません。ブラウザは {{channels}} チャンネル出力からシステム音声を録音できません。音声付きでタブを共有するかデスクトップアプリをお使いください。",
+      "shareTab": "音声付きでタブを共有"
+    }
+  },
+  "stream": {
+    "quality": "配信画質",
+    "qualityValue": "{{height}}p {{fps}}fps",
+    "volume": "配信音量",
+    "attenuation": "配信の自動減衰",
+    "attenuationStrength": "減衰の強さ",
+    "stop": "配信を停止",
+    "change": "配信を変更",
+    "stopWatching": "視聴をやめる",
+    "watch": "配信を見る",
+    "watchShort": "見る",
+    "mute": "配信をミュート",
+    "isStreaming": "{{name}} が配信中",
+    "ducking": "会話中は音量を下げています",
+    "hasSound": "この配信には音声があります — クリックして視聴",
+    "soundOffAction": "この配信の音声はオフです — オンにする"
+  },
+  "streamDiagnostics": {
+    "publisherNetwork": "配信者の回線が不安定です",
+    "publisherCpu": "配信者のPCが映像を十分速くエンコードできていません",
+    "viewerNetwork": "あなたの接続が不安定です",
+    "reconnecting": "接続が切れました — 再接続中…",
+    "unknown": "接続が不安定です。原因側を特定できませんでした"
+  },
+  "voiceDiagnostics": {
+    "selfNetwork": "あなたの接続が不安定です",
+    "participantNetwork": "{{name}} の接続が不安定です",
+    "reconnecting": "音声サーバーへの接続が中断されました — 再接続中…"
+  },
+  "channelDuration": "チャンネル稼働時間 {{duration}}",
+  "controls": {
+    "spaceMutedSelfMuted": "スペースミュート（自分でもミュート中）",
+    "unmuteShortcut": "ミュート解除 (M)",
+    "muteShortcut": "ミュート (M)",
+    "undeafenShortcut": "スピーカーミュート解除 (D)",
+    "deafenShortcut": "スピーカーミュート (D)",
+    "unmute": "ミュート解除",
+    "mute": "ミュート",
+    "undeafen": "スピーカーミュート解除",
+    "deafen": "スピーカーミュート",
+    "cameraOff": "カメラをオフ",
+    "cameraOn": "カメラをオン",
+    "stopSharing": "共有を停止",
+    "shareScreen": "画面を共有",
+    "shareOptions": "画面共有オプション",
+    "toggleChat": "チャットを切り替え",
+    "exitFullscreen": "全画面を終了 (Esc)",
+    "fullscreen": "全画面表示",
+    "disconnect": "切断",
+    "connectionInfo": "接続情報",
+    "noiseSuppressionOff": "AI ノイズ抑制をオフ",
+    "noiseSuppressionOn": "AI ノイズ抑制をオン"
+  },
+  "miniWindow": {
+    "open": "通話をミニウィンドウで表示",
+    "close": "ミニウィンドウを閉じる",
+    "backToApp": "アプリに戻る",
+    "openCamera": "カメラをフローティング表示",
+    "closeCamera": "フローティングカメラを閉じる",
+    "openCameraWindow": "別ウィンドウでカメラを開く",
+    "openStream": "配信をフローティング表示",
+    "closeStream": "フローティング配信を閉じる",
+    "openStreamWindow": "別ウィンドウで配信を開く",
+    "showAllCall": "通話全体を表示",
+    "cameraOffWaiting": "カメラはオフです",
+    "streamEnded": "配信が終了しました"
+  },
+  "status": {
+    "dmCall": "DM 通話",
+    "voiceChannel": "ボイスチャンネル",
+    "voiceCall": "音声通話",
+    "connectionFailed": "接続失敗",
+    "connected": "音声接続済み",
+    "connecting": "接続中...",
+    "reconnecting": "再接続中…",
+    "disconnected": "未接続",
+    "connectionLost": "接続が切れました。もう一度お試しください。",
+    "retry": "再試行"
+  },
+  "camera": {
+    "auto": "自動",
+    "autoSystemDefault": "自動（システム既定）",
+    "selected": "選択中のカメラ",
+    "fallbackName": "カメラ {{index}}",
+    "select": "カメラを選択",
+    "switch": "カメラを切り替え",
+    "turnOn": "カメラをオンにする",
+    "turnOff": "カメラをオフにする",
+    "error": {
+      "notFound": "カメラが見つかりません。接続するか、音声とビデオ設定で別のカメラを選んでください。",
+      "permissionDeniedDesktop": "Axon にカメラの使用許可がありません。OS のプライバシー設定で許可してから再試行してください。",
+      "permissionDeniedBrowser": "ブラウザがカメラをブロックしています。アドレスバーでこのサイトのカメラを許可してから再試行してください。",
+      "inUse": "カメラは別のアプリで使用中です。閉じてから再試行してください。",
+      "failed": "カメラをオンにできませんでした。"
+    }
+  },
+  "joinSheet": {
+    "peopleInVoice_other": "ボイス参加中 {{count}} 人",
+    "switchNotice": "<current>{{current}}</current> から抜けて <target>{{target}}</target> に参加します",
+    "checkingCamera": "カメラを確認中…",
+    "tapToPreview": "タップしてカメラをプレビュー",
+    "cameraDenied": "カメラ権限が拒否されました。",
+    "stopPreview": "プレビューを停止",
+    "enablePreview": "カメラプレビューを有効にする",
+    "previewError": {
+      "inUse": "カメラは別のアプリで使用中です。",
+      "unavailable": "選択したカメラは利用できません。",
+      "notFound": "カメラが検出されませんでした。",
+      "failed": "カメラプレビューを開始できませんでした。"
+    },
+    "empty": {
+      "title": "まだ誰もいません。",
+      "hint": "特等席をどうぞ。"
+    },
+    "unmuteMicrophone": "マイクのミュートを解除",
+    "muteMicrophone": "マイクをミュート",
+    "switchChannel": "チャンネルを切り替え",
+    "join": "ボイスに参加"
+  },
+  "mobileCall": {
+    "collapse": "通話を折りたたむ",
+    "connectedCount_other": "{{count}} 人接続中",
+    "viewMembers": "メンバーを表示",
+    "micDenied": {
+      "title": "マイクへのアクセスが拒否されました",
+      "description": "聞き専で参加中 — 他の人には声が届きません。",
+      "allow": "マイクを許可"
+    },
+    "shareScreen": "画面を共有",
+    "stopSharingScreen": "画面共有を停止",
+    "disconnect": "通話から切断",
+    "more": {
+      "open": "その他の通話オプション",
+      "title": "その他",
+      "back": "その他のオプションに戻る",
+      "watchTogetherHint": "チャンネル全員で動画を同期再生します",
+      "watchTogetherActiveHint": "このチャンネルで動画を再生中です",
+      "soundboardHint": "チャンネル全員に聞こえる短い効果音"
+    }
+  },
+  "soundboard": {
+    "open": "サウンドボード",
+    "title": "サウンドボード",
+    "searchPlaceholder": "サウンドを検索",
+    "noResults": "「{{query}}」に一致するサウンドはありません。",
+    "loading": "サウンドを読み込み中…",
+    "loadFailed": "このスペースのサウンドを読み込めませんでした。",
+    "retry": "もう一度試す",
+    "empty": {
+      "title": "サウンドブースは空です",
+      "body": "サウンドは最大5秒の短い音声で、再生するとボイスチャンネル全員に聞こえます。「サウンドボードを管理」権限を持つメンバーが スペース設定 → サウンドボード から追加できます。",
+      "manage": "サウンドを追加"
+    },
+    "playAria": "{{name}} を再生",
+    "cooldown": "{{seconds}} 秒お待ちください",
+    "restricted": "モデレーターにミュートされているか発言権限がないため、サウンドを再生できません。",
+    "listenerMuted": "音声設定でサウンドボードをミュートしているため自分には聞こえません。あなたが再生した音は他の人に届きます。"
+  },
+  "cinema": {
+    "watchTogether": "一緒に観る",
+    "watchTogetherActive": "ウォッチパーティ設定",
+    "returnToParty": "ウォッチパーティに戻る",
+    "toast": {
+      "endedBy": "{{name}} がウォッチパーティを終了しました",
+      "ended": "ウォッチパーティが終了しました"
+    },
+    "reactions": {
+      "label": "リアクション",
+      "open": "リアクションする",
+      "send": "{{emoji}} でリアクション"
+    },
+    "darkRoom": {
+      "label": "ダークルーム",
+      "enable": "ダークルームをオン",
+      "disable": "ダークルームをオフ"
+    },
+    "dialog": {
+      "title": "一緒に観る",
+      "description": "ボイスチャンネルの全員が自分のプレイヤーでフル画質のまま同期再生します。",
+      "urlLabel": "動画リンク",
+      "multiUrlLabel": "動画リンク一覧",
+      "urlPlaceholder": "YouTube の動画／再生リストまたは動画ファイルへのリンクを貼り付け",
+      "multiUrlPlaceholder": "YouTube や動画リンクを1行に1つずつ貼り付け…",
+      "addToSelection": "リストに追加",
+      "clearSelection": "リストをクリア",
+      "removeFromSelection": "リンクを削除",
+      "selectedCount_other": "動画 {{count}} 件を選択中",
+      "startQueue_other": "キューを開始（{{count}} 件）",
+      "replaceQueue_other": "キューを置き換え（{{count}} 件）",
+      "addBatchToQueue_other": "キューに {{count}} 件追加",
+      "invalidLinksSkipped_other": "無効または保護されたリンク {{count}} 件を除外しました。",
+      "batchLimitReached": "1回あたり最大 {{max}} 件までです。",
+      "youtubePlaylistBadge": "YouTube 再生リスト",
+      "titleLabel": "タイトル（任意）",
+      "titlePlaceholder": "プレイヤーの上に表示されます",
+      "sourcesHint": "YouTube 動画・再生リスト、mp4 / webm ファイル、Jellyfin など自前メディアサーバーのリンクが使えます。チャンネル全員にリンクが表示されます。",
+      "replaceOrQueueNote_other": "再生リストに {{count}} 件あります。追加するか現在の再生を置き換えてください。",
+      "addToPlaylist": "再生リストに追加",
+      "addedToPlaylist": "再生リストに追加しました。",
+      "importPlaylistLabel": "この YouTube 再生リストの残りも取り込む",
+      "playlistDetected": "YouTube 再生リストを検出しました — 動画は順番に自動再生されます。",
+      "start": "起動",
+      "starting": "開始中…",
+      "replace": "動画を置き換え",
+      "stop": "ウォッチパーティを終了",
+      "noResponse": "このチャンネルのサーバーが応答しませんでした。ウォッチパーティ非対応バージョンの可能性があります。",
+      "invalidUrl": "動画へのhttpまたはhttpsリンクを入力してください。",
+      "unsupportedYoutube": "YouTube の動画または再生リストのリンクのみ対応しています（チャンネルは不可）。",
+      "notInChannel": "先にボイスチャンネルに参加してください。",
+      "protectedTitle": "このサービスは外部サイトでの再生を許可していません",
+      "protectedBody": "Netflix、Max、Disney+、Prime Video などは映像が保護されているためここでは再生できません。各自のアカウントで開くか、視聴中の人がブラウザのタブを音声付きで共有してください。",
+      "protectedBlackNote": "サービスの保護機能により映像が黒くなる場合がありますが、音声は届きます。",
+      "protectedShareTab": "音声付きでタブを共有",
+      "protectedNoTabAudio": "このブラウザはタブ音声を共有できません。デスクトップアプリを使うか、各自のアカウントで作品を開いてください。"
+    },
+    "player": {
+      "play": "再生",
+      "pause": "一時停止",
+      "replay": "もう一度再生",
+      "previous": "前の動画",
+      "next": "次の動画",
+      "seek": "再生位置",
+      "volume": "動画の音量",
+      "mute": "動画をミュート",
+      "unmute": "動画のミュートを解除",
+      "rate": "再生速度",
+      "rateValue": "{{rate}}×",
+      "stop": "ウォッチパーティを終了",
+      "startedBy": "{{name}} が開始",
+      "watchingTogether": "一緒に視聴中",
+      "loading": "動画を読み込み中…",
+      "clickToSync": "クリックして再生に同期",
+      "clickToSyncHint": "クリックするまでブラウザが自動再生と音声をブロックしています。",
+      "ended": "動画が終了しました",
+      "unsupported": "お使いのブラウザはこの動画形式を再生できません。",
+      "loadFailed": "この動画を読み込めませんでした。",
+      "youtubeUnavailable": "YouTube に接続できませんでした。コンテンツブロッカーが youtube.com を遮断している可能性があります。",
+      "youtubeNotFound": "この YouTube 動画は非公開・削除済み、または存在しません。",
+      "youtubeEmbedBlocked": "動画の所有者が YouTube 外での再生を許可していません。",
+      "fallbackTitle": "ウォッチパーティ",
+      "stageLabel": "ウォッチパーティ: {{title}}",
+      "lastAction": {
+        "play": "{{name}} が再開",
+        "pause": "{{name}} が一時停止",
+        "seek": "{{name}} が {{time}} へ移動",
+        "rate": "{{name}} が速度を {{rate}}× に変更",
+        "next": "{{name}} が次の動画へスキップ",
+        "prev": "{{name}} が前の動画へ戻しました",
+        "select": "{{name}} が動画を切り替えました",
+        "queueAdd": "{{name}} が再生リストに追加しました",
+        "queueRemove": "{{name}} が再生リストから動画を削除しました",
+        "queueReorder": "{{name}} が再生リストを並び替えました",
+        "queueClear": "{{name}} が再生リストを空にしました"
+      },
+      "soundOffAction": "音声がオフです — オンにする",
+      "duckedNote": "会話中は音量を下げています"
+    },
+    "playlist": {
+      "title": "再生リスト",
+      "open": "再生リストを開く",
+      "upNext": "次: {{title}}",
+      "upNextBy": "次: {{title}} · {{name}} が追加",
+      "nowPlaying": "再生中",
+      "addedBy": "{{name}} が追加",
+      "addedByShort": "{{name}} より",
+      "youTag": "あなた",
+      "unknownContributor": "参加者",
+      "filterAll": "すべて（{{total}}）",
+      "filterMine": "自分の追加（{{total}}）",
+      "contributorsCount_other": "{{count}} 人が追加",
+      "emptyMine": "まだ動画を追加していません。",
+      "collaborativeHint": "通話中の全員がこのキューにリンクを追加できます。",
+      "youtubeVideo": "YouTube 動画",
+      "directVideo": "直接動画",
+      "addPlaceholder": "動画または YouTube 再生リストのリンクを貼り付け…",
+      "addMultiPlaceholder": "1件以上のリンクを貼り付け（1行に1件）…",
+      "stageLink": "リンクを仮登録",
+      "fullPlaceholder": "再生リストがいっぱいです",
+      "add": "追加",
+      "addMany_other": "追加（{{count}}）",
+      "adding": "追加中…",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動",
+      "remove": "再生リストから削除",
+      "clear": "クリア",
+      "skipToNext": "次の動画へスキップ"
+    },
+    "audience": {
+      "label": "カメラ一覧",
+      "you": "{{name}}（あなた）",
+      "show": "カメラを表示",
+      "hide": "カメラを隠す",
+      "moveRight": "カメラを横へ移動",
+      "moveBottom": "カメラを下へ移動",
+      "more_other": "+{{count}}",
+      "cameraOff_other": "カメラオフ {{count}} 人"
+    }
+  },
+  "toasts": {
+    "micDeniedListener": "マイク権限が拒否されました。聞き専で参加しました — 「マイクを許可」をタップしてください。",
+    "micNotFoundListener": "マイクが検出されませんでした。聞き専で参加しました。",
+    "micStillDenied": "マイクへのアクセスがまだブロックされています。ブラウザまたは OS の設定で許可してから再試行してください。",
+    "micNotFound": "マイクが検出されませんでした。",
+    "micFailed": "マイクにアクセスできませんでした。",
+    "micRevoked": "マイク権限が取り消されました",
+    "micDisconnectedFallback": "マイクが切断されました — システム既定に切り替えました",
+    "micDisconnected": "マイクが切断されました",
+    "micNotRestored": "マイクを復旧できませんでした",
+    "cameraSwitchFailed": "カメラを切り替えられませんでした",
+    "cameraUnavailable": "カメラを利用できません",
+    "cameraRevoked": "カメラ権限が取り消されました",
+    "cameraDisconnected": "カメラが切断されました",
+    "displaced": "音声が切断されました — 別のセッションから参加しました"
+  },
+  "callUndeliverable": {
+    "remoteInstance": "リモートインスタンス",
+    "hostInstance": "ホストインスタンス",
+    "acceptDropped": "{{label}} と応答確認ができず通話が切断されました。",
+    "rejectNotDelivered": "{{labels}} に着信拒否を通知できませんでした。発信者側でしばらく呼び出し中と表示される場合があります。",
+    "endNotDelivered": "{{labels}} に通話終了を通知できませんでした。相手側で最大60秒間通話が表示される場合があります。",
+    "hostUnreachableGeneric": "通話終了 — ホストインスタンスに到達できなくなりました。",
+    "hostNoLongerPeered": "通話終了 — このインスタンスは {{label}} とのピア接続が解除されました。",
+    "hostUnreachable": "通話終了 — {{label}} に到達できなくなりました。",
+    "someUnreachable": "一部の参加者に到達できませんでした: {{labels}}。",
+    "manyUnreachable_other": "{{count}} 件のインスタンスに到達できませんでした: {{labels}}。",
+    "notPlaced": "発信できませんでした。",
+    "peerRejected": "{{label}} に到達できません — このインスタンスは手動のピア承認が必要です。",
+    "awaitingApproval": "{{label}} の管理者による承認を待っています。承認されると通話できるようになります。",
+    "transient": "{{label}} に到達できませんでした。しばらくしてから再試行してください。",
+    "voiceUnavailable": "このインスタンスでは音声機能が設定されていません。",
+    "noRecipient": "{{label}} は誰にも呼び出せませんでした。",
+    "placeFailed": "{{label}} への発信ができませんでした。"
+  },
+  "view": {
+    "button": "通話レイアウト",
+    "layoutTitle": "配置",
+    "layout": {
+      "grid": {
+        "label": "グリッド",
+        "description": "全員を同じサイズで画面いっぱいに配置します。"
+      },
+      "speaker": {
+        "label": "ステージ",
+        "description": "画面共有や発言者を大きく表示し、他のメンバーを下に並べます。"
+      },
+      "sidebar": {
+        "label": "ステージ＋サイド列",
+        "description": "同じステージ表示で、他のメンバーを横の列に並べます。"
+      }
+    },
+    "videoFit": {
+      "title": "映像の収め方",
+      "auto": "スマート",
+      "fill": "枠いっぱいに表示",
+      "fit": "映像全体を表示",
+      "autoHint": "スマート: 比率が合うときは枠いっぱいに、異なるときは全体を表示します。"
+    },
+    "hideNoVideo": {
+      "label": "映像のみ",
+      "description": "カメラも画面共有もオフの人を非表示にします。"
+    },
+    "focus": {
+      "enter": "フォーカスモード（サイドバーを隠す）",
+      "exit": "フォーカスモードを終了",
+      "autoLabel": "狭いウィンドウで自動フォーカス",
+      "autoDescription": "分割表示や狭いウィンドウでは通話中にサイドバーを自動で隠します。"
+    }
+  },
+  "recording": {
+    "open": "画面を録画",
+    "recordingTitle": "録画中 · クリックして停止",
+    "title": "画面を録画",
+    "source": {
+      "label": "録画対象",
+      "screen": "画面を選ぶ",
+      "share": "自分の画面共有",
+      "pickHint": "録画する画面・ウィンドウ・タブをブラウザが尋ねます。",
+      "shareHint": "現在共有している映像をそのままの画質で録画します。",
+      "needShare": "ここで録画するには先に画面共有を開始してください。"
+    },
+    "quality": {
+      "label": "品質",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "detail": "{{height}}p · {{fps}} fps · ~{{size}}/min"
+    },
+    "audio": {
+      "label": "音声",
+      "system": "システムまたはタブ音声",
+      "microphone": "マイク"
+    },
+    "privacy": "端末にローカル保存されます。アップロードは一切行いません。",
+    "start": "録画を開始",
+    "starting": "開始中…",
+    "saving": "保存中…",
+    "stop": "停止して保存",
+    "live": "録画中",
+    "indicator": {
+      "rec": "REC",
+      "stop": "録画を停止",
+      "size": "{{size}} 録画済み"
+    },
+    "unsupported": "このブラウザは画面録画に対応していません。",
+    "toasts": {
+      "unsupported": "このブラウザは画面録画に対応していません。",
+      "needShare": "先に画面共有を開始してから録画してください。",
+      "noFormat": "このブラウザには録画できる動画形式がありません。",
+      "startFailed": "録画を開始できませんでした。",
+      "noSystemAudio": "システム音声が入力されませんでした。ピッカーで「音声を共有」にチェックを入れてください。",
+      "noMicrophone": "マイクが利用できないためマイクなしで録画します。",
+      "empty": "何も録画されませんでした。",
+      "saved": "録画を保存しました（{{size}}）。",
+      "saveAgain": "もう一度ダウンロード",
+      "saveFailed": "録画を保存できませんでした。",
+      "gone": "その録画はすでに利用できません。",
+      "softLimit": "録画が {{size}} を超えました。長時間の録画はディスク容量を大きく消費します。",
+      "hardLimit": "{{size}} に達したため録画を停止して保存しました。"
+    }
+  }
+}

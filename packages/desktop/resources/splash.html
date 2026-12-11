@@ -349,12 +349,18 @@
       var STRINGS = {
         en: ['Starting Axon…', 'Connecting to server…', 'Loading interface…', 'Ready!'],
         'pt-BR': ['Iniciando o Axon…', 'Conectando ao servidor…', 'Carregando interface…', 'Pronto!'],
-        ru: ['Запуск Axon…', 'Подключение к серверу…', 'Загрузка интерфейса…', 'Готово!'],
+        es: ['Iniciando Axon…', 'Conectando al servidor…', 'Cargando interfaz…', '¡Listo!'],
+        fr: ['Démarrage d’Axon…', 'Connexion au serveur…', 'Chargement de l’interface…', 'Prêt !'],
         de: ['Axon wird gestartet…', 'Verbindung zum Server…', 'Oberfläche wird geladen…', 'Bereit!'],
+        it: ['Avvio di Axon…', 'Connessione al server…', 'Caricamento interfaccia…', 'Pronto!'],
+        ja: ['Axon を起動しています…', 'サーバーに接続中…', 'インターフェースを読み込み中…', '準備完了！'],
+        ko: ['Axon 시작 중…', '서버에 연결 중…', '인터페이스 불러오는 중…', '준비 완료!'],
+        ru: ['Запуск Axon…', 'Подключение к серверу…', 'Загрузка интерфейса…', 'Готово!'],
         zh: ['正在启动 Axon…', '正在连接服务器…', '正在加载界面…', '准备就绪！'],
       };
       var lang = new URLSearchParams(window.location.search).get('lang') || 'en';
-      var labels = STRINGS[lang] || STRINGS.en;
+      var labels = Object.prototype.hasOwnProperty.call(STRINGS, lang) ? STRINGS[lang] : STRINGS.en;
+      document.documentElement.lang = Object.prototype.hasOwnProperty.call(STRINGS, lang) ? lang : 'en';
       var surfaceEl = document.getElementById('splash-surface');
       var statusEl = document.getElementById('status-label');
       var fillEl = document.getElementById('progress-fill');

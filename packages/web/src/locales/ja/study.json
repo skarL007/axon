@@ -1,0 +1,297 @@
+{
+  "title": "スタディモード",
+  "header": {
+    "today": "今日 {{minutes}} / {{goal}} 分",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "集中",
+    "shortBreak": "小休憩",
+    "longBreak": "長い休憩"
+  },
+  "mode": {
+    "pomodoro": "Pomodoro",
+    "countdown": "タイマー",
+    "stopwatch": "ストップウォッチ"
+  },
+  "actions": {
+    "start": "起動",
+    "pause": "一時停止",
+    "resume": "再開",
+    "reset": "リセット",
+    "skip": "次のフェーズへスキップ",
+    "finish": "終了して保存"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "集中ラウンド完了",
+      "body": "休憩の時間です。立ち上がって水を飲みましょう。"
+    },
+    "breakDone": {
+      "title": "休憩終了",
+      "body": "集中に戻りましょう。"
+    },
+    "countdownDone": {
+      "title": "タイマー終了",
+      "body": "学習ブロックが完了しました。"
+    }
+  },
+  "dock": {
+    "label": "学習タイマー＆ラジオ",
+    "open": "スタディモードを開く",
+    "expand": "展開",
+    "collapse": "折りたたむ",
+    "popOut": "他のアプリの上に固定",
+    "drag": "ドラッグして別の角へ移動"
+  },
+  "timer": {
+    "title": "タイマー",
+    "modes": "タイマーモード",
+    "heldHidden": "ウィンドウ非表示中は一時停止",
+    "paused": "一時停止中",
+    "rounds": "長い休憩まで {{done}} / {{total}} ラウンド",
+    "roundsToday": "ラウンド: {{n}}",
+    "spaceHint": "スペースキーで開始／一時停止",
+    "presets": "リズム",
+    "duration": "時間",
+    "customMinutes": "カスタム分数",
+    "popOut": "他のアプリの上に浮かせる"
+  },
+  "preset": {
+    "classic": "クラシック",
+    "deep": "ディープワーク",
+    "ultradian": "Ultradian",
+    "sprint": "Sprint",
+    "detail": "{{focus}} + {{short}} 分"
+  },
+  "units": {
+    "minutesShort": "{{n}} 分",
+    "min": "分"
+  },
+  "plan": {
+    "title": "計画",
+    "subject": "科目",
+    "noSubject": "科目なし",
+    "removeSubject": "{{subject}} を削除",
+    "subjectPlaceholder": "微積分、英語、生物…",
+    "addSubject": "科目を追加",
+    "add": "追加",
+    "goal": "今回の目標",
+    "goalPlaceholder": "例: 第3章の演習を終える",
+    "goalHint": "最初に目標を宣言（そしてグループと共有）すると達成しやすくなります。",
+    "tasks": "タスク",
+    "roundsLeft": "🍅 残り {{n}}",
+    "taskPlaceholder": "何を終わらせますか？",
+    "addTask": "タスクを追加",
+    "estimate": "予定ポモドーロ数",
+    "noTasks": "まだタスクがありません。",
+    "markDone": "「{{task}}」を完了にする",
+    "currentTask": "現在のタスク: 集中ラウンドがここに集計されます",
+    "makeCurrent": "これを現在のタスクにする",
+    "progress": "完了／予定ポモドーロ",
+    "removeTask": "「{{task}}」を削除",
+    "clearDone": "完了済みをクリア（{{n}}）"
+  },
+  "radio": {
+    "title": "Lofi ラジオ",
+    "stations": "チャンネル一覧",
+    "play": "再生",
+    "pause": "一時停止",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "あなたの YouTube リンク"
+    },
+    "stationHint": {
+      "lofiGirl": "リラックス・勉強向けの定番 24/7 ビート",
+      "studyWithMe": "一緒に勉強できるライブポモドーロ",
+      "jazz": "くつろいで集中できる温かいジャズコード",
+      "piano": "集中するための穏やかなソロピアノ",
+      "asian": "東洋の楽器をのせた Lofi ビート",
+      "rainy": "雨の日に似合うメランコリックなビート",
+      "lofiSleep": "深夜向けのゆっくり柔らかな音",
+      "synthwave": "エネルギッシュなレトロシンセ"
+    },
+    "custom": "任意の YouTube 動画またはライブ配信",
+    "customPlaceholder": "YouTube リンクを貼り付け",
+    "tune": "選局",
+    "invalidLink": "YouTube のリンクではありません。",
+    "customActive": "あなたのリンクを再生中。",
+    "volume": "音量",
+    "duck": {
+      "label": "会話中は音楽の音量を下げる",
+      "description": "通話中、誰かが話すと音楽が小さくなり、静かになると元に戻ります。"
+    },
+    "credit": "配信は YouTube から再生され、各局は Lofi Girl に帰属します。",
+    "error": "ストリームを読み込めませんでした",
+    "ducked": "音量低下中: 誰かが話しています",
+    "live": "ライブ",
+    "paused": "ラジオ一時停止中",
+    "fallback": "その配信は終了しました。チャンネルの現在のライブを再生します。"
+  },
+  "group": {
+    "title": "一緒に勉強",
+    "joinCall": "ボイスチャンネルに参加して仲間と勉強しましょう。集中中の人がわかり、タイマーを共有して励まし合えます。",
+    "studyingNow": "集中中: {{n}}",
+    "hint": "カメラは机に、集中中はマイクオフ、休憩で会話。ステータスはこの通話内のみ共有されます。",
+    "silence": {
+      "label": "集中中はマイクオフ",
+      "description": "集中開始時にマイクをミュートし、休憩で解除します。"
+    },
+    "awayTitle": "クイックステータス",
+    "members": "通話中のメンバー",
+    "you": "あなた",
+    "state": {
+      "focus": "集中中",
+      "break": "休憩中",
+      "paused": "一時停止中",
+      "away": "離席中",
+      "idle": "学習していません"
+    },
+    "today": "今日 {{minutes}} 分",
+    "notSharing": "ステータスを共有していません（設定を確認）。"
+  },
+  "away": {
+    "water": "水を飲みに",
+    "restroom": "お手洗い",
+    "fiveMinutes": "5分で戻ります",
+    "call": "電話中",
+    "back": "戻りました"
+  },
+  "metrics": {
+    "title": "あなたの進捗",
+    "today": "今日",
+    "hm": "{{h}}時間 {{m}}分",
+    "goalProgress": "1日の目標までの進捗",
+    "ofGoal": "{{goal}} 分の {{pct}}%",
+    "week": "過去7日間",
+    "noLastWeek": "まだ比較対象がありません",
+    "vsLastWeek": "前の7日間比 {{delta}}%",
+    "streak": "連続日数",
+    "days_other": "{{count}} 日",
+    "bestStreak": "最高: {{n}}",
+    "restUsed": "使用した休息日: {{n}}",
+    "total": "全期間",
+    "completion": "今週 {{total}} 回中 {{done}} 回完了",
+    "last14": "過去14日間",
+    "goalLine": "1日の目標",
+    "minutes": "{{n}} 分",
+    "subjects": "科目（30日間）",
+    "empty": "まだ学習記録がありません。",
+    "hours": "学習時間帯（30日間）",
+    "bestHour": "{{from}}時〜{{to}}時に最も集中しています。",
+    "manual": "ここ以外で勉強しましたか？",
+    "manualMinutes": "分数",
+    "addManual": "記録する",
+    "hideLog": "ログを隠す",
+    "showLog": "セッション履歴（{{n}}）",
+    "completed": "完了",
+    "partial": "途中",
+    "deleteSession": "このセッションを削除",
+    "delete": "削除"
+  },
+  "settings": {
+    "title": "設定",
+    "focusMinutes": "集中（分）",
+    "shortBreakMinutes": "小休憩（分）",
+    "longBreakMinutes": "長い休憩（分）",
+    "roundsBeforeLongBreak": "長い休憩までのラウンド数",
+    "dailyGoalMinutes": "1日の目標（分）",
+    "streakMinimumMinutes": "連続記録の最小時間（分）",
+    "chimeVolume": "ベルの音量",
+    "autoStartBreaks": {
+      "label": "休憩を自動で開始",
+      "description": "集中が終わるとすぐに休憩が始まります。"
+    },
+    "autoStartFocus": {
+      "label": "集中を自動で開始",
+      "description": "休憩の直後に次の集中ラウンドが始まります。"
+    },
+    "chime": {
+      "label": "フェーズ切替時のベル",
+      "description": "フェーズ終了時に穏やかな2音のベルを鳴らします。"
+    },
+    "notifications": {
+      "label": "フェーズ終了時に通知",
+      "description": "アプリがバックグラウンドにあるときシステム通知を送ります。"
+    },
+    "pureTime": {
+      "label": "純粋な学習時間",
+      "description": "このウィンドウが非表示の間は集中タイマーを止め、ここでの時間だけを計測します。"
+    },
+    "autoMuteInFocus": {
+      "label": "集中中はマイクオフ",
+      "description": "通話中は集中時にミュートし、休憩時に解除します。"
+    },
+    "shareStatus": {
+      "label": "通話中にステータスを共有",
+      "description": "通話相手に集中状況・科目・目標・今日の学習時間を表示します。"
+    }
+  },
+  "mini": {
+    "showCall": "通話を表示",
+    "openApp": "アプリを開く",
+    "close": "閉じる",
+    "showTimer": "学習タイマーを表示"
+  },
+  "presence": {
+    "solo": "学習中 · {{phase}}",
+    "group": "一緒に学習中 · {{phase}}"
+  },
+  "room": {
+    "title": "ルームセッション",
+    "label": "ルーム学習セッション",
+    "hint": "通話全員で共有するポモドーロです。誰でも一時停止・スキップ・終了できます。",
+    "start": "ルームセッションを開始",
+    "end": "全員分を終了",
+    "confirmEnd": "もう一度クリックして終了",
+    "by": "最終変更: {{name}}",
+    "modeLocked": "ルームセッションはポモドーロを実行中です。別のタイマーを使うには終了してください。"
+  },
+  "bar": {
+    "start": "グループ学習を開始",
+    "pause": "グループ学習を一時停止",
+    "resume": "グループ学習を再開"
+  },
+  "hud": {
+    "title": "通話内タイマー",
+    "styleTitle": "スタイル",
+    "positionTitle": "位置",
+    "synced": "見た目は各自で選べます。時間は通話全員で同期されます。",
+    "style": {
+      "capsule": {
+        "label": "カプセル",
+        "description": "リング、時計、集中中の人、操作を1つのカプセルに集約。"
+      },
+      "minimal": {
+        "label": "ミニマル",
+        "description": "映像の上に時計のみ表示。カーソルを合わせると操作が出ます。"
+      },
+      "dial": {
+        "label": "ダイヤル",
+        "description": "隅に置くのに向いた、時計入りの大きなダイヤル。"
+      },
+      "bar": {
+        "label": "バー",
+        "description": "上端の細い進捗バーと小さな時計。最も控えめ。"
+      },
+      "hidden": {
+        "label": "非表示",
+        "description": "自分には表示しません。セッションは全員向けに継続します。"
+      }
+    },
+    "position": {
+      "topLeft": "左上",
+      "top": "上部",
+      "topRight": "右上",
+      "bottomLeft": "左下",
+      "bottomRight": "右下"
+    }
+  }
+}

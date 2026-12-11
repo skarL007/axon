@@ -1,0 +1,20 @@
+{
+  "transfers": {
+    "title": "Transferencias",
+    "count_one": "{{count}} transferencia",
+    "count_many": "{{count}} transferencias",
+    "count_other": "{{count}} transferencias",
+    "clearCompleted": "Limpiar completadas",
+    "empty": "No hay transferencias activas.",
+    "status": {
+      "done": "Listo",
+      "failed": "Error: {{reason}}",
+      "aborted": "Cancelada",
+      "progress": "{{loaded}} / {{total}}"
+    }
+  },
+  "crop": {
+    "title": "Recortar imagen",
+    "applying": "Aplicando…"
+  }
+}

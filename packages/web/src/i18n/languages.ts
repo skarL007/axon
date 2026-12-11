@@ -5,19 +5,21 @@
  */
 export const supportedLanguages = [
   { code: 'en', nativeName: 'English', dir: 'ltr', released: true },
-  // A new language starts with `released: false` so it can land surface by
-  // surface without reaching users half translated; flip it in the release
-  // PR once every surface is covered and the translation has been reviewed.
-  { code: 'ru', nativeName: 'Русский', dir: 'ltr', released: true },
-  { code: 'de', nativeName: 'Deutsch', dir: 'ltr', released: true },
-  // Simplified Chinese. Detection sends every zh-* tag here, Traditional
-  // included: a zh-TW reader gets a script they can read rather than English,
-  // and the picker names the variant so they know what they got.
-  { code: 'zh', nativeName: '简体中文', dir: 'ltr', released: true },
   // Brazilian Portuguese. Detection sends every pt-* tag here, European
   // Portuguese included: a pt-PT reader gets a language they can read rather
   // than English, and the picker names the variant so they know what they got.
   { code: 'pt-BR', nativeName: 'Português (Brasil)', dir: 'ltr', released: true },
+  { code: 'es', nativeName: 'Español', dir: 'ltr', released: true },
+  { code: 'fr', nativeName: 'Français', dir: 'ltr', released: true },
+  { code: 'de', nativeName: 'Deutsch', dir: 'ltr', released: true },
+  { code: 'it', nativeName: 'Italiano', dir: 'ltr', released: true },
+  { code: 'ja', nativeName: '日本語', dir: 'ltr', released: true },
+  { code: 'ko', nativeName: '한국어', dir: 'ltr', released: true },
+  { code: 'ru', nativeName: 'Русский', dir: 'ltr', released: true },
+  // Simplified Chinese. Detection sends every zh-* tag here, Traditional
+  // included: a zh-TW reader gets a script they can read rather than English,
+  // and the picker names the variant so they know what they got.
+  { code: 'zh', nativeName: '简体中文', dir: 'ltr', released: true },
 ] as const satisfies readonly { code: string; nativeName: string; dir: 'ltr' | 'rtl'; released: boolean }[];
 
 export type SupportedLanguage = (typeof supportedLanguages)[number]['code'];

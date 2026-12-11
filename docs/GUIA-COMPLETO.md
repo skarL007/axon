@@ -1,4 +1,4 @@
-# Axon — Guia Completo (v1.8.7)
+# Axon — Guia Completo (v1.8.8)
 
 > **Plataforma de comunicação auto-hospedada de código aberto (GNU AGPL-3.0-only)** — Voz e Vídeo até 4K (LiveKit WebRTC), Watch Party colaborativo multi-link, Modo Estudo em Grupo, Monitor de Recursos (CPU/RAM/GPU), PWA com atualização em 1 F5, Desktop endurecido e Servidor Portátil em 1 clique.
 
@@ -129,7 +129,7 @@ O **Axon Servidor Portátil** empacota o servidor completo (Axon App + SQLite + 
 
 ### Passo a Passo no Windows (`Axon Servidor.exe`)
 
-1. Baixe **[`Axon-Servidor-1.8.7.zip`](https://github.com/skarL007/axon/releases/download/v1.8.7/Axon-Servidor-1.8.7.zip)** (ou acesse [`releases/latest`](https://github.com/skarL007/axon/releases/latest)).
+1. Baixe **[`Axon-Servidor-1.8.8.zip`](https://github.com/skarL007/axon/releases/download/v1.8.8/Axon-Servidor-1.8.8.zip)** (ou acesse [`releases/latest`](https://github.com/skarL007/axon/releases/latest)).
 2. Clique com o botão direito no `.zip` → **Extrair tudo…** para uma pasta própria (ex.: `C:\Users\Voce\Axon-Servidor` ou em outro disco `D:\Axon-Servidor`).
 3. Abra **`Axon Servidor.exe`** (ícone oficial do Axon). Na primeira execução, o **Assistente Guiado de 3 Passos** é exibido:
    - **Passo 1 — Identidade & Privacidade:** defina o nome do servidor (ex.: `meu-servidor`) e escolha se novas contas entram **somente por convite** (padrão recomendado) ou cadastro aberto.
@@ -143,7 +143,7 @@ O **Axon Servidor Portátil** empacota o servidor completo (Axon App + SQLite + 
 ### Linux e macOS
 
 ```bash
-unzip Axon-Servidor-1.8.7.zip -d axon-servidor
+unzip Axon-Servidor-1.8.8.zip -d axon-servidor
 cd axon-servidor
 # Linux (ou macOS via Terminal; no macOS também há duplo clique em "Axon Servidor.command")
 bash axon.sh
@@ -269,8 +269,8 @@ O **Axon Desktop** (Windows 10/11 x64) é distribuído em dois formatos oficiais
 
 | Formato | Arquivo | Quando escolher | Como atualiza |
 | --- | --- | --- | --- |
-| **Instalador (NSIS)** | `Axon-1.8.7-win-x64.exe` | Uso diário no seu PC (atalhos no Menu Iniciar, protocolo `axon://`, inicialização automática opcional) | Automático via `latest.yml` no GitHub Releases |
-| **Portátil** | `Axon-1.8.7-win-x64-portable.exe` | Sem instalação, pendrive ou PC compartilhado | Automático integrado via `latest-portable.yml` (versões `1.8.0` ou anteriores podem migrar uma única vez com `Atualizar-Axon-Portatil.zip`) |
+| **Instalador (NSIS)** | `Axon-1.8.8-win-x64.exe` | Uso diário no seu PC (atalhos no Menu Iniciar, protocolo `axon://`, inicialização automática opcional) | Automático via `latest.yml` no GitHub Releases |
+| **Portátil** | `Axon-1.8.8-win-x64-portable.exe` | Sem instalação, pendrive ou PC compartilhado | Automático integrado via `latest-portable.yml` (versões `1.8.0` ou anteriores podem migrar uma única vez com `Atualizar-Axon-Portatil.zip`) |
 
 ### Segurança Embutida no Desktop
 - **Electron Fuses travados no build:** `RunAsNode=off`, `EnableNodeCliInspectArguments=off` e `OnlyLoadAppFromAsar=on` impedem injeção de código e execução como Node arbitrário.
@@ -296,7 +296,7 @@ Todo o fluxo de entrega do Axon (`v1.8.3+`) usa o **GitHub Releases** de `skarL0
 
 ## 10. Segurança & Hardening (10 Domínios), FAQ e Licença AGPL-3.0
 
-### Resumo dos 10 Domínios Endurecidos (`v1.8.7`)
+### Resumo dos 10 Domínios Endurecidos (`v1.8.8`)
 
 1. **Autenticação & RBAC:** bloqueio de escrita em `homeUserId`, prova S2S `attachProof` em cadastro federado, limpeza atômica de cargos ao remover membros, checagem estrita de `VIEW_CHANNEL`, overrides de categoria e chamadas DM federadas.
 2. **Federação & Peering:** `autoAcceptPeering = 0` por padrão, handshake mútuo com HMAC-SHA256, sem reset DoS de peers ativos, sync de perfis escopado a relacionamentos vivos e resposta `401` uniforme.

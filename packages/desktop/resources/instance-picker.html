@@ -90,6 +90,111 @@
       flex-shrink: 0;
     }
 
+    /* Quick 10-language switcher below native titlebar controls */
+    .lang-picker {
+      position: fixed;
+      top: 40px;
+      right: 16px;
+      z-index: 160;
+      -webkit-app-region: no-drag;
+    }
+
+    .lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 32px;
+      padding: 0 0.72rem;
+      border-radius: 9999px;
+      background: rgba(12, 17, 32, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lang-trigger:hover {
+      background: rgba(19, 26, 48, 0.95);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .lang-trigger svg.globe {
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .lang-trigger svg.chevron {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .lang-picker.open .lang-trigger svg.chevron {
+      transform: rotate(180deg);
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 206px;
+      max-height: 292px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(11, 16, 31, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.88);
+      display: none;
+    }
+
+    .lang-picker.open .lang-menu {
+      display: block;
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.62rem;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .lang-option:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .lang-option.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .lang-check {
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
     /* Edge-to-edge centered native dialog canvas with safe scroll on compact screens */
     .content {
       flex: 1;
@@ -480,6 +585,29 @@
   <div class="grid-layer" aria-hidden="true"></div>
   <div class="titlebar"></div>
 
+  <div class="lang-picker" id="lang-picker">
+    <button
+      type="button"
+      class="lang-trigger"
+      id="lang-trigger"
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-controls="lang-menu"
+      aria-label="Language"
+    >
+      <svg class="globe" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M2 12h20"></path>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+      <span id="lang-current-label">English</span>
+      <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    <div class="lang-menu" id="lang-menu" role="listbox" aria-label="Language"></div>
+  </div>
+
   <div class="content">
     <div class="container">
       <div class="header">
@@ -536,8 +664,21 @@
   </div>
 
   <script>
+    const LANGUAGES = [
+      { code: 'en', nativeName: 'English' },
+      { code: 'pt-BR', nativeName: 'Português (Brasil)' },
+      { code: 'es', nativeName: 'Español' },
+      { code: 'fr', nativeName: 'Français' },
+      { code: 'de', nativeName: 'Deutsch' },
+      { code: 'it', nativeName: 'Italiano' },
+      { code: 'ja', nativeName: '日本語' },
+      { code: 'ko', nativeName: '한국어' },
+      { code: 'ru', nativeName: 'Русский' },
+      { code: 'zh', nativeName: '简体中文' },
+    ];
     const STRINGS = {
       en: {
+        languageLabel: 'Language',
         welcomeTitle: 'Welcome to Axon',
         welcomeSubtitle: 'Connect to your instance',
         switchTitle: 'Switch instance',
@@ -554,58 +695,8 @@
         errorNotAxon: 'That address is not an Axon server.',
         errorOther: 'Could not connect: {message}',
       },
-      ru: {
-        welcomeTitle: 'Добро пожаловать в Axon',
-        welcomeSubtitle: 'Подключитесь к своему серверу',
-        switchTitle: 'Сменить сервер',
-        switchSubtitle: 'Подключитесь к другому серверу Axon или отмените, чтобы остаться.',
-        urlLabel: 'Адрес сервера',
-        urlPlaceholder: 'axon.example.com',
-        connect: 'Подключиться',
-        cancel: 'Отмена',
-        connecting: 'Подключение…',
-        errorEmpty: 'Введите адрес сервера',
-        errorTimeout: 'Время ожидания истекло. Проверьте адрес и попробуйте снова.',
-        errorUnreachable: 'Не удалось подключиться. Проверьте адрес и попробуйте снова.',
-        errorStatus: 'Не удалось подключиться. Сервер ответил статусом {status}.',
-        errorNotAxon: 'По этому адресу нет сервера Axon.',
-        errorOther: 'Не удалось подключиться: {message}',
-      },
-      de: {
-        welcomeTitle: 'Willkommen bei Axon',
-        welcomeSubtitle: 'Verbinde dich mit deiner Instanz',
-        switchTitle: 'Instanz wechseln',
-        switchSubtitle: 'Verbinde dich mit einer anderen Axon-Instanz oder brich ab, um zu bleiben.',
-        urlLabel: 'Instanz-URL',
-        urlPlaceholder: 'axon.example.com',
-        connect: 'Verbinden',
-        cancel: 'Abbrechen',
-        connecting: 'Verbindung wird hergestellt…',
-        errorEmpty: 'Bitte gib eine Instanz-URL ein',
-        errorTimeout: 'Zeitüberschreitung. Prüfe die URL und versuche es erneut.',
-        errorUnreachable: 'Verbindung nicht möglich. Prüfe die URL und versuche es erneut.',
-        errorStatus: 'Verbindung nicht möglich. Der Server hat mit Status {status} geantwortet.',
-        errorNotAxon: 'Unter dieser Adresse läuft keine Axon-Instanz.',
-        errorOther: 'Verbindung nicht möglich: {message}',
-      },
-      zh: {
-        welcomeTitle: '欢迎使用 Axon',
-        welcomeSubtitle: '连接到您的实例',
-        switchTitle: '切换实例',
-        switchSubtitle: '连接到其他 Axon 实例，或取消以保留当前实例。',
-        urlLabel: '实例 URL',
-        urlPlaceholder: 'axon.example.com',
-        connect: '连接',
-        cancel: '取消',
-        connecting: '正在连接…',
-        errorEmpty: '请输入实例 URL',
-        errorTimeout: '连接超时。请检查 URL 并重试。',
-        errorUnreachable: '无法连接。请检查 URL 并重试。',
-        errorStatus: '无法连接。服务器返回状态码 {status}。',
-        errorNotAxon: '该地址不是 Axon 实例。',
-        errorOther: '无法连接：{message}',
-      },
       'pt-BR': {
+        languageLabel: 'Idioma',
         welcomeTitle: 'Boas-vindas ao Axon',
         welcomeSubtitle: 'Conecte-se à sua instância',
         switchTitle: 'Trocar de servidor',
@@ -622,16 +713,163 @@
         errorNotAxon: 'Esse endereço não é de uma instância do Axon.',
         errorOther: 'Não foi possível conectar: {message}',
       },
+      es: {
+        languageLabel: 'Idioma',
+        welcomeTitle: 'Bienvenido a Axon',
+        welcomeSubtitle: 'Conéctate a tu instancia',
+        switchTitle: 'Cambiar de servidor',
+        switchSubtitle: 'Conéctate a otro servidor de Axon o cancela para quedarte en el actual.',
+        urlLabel: 'URL de la instancia',
+        urlPlaceholder: 'axon.ejemplo.com',
+        connect: 'Conectar',
+        cancel: 'Cancelar',
+        connecting: 'Conectando…',
+        errorEmpty: 'Introduce la URL de una instancia',
+        errorTimeout: 'Se agotó el tiempo de conexión. Revisa la URL e inténtalo de nuevo.',
+        errorUnreachable: 'No se pudo conectar. Revisa la URL e inténtalo de nuevo.',
+        errorStatus: 'No se pudo conectar. El servidor respondió con estado {status}.',
+        errorNotAxon: 'Esa dirección no corresponde a un servidor de Axon.',
+        errorOther: 'No se pudo conectar: {message}',
+      },
+      fr: {
+        languageLabel: 'Langue',
+        welcomeTitle: 'Bienvenue sur Axon',
+        welcomeSubtitle: 'Connectez-vous à votre instance',
+        switchTitle: "Changer d'instance",
+        switchSubtitle: 'Connectez-vous à un autre serveur Axon ou annulez pour rester.',
+        urlLabel: "URL de l'instance",
+        urlPlaceholder: 'axon.exemple.com',
+        connect: 'Se connecter',
+        cancel: 'Annuler',
+        connecting: 'Connexion…',
+        errorEmpty: "Veuillez saisir l'URL d'une instance",
+        errorTimeout: "La connexion a expiré. Vérifiez l'URL et réessayez.",
+        errorUnreachable: "Impossible de se connecter. Vérifiez l'URL et réessayez.",
+        errorStatus: 'Impossible de se connecter. Le serveur a répondu avec le statut {status}.',
+        errorNotAxon: "Cette adresse n'est pas un serveur Axon.",
+        errorOther: 'Impossible de se connecter : {message}',
+      },
+      de: {
+        languageLabel: 'Sprache',
+        welcomeTitle: 'Willkommen bei Axon',
+        welcomeSubtitle: 'Verbinde dich mit deiner Instanz',
+        switchTitle: 'Instanz wechseln',
+        switchSubtitle: 'Verbinde dich mit einer anderen Axon-Instanz oder brich ab, um zu bleiben.',
+        urlLabel: 'Instanz-URL',
+        urlPlaceholder: 'axon.example.com',
+        connect: 'Verbinden',
+        cancel: 'Abbrechen',
+        connecting: 'Verbindung wird hergestellt…',
+        errorEmpty: 'Bitte gib eine Instanz-URL ein',
+        errorTimeout: 'Zeitüberschreitung. Prüfe die URL und versuche es erneut.',
+        errorUnreachable: 'Verbindung nicht möglich. Prüfe die URL und versuche es erneut.',
+        errorStatus: 'Verbindung nicht möglich. Der Server hat mit Status {status} geantwortet.',
+        errorNotAxon: 'Unter dieser Adresse läuft keine Axon-Instanz.',
+        errorOther: 'Verbindung nicht möglich: {message}',
+      },
+      it: {
+        languageLabel: 'Lingua',
+        welcomeTitle: 'Benvenuto su Axon',
+        welcomeSubtitle: 'Connettiti alla tua istanza',
+        switchTitle: 'Cambia istanza',
+        switchSubtitle: 'Connettiti a un altro server Axon oppure annulla per restare.',
+        urlLabel: "URL dell'istanza",
+        urlPlaceholder: 'axon.esempio.com',
+        connect: 'Connetti',
+        cancel: 'Annulla',
+        connecting: 'Connessione…',
+        errorEmpty: "Inserisci l'URL di un'istanza",
+        errorTimeout: "Connessione scaduta. Controlla l'URL e riprova.",
+        errorUnreachable: "Impossibile connettersi. Controlla l'URL e riprova.",
+        errorStatus: 'Impossibile connettersi. Il server ha risposto con stato {status}.',
+        errorNotAxon: 'Questo indirizzo non è un server Axon.',
+        errorOther: 'Impossibile connettersi: {message}',
+      },
+      ja: {
+        languageLabel: '言語',
+        welcomeTitle: 'Axon へようこそ',
+        welcomeSubtitle: 'インスタンスに接続してください',
+        switchTitle: 'インスタンスを変更',
+        switchSubtitle: '別の Axon サーバーに接続するか、キャンセルして現在のままにします。',
+        urlLabel: 'インスタンス URL',
+        urlPlaceholder: 'axon.example.com',
+        connect: '接続',
+        cancel: 'キャンセル',
+        connecting: '接続中…',
+        errorEmpty: 'インスタンス URL を入力してください',
+        errorTimeout: '接続がタイムアウトしました。URL を確認してもう一度お試しください。',
+        errorUnreachable: '接続できませんでした。URL を確認してもう一度お試しください。',
+        errorStatus: '接続できませんでした。サーバーがステータス {status} を返しました。',
+        errorNotAxon: 'このアドレスは Axon サーバーではありません。',
+        errorOther: '接続できませんでした: {message}',
+      },
+      ko: {
+        languageLabel: '언어',
+        welcomeTitle: 'Axon에 오신 것을 환영합니다',
+        welcomeSubtitle: '인스턴스에 연결하세요',
+        switchTitle: '인스턴스 변경',
+        switchSubtitle: '다른 Axon 서버에 연결하거나 취소하여 현재 상태를 유지하세요.',
+        urlLabel: '인스턴스 URL',
+        urlPlaceholder: 'axon.example.com',
+        connect: '연결',
+        cancel: '취소',
+        connecting: '연결 중…',
+        errorEmpty: '인스턴스 URL을 입력해 주세요',
+        errorTimeout: '연결 시간이 초과되었습니다. URL을 확인하고 다시 시도해 주세요.',
+        errorUnreachable: '연결할 수 없습니다. URL을 확인하고 다시 시도해 주세요.',
+        errorStatus: '연결할 수 없습니다. 서버가 상태 {status}(으)로 응답했습니다.',
+        errorNotAxon: '이 주소는 Axon 서버가 아닙니다.',
+        errorOther: '연결할 수 없습니다: {message}',
+      },
+      ru: {
+        languageLabel: 'Язык',
+        welcomeTitle: 'Добро пожаловать в Axon',
+        welcomeSubtitle: 'Подключитесь к своему серверу',
+        switchTitle: 'Сменить сервер',
+        switchSubtitle: 'Подключитесь к другому серверу Axon или отмените, чтобы остаться.',
+        urlLabel: 'Адрес сервера',
+        urlPlaceholder: 'axon.example.com',
+        connect: 'Подключиться',
+        cancel: 'Отмена',
+        connecting: 'Подключение…',
+        errorEmpty: 'Введите адрес сервера',
+        errorTimeout: 'Время ожидания истекло. Проверьте адрес и попробуйте снова.',
+        errorUnreachable: 'Не удалось подключиться. Проверьте адрес и попробуйте снова.',
+        errorStatus: 'Не удалось подключиться. Сервер ответил статусом {status}.',
+        errorNotAxon: 'По этому адресу нет сервера Axon.',
+        errorOther: 'Не удалось подключиться: {message}',
+      },
+      zh: {
+        languageLabel: '语言',
+        welcomeTitle: '欢迎使用 Axon',
+        welcomeSubtitle: '连接到您的实例',
+        switchTitle: '切换实例',
+        switchSubtitle: '连接到其他 Axon 实例，或取消以保留当前实例。',
+        urlLabel: '实例 URL',
+        urlPlaceholder: 'axon.example.com',
+        connect: '连接',
+        cancel: '取消',
+        connecting: '正在连接…',
+        errorEmpty: '请输入实例 URL',
+        errorTimeout: '连接超时。请检查 URL 并重试。',
+        errorUnreachable: '无法连接。请检查 URL 并重试。',
+        errorStatus: '无法连接。服务器返回状态码 {status}。',
+        errorNotAxon: '该地址不是 Axon 实例。',
+        errorOther: '无法连接：{message}',
+      },
     };
-    const LANG = new URLSearchParams(window.location.search).get('lang');
-    const T = STRINGS[LANG] || STRINGS.en;
-    document.documentElement.lang = STRINGS[LANG] ? LANG : 'en';
+    const STORAGE_KEY = 'backspace-language';
+    const hasLang = (code) => typeof code === 'string' && Object.prototype.hasOwnProperty.call(STRINGS, code);
+
+    let currentLang = 'en';
+    let T = STRINGS.en;
+    let savedUrl = null;
+    let activeErrorKey = null;
+    let activeErrorVars = null;
+
     function t(key, vars) {
-      const text = T[key] || STRINGS.en[key] || key;
-      return vars ? text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? vars[name] : m)) : text;
-    }
-    for (const el of document.querySelectorAll('[data-i18n]')) {
-      el.textContent = t(el.getAttribute('data-i18n'));
+      const text = (T && Object.prototype.hasOwnProperty.call(T, key) ? T[key] : STRINGS.en[key]) || key;
+      return vars ? text.replace(/\{(\w+)\}/g, (m, name) => (Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : m)) : text;
     }
 
     const form = document.getElementById('picker-form');
@@ -643,11 +881,119 @@
     const nameEl = document.getElementById('instance-name');
     const versionEl = document.getElementById('instance-version');
     const cancelBtn = document.getElementById('cancel-btn');
-    let savedUrl = null;
+    const langPicker = document.getElementById('lang-picker');
+    const langTrigger = document.getElementById('lang-trigger');
+    const langCurrentLabel = document.getElementById('lang-current-label');
+    const langMenu = document.getElementById('lang-menu');
 
-    if (input) {
-      input.placeholder = t('urlPlaceholder');
+    function getDesktopBridge() {
+      const bridge = window.axon || window.backspace;
+      return bridge && typeof bridge === 'object' ? bridge : null;
     }
+
+    function setMenuOpen(open) {
+      langPicker.classList.toggle('open', open);
+      langTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function renderLanguageOptions() {
+      langMenu.textContent = '';
+      for (const item of LANGUAGES) {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'lang-option' + (item.code === currentLang ? ' active' : '');
+        opt.setAttribute('role', 'option');
+        opt.setAttribute('aria-selected', item.code === currentLang ? 'true' : 'false');
+        opt.setAttribute('lang', item.code);
+        opt.setAttribute('data-lang-code', item.code);
+
+        const label = document.createElement('span');
+        label.textContent = item.nativeName;
+        opt.appendChild(label);
+
+        if (item.code === currentLang) {
+          const check = document.createElement('span');
+          check.className = 'lang-check';
+          check.setAttribute('aria-hidden', 'true');
+          check.textContent = '✓';
+          opt.appendChild(check);
+        }
+
+        opt.addEventListener('click', () => {
+          setMenuOpen(false);
+          applyLanguage(item.code, true);
+          langTrigger.focus();
+        });
+        langMenu.appendChild(opt);
+      }
+    }
+
+    function applyLanguage(code, persist) {
+      const next = hasLang(code) ? code : 'en';
+      currentLang = next;
+      T = STRINGS[next];
+      document.documentElement.lang = next;
+
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      }
+      if (input) {
+        input.placeholder = t('urlPlaceholder');
+      }
+      if (savedUrl) {
+        document.querySelector('.header h1').textContent = t('switchTitle');
+        document.querySelector('.header p').textContent = t('switchSubtitle');
+      }
+      if (activeErrorKey && errorBox.style.display !== 'none') {
+        errorBox.textContent = t(activeErrorKey, activeErrorVars);
+      }
+
+      const meta = LANGUAGES.find((l) => l.code === next) || LANGUAGES[0];
+      langCurrentLabel.textContent = meta.nativeName;
+      langCurrentLabel.setAttribute('lang', meta.code);
+      langTrigger.setAttribute('aria-label', t('languageLabel'));
+      langTrigger.setAttribute('title', t('languageLabel'));
+      langMenu.setAttribute('aria-label', t('languageLabel'));
+      renderLanguageOptions();
+
+      if (persist) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, next);
+        } catch {}
+        const bridge = getDesktopBridge();
+        if (bridge && typeof bridge.setLanguage === 'function') {
+          try {
+            bridge.setLanguage(next);
+          } catch {}
+        }
+      }
+    }
+
+    langTrigger.addEventListener('click', () => {
+      setMenuOpen(!langPicker.classList.contains('open'));
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (langPicker.classList.contains('open') && !langPicker.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && langPicker.classList.contains('open')) {
+        e.preventDefault();
+        setMenuOpen(false);
+        langTrigger.focus();
+      }
+    });
+
+    // Initial synchronous language before async IPC resolves
+    const urlLang = new URLSearchParams(window.location.search).get('lang');
+    let storedBrowserLang = null;
+    try {
+      storedBrowserLang = window.localStorage.getItem(STORAGE_KEY);
+    } catch {}
+    applyLanguage(hasLang(urlLang) ? urlLang : (hasLang(storedBrowserLang) ? storedBrowserLang : 'en'), false);
 
     function normalizeUrl(raw) {
       let url = raw.trim();
@@ -659,13 +1005,17 @@
       return url;
     }
 
-    function showError(text) {
-      errorBox.textContent = text;
+    function showError(key, vars) {
+      activeErrorKey = key;
+      activeErrorVars = vars || null;
+      errorBox.textContent = t(key, vars);
       errorBox.style.display = 'block';
       loadingEl.style.display = 'none';
     }
 
     function hideError() {
+      activeErrorKey = null;
+      activeErrorVars = null;
       errorBox.style.display = 'none';
     }
 
@@ -679,13 +1029,16 @@
       }
     }
 
-    function getDesktopBridge() {
-      const bridge = window.axon || window.backspace;
-      return bridge && typeof bridge === 'object' ? bridge : null;
-    }
-
     async function init() {
       const bridge = getDesktopBridge();
+      if (bridge && typeof bridge.getLanguage === 'function') {
+        try {
+          const storedDesktopLang = await bridge.getLanguage();
+          if (hasLang(storedDesktopLang) && storedDesktopLang !== currentLang) {
+            applyLanguage(storedDesktopLang, false);
+          }
+        } catch {}
+      }
       if (bridge && typeof bridge.getInstanceUrl === 'function') {
         try {
           savedUrl = await bridge.getInstanceUrl();
@@ -726,7 +1079,7 @@
 
       const url = normalizeUrl(input.value);
       if (!url) {
-        showError(t('errorEmpty'));
+        showError('errorEmpty');
         return;
       }
 
@@ -762,15 +1115,15 @@
         setLoading(false);
         infoEl.style.display = 'none';
         if (err.name === 'TimeoutError' || err.name === 'AbortError') {
-          showError(t('errorTimeout'));
+          showError('errorTimeout');
         } else if (err.pickerReason === 'status') {
-          showError(t('errorStatus', { status: String(err.status) }));
+          showError('errorStatus', { status: String(err.status) });
         } else if (err.pickerReason === 'not-axon') {
-          showError(t('errorNotAxon'));
+          showError('errorNotAxon');
         } else if (err.message === 'Failed to fetch' || err.name === 'TypeError') {
-          showError(t('errorUnreachable'));
+          showError('errorUnreachable');
         } else {
-          showError(t('errorOther', { message: err.message }));
+          showError('errorOther', { message: err.message });
         }
       }
     });

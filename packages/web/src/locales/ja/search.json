@@ -1,0 +1,32 @@
+{
+  "input": {
+    "placeholder": "メッセージを検索…"
+  },
+  "filters": {
+    "toggle": "フィルター",
+    "from": {
+      "label": "送信者",
+      "placeholder": "ユーザー名"
+    },
+    "has": {
+      "label": "含まれるもの",
+      "any": "すべて",
+      "file": "ファイル",
+      "image": "画像",
+      "link": "リンク"
+    },
+    "before": {
+      "label": "指定日より前"
+    },
+    "after": {
+      "label": "指定日より後"
+    }
+  },
+  "results": {
+    "empty": "結果が見つかりません",
+    "hint": "入力してこのチャンネル内のメッセージを検索",
+    "count_other": "{{count}} 件の結果",
+    "loadMore": "さらに読み込む（残り {{remaining}} 件）",
+    "attachments_other": "添付 {{count}} 件"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "names": {
+    "group": "그룹",
+    "directMessage": "다이렉트 메시지",
+    "theGroup": "그룹",
+    "unknownHandle": "알 수 없음",
+    "groupFallback": "그룹 DM",
+    "emptyGroup": "빈 그룹"
+  },
+  "preview": {
+    "image": "이미지",
+    "video": "비디오",
+    "audio": "오디오",
+    "files_other": "📎 파일 {{count}}개",
+    "withSender": "{{name}}: {{text}}"
+  },
+  "system": {
+    "spaceInviteNamed": "📨 {{spaceName}} 초대를 보냈습니다",
+    "spaceInvite": "📨 스페이스 초대를 보냈습니다",
+    "memberAdded": "{{actor}}님이 {{target}}님을 추가했습니다",
+    "memberLeft": "{{target}}님이 그룹을 나갔습니다",
+    "memberRemoved": "{{actor}}님이 {{target}}님을 내보냈습니다",
+    "ownerChanged": "{{newOwner}}님이 이제 그룹 소유자입니다",
+    "renamed": "{{actor}}님이 그룹 이름을 변경했습니다",
+    "nameCleared": "{{actor}}님이 그룹 이름을 지웠습니다",
+    "iconChanged": "{{actor}}님이 그룹 아이콘을 변경했습니다",
+    "generic": "시스템 메시지",
+    "someone": "누군가",
+    "aMember": "멤버"
+  },
+  "deletedNotice": {
+    "accountDeleted": "이 사용자의 계정은 삭제되었습니다"
+  },
+  "memberRow": {
+    "viewProfile": "프로필 보기",
+    "transferOwnership": "소유권 이전",
+    "removeFromGroup": "그룹에서 내보내기",
+    "removeFriend": "친구 삭제",
+    "ownerTooltip": "그룹 소유자",
+    "actions": "멤버 작업"
+  },
+  "roster": {
+    "owner": "소유자",
+    "sectionCount": "{{label}} — {{total}}"
+  },
+  "kick": {
+    "title": "그룹에서 내보내기",
+    "description": "{{name}}님을 이 그룹에서 내보낼까요? 새 메시지를 볼 수 없게 됩니다.",
+    "success": "{{name}}님을 그룹에서 내보냈습니다",
+    "failed": "멤버 제거 실패"
+  },
+  "transfer": {
+    "title": "소유권 이전",
+    "description": "{{name}}님에게 소유권을 이전할까요? 소유자 권한을 잃게 됩니다.",
+    "confirm": "이전",
+    "success": "소유권이 {{name}}님에게 이전되었습니다",
+    "failed": "소유권 이전 실패"
+  },
+  "removeFriend": {
+    "failed": "친구 삭제 실패"
+  },
+  "leave": {
+    "title": "그룹 나가기",
+    "description": "“{{name}}” 그룹을 나갈까요? 이 대화의 메시지를 더 이상 받지 않습니다.",
+    "inProgress": "나가는 중…",
+    "failed": "그룹 나가기 실패",
+    "explanation": "이 대화의 메시지를 더 이상 받지 않습니다. 다른 멤버들에게 시스템 메시지가 표시됩니다."
+  },
+  "search": {
+    "trigger": "대화 찾기 또는 시작",
+    "placeholder": "검색…",
+    "emptyHint": "채팅할 사용자를 검색하세요",
+    "conversations": "대화",
+    "users": "사용자",
+    "searching": "검색 중…",
+    "noResults": "검색 결과가 없습니다",
+    "createFailed": "DM 생성 실패"
+  },
+  "list": {
+    "title": "메시지",
+    "empty": "아직 대화가 없습니다. 누군가에게 인사를 건네보세요.",
+    "leaveGroup": "그룹 나가기",
+    "justNow": "지금",
+    "minutesShort_other": "{{count}}분",
+    "hoursShort_other": "{{count}}시간",
+    "daysShort_other": "{{count}}일"
+  },
+  "newDm": {
+    "title": "새 다이렉트 메시지",
+    "searchPlaceholder": "사용자 검색…",
+    "noUsers": "사용자를 찾을 수 없습니다"
+  },
+  "addMember": {
+    "title": "DM에 친구 추가",
+    "description": "이 대화에 추가할 친구를 선택하세요.",
+    "capacity": "{{current}}/{{max}}",
+    "searchPlaceholder": "친구 검색…",
+    "limitReached": "이 그룹 DM은 최대 {{max}}명 제한에 도달했습니다.",
+    "alreadyInDm": "이미 이 DM에 참여 중",
+    "noMatch": "검색어와 일치하는 친구가 없습니다",
+    "noFriends": "아직 친구가 없습니다",
+    "selectFriends": "친구 선택",
+    "addCount_other": "친구 {{count}}명 추가",
+    "adding": "추가 중…",
+    "noOtherMember": "이 대화의 상대방을 확인할 수 없습니다.",
+    "failed": "멤버 추가 실패"
+  },
+  "groupSettings": {
+    "title": "그룹 설정",
+    "general": "일반",
+    "overview": "개요",
+    "backToMenu": "그룹 DM 설정 메뉴로 돌아가기",
+    "changeIcon": "그룹 아이콘 변경",
+    "icon": "그룹 아이콘",
+    "clickToUpload": "클릭하여 업로드",
+    "removeIcon": "그룹 아이콘 제거",
+    "nameLabel": "그룹 이름",
+    "nameAria": "그룹 이름",
+    "nameCount": "{{current}}/{{max}}",
+    "addMember": "멤버 추가",
+    "groupFull": "그룹이 가득 찼습니다",
+    "groupFullSuffix": "— 그룹이 가득 찼습니다",
+    "cropTitle": "그룹 아이콘 자르기",
+    "saveFailed": "설정 저장 실패"
+  },
+  "groupInfo": {
+    "title": "그룹 정보",
+    "plainTitle": "정보",
+    "notFound": "대화를 찾을 수 없습니다.",
+    "notGroup": "이 대화에는 그룹 정보가 없습니다.",
+    "cancelEdit": "편집 취소",
+    "federated": "연합 그룹",
+    "memberCount_other": "멤버 {{count}}명"
+  }
+}

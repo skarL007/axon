@@ -1,0 +1,299 @@
+{
+  "title": "Modo estudio",
+  "header": {
+    "today": "{{minutes}} / {{goal}} min hoy",
+    "streak": "🔥 {{n}}"
+  },
+  "phase": {
+    "focus": "Enfoque",
+    "shortBreak": "Descanso corto",
+    "longBreak": "Descanso largo"
+  },
+  "mode": {
+    "pomodoro": "Pomodoro",
+    "countdown": "Temporizador",
+    "stopwatch": "Cronómetro"
+  },
+  "actions": {
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "reset": "Restablecer",
+    "skip": "Saltar a la siguiente fase",
+    "finish": "Terminar y guardar"
+  },
+  "notify": {
+    "focusDone": {
+      "title": "Ronda de enfoque terminada",
+      "body": "Hora de descansar. Levántate y bebe agua."
+    },
+    "breakDone": {
+      "title": "Fin del descanso",
+      "body": "De vuelta al enfoque."
+    },
+    "countdownDone": {
+      "title": "Temporizador terminado",
+      "body": "Tu bloque de estudio ha terminado."
+    }
+  },
+  "dock": {
+    "label": "Temporizador de estudio y radio",
+    "open": "Abrir modo estudio",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "popOut": "Mantener sobre otras apps",
+    "drag": "Arrastra para mover a otra esquina"
+  },
+  "timer": {
+    "title": "Temporizador",
+    "modes": "Modo temporizador",
+    "heldHidden": "En pausa mientras la ventana está oculta",
+    "paused": "En pausa",
+    "rounds": "{{done}} de {{total}} rondas antes del descanso largo",
+    "roundsToday": "Rondas: {{n}}",
+    "spaceHint": "Espacio inicia y pausa",
+    "presets": "Ritmo",
+    "duration": "Duración",
+    "customMinutes": "Minutos personalizados",
+    "popOut": "Flotar sobre otras apps"
+  },
+  "preset": {
+    "classic": "Clásico",
+    "deep": "Trabajo profundo",
+    "ultradian": "Ultradian",
+    "sprint": "Sprint",
+    "detail": "{{focus}} + {{short}} min"
+  },
+  "units": {
+    "minutesShort": "{{n}} min",
+    "min": "min"
+  },
+  "plan": {
+    "title": "Plan",
+    "subject": "Materia",
+    "noSubject": "Sin materia",
+    "removeSubject": "Quitar {{subject}}",
+    "subjectPlaceholder": "Cálculo, Inglés, Biología…",
+    "addSubject": "Añadir materia",
+    "add": "Añadir",
+    "goal": "Meta para esta sesión",
+    "goalPlaceholder": "p. ej. terminar ejercicios del capítulo 3",
+    "goalHint": "Decir tu meta por adelantado (y compartirla con el grupo) hace más probable cumplirla.",
+    "tasks": "Tareas",
+    "roundsLeft": "🍅 Quedan {{n}}",
+    "taskPlaceholder": "¿Qué hay que hacer?",
+    "addTask": "Añadir tarea",
+    "estimate": "Pomodoros planeados",
+    "noTasks": "Aún no hay tareas.",
+    "markDone": "Marcar \"{{task}}\" como hecha",
+    "currentTask": "Tarea actual: las rondas de enfoque cuentan para ella",
+    "makeCurrent": "Hacer esta la tarea actual",
+    "progress": "Pomodoros hechos / planeados",
+    "removeTask": "Quitar \"{{task}}\"",
+    "clearDone": "Limpiar terminadas ({{n}})"
+  },
+  "radio": {
+    "title": "Radio lofi",
+    "stations": "Emisoras",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "station": {
+      "lofiGirl": "Lofi Girl · lofi hip hop radio",
+      "studyWithMe": "Lofi Girl · Study With Me (Pomodoro)",
+      "jazz": "Lofi Girl · jazz lofi radio",
+      "piano": "Lofi Girl · relaxing piano radio",
+      "asian": "Lofi Girl · asian lofi radio",
+      "rainy": "Lofi Girl · sad lofi radio",
+      "lofiSleep": "Lofi Girl · beats to sleep/chill",
+      "synthwave": "Lofi Girl · synthwave radio",
+      "custom": "Tu enlace de YouTube"
+    },
+    "stationHint": {
+      "lofiGirl": "Los ritmos clásicos 24/7 para relajarse y estudiar",
+      "studyWithMe": "Un pomodoro en vivo para estudiar acompañado",
+      "jazz": "Acordes cálidos de jazz para relajarse y estudiar",
+      "piano": "Piano solista tranquilo para concentrarse",
+      "asian": "Instrumentos orientales sobre ritmos lofi",
+      "rainy": "Ritmos melancólicos para días lluviosos",
+      "lofiSleep": "Más lento y suave, para trasnochar",
+      "synthwave": "Sintetizadores retro con más energía"
+    },
+    "custom": "Cualquier video o directo de YouTube",
+    "customPlaceholder": "Pega un enlace de YouTube",
+    "tune": "Sintonizar",
+    "invalidLink": "Eso no es un enlace de YouTube.",
+    "customActive": "Reproduciendo tu enlace.",
+    "volume": "Volumen",
+    "duck": {
+      "label": "Bajar la música mientras hablan",
+      "description": "En llamada, la música baja cuando alguien habla y vuelve cuando hay silencio."
+    },
+    "credit": "Las transmisiones se reproducen desde YouTube; las emisoras pertenecen a Lofi Girl.",
+    "error": "No se pudo cargar la transmisión",
+    "ducked": "Atenuada: alguien está hablando",
+    "live": "En vivo",
+    "paused": "Radio en pausa",
+    "fallback": "Esa transmisión terminó; reproduciendo el directo actual del canal."
+  },
+  "group": {
+    "title": "Estudiar juntos",
+    "joinCall": "Únete a un canal de voz para estudiar con otros: verás quién está concentrado, compartirás el temporizador y se motivarán mutuamente.",
+    "studyingNow": "Concentrándose ahora: {{n}}",
+    "hint": "Cámaras al escritorio, micrófonos apagados al concentrarse, charlar en el descanso. Tu estado solo se comparte en esta llamada.",
+    "silence": {
+      "label": "Micrófono apagado al enfocarse",
+      "description": "Silencia tu micrófono al empezar el enfoque y lo activa en el descanso."
+    },
+    "awayTitle": "Estado rápido",
+    "members": "Personas en la llamada",
+    "you": "tú",
+    "state": {
+      "focus": "Concentrándose",
+      "break": "En descanso",
+      "paused": "En pausa",
+      "away": "Ausente",
+      "idle": "Sin estudiar"
+    },
+    "today": "{{minutes}} min hoy",
+    "notSharing": "No estás compartiendo tu estado (ver Ajustes)."
+  },
+  "away": {
+    "water": "Buscando agua",
+    "restroom": "En el baño",
+    "fiveMinutes": "Vuelvo en 5",
+    "call": "Al teléfono",
+    "back": "Ya volví"
+  },
+  "metrics": {
+    "title": "Tu progreso",
+    "today": "Hoy",
+    "hm": "{{h}} h {{m}} m",
+    "goalProgress": "Progreso hacia la meta diaria",
+    "ofGoal": "{{pct}}% de {{goal}} min",
+    "week": "Últimos 7 días",
+    "noLastWeek": "Aún no hay nada con qué comparar",
+    "vsLastWeek": "{{delta}}% respecto a los 7 días anteriores",
+    "streak": "Racha",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "bestStreak": "Mejor: {{n}}",
+    "restUsed": "días de descanso usados: {{n}}",
+    "total": "Todo el tiempo",
+    "completion": "{{done}} de {{total}} sesiones completadas esta semana",
+    "last14": "Últimos 14 días",
+    "goalLine": "Meta diaria",
+    "minutes": "{{n}} min",
+    "subjects": "Materias (30 días)",
+    "empty": "Aún no hay estudio registrado.",
+    "hours": "Cuándo estudias (30 días)",
+    "bestHour": "Te concentras más entre las {{from}} h y las {{to}} h.",
+    "manual": "¿Estudiaste fuera de aquí?",
+    "manualMinutes": "Minutos",
+    "addManual": "Registrar",
+    "hideLog": "Ocultar registro",
+    "showLog": "Registro de sesiones ({{n}})",
+    "completed": "completa",
+    "partial": "parcial",
+    "deleteSession": "Eliminar esta sesión",
+    "delete": "Eliminar"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "focusMinutes": "Enfoque (min)",
+    "shortBreakMinutes": "Descanso corto (min)",
+    "longBreakMinutes": "Descanso largo (min)",
+    "roundsBeforeLongBreak": "Rondas antes del descanso largo",
+    "dailyGoalMinutes": "Meta diaria (min)",
+    "streakMinimumMinutes": "Mínimo para la racha (min)",
+    "chimeVolume": "Volumen de la campana",
+    "autoStartBreaks": {
+      "label": "Iniciar descansos automáticamente",
+      "description": "El descanso comienza en cuanto termina el enfoque."
+    },
+    "autoStartFocus": {
+      "label": "Iniciar enfoque automáticamente",
+      "description": "La siguiente ronda de enfoque comienza justo después del descanso."
+    },
+    "chime": {
+      "label": "Campana entre fases",
+      "description": "Una campana suave de dos notas cuando termina una fase."
+    },
+    "notifications": {
+      "label": "Notificar al terminar una fase",
+      "description": "Una notificación del sistema mientras la app está en segundo plano."
+    },
+    "pureTime": {
+      "label": "Tiempo puro de estudio",
+      "description": "El reloj de enfoque se detiene cuando esta ventana está oculta, para que solo cuente el tiempo aquí."
+    },
+    "autoMuteInFocus": {
+      "label": "Micrófono apagado al enfocarse",
+      "description": "En llamada, silenciar durante el enfoque y activar en los descansos."
+    },
+    "shareStatus": {
+      "label": "Compartir mi estado en llamadas",
+      "description": "Quienes están en tu llamada ven si estás concentrado, tu materia, meta y tiempo de hoy."
+    }
+  },
+  "mini": {
+    "showCall": "Mostrar la llamada",
+    "openApp": "Abrir la app",
+    "close": "Cerrar",
+    "showTimer": "Mostrar el temporizador de estudio"
+  },
+  "presence": {
+    "solo": "Estudiando · {{phase}}",
+    "group": "Estudiando juntos · {{phase}}"
+  },
+  "room": {
+    "title": "Sesión de sala",
+    "label": "Sesión de estudio de sala",
+    "hint": "Un pomodoro para todos en la llamada. Cualquiera puede pausarlo, saltarlo o terminarlo.",
+    "start": "Iniciar sesión de sala",
+    "end": "Terminar para todos",
+    "confirmEnd": "Haz clic de nuevo para terminar",
+    "by": "Último cambio: {{name}}",
+    "modeLocked": "La sesión de sala usa un pomodoro. Termínala para usar otro temporizador."
+  },
+  "bar": {
+    "start": "Iniciar estudio grupal",
+    "pause": "Pausar estudio grupal",
+    "resume": "Reanudar estudio grupal"
+  },
+  "hud": {
+    "title": "Temporizador en la llamada",
+    "styleTitle": "Estilo",
+    "positionTitle": "Posición",
+    "synced": "Cada persona elige su propio aspecto; el tiempo es el mismo para todos en la llamada.",
+    "style": {
+      "capsule": {
+        "label": "Cápsula",
+        "description": "Anillo, reloj, quién se concentra y controles, en una cápsula."
+      },
+      "minimal": {
+        "label": "Minimalista",
+        "description": "Solo el reloj sobre el video; controles al pasar el cursor."
+      },
+      "dial": {
+        "label": "Esfera",
+        "description": "Una esfera grande con el reloj dentro, pensada para una esquina."
+      },
+      "bar": {
+        "label": "Barra",
+        "description": "Una línea fina de progreso arriba y un reloj pequeño. La más discreta."
+      },
+      "hidden": {
+        "label": "Oculto",
+        "description": "No se muestra para ti. La sesión sigue corriendo para los demás."
+      }
+    },
+    "position": {
+      "topLeft": "Arriba a la izquierda",
+      "top": "Arriba",
+      "topRight": "Arriba a la derecha",
+      "bottomLeft": "Abajo a la izquierda",
+      "bottomRight": "Abajo a la derecha"
+    }
+  }
+}

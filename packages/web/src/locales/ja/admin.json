@@ -1,0 +1,483 @@
+{
+  "general": {
+    "title": "一般",
+    "description": "Axonインスタンスを設定します。これらの設定はすべてのユーザーに適用されます。",
+    "instanceName": {
+      "label": "インスタンス名",
+      "description": "ログインページや連合インスタンスに表示される名前です。",
+      "counter": "{{length}}/{{max}}"
+    },
+    "discovery": {
+      "label": "スペースの発見設定",
+      "description": "このインスタンス上のスペースをどの範囲まで見つけられるようにするか設定します。",
+      "levels": {
+        "invite": {
+          "label": "招待制のみ",
+          "description": "ここにあるスペースはどこにも掲載されません。招待リンクは引き続き機能します。"
+        },
+        "local": {
+          "label": "ローカルスペースの発見",
+          "description": "このインスタンスおよび接続済みインスタンスのユーザーの「探索」にスペースが表示されます。"
+        },
+        "global": {
+          "label": "グローバル掲載を許可",
+          "description": "各スペースは独自の発見設定からグローバルなAxonディレクトリに手動で掲載できます。"
+        }
+      },
+      "unconfigured": "このインスタンスはディレクトリに接続するよう設定されていないため、グローバルに掲載できません。"
+    },
+    "directory": {
+      "listingHint": "これをオンにしてもスペース自体は掲載されません。各スペースの発見設定で「{{setting}}」をオンにする必要があります。",
+      "showMeWhere": "場所を表示",
+      "saveAndShowMeWhere": "保存して場所を表示",
+      "listedCount_other": "{{count}}件のスペースを掲載中",
+      "registrationClosed": "他インスタンスからの新規アカウント登録が閉じられているため、掲載されたスペースは新規アカウント受付停止中として表示されます。",
+      "openFederatedRegistration": "連合アカウントを開放",
+      "disclosure": "掲載された各スペースについて、名前・説明・アイコン・バナー・メンバー数・このインスタンスのアドレスが公開されます。ディレクトリ閲覧者のブラウザはこのインスタンスからアイコンとバナーを読み込みます。",
+      "status": {
+        "never": "未報告",
+        "lastPing": "最終報告 {{date}}",
+        "lastError": "前回の試行に失敗しました（{{status}}）"
+      },
+      "reasons": {
+        "unreachable": "ディレクトリがこのインスタンスに接続できませんでした",
+        "status": "このインスタンスがエラーを返しました",
+        "invalid": "このインスタンスが無効なドキュメントを返しました",
+        "origin-mismatch": "このインスタンスは接続先とは異なるアドレスを報告しています",
+        "origin": "ディレクトリがこのインスタンスのアドレスを拒否しました。ポートなしのhttpsドメインである必要があります（DOMAINまたはPUBLIC_ORIGINを設定してください）",
+        "network": "このインスタンスがディレクトリに接続できませんでした",
+        "timeout": "ディレクトリが時間内に応答しませんでした"
+      }
+    },
+    "browse": {
+      "toggleLabel": "探索にグローバルスペースを表示",
+      "toggleDescription": "ユーザーはアウタースペースで他インスタンスのスペースを閲覧できます。ブラウザは各スペースの所有インスタンスからアイコンとバナーを読み込みます。",
+      "unavailable": "このインスタンスはディレクトリに接続するよう設定されていないため、表示するものがありません。"
+    },
+    "supportCard": {
+      "label": "Axonページ",
+      "toggleLabel": "サポートカードを表示",
+      "toggleDescription": "Axonページにプロジェクトのサポートページへのリンクカードを表示します。オフにするとこのカードのみ非表示になります。"
+    },
+    "gif": {
+      "label": "GIF検索",
+      "description": "KlipyによるGIF検索を有効にします。Klipy開発者ポータルで無料のAPIキーを取得してください。",
+      "placeholderSaved": "キー保存済み — 置き換えるには新しいキーを入力",
+      "placeholderKey": "Klipy APIキー",
+      "enabled": "有効",
+      "notConfigured": "未設定",
+      "clearKey": "キーを消去"
+    }
+  },
+  "registration": {
+    "title": "新規登録",
+    "description": "このインスタンスでアカウントを作成できるユーザーを管理します。公開登録はローカル登録を、連合登録は接続先インスタンスのユーザーによるアカウント作成を制御します。",
+    "public": {
+      "label": "公開登録",
+      "toggleLabel": "新しいローカルアカウントを許可",
+      "toggleDescription": "誰でも登録ページからローカルアカウントを作成できます。オフの場合、招待リンクからのみローカルアカウントを作成できます。"
+    },
+    "federated": {
+      "label": "連合登録",
+      "toggleLabel": "新しい連合アカウントを許可",
+      "toggleDescription": "他インスタンスのユーザーが接続設定からここに連合アカウントを作成できます。既存の連合アカウントはこの設定に関係なく常にログインできます。"
+    },
+    "saved": "登録設定を保存しました",
+    "saveFailed": "登録設定の更新に失敗しました"
+  },
+  "invites": {
+    "label": "招待リンク",
+    "create": "+ リンクを作成",
+    "tabs": {
+      "active": "有効",
+      "archived": "アーカイブ済み"
+    },
+    "loadFailed": "招待の読み込みに失敗しました",
+    "emptyActive": "有効な招待リンクはありません。",
+    "emptyArchived": "アーカイブ済みの招待リンクはありません。",
+    "noMatch": "現在のフィルターに一致する招待はありません。",
+    "filter": {
+      "status": "ステータス",
+      "sort": {
+        "recent": "新しい順",
+        "oldest": "古い順",
+        "name": "名前順（A–Z）",
+        "mostUsed": "使用回数が多い順",
+        "expiringSoonest": "有効期限が近い順"
+      }
+    },
+    "status": {
+      "active": "有効",
+      "expired": "期限切れ",
+      "exhausted": "上限到達",
+      "revoked": "無効化済み"
+    },
+    "expiry": {
+      "preset": {
+        "hour1": "1時間",
+        "hours24": "24時間",
+        "days7": "7日間",
+        "days30": "30日間",
+        "custom": "カスタム…"
+      },
+      "keepCurrent": "現在の設定を維持",
+      "invalidFuture": "将来の日時を選択してください",
+      "invalidSelection": "無効な有効期限の選択です",
+      "revokedOn": "{{date}} に無効化",
+      "expiredOn": "{{date}} に期限切れ",
+      "exhausted": "上限到達",
+      "noExpiration": "無期限",
+      "inDays_other": "あと{{count}}日で期限切れ",
+      "inHours_other": "あと{{count}}時間で期限切れ"
+    },
+    "form": {
+      "name": "名前",
+      "namePlaceholder": "例：友達グループ1",
+      "maxUses": "最大使用回数",
+      "unlimited": "無制限",
+      "uses": "回",
+      "expires": "有効期限",
+      "nameLength": "名前は1〜64文字にしてください",
+      "maxUsesInteger": "最大使用回数は正の整数にしてください",
+      "allowGuest": "ログインなしで参加を許可（ゲスト）",
+      "allowGuestHint": "リンクを受け取った人はパスワードを作らず、ニックネームかランダム名だけで参加できます。"
+    },
+    "createModal": {
+      "title": "招待リンクを作成",
+      "description": "このインスタンスに登録できる共有リンクを生成します。使用回数と有効期限を設定できます。",
+      "submit": "リンクを作成",
+      "submitting": "作成中…",
+      "createdCopied": "リンクを作成し、クリップボードにコピーしました。",
+      "createdManual": "リンクを作成しました。行から手動でコピーしてください。",
+      "failed": "招待の作成に失敗しました：{{message}}"
+    },
+    "editModal": {
+      "title": "「{{name}}」を編集",
+      "description": "この招待リンクの制限を調整します。URLは変わらないため、すでにリンクを持つ人は新しい条件で利用できます。",
+      "used": "（{{used}}回使用）",
+      "maxUsesBelowUsed": "最大使用回数は現在の使用回数（{{used}}）未満にできません",
+      "noChanges": "保存する変更がありません",
+      "updated": "招待を更新しました",
+      "failed": "招待の更新に失敗しました：{{message}}",
+      "submit": "変更を保存",
+      "submitting": "保存中…"
+    },
+    "reinstateModal": {
+      "title": "「{{name}}」を再有効化",
+      "descriptionRevoked": "この招待は無効化されました。再有効化すると新しいURLのリンクが生成され、古いURLは無効のまま残ります。",
+      "descriptionLapsed": "この招待は期限切れです。再有効化すると同じURLが再び有効になり、保存していた人も再利用できます。",
+      "newLinkWarning": "新しいリンクが生成されます。古いURLを持つ人は使用できません。",
+      "maxUsesMeta": "（現在：{{max}}、使用済み：{{used}}）",
+      "maxUsesMin": "最大使用回数は最低{{min}}以上にしてください（現在の使用回数：{{used}}）",
+      "submit": "再有効化",
+      "submitNewLink": "新しいリンクで再有効化",
+      "submitting": "再有効化中…",
+      "doneCopied": "新しいリンクで再有効化し、クリップボードにコピーしました。",
+      "doneManual": "新しいリンクで再有効化しました。行から手動でコピーしてください。",
+      "doneSameLink": "再有効化しました。同じリンクが再び有効です。",
+      "failed": "再有効化に失敗しました：{{message}}"
+    },
+    "redemptions": {
+      "title": "「{{name}}」の利用履歴",
+      "description": "この招待リンクを使って登録したユーザーを登録順に表示します。",
+      "revokedNotice": "この招待は無効化されました。以下の履歴は無効化前に登録したユーザーです。",
+      "revokedNoticeDated": "この招待は{{date}}に無効化されました。以下の履歴は無効化前に登録したユーザーです。",
+      "usesOfMax_other": "{{max}}回中{{count}}回使用",
+      "uses_other": "{{count}}回使用",
+      "loadFailed": "利用履歴の読み込みに失敗しました",
+      "loadFailedInline": "利用履歴を読み込めませんでした。",
+      "empty": "まだ利用履歴はありません。",
+      "now": "（現在 {{name}}）",
+      "deletedUser": "削除されたユーザー"
+    },
+    "row": {
+      "usage": "{{usage}}回使用",
+      "createdBy": "作成者：{{name}}",
+      "unknownCreator": "不明",
+      "subtitleActive": "{{usage}} · {{expiry}} · {{creator}}",
+      "subtitleArchived": "{{usage}} · {{expiry}} · {{when}}",
+      "used": "使用済み",
+      "expires": "有効期限",
+      "expiredAt": "期限切れ日時",
+      "revokedAt": "無効化日時",
+      "exhausted": "上限到達",
+      "created": "作成日時",
+      "createdByLabel": "作成者",
+      "token": "トークン",
+      "lastRedeemed": "最終利用",
+      "copyLink": "リンクをコピー",
+      "revoke": "無効化",
+      "viewRedemptions": "利用履歴を見る",
+      "reinstate": "再有効化",
+      "deletePermanently": "完全に削除",
+      "copied": "招待リンクをコピーしました",
+      "copyFailed": "リンクのコピーに失敗しました",
+      "revoked": "招待を無効化しました",
+      "revokeFailed": "無効化に失敗しました：{{message}}",
+      "deleted": "招待を削除しました",
+      "deleteFailed": "削除に失敗しました：{{message}}",
+      "revokeDialog": {
+        "title": "「{{name}}」を無効化しますか？",
+        "description": "リンクは直ちに使えなくなります。URLを知っている人も利用できなくなります。<br/><br/>後から気が変わった場合、<strong>再有効化</strong>でこの項目に新しいリンクを発行できます（元のURLは無効のままです）。",
+        "confirm": "リンクを無効化"
+      },
+      "deleteDialog": {
+        "title": "「{{name}}」を完全に削除しますか？",
+        "description": "この操作は取り消せません。このリンクの利用履歴も削除されます。リンクを無効にしたいだけで履歴を残す場合は、代わりに<strong>無効化</strong>を使用してください。",
+        "confirm": "完全に削除"
+      },
+      "guestBadge": "ゲスト"
+    }
+  },
+  "storage": {
+    "title": "ストレージ",
+    "description": "ディスク使用量を監視し、削除済みコンテンツや差し替えたアバター・バナーの孤立ファイルを整理します。",
+    "loading": "ストレージ統計を読み込み中…",
+    "loadFailed": "ストレージ統計の読み込みに失敗しました",
+    "refresh": "統計を更新",
+    "overview": {
+      "label": "ストレージ概要",
+      "totalFiles": "合計ファイル数",
+      "referenced": "参照中",
+      "orphanedFiles": "孤立ファイル",
+      "unlinkedUploads": "未紐付けアップロード",
+      "danglingRecords": "孤立レコード",
+      "staleUploads": "期限切れアップロード"
+    },
+    "breakdown": {
+      "label": "ファイル種別の内訳",
+      "entry_other": "{{count}}件のファイル — {{size}}"
+    },
+    "uploadLimit": {
+      "label": "アップロード上限",
+      "maxFileSize": "最大ファイルサイズ",
+      "saved": "アップロード上限を{{limit}}に設定しました",
+      "saveFailed": "アップロード上限の更新に失敗しました"
+    },
+    "cleanup": {
+      "label": "クリーンアップ",
+      "nothingFound": "孤立ファイル、期限切れアップロード、孤立レコードは見つかりませんでした。",
+      "preview": "クリーンアップをプレビュー",
+      "run": "今すぐクリーンアップ",
+      "running": "クリーンアップ中…",
+      "previewResult": "プレビュー — ファイルは削除されません",
+      "complete": "クリーンアップ完了",
+      "orphanedFiles_other": "{{count}}件の孤立ファイル（{{size}}）",
+      "staleRecords_other": "、{{count}}件の期限切れアップロード記録",
+      "errors_other": "{{count}}件のエラー：{{first}}",
+      "cleanedToast_other": "{{count}}件のファイルを整理しました（{{size}}）",
+      "failed": "クリーンアップに失敗しました"
+    },
+    "stale": {
+      "label": "期限切れアップロード",
+      "description": "<code>.tus/</code>に残った中断済みのtusアップロードセッション（DELETEなしで一時停止・強制終了）。自動削除は24時間ごとに実行されますが、手動で先に整理できます。",
+      "maxAge": "最大経過時間（時間）",
+      "sessionFiles_other": "{{count}}件のセッションファイル（{{size}}）",
+      "cleanedToast_other": "{{count}}件の期限切れアップロードセッションを整理しました（{{size}}）",
+      "failed": "期限切れアップロードの整理に失敗しました"
+    },
+    "media": {
+      "label": "メディア保持期間",
+      "olderThan": "次の期間より古いチャットメディアを削除",
+      "days": "日",
+      "run": "今すぐ削除",
+      "running": "削除中…",
+      "files_other": "{{count}}件のファイル（{{size}}）",
+      "deletedToast_other": "{{count}}件のファイルを削除しました（{{size}}）",
+      "failed": "メディアの整理に失敗しました"
+    }
+  },
+  "streaming": {
+    "title": "配信中",
+    "description": "これらの制限はこのインスタンスの全ユーザーに適用されます。ユーザーはこの範囲内で値を選べます。",
+    "units": {
+      "fps": "{{value}} fps",
+      "kbpsLabel": "kbps"
+    },
+    "bandwidth": {
+      "label": "帯域幅",
+      "description": "ビットレートの最小・最大値と、品質スライダーの刻み幅です。",
+      "customBitrate": {
+        "label": "カスタムビットレートを許可",
+        "description": "マトリックスの初期値ではなくユーザーが独自のビットレートを設定できるようにします"
+      },
+      "range": "ビットレート範囲",
+      "min": "最小",
+      "max": "最大",
+      "step": "スライダー刻み"
+    },
+    "quality": {
+      "label": "品質",
+      "description": "画面共有で利用できる解像度とフレームレートの選択肢です。",
+      "resolutions": "許可する解像度",
+      "framerates": "許可するフレームレート"
+    },
+    "highEndWarning": {
+      "title": "高負荷設定が有効です。",
+      "description": "1080pや60fpsを超える配信はクライアント側CPU/GPUに大きなエンコード負荷がかかり、特にTURN経由時にサーバー帯域を圧迫します。高設定（例：4K 120fps）では1配信あたり最大45Mbps必要になります。全員に有効化する前にインフラが耐えられるか確認してください。"
+    },
+    "matrix": {
+      "label": "ビットレートマトリックス",
+      "description": "解像度・フレームレートごとの既定ビットレート。個別セルの編集や一括スケール調整が可能です。",
+      "scaleAll": "一括スケール",
+      "scaleHint": "ドラッグして全ビットレートを一括調整し、下の個別セルで微調整します。",
+      "cellDefault": "既定：{{value}}（×をクリックでリセット）",
+      "cellEdit": "クリックして編集",
+      "resetAll": "すべて既定値にリセット"
+    },
+    "capWarning": {
+      "title": "マトリックスの値が全体上限を超えています。",
+      "description": "一部の値が上限{{max}}を超えています。該当の組み合わせの配信は上限に合わせて品質が制限されます。"
+    }
+  },
+  "updates": {
+    "title": "アップデート",
+    "badge": {
+      "settingsAriaLabel": "設定（インスタンスの更新あり）",
+      "toast": "このインスタンス向けにAxon {{version}}が利用可能です",
+      "toastAction": "表示"
+    },
+    "description": "このインスタンスで稼働中のバージョンと更新方法を確認します。",
+    "loading": "更新状況を読み込み中…",
+    "loadFailed": "更新状況を読み込めませんでした。",
+    "copyFailed": "コピーできませんでした。コマンドを選択して手動でコピーしてください。",
+    "running": {
+      "label": "稼働中",
+      "commit": "commit {{commit}} · ",
+      "channel": {
+        "prebuilt": "ビルド済みイメージ",
+        "source": "ソースからビルド",
+        "unknown": "インストール方法未記録"
+      }
+    },
+    "available": {
+      "label": "利用可能",
+      "version": "Axon {{version}}が利用可能です",
+      "released": "{{date}} リリース · ",
+      "releaseNotes": "リリースノート",
+      "fromInstallDir": "インストールディレクトリから実行：",
+      "scriptDescription": "データベースのスナップショットを作成し、新しいイメージを取得してAxonコンテナのみ再起動します。新バージョンが正常起動しない場合や古いコードのままの場合は元のバージョンに自動で戻します。",
+      "portableLabel": "Axonポータブルサーバー：",
+      "portableHint": "Axonポータブルサーバーで稼働している場合、ローカルのオーナーパネル（<code>http://127.0.0.1:8095</code>）から1クリック更新するか、<code>Axon.ps1 -Atualizar</code>（Windows）/ <code>./axon.sh atualizar</code>（Linux/macOS）を実行してください。",
+      "noScript": "update.shがありません",
+      "manualIntro": "update.shは1.0.5以降に同梱されています。git環境では<code>git pull</code>で取得できます。それ以外は<code>./backup.sh</code>でバックアップ後に手動手順を実行してください。",
+      "prebuiltInstall": "ビルド済みイメージでのインストール：",
+      "sourceInstall": "ソースからのインストール：",
+      "manualWarning": "<code>backspace</code>サービス名を明示し、<code>--remove-orphans</code>は付けないでください。同じプロジェクト内の他コンテナが削除される恐れがあります。"
+    },
+    "upToDate": "最新バージョンを使用しています。",
+    "disabled": {
+      "title": "更新チェックは無効です",
+      "description": "このインスタンスはGitHubに接続しません。確認を有効にするには<code>.env</code>に<code>BACKSPACE_UPDATE_CHECK=true</code>を設定するか、リリースページを手動で確認してください。"
+    },
+    "rateLimited": {
+      "title": "GitHubのレート制限に達しました",
+      "description": "更新の有無を示すものではありません。しばらくしてから再試行してください。"
+    },
+    "unreachable": {
+      "title": "更新を確認できませんでした",
+      "description": "GitHubに接続できなかったため更新の有無は不明です。インスタンスへの影響はありません。"
+    },
+    "lastChecked": "最終確認：{{when}}",
+    "noLookups": "確認は行われません",
+    "checkAgain": "再確認",
+    "checking": "確認中…"
+  },
+  "users": {
+    "title": "ユーザー",
+    "description": "このインスタンスのユーザーアカウントを確認・管理します。",
+    "searchPlaceholder": "ユーザーを検索…",
+    "loading": "ユーザーを読み込み中…",
+    "loadFailed": "ユーザーの読み込みに失敗しました",
+    "empty": "ユーザーが見つかりません",
+    "filters": {
+      "allInstances": "すべてのインスタンス",
+      "localOnly": "ローカルのみ",
+      "allRoles": "すべてのロール",
+      "admin": "管理者",
+      "nonAdmin": "一般ユーザー",
+      "joinedAfter": "参加日（以降）",
+      "joinedBefore": "参加日（以前）",
+      "newest": "新しい順",
+      "oldest": "古い順",
+      "nameDesc": "名前 Z-A",
+      "deleted": "削除済み",
+      "clear": "フィルターをクリア"
+    },
+    "badge": {
+      "admin": "管理者",
+      "deleted": "削除済み"
+    },
+    "badges": {
+      "title": "{{username}} のバッジ",
+      "selected": "{{selected}}/{{max}} 件選択中",
+      "groupLabel": "{{username}} に付与されたバッジ",
+      "granted": "付与済みバッジ",
+      "saveFailed": "バッジを保存できませんでした。",
+      "saving": "保存中…"
+    },
+    "actions": {
+      "demote": "管理者から降格",
+      "promote": "管理者に昇格",
+      "federatedNoAdmin": "連合ユーザーは管理者になれません",
+      "resetPassword": "パスワードをリセット",
+      "federatedNoReset": "連合ユーザーはホームインスタンスで認証します",
+      "delete": "ユーザーを削除",
+      "selfDelete": "自分のアカウントを削除するにはアカウント設定を使用してください",
+      "badges": "バッジを編集",
+      "federatedNoBadges": "他インスタンスのユーザーのバッジはホームインスタンス由来です"
+    },
+    "tempPassword": {
+      "label": "一時パスワード：",
+      "note": "一度だけ表示されます。ユーザーは切断され、再ログインが必要です。"
+    },
+    "pagination": "{{total}}ページ中{{page}}ページ（{{users}}）",
+    "count_other": "{{count}}人のユーザー",
+    "roleFailed": "ロールの更新に失敗しました",
+    "resetFailed": "パスワードのリセットに失敗しました",
+    "actionFailed": "操作に失敗しました",
+    "resetDialog": {
+      "title": "パスワードをリセット",
+      "description": "<strong>{{username}}</strong> のパスワードをリセットしますか？即座に切断され、新しい一時パスワードで再ログインする必要があります。",
+      "confirm": "パスワードをリセット"
+    },
+    "demoteDialog": {
+      "title": "管理者を降格",
+      "description": "<strong>{{username}}</strong> から管理者権限を外しますか？インスタンス設定にアクセスできなくなります。",
+      "confirm": "降格"
+    },
+    "deleteDialog": {
+      "title": "ユーザーを削除",
+      "description": "<strong>{{username}}</strong> を完全に削除しますか？すべてのスペース、DM、フレンド一覧から削除され、元に戻せません。",
+      "confirm": "ユーザーを削除"
+    }
+  },
+  "mobile": {
+    "title": "インスタンス",
+    "sections": {
+      "general": "一般",
+      "registration": "新規登録",
+      "federation": "連合",
+      "streaming": "配信中",
+      "storage": "ストレージ",
+      "updates": "アップデート",
+      "users": "ユーザー",
+      "telemetry": "あいさつ"
+    }
+  },
+  "ownerPanel": {
+    "sectionLabel": "サーバーパネル（オーナーパネル）",
+    "title": "ローカルポータブルサーバー管理",
+    "description": "サーバーの起動/停止、データベース（.db）バックアップ、ネットワークモード、Cloudflare Tunnel、診断ログをDocker外から安全に管理します。",
+    "openButton": "サーバーパネルを開く",
+    "openingButton": "パネルを起動中…",
+    "launcherHint": "このPCのローカルAxon Adminショートカット経由で安全に開きます。",
+    "hostHint": "ホストPC（127.0.0.1）またはシステムトレイアイコンからのみ動作します。",
+    "openFailed": "自動で開けませんでした。ホストPCで {{url}} を開くか、トレイのAxonアイコンをクリックしてください。",
+    "status": {
+      "running": "ローカル稼働中 · 127.0.0.1:{{port}}",
+      "available": "ローカルランチャー検出 · 127.0.0.1:{{port}}",
+      "hostOnly": "ホストPC専用 · 127.0.0.1:{{port}}"
+    }
+  }
+}

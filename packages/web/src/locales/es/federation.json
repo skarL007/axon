@@ -1,0 +1,350 @@
+{
+  "connections": {
+    "title": "Instancias conectadas",
+    "description": "Vincula cuentas entre instancias federadas de Axon.",
+    "empty": "No hay instancias remotas conectadas. Añade una para empezar a federar.",
+    "addButton": "+ Añadir instancia",
+    "home": {
+      "title": "Instancia de origen",
+      "asUser": "como {{username}}",
+      "local": "Local"
+    },
+    "status": {
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "unreachable": "Inalcanzable",
+      "authExpired": "Sesión caducada"
+    },
+    "add": {
+      "title": "Añadir instancia remota",
+      "urlPlaceholder": "https://instance.example.com",
+      "probing": "Comprobando…",
+      "connect": "Conectar",
+      "connecting": "Conectando…",
+      "registrationClosed": "Esta instancia desactivó nuevos registros federados. Las cuentas existentes aún pueden iniciar sesión.",
+      "passwordLabel": "Introduce tu contraseña para conectar con {{host}}",
+      "passwordPlaceholder": "La misma con la que inicias sesión",
+      "passwordHint": "Tu contraseña se verifica en tu instancia de origen y nunca se envía a {{host}}. Esa instancia recibe una credencial única generada solo para ella.",
+      "fallbackNotice": {
+        "credentialRefused": "Ya existe una cuenta en {{host}} y no acepta la credencial emitida por tu instancia de origen. Inicia sesión con la contraseña que definiste en esa instancia. Después se cambiará a la credencial emitida.",
+        "registrationClosed": "{{host}} no acepta nuevas cuentas de otras instancias, así que no se pudo crear una para ti allí. Si ya tienes cuenta en {{host}}, inicia sesión abajo."
+      },
+      "usernamePlaceholder": "Tu nombre de usuario en esta instancia",
+      "remotePasswordLabel": "Contraseña para esta instancia",
+      "remotePasswordPlaceholder": "Contraseña en la instancia remota",
+      "loggingIn": "Iniciando sesión…",
+      "loginAndConnect": "Iniciar sesión y conectar"
+    },
+    "filter": {
+      "all": "Todas",
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "issues": "Problemas",
+      "noMatch": "Ninguna instancia coincide con el filtro actual."
+    },
+    "sort": {
+      "dateAdded": "Fecha de adición",
+      "lastConnected": "Última conexión"
+    },
+    "row": {
+      "asUser": "como {{username}}",
+      "added": "Añadida el {{date}}",
+      "connectedAgo": "Conectado {{time}}",
+      "disconnectedAgo": "Desconectado {{time}}",
+      "lastConnectedAgo": "Última conexión {{time}}",
+      "remoteUserId": "ID de usuario remoto",
+      "addedLabel": "Añadida",
+      "disconnectedLabel": "Desconectado",
+      "lastConnectedLabel": "Última conexión",
+      "homePasswordLabel": "Tu contraseña de cuenta de origen",
+      "disconnect": "Desconectar",
+      "reconnect": "Reconectar",
+      "reauthenticate": "Volver a autenticar",
+      "forceRemove": "Forzar eliminación",
+      "deleteIdentity": "Eliminar identidad",
+      "deleteIdentityDisabled": "Desconéctate primero para eliminar la identidad",
+      "reason": {
+        "unreachable": "No se pudo conectar con esta instancia.",
+        "sessionExpired": "La sesión guardada caducó. Vuelve a autenticarte para reconectar.",
+        "reauthenticate": "Vuelve a autenticarte para conectar.",
+        "authenticateHome": "Autentícate para conectar con tu instancia de origen."
+      }
+    },
+    "forceRemove": {
+      "title": "Forzar eliminación de entrada",
+      "description": "Esto eliminará la entrada de registro de {{name}}. No se notificará a la instancia remota. Úsalo solo si la instancia es permanentemente inaccesible.",
+      "confirm": "Forzar eliminación"
+    },
+    "deleteIdentity": {
+      "title": "Eliminar identidad",
+      "description": "Elimina tu identidad federada en <name>{{name}}</name>. Elige cómo gestionar tus datos.",
+      "leave": {
+        "title": "Salir en silencio",
+        "description": "Desconéctate de esta instancia. Tu cuenta y todos tus datos permanecen."
+      },
+      "soft": {
+        "title": "Eliminar usuario",
+        "description": "Elimina tu cuenta pero conserva tus mensajes. Aparecerás como ‘Usuario eliminado’."
+      },
+      "full": {
+        "title": "Borrar todo",
+        "description": "Elimina tu cuenta y todos tus mensajes, MD, reacciones y archivos. No queda nada."
+      },
+      "scope": {
+        "heading": "Alcance",
+        "this": "Solo esta instancia",
+        "select": "Seleccionar instancias…",
+        "all": "Todas las instancias remotas"
+      },
+      "deleting": "Eliminando…",
+      "disconnect": "Desconectar",
+      "confirm": "Eliminar identidad",
+      "toast": {
+        "disconnected": "Desconectado correctamente",
+        "deleted_one": "Identidad eliminada correctamente",
+        "deleted_many": "Identidad eliminada en {{count}} instancias",
+        "deleted_other": "Identidad eliminada en {{count}} instancias",
+        "ownsSpaces": "{{host}}: Transfiere primero la propiedad de tus espacios",
+        "failed": "{{host}}: {{error}}",
+        "failedGeneric": "Falló"
+      }
+    },
+    "action": {
+      "friendRequest": "solicitud de amistad",
+      "spaceJoin": "ingreso al espacio",
+      "directMessage": "mensaje directo",
+      "friendRequestTo": "Solicitud de amistad a {{target}}",
+      "joinSpace": "Unirse a {{target}}",
+      "directMessageTo": "Mensaje directo a {{target}}",
+      "instanceConnect": "conexión",
+      "connectTo": "Conectar con {{target}}"
+    },
+    "pending": {
+      "title": "Aprobaciones de enlace pendientes",
+      "description": "Tu administrador debe aprobar antes de que estas solicitudes continúen.",
+      "onPeer": "en <peer>{{peer}}</peer>",
+      "cancelling": "Cancelando…",
+      "cancelled": "Solicitud de enlace cancelada",
+      "cancelFailed": "Error al cancelar: {{error}}"
+    },
+    "outcomes": {
+      "title": "Resultados recientes de enlace",
+      "approved": "Tu solicitud de enlace con {{host}} fue aprobada por tu administrador.",
+      "denied": "Tu solicitud de enlace con {{host}} fue rechazada por tu administrador.",
+      "expired": "Tu solicitud de enlace con {{host}} venció sin acción del administrador.",
+      "originalAction": "Acción original: {{action}}",
+      "retry": "Reintentar tu {{action}}",
+      "dismissing": "Descartando…",
+      "dismissFailed": "Error al descartar: {{error}}",
+      "dismissAllFailed": "Error al descartar todo: {{error}}"
+    },
+    "peering": {
+      "unavailable": "Los mensajes con personas en {{name}} no pueden retransmitirse hasta que un administrador apruebe el enlace.",
+      "inProgress": "Configurando enlace con {{name}}. Los mensajes con personas allí se retransmitirán pronto."
+    }
+  },
+  "admin": {
+    "title": "Federación",
+    "description": "Configura la retransmisión de federación, rotación de secretos y gestiona instancias enlazadas.",
+    "relay": {
+      "title": "Ajustes de retransmisión",
+      "description": "Controla la retransmisión de MD entre instancias federadas. Al activarlo, los MD con usuarios de instancias enlazadas se retransmiten de servidor a servidor.",
+      "enable": {
+        "label": "Activar retransmisión de MD",
+        "description": "Retransmitir mensajes directos hacia y desde instancias enlazadas"
+      },
+      "autoAccept": {
+        "label": "Aceptar enlaces automáticamente",
+        "description": "Acepta automáticamente solicitudes de enlace de otras instancias. Al desactivarlo, solo se permiten enlaces iniciados manualmente."
+      },
+      "ttl": {
+        "label": "TTL de retransmisión (días)",
+        "description": "Cuánto tiempo se guardan los mensajes retransmitidos en la bandeja de salida antes de limpiarse"
+      },
+      "rotation": {
+        "label": "Rotación predeterminada de secretos (días)",
+        "description": "Intervalo de rotación automática para nuevos pares. Los pares existentes mantienen su ajuste actual."
+      }
+    },
+    "status": {
+      "active": "Activos",
+      "pending": "Pendiente",
+      "unreachable": "Inalcanzable",
+      "rejected": "Rechazado (autoenlace denegado)",
+      "rejectedShort": "Rechazado",
+      "revoked": "Revocado",
+      "awaitingApproval": "Esperando aprobación",
+      "needsAttention": "Requiere atención"
+    },
+    "filter": {
+      "statusHeading": "Estado",
+      "sort": {
+        "domain": "Dominio (A-Z)",
+        "lastSeen": "Última vez visto",
+        "dateAdded": "Fecha de adición",
+        "failures": "Fallos",
+        "revokedDate": "Fecha de revocación"
+      }
+    },
+    "views": {
+      "active": "Activos",
+      "revoked": "Revocado"
+    },
+    "peer": {
+      "instanceName": "Nombre de la instancia",
+      "revokedMeta": "Revocado: {{revoked}} · Enlazado: {{peered}}",
+      "unreachableMeta": "Última vez visto: {{lastSeen}} · {{failures}}",
+      "activeMeta": "Última vez visto: {{lastSeen}} · Sincronizado: {{synced}}",
+      "failures_one": "{{count}} fallo",
+      "failures_many": "{{count}} fallos",
+      "failures_other": "{{count}} fallos",
+      "reinitiate": "Reiniciar enlace",
+      "deletePermanently": "Eliminar permanentemente",
+      "consecutiveFailures": "Fallos consecutivos",
+      "authFailures": "Fallos de autenticación",
+      "lastFailure": "Último fallo",
+      "peeredSince": "Enlazado desde",
+      "secretRotated": "Secreto rotado",
+      "autoRotate": "Rotación automática",
+      "rotationStatus": "Estado de rotación",
+      "rotateEvery_one": "Cada {{count}} día",
+      "rotateEvery_many": "Cada {{count}} días",
+      "rotateEvery_other": "Cada {{count}} días",
+      "defaultTag": "(predeterminado)",
+      "inProgress": "En curso",
+      "idle": "Ausente",
+      "intervalRange": "Debe ser 1-365",
+      "intervalUpdated": "Intervalo de rotación actualizado",
+      "checking": "Comprobando…",
+      "checkNow": "Comprobar ahora",
+      "resetPeering": "Restablecer enlace",
+      "rotateSecret": "Rotar secreto",
+      "rotationInProgress": "La rotación ya está en curso",
+      "revoke": "Revocar",
+      "editInterval": "Editar intervalo de rotación"
+    },
+    "approvals": {
+      "title": "Solicitudes de aprobación pendientes",
+      "outboundTitle_one": "{{name}} — {{count}} usuario quiere enlazar",
+      "outboundTitle_many": "{{name}} — {{count}} usuarios quieren enlazar",
+      "outboundTitle_other": "{{name}} — {{count}} usuarios quieren enlazar",
+      "requested": "Solicitado {{time}}",
+      "subscriber": {
+        "friendAdd": "solicitud de amistad a {{target}}",
+        "spaceJoin": "quiere unirse a {{target}}",
+        "directMessage": "quiere enviar MD a {{target}}",
+        "instanceConnect": "conectó una cuenta en {{target}}"
+      },
+      "approve": "Aprobar",
+      "deny": "Denegar",
+      "established": "Enlace establecido con {{name}}",
+      "deniedToast": "Solicitud de enlace de {{name}} denegada",
+      "confirm": {
+        "approveTitle": "Aprobar solicitud de enlace",
+        "denyTitle": "Denegar solicitud de enlace",
+        "approveOutbound_one": "Esto iniciará un protocolo de enlace con {{name}} en nombre del {{count}} usuario solicitante. La instancia remota debe ser accesible.",
+        "approveOutbound_many": "Esto iniciará un protocolo de enlace con {{name}} en nombre de los {{count}} usuarios solicitantes. La instancia remota debe ser accesible.",
+        "approveOutbound_other": "Esto iniciará un protocolo de enlace con {{name}} en nombre de los {{count}} usuarios solicitantes. La instancia remota debe ser accesible.",
+        "approveInbound": "Esto iniciará un protocolo de enlace con {{name}}. La instancia remota debe ser accesible.",
+        "denyOutbound_one": "Esto denegará la solicitud de enlace saliente y notificará al usuario solicitante. Puede volver a solicitarlo repitiendo lo que hizo.",
+        "denyOutbound_many": "Esto denegará la solicitud de enlace saliente y notificará a los usuarios solicitantes. Pueden volver a solicitarlo repitiendo lo que hicieron.",
+        "denyOutbound_other": "Esto denegará la solicitud de enlace saliente y notificará a los usuarios solicitantes. Pueden volver a solicitarlo repitiendo lo que hicieron.",
+        "denyInbound": "Esto denegará la solicitud y bloqueará futuras solicitudes de autoenlace de {{name}}. Podrás desbloquearlos más tarde desde la lista de pares rechazados.",
+        "approveAndPeer": "Aprobar y enlazar",
+        "approve": "Aprobar",
+        "denyAndNotify": "Denegar y notificar",
+        "deny": "Denegar"
+      }
+    },
+    "resetCleanup": {
+      "title": "Limpieza tras restablecimiento",
+      "peerReset": "{{name}} fue restablecida",
+      "peerResetDescription": "Una nueva instancia está funcionando en este dominio. Restablece la federación para reparar amistades y mensajes directos desactualizados.",
+      "repeer": "Volver a enlazar",
+      "resetToast": "{{host}} fue restablecida — es necesario restablecer la federación",
+      "repeerIncomplete": "Reenlace incompleto — {{name}} aún conserva un enlace obsoleto contigo. Su administrador debe restablecer su lado y luego volver a enlazar.",
+      "repeerInitiated": "Reenlace iniciado con {{name}}",
+      "removed": "Se eliminó a {{username}} y todo su contenido",
+      "ownsSpaces": "{{username}} posee espacios — transfiere la propiedad primero (Ajustes del espacio → Propiedad).",
+      "staleRemote": "La instancia remota aún conserva un enlace obsoleto contigo. Pide a su administrador que restablezca su lado y vuelve a enlazar.",
+      "eventSummary": "<host>{{host}}</host> fue restablecida — {{identities}} limpiadas automáticamente, {{accounts}} con contenido local desvinculadas. Las cuentas desvinculadas siguen funcionando localmente y sus dueños conservan acceso con su contraseña actual. El dueño puede volver a vincularla a su nueva identidad de origen desde los ajustes de la cuenta (Cuenta → aviso de desvinculación) al iniciar sesión en ambas.",
+      "identitiesCleaned_one": "{{count}} identidad replicada",
+      "identitiesCleaned_many": "{{count}} identidades replicadas",
+      "identitiesCleaned_other": "{{count}} identidades replicadas",
+      "accountsDetached_one": "{{count}} cuenta",
+      "accountsDetached_many": "{{count}} cuentas",
+      "accountsDetached_other": "{{count}} cuentas",
+      "memberships_one": "{{count}} membresía",
+      "memberships_many": "{{count}} membresías",
+      "memberships_other": "{{count}} membresías",
+      "messages_one": "{{count}} mensaje",
+      "messages_many": "{{count}} mensajes",
+      "messages_other": "{{count}} mensajes",
+      "owns": "Posee: {{spaces}}",
+      "dismissKeep": "Descartar — conservar todas las cuentas desvinculadas",
+      "confirm": {
+        "repeerTitle": "Restablecer federación",
+        "removeTitle": "Eliminar cuenta desvinculada",
+        "repeerDescription": "Esto elimina el registro local del par e inicia un nuevo protocolo de enlace autenticado con {{origin}}. La instancia remota debe ser accesible y (si no acepta automáticamente) aprobar la solicitud.",
+        "removeDescription": "¿Eliminar permanentemente a {{username}} y todo su contenido en esta instancia? Esta acción no se puede deshacer.",
+        "repeerConfirm": "Reenlazar y reparar",
+        "removeConfirm": "Eliminar permanentemente"
+      }
+    },
+    "peers": {
+      "title": "Instancias enlazadas",
+      "empty": "No hay pares de federación configurados. Los pares se crean automáticamente cuando los usuarios se conectan a instancias remotas.",
+      "noMatch": "Ningún par coincide con el filtro actual.",
+      "noRevoked": "No hay pares revocados.",
+      "backOnline": "{{name}} vuelve a estar en línea",
+      "stillUnreachable": "{{name}} sigue inalcanzable",
+      "rotationInitiated": "Rotación de secreto iniciada — período de gracia de 15 minutos",
+      "revoked": "Par revocado",
+      "reinitiated": "Enlace reiniciado",
+      "reinitiateFailed": "Registro del par eliminado pero el enlace falló: {{error}}. Reenlaza manualmente con {{origin}}",
+      "deleted": "Par eliminado permanentemente",
+      "resetDone": "Enlace restablecido para {{name}}",
+      "confirm": {
+        "rotate": {
+          "title": "Rotar secreto HMAC",
+          "description": "Esto generará un nuevo secreto HMAC para {{name}}. Ambas instancias aceptarán el secreto anterior y el nuevo durante un período de gracia de 15 minutos.",
+          "confirm": "Rotar"
+        },
+        "revoke": {
+          "title": "Revocar par",
+          "description": "Esto detendrá todo el tráfico de retransmisión de federación con {{name}}. Se purgarán las entradas pendientes de salida. Puedes reiniciar el enlace más tarde.",
+          "confirm": "Revocar"
+        },
+        "reinitiate": {
+          "title": "Reiniciar enlace",
+          "description": "Esto eliminará el registro revocado e iniciará un nuevo enlace con {{origin}}. La instancia remota debe ser accesible.",
+          "confirm": "Reiniciar"
+        },
+        "delete": {
+          "title": "Eliminar registro de par",
+          "description": "Esto eliminará permanentemente el registro de par de {{name}}. Esta acción no se puede deshacer.",
+          "confirm": "Eliminar"
+        },
+        "reset": {
+          "title": "Restablecer enlace",
+          "description": "¿Restablecer el enlace con {{name}}? Esto elimina el registro local y todas las entradas pendientes de salida. Deberás reiniciar el enlace con el administrador remoto por separado. Esta acción no se puede deshacer.",
+          "confirm": "Restablecer"
+        }
+      }
+    }
+  },
+  "toasts": {
+    "connectionLost": "Se perdió la conexión con {{label}} — reconectando...",
+    "reconnected": "Reconectado con {{label}}",
+    "relinked": "Cuenta revinculada con {{domain}}",
+    "pendingPeering_one": "Tienes {{count}} solicitud de enlace pendiente",
+    "pendingPeering_many": "Tienes {{count}} solicitudes de enlace pendientes",
+    "pendingPeering_other": "Tienes {{count}} solicitudes de enlace pendientes",
+    "relayRejected": "No se pueden retransmitir mensajes a {{label}} — {{reason}}",
+    "fileNotCached": "El archivo no se pudo guardar en caché en {{instances}}. Aún pueden verlo desde la tuya.",
+    "fileNotCachedInstance": "Instancia de {{username}} (límite: {{limit}} MB)",
+    "peeringApproved": "Tu solicitud de enlace fue aprobada",
+    "peeringDenied": "Tu solicitud de enlace fue denegada",
+    "peeringExpired": "Tu solicitud de enlace venció"
+  }
+}

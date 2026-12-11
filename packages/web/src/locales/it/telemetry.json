@@ -1,0 +1,46 @@
+{
+  "ask": {
+    "title": "Un saluto da Axon.",
+    "p1": "Axon non traccia nessuno, incluso me. Nessun numero, nessuna dashboard, nulla. Vedo solo il contatore dei download e poi silenzio. Costruire questo progetto sembra un po' come gridare nello spazio senza mai sentire risposta.",
+    "p2": "Quindi te lo chiedo direttamente. Una volta al giorno, la tua istanza potrebbe mandarmi un piccolo saluto? Non chi sei, né cosa ha detto qualcuno. Solo conteggi arrotondati: quante persone ci sono, quale versione gira, se voce e federazione sono attive e da quale Paese arriva il saluto. Nessun nome, nessun messaggio, nessun indirizzo di alcun tipo.",
+    "previewLead": "Ecco esattamente cosa direbbe oggi:",
+    "previewToggleShow": "Mostra il messaggio",
+    "previewToggleHide": "Nascondi il messaggio",
+    "previewLoading": "Preparazione del messaggio",
+    "previewError": "Non è stato possibile preparare il messaggio in questo momento. Non è stato inviato nulla e puoi comunque decidere.",
+    "p3": "Tutto ciò che arriva viene pubblicato come dati aperti nella pagina statistiche del progetto, e i grafici appaiono quando almeno dieci istanze salutano. Resta disattivo finché non dici sì, e puoi spegnerlo quando vuoi.",
+    "yes": "Ciaooo 👋",
+    "no": "Silenzio radio",
+    "later": "Decidi più tardi",
+    "footnote": "Il ricevitore gira su Cloudflare, che vede la richiesta come qualsiasi host web e ne ricava il Paese. Non viene salvato nient'altro su di te. Puoi cambiare scelta in qualsiasi momento in Impostazioni istanza.",
+    "saving": "Salvataggio scelta",
+    "error": "Impossibile salvare la tua scelta. Non è stato inviato nulla. Riprova."
+  },
+  "yes": {
+    "title": "Segnale acquisito.",
+    "body": "Il primo saluto parte a un minuto casuale, e poi ogni giorno. Grazie. Ora c'è molto meno silenzio qui fuori.",
+    "close": "Chiudi"
+  },
+  "no": {
+    "title": "Capito.",
+    "body": "Non verrà inviato nulla. Continuerò alla deriva e, se mai cambierai idea, sono a un interruttore in Impostazioni istanza.",
+    "close": "Chiudi"
+  },
+  "panel": {
+    "title": "Saluta Axon",
+    "intro": "Un report giornaliero facoltativo per chi mantiene il progetto: conteggi arrotondati e versione, nulla sulle persone. Spento finché non lo attivi.",
+    "toggle": "Invia un saluto giornaliero",
+    "status": {
+      "never": "Mai chiesto",
+      "off": "Disattivo",
+      "on": "Attivo",
+      "lastDay": "Ultimo saluto inviato il {{date}}",
+      "none": "Nessun saluto ancora inviato",
+      "error": "L'ultimo tentativo del {{date}} non è riuscito con stato {{status}}. Riproverà domani.",
+      "id": "ID istanza (casuale, non il tuo dominio): {{id}}"
+    },
+    "previewTitle": "Cosa verrebbe inviato oggi",
+    "learnMore": "Cosa viene inviato e perché",
+    "refreshPreview": "Aggiorna"
+  }
+}

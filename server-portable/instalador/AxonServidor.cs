@@ -33,8 +33,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Axon Servidor")]
 [assembly: AssemblyProduct("Axon Servidor")]
 [assembly: AssemblyDescription("Instala, configura e gerencia o seu servidor Axon")]
-[assembly: AssemblyVersion("1.8.7.0")]
-[assembly: AssemblyFileVersion("1.8.7.0")]
+[assembly: AssemblyVersion("1.8.8.0")]
+[assembly: AssemblyFileVersion("1.8.8.0")]
 
 /// <summary>
 /// Versao real do Windows. Environment.OSVersion mente sem manifesto de

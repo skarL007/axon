@@ -1,0 +1,803 @@
+{
+  "create": {
+    "title": "스페이스 만들기",
+    "icon": {
+      "upload": "업로드",
+      "previewAlt": "아이콘 미리보기",
+      "colorLabel": "아이콘 색상",
+      "cropTitle": "스페이스 아이콘 자르기",
+      "uploadFailed": "아이콘 업로드 실패"
+    },
+    "name": {
+      "label": "스페이스 이름",
+      "placeholder": "내 멋진 스페이스",
+      "required": "스페이스 이름을 입력하세요"
+    },
+    "visibilityLabel": "공개 범위",
+    "description": {
+      "label": "설명",
+      "placeholder": "스페이스에 대한 간단한 설명...",
+      "counter": "{{length}}/{{max}}"
+    },
+    "submit": "만들기",
+    "submitting": "만드는 중..."
+  },
+  "channel": {
+    "create": {
+      "title": "채널 만들기",
+      "typeLabel": "채널 유형",
+      "types": {
+        "text": {
+          "name": "텍스트",
+          "description": "메시지, 이미지, 파일 보내기"
+        },
+        "voice": {
+          "name": "음성",
+          "description": "음성과 비디오로 함께 어울리기"
+        }
+      },
+      "nameLabel": "채널 이름",
+      "namePlaceholder": "새-채널",
+      "topicLabel": "주제 (선택)",
+      "topicPlaceholder": "이 채널은 무엇에 관한 곳인가요?",
+      "categoryLabel": "카테고리",
+      "noCategory": "카테고리 없음",
+      "nameRequired": "채널 이름을 입력하세요",
+      "noSpaceSelected": "선택된 스페이스 없음",
+      "submit": "채널 만들기",
+      "submitting": "만드는 중..."
+    },
+    "settings": {
+      "title": "채널 설정",
+      "rename": "채널 이름 변경",
+      "nameLabel": "채널 이름",
+      "channelLabel": "채널",
+      "private": {
+        "label": "비공개 채널",
+        "description": "선택한 멤버와 역할만 이 채널을 볼 수 있습니다.",
+        "note": "명시적 접근 권한이 없는 멤버에게는 숨겨집니다. 관리자 권한이 있는 사용자나 스페이스 소유자는 항상 모든 채널을 볼 수 있습니다.",
+        "unhideOnSave": "저장하면 모든 멤버가 이 채널을 볼 수 있게 됩니다."
+      },
+      "deleteButton": "채널 삭제"
+    },
+    "delete": {
+      "title": "#{{name}} 채널을 삭제할까요?",
+      "description": "<strong>#{{name}}</strong> 채널과 모든 메시지가 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+      "descriptionVoice": "<strong>#{{name}}</strong> 채널과 모든 메시지가 영구적으로 삭제됩니다. 현재 이 음성 채널에 있는 사용자는 연결이 끊어집니다. 이 작업은 되돌릴 수 없습니다.",
+      "confirm": "채널 삭제"
+    }
+  },
+  "category": {
+    "create": {
+      "title": "카테고리 만들기",
+      "nameLabel": "카테고리 이름",
+      "namePlaceholder": "새-카테고리",
+      "nameRequired": "카테고리 이름을 입력하세요",
+      "noSpaceSelected": "선택된 스페이스 없음",
+      "submit": "카테고리 만들기",
+      "submitting": "만드는 중..."
+    },
+    "settings": {
+      "title": "카테고리 설정",
+      "rename": "카테고리 이름 변경",
+      "nameLabel": "카테고리 이름",
+      "categoryLabel": "카테고리",
+      "private": {
+        "label": "비공개 카테고리",
+        "description": "선택한 멤버와 역할만 이 카테고리의 채널을 볼 수 있습니다.",
+        "note": "명시적 접근 권한이 없는 멤버에게는 숨겨집니다. 내부 채널은 명시적으로 재정의하지 않는 한 이 제한을 상속합니다.",
+        "unhideOnSave": "저장하면 이 카테고리와 숨겨지지 않은 내부 채널이 모든 멤버에게 표시됩니다."
+      },
+      "deleteButton": "카테고리 삭제"
+    },
+    "delete": {
+      "title": "\"{{name}}\" 카테고리를 삭제할까요?",
+      "description": "<strong>{{name}}</strong> 카테고리가 영구적으로 삭제됩니다. 내부 채널은 최상위로 이동합니다. 이 작업은 되돌릴 수 없습니다.",
+      "confirm": "카테고리 삭제"
+    }
+  },
+  "invite": {
+    "title": "친구 초대",
+    "intro": "친구에게 보내거나 링크를 공유하세요.",
+    "requestOnly": {
+      "notice": "이 스페이스는 가입 요청 방식을 사용합니다. 관리자의 승인을 받아 참여하므로 공유할 초대 링크가 없습니다.",
+      "dismiss": "확인"
+    },
+    "searchPlaceholder": "친구 검색...",
+    "noMatches": "검색어와 일치하는 친구가 없습니다",
+    "noFriends": "아직 친구가 없습니다",
+    "alreadyMember": "이미 스페이스에 참여 중",
+    "removeSelected": "{{name}} 제거",
+    "selectFriends": "친구 선택",
+    "send_other": "초대 {{count}}개 보내기",
+    "sending": "보내는 중...",
+    "retryFailed": "실패한 항목 재시도",
+    "status": {
+      "sent": "✓ 전송됨",
+      "failed": "✗ {{reason}}"
+    },
+    "shareLink": "또는 링크 공유",
+    "generating": "생성 중...",
+    "generateFailed": "초대 링크 생성 실패",
+    "failure": {
+      "inviteInvalid": "초대 링크가 더 이상 유효하지 않음",
+      "notAFriend": "친구가 아님",
+      "userNotFound": "사용자를 찾을 수 없음",
+      "alreadyMember": "이미 멤버임",
+      "upstream": "초대를 확인할 수 없습니다. 다시 시도하세요",
+      "cannotInviteSelf": "자기 자신은 초대할 수 없습니다",
+      "invalidBody": "잘못된 요청",
+      "invalidTarget": "잘못된 대상",
+      "unreachable": "인스턴스에 연결할 수 없습니다",
+      "serverError": "전송 실패 (서버 오류)"
+    },
+    "allowGuest": {
+      "label": "로그인 없이 참여 허용",
+      "hint": "이 링크가 있는 사람은 닉네임을 입력하거나 랜덤 닉네임으로 바로 참여할 수 있습니다."
+    }
+  },
+  "join": {
+    "title": "스페이스 참여",
+    "discoverIntro": "참여할 스페이스를 찾거나 탐색에서 모두 둘러보세요.",
+    "discoverError": "지금은 추천 스페이스를 불러올 수 없습니다. 아래에서 초대 코드로 참여할 수 있습니다.",
+    "discoverEmpty": "아직 공개된 스페이스가 없습니다. 아래에서 초대 코드를 입력하거나 나중에 다시 확인하세요.",
+    "browseExplore": "탐색에서 전체 보기",
+    "discoveryOff": "이 인스턴스에서는 스페이스 탐색이 꺼져 있습니다. 초대 코드로 참여할 수 있습니다.",
+    "inviteDivider": "초대 코드가 있나요?",
+    "invitePlaceholder": "예: abc123 또는 https://instance.com/join/abc123",
+    "submit": "스페이스 참여",
+    "submitting": "참여 중...",
+    "connect": {
+      "intro": "이 스페이스에 참여하려면 <host>{{host}}</host>에 연결하세요.",
+      "passwordLabel": "연결하려면 비밀번호를 입력하세요",
+      "passwordPlaceholder": "계정 비밀번호",
+      "passwordNote": "비밀번호는 홈 인스턴스에서만 확인되며 {{host}}로 전송되지 않습니다. 해당 인스턴스에는 전용 자격 증명만 발급됩니다.",
+      "submit": "연결하고 참가",
+      "submitting": "연결 중..."
+    },
+    "fallback": {
+      "usernamePlaceholder": "이 인스턴스의 사용자 이름",
+      "passwordLabel": "이 인스턴스용 비밀번호",
+      "passwordPlaceholder": "원격 인스턴스 비밀번호",
+      "submit": "로그인하고 참가",
+      "submitting": "로그인 중..."
+    }
+  },
+  "explore": {
+    "title": "탐색",
+    "searchPlaceholder": "스페이스 검색...",
+    "discoveryOff": {
+      "member": "인스턴스 관리자가 스페이스 탐색을 껐습니다. 여기 스페이스는 초대 링크로만 참여할 수 있습니다.",
+      "admin": "이 인스턴스에서는 스페이스 탐색이 꺼져 있습니다. 초대 링크로만 참여할 수 있습니다.",
+      "enable": "스페이스 탐색 켜기",
+      "failed": "설정을 변경할 수 없습니다."
+    },
+    "browseOff": {
+      "member": "인스턴스 관리자가 비활성화했기 때문에 다른 인스턴스의 스페이스는 표시되지 않습니다.",
+      "admin": "다른 인스턴스의 스페이스는 여기에 표시되지 않습니다.",
+      "action": "탐색에서 글로벌 스페이스 표시",
+      "confirm": {
+        "title": "다른 인스턴스의 스페이스를 여기에 표시할까요?",
+        "exposure": "해당 인스턴스는 스페이스를 불러오는 브라우저의 IP 주소를 볼 수 있으며, 이 인스턴스 관리자가 통제하지 않습니다.",
+        "off": "나중에 끄려면: 설정 → 인스턴스 → 일반에서 '탐색의 글로벌 스페이스' 스위치를 끄세요.",
+        "action": "글로벌 스페이스 표시"
+      }
+    },
+    "notListed": {
+      "text": "여기 스페이스 중 공개 디렉터리에 등록된 곳이 없습니다.",
+      "action": "등록하기",
+      "confirm": {
+        "title": "이 인스턴스의 스페이스를 공개 디렉터리에 등록할까요?",
+        "optIn": "소유자가 등록을 켠 스페이스만 전송되므로 이 스위치만으로 스페이스가 자동 등록되지는 않습니다.",
+        "off": "나중에 중지하려면: 설정 → 인스턴스 → 일반에서 스페이스 탐색 옵션을 변경하세요.",
+        "action": "스페이스 등록"
+      }
+    },
+    "noMatches": "검색과 일치하는 스페이스가 없습니다.",
+    "empty": "아직 공개된 스페이스가 없습니다.",
+    "joinedSection": "참여 중",
+    "notConnected": "{{host}}에 연결되지 않음",
+    "inner": {
+      "title": "내부 스페이스",
+      "subtitle": "내 인스턴스의 스페이스",
+      "noneAnswered": "응답한 인스턴스가 없습니다. 응답이 올 때까지 내부 스페이스가 비어 있습니다.",
+      "unreachable_other": "{{hosts}}에 연결할 수 없습니다. 해당 인스턴스들의 스페이스는 표시되지 않습니다."
+    },
+    "outer": {
+      "title": "외부 스페이스",
+      "subtitle": "Axon 전역 커뮤니티",
+      "empty": "아직 등록된 곳이 없습니다. 디렉터리 등록을 선택한 스페이스가 여기에 표시됩니다.",
+      "noMatches": "외부 스페이스에서 검색과 일치하는 항목이 없습니다.",
+      "showMore": "더 보기",
+      "connectAndJoin": "연결하고 참여",
+      "connectAndRequest": "연결하고 요청",
+      "closedBadge": "신규 가입 중단됨"
+    },
+    "connections": {
+      "title": "확인이 필요한 연결",
+      "sessionExpired": "세션 만료",
+      "unreachable": "연결 불가",
+      "reconnect": "다시 연결",
+      "retry": "다시 시도"
+    },
+    "connect": {
+      "title": "{{name}} 참여",
+      "intro": "이 스페이스는 <host>{{host}}</host>에 있습니다. 연결하면 <home>{{home}}</home> 계정과 연동된 신원이 생성됩니다.",
+      "probing": "{{host}}에 연결 중…",
+      "connecting": "연결 중…",
+      "requested": "{{name}} 참여 요청을 보냈습니다."
+    },
+    "badges": {
+      "joined": "참여 중",
+      "public": "공개",
+      "request": "승인제"
+    },
+    "noDescription": "설명 없음",
+    "memberCount_other": "멤버 {{count}}명",
+    "viewSpace": "스페이스 보기",
+    "join": "스페이스 참여",
+    "joining": "참여 중...",
+    "requestPending": "요청 대기 중",
+    "requestMessagePlaceholder": "참여하려는 이유를 적어주세요 (선택)",
+    "sendRequest": "요청 보내기",
+    "sendingRequest": "보내는 중...",
+    "requestToJoin": "참여 요청",
+    "preview": {
+      "join": "참가",
+      "joining": "참가 중…",
+      "pending": "대기 중",
+      "request": "승인제",
+      "sending": "보내는 중…"
+    }
+  },
+  "settings": {
+    "title": "스페이스 설정",
+    "backAria": "스페이스 설정 메뉴로 돌아가기",
+    "nav": {
+      "general": "일반",
+      "management": "관리",
+      "tabs": {
+        "overview": "개요",
+        "discovery": "검색 허용",
+        "emoji": "이모지",
+        "roles": "역할",
+        "bans": "차단 목록",
+        "soundboard": "사운드보드",
+        "profile": "스페이스 프로필"
+      }
+    },
+    "discardChanges": "버리기",
+    "overview": {
+      "identity": "스페이스 정보",
+      "iconLabel": "스페이스 아이콘",
+      "iconAlt": "스페이스 아이콘",
+      "colorLabel": "아이콘 색상",
+      "bannerLabel": "스페이스 배너",
+      "bannerAlt": "스페이스 배너",
+      "uploadBanner": "배너 업로드 (16:9)",
+      "removeBanner": "배너 제거",
+      "nameLabel": "스페이스 이름",
+      "iconUploadFailed": "아이콘 업로드 실패",
+      "bannerUploadFailed": "배너 업로드 실패",
+      "cropIconTitle": "스페이스 아이콘 자르기",
+      "cropBannerTitle": "스페이스 배너 자르기",
+      "transfer": {
+        "description": "다른 멤버에게 소유권을 이전합니다. 본인은 일반 멤버가 됩니다.",
+        "prompt": "<strong>{{name}}</strong>님에게 소유권을 이전할까요?",
+        "button": "소유권 이전",
+        "confirm": "이전",
+        "transferring": "이전 중...",
+        "success": "소유권이 {{name}}님에게 이전되었습니다",
+        "failed": "소유권 이전 실패"
+      },
+      "delete": {
+        "description": "이 스페이스와 모든 데이터를 영구적으로 삭제합니다. 되돌릴 수 없습니다.",
+        "button": "스페이스 삭제",
+        "confirmAgain": "삭제를 확인하려면 다시 클릭하세요",
+        "failed": "스페이스 삭제 실패"
+      }
+    },
+    "discovery": {
+      "title": "검색 허용",
+      "disabledNotice": "인스턴스 관리자가 스페이스 탐색을 비활성화했습니다. 다시 활성화될 때까지 공개 범위 변경이 적용되지 않습니다.",
+      "visibility": {
+        "label": "공개 범위",
+        "hint": "이 스페이스를 찾고 참여할 수 있는 대상을 제어합니다.",
+        "options": {
+          "private": {
+            "label": "비공개",
+            "description": "초대 링크가 있는 사람만 참여 가능"
+          },
+          "request": {
+            "label": "참여 요청",
+            "description": "탐색에 표시되며 참여 요청 가능"
+          },
+          "public": {
+            "label": "공개",
+            "description": "탐색에 표시되며 누구나 즉시 참여 가능"
+          }
+        }
+      },
+      "directory": {
+        "label": "글로벌 Axon 디렉터리에 등록",
+        "hint": "모든 Axon 인스턴스의 외부 스페이스에 이 스페이스를 표시합니다.",
+        "notConfigured": "이 인스턴스는 디렉터리 연결이 설정되어 있지 않아 등록해도 전달되지 않습니다.",
+        "adminOff": "인스턴스 관리자가 글로벌 등록을 허용해야 합니다.",
+        "adminOffSelf": "이 인스턴스에서는 글로벌 등록이 허용되지 않습니다.",
+        "adminOffSelfAction": "켜기",
+        "adminOffSelfIntro": "인스턴스 전체에 글로벌 등록을 허용합니다. 스페이스가 탐색에 표시되며 인스턴스가 공개 디렉터리에 등록됩니다.",
+        "privateSpace": "먼저 공개 범위를 '공개' 또는 '승인제'로 설정하세요.",
+        "disclosure": "등록 시 스페이스 이름, 설명, 아이콘, 배너, 멤버 수, 이 인스턴스의 주소가 공개됩니다. 디렉터리 방문자는 이 인스턴스에서 아이콘과 배너를 불러옵니다."
+      },
+      "description": {
+        "label": "설명",
+        "hint": "탐색 페이지에 표시되는 짧은 요약입니다.",
+        "placeholder": "탐색 페이지용 짧은 설명...",
+        "counter": "{{length}}/{{max}}"
+      },
+      "requests": {
+        "title": "대기 중인 참여 요청",
+        "empty": "대기 중인 참여 요청 없음",
+        "actionFailed": "작업 실패"
+      }
+    },
+    "members": {
+      "description": "이 스페이스의 멤버를 관리합니다. 멤버를 클릭해 역할을 편집하세요.",
+      "listHeading": "멤버 ({{total}})",
+      "owner": "소유자",
+      "noRoles": "역할 없음",
+      "ban": "차단",
+      "kick": "추방",
+      "confirm": {
+        "banTitle": "{{name}} 차단",
+        "kickTitle": "{{name}} 추방",
+        "banDescription": "차단을 해제할 때까지 이 스페이스에서 영구 차단됩니다.",
+        "kickDescription": "초대 링크로 다시 참여할 수 있습니다."
+      },
+      "updateRolesFailed": "역할 업데이트 실패",
+      "kickFailed": "멤버 추방 실패",
+      "banFailed": "멤버 차단 실패",
+      "rolesAboveYou": "내 최고 역할과 같거나 높은 역할은 잠겨 있습니다.",
+      "rolesUnheld": "내가 가지지 않은 권한이 있는 역할은 부여할 수 없습니다."
+    },
+    "emoji": {
+      "title": "이모지",
+      "description": "멤버들이 이 스페이스와 다른 곳의 메시지 및 반응에서 사용할 수 있는 사용자 지정 이모지입니다.",
+      "addTitle": "이모지 추가",
+      "usage": "{{used}} / {{max}}",
+      "limitReached": "이 스페이스는 최대 {{max}}개의 이모지를 모두 사용 중입니다. 추가하려면 하나를 삭제하세요.",
+      "chooseFile": "이미지 선택",
+      "fileHint": "PNG, GIF, WebP 또는 JPEG, 최대 {{kb}} KB. 움직이는 GIF와 WebP도 애니메이션이 유지됩니다.",
+      "nameLabel": "이름",
+      "nameRules": "이름은 {{min}}–{{max}}자의 영문자, 숫자 또는 밑줄이어야 합니다.",
+      "nameTaken": "이 스페이스에는 이미 “{{name}}” 이모지가 있습니다.",
+      "upload": "이모지 업로드",
+      "uploading": "업로드 중…",
+      "added": ":{{name}}: 추가됨",
+      "deleted": ":{{name}}: 삭제됨",
+      "listTitle": "이모지",
+      "empty": "아직 이모지가 없습니다. 위에서 첫 이모지를 추가하세요.",
+      "emptyReadOnly": "이 스페이스에는 아직 사용자 지정 이모지가 없습니다.",
+      "readOnly": "이 이모지는 어디서나 사용할 수 있습니다. 추가, 이름 변경, 삭제에는 '이모지 관리' 권한이 필요합니다.",
+      "loadFailed": "이모지를 불러올 수 없습니다.",
+      "retry": "다시 시도",
+      "nameFor": ":{{name}}: 이름",
+      "animated": "애니메이션",
+      "delete": "이모지 삭제",
+      "deleteNamed": ":{{name}}: 삭제",
+      "confirmDelete": "삭제할까요?",
+      "problems": {
+        "wrongType": "PNG, GIF, WebP 또는 JPEG 이미지를 선택하세요.",
+        "tooLarge": "이 이미지는 {{kb}} KB를 초과합니다."
+      }
+    },
+    "soundboard": {
+      "title": "사운드보드",
+      "description": "멤버들이 이 스페이스의 음성 채널에서 재생할 수 있는 짧은 효과음입니다. 채널의 모든 사람이 각자의 사운드보드 볼륨으로 듣습니다.",
+      "addTitle": "사운드 추가",
+      "usage": "{{used}} / {{max}} 사운드",
+      "limitReached": "이 스페이스는 최대 {{max}}개의 사운드를 모두 사용 중입니다. 추가하려면 하나를 삭제하세요.",
+      "chooseFile": "오디오 파일 선택",
+      "checking": "파일 확인 중…",
+      "fileHint": "MP3, Ogg, WAV 또는 WebM, 최대 {{seconds}}초 및 {{kb}} KB.",
+      "pickedFile": "{{name}} · {{seconds}}초",
+      "nameLabel": "이름",
+      "emojiLabel": "이모지",
+      "clearEmoji": "이모지 제거",
+      "volumeLabel": "볼륨",
+      "preview": "미리보기",
+      "previewNamed": "{{name}} 미리듣기",
+      "upload": "사운드 업로드",
+      "uploading": "업로드 중…",
+      "added": "“{{name}}” 추가됨",
+      "deleted": "“{{name}}” 삭제됨",
+      "listTitle": "사운드",
+      "empty": "아직 사운드가 없습니다. 위에서 첫 사운드를 추가하세요.",
+      "loadFailed": "사운드를 불러올 수 없습니다.",
+      "retry": "다시 시도",
+      "emojiFor": "{{name}} 이모지",
+      "nameFor": "{{name}} 이름",
+      "volumeFor": "{{name}} 볼륨",
+      "duration": "{{seconds}}초",
+      "delete": "사운드 삭제",
+      "deleteNamed": "{{name}} 삭제",
+      "confirmDelete": "삭제할까요?",
+      "problems": {
+        "wrongType": "MP3, Ogg, WAV 또는 WebM 오디오 파일을 선택하세요.",
+        "tooLarge": "이 파일은 {{kb}} KB를 초과합니다.",
+        "undecodable": "이 파일을 오디오로 읽을 수 없습니다.",
+        "tooLong": "이 사운드는 {{seconds}}초입니다. 사운드는 최대 {{max}}초까지 가능합니다."
+      }
+    },
+    "profile": {
+      "description": "이 스페이스에서만 보이는 모습을 바꿉니다. 비워 둔 항목은 기본 프로필을 사용합니다.",
+      "nickname": "닉네임",
+      "nicknamePlaceholder": "표시 이름 사용: {{name}}",
+      "bio": "자기소개",
+      "bioPlaceholder": "기본 자기소개 사용",
+      "avatar": "아바타",
+      "uploadAvatar": "아바타 업로드",
+      "changeAvatar": "아바타 변경",
+      "removeAvatar": "아바타 제거",
+      "uploading": "업로드 중…",
+      "preview": "미리보기",
+      "previewHint": "이 스페이스에서 보이는 모습",
+      "save": "변경 사항 저장",
+      "saving": "저장 중…",
+      "resetFields": "기본 프로필로 초기화",
+      "saved": "스페이스 프로필이 저장되었습니다",
+      "avatarSaved": "스페이스 아바타가 업데이트되었습니다",
+      "avatarRemoved": "스페이스 아바타가 제거되었습니다",
+      "usingMainAvatar": "기본 아바타 사용 중",
+      "counter": "{{length}}/{{max}}",
+      "cropTitle": "스페이스 아바타 자르기"
+    }
+  },
+  "bans": {
+    "title": "차단 목록",
+    "description": "차단된 사용자는 차단이 해제될 때까지 이 스페이스에 다시 참여할 수 없습니다.",
+    "loading": "차단 목록 불러오는 중...",
+    "empty": "차단된 사용자 없음",
+    "listHeading": "차단 목록 ({{total}})",
+    "bannedBy": "{{date}}에 {{moderator}}님이 차단함",
+    "bannedByWithReason": "{{date}}에 {{moderator}}님이 차단함: {{reason}}",
+    "unban": "차단 해제",
+    "loadFailed": "차단 목록 불러오기 실패",
+    "unbanFailed": "사용자 차단 해제 실패"
+  },
+  "roles": {
+    "title": "역할",
+    "create": "역할 만들기",
+    "creating": "만드는 중...",
+    "listHeading": "역할",
+    "description": "역할은 멤버가 갖는 권한을 정의합니다.",
+    "hierarchyHint": "목록 위에 있는 역할일수록 아래 역할보다 높은 순위입니다.",
+    "defaultName": "새 역할",
+    "copyName": "{{name}} 사본",
+    "backToList": "역할 목록으로 돌아가기",
+    "created": "역할이 생성되었습니다. 아래에서 세부 설정을 하세요.",
+    "aboveYou": "이 역할은 내 최고 역할과 같거나 높습니다. 볼 수는 있지만 변경할 수 없습니다.",
+    "reorder": {
+      "handle": "{{name}} 이동",
+      "handleHint": "드래그하거나 위/아래 화살표 키를 사용하세요",
+      "up": "{{name}} 위로 이동",
+      "down": "{{name}} 아래로 이동",
+      "locked": "{{name}} 역할은 내 최고 역할과 같거나 높습니다",
+      "moved": "{{name}} 역할을 {{total}}개 중 {{position}}번 위치로 이동했습니다"
+    },
+    "identity": "기본 정보",
+    "nameLabel": "역할 이름",
+    "colorLabel": "역할 색상",
+    "nameEmpty": "역할 이름은 비워 둘 수 없습니다",
+    "nameDuplicate": "같은 이름의 역할이 이미 있습니다",
+    "groups": {
+      "general": "일반",
+      "text": "텍스트",
+      "voice": "음성"
+    },
+    "saved": "역할이 저장되었습니다",
+    "copy": "역할 복사",
+    "copying": "복사 중...",
+    "delete": "역할 삭제",
+    "deleting": "삭제 중...",
+    "confirmDelete": "확인할까요?",
+    "createFailed": "역할 생성 실패",
+    "saveFailed": "역할 저장 실패",
+    "deleteFailed": "역할 삭제 실패",
+    "copyFailed": "역할 복사 실패",
+    "unheldLocked": "본인이 가진 권한만 전환할 수 있습니다. 나머지는 잠겨 있습니다.",
+    "unheldPermission": "이 권한이 없습니다",
+    "copyUnheld": "본인이 가지지 않은 권한이 포함되어 있어 복사할 수 없습니다.",
+    "copyDeleteUnheld": "본인이 가지지 않은 권한이 포함되어 있어 복사하거나 삭제할 수 없습니다."
+  },
+  "memberRoles": {
+    "title": "{{name}}님의 역할 편집",
+    "viewProfile": "프로필 보기",
+    "affectsAll": "권한 변경은 이 역할을 가진 모든 멤버에게 적용됩니다.",
+    "selectRole": "권한을 편집할 역할을 선택하세요.",
+    "saved": "변경 사항이 저장되었습니다"
+  },
+  "permissions": {
+    "title": "권한",
+    "names": {
+      "administrator": "관리자",
+      "viewChannel": "채널 보기",
+      "manageChannels": "채널 관리",
+      "manageEvents": "이벤트 관리",
+      "manageRoles": "역할 관리",
+      "manageSpace": "스페이스 관리",
+      "createInvite": "초대 만들기",
+      "kickMembers": "멤버 추방",
+      "banMembers": "멤버 차단",
+      "sendMessages": "메시지 보내기",
+      "manageMessages": "메시지 관리",
+      "attachFiles": "파일 첨부",
+      "readMessageHistory": "메시지 기록 보기",
+      "addReactions": "반응 추가",
+      "connect": "연결",
+      "speak": "말하기",
+      "muteMembers": "멤버 음소거",
+      "deafenMembers": "멤버 헤드셋 음소거",
+      "moveMembers": "멤버 이동",
+      "stream": "방송하기",
+      "disconnectMembers": "멤버 연결 끊기",
+      "manageSoundboard": "사운드보드 관리",
+      "manageEmojis": "이모지 관리"
+    },
+    "tristate": {
+      "deny": "거부",
+      "neutral": "중립 (상속)",
+      "allow": "허용"
+    },
+    "overrideCount_other": "재정의 {{count}}개",
+    "removeOverride": "재정의 제거",
+    "removeOverrideFor": "{{name}} 재정의 제거",
+    "removeOverrideHint": "제거하면 스페이스 전체 권한이 여기에 적용됩니다.",
+    "noRoleOverrides": "역할 재정의가 없습니다. 모든 역할이 스페이스 전체 권한을 사용합니다.",
+    "noMemberOverrides": "멤버 재정의가 없습니다.",
+    "roleOverrides": "역할 재정의",
+    "memberOverrides": "멤버 재정의",
+    "addRole": "역할 추가",
+    "addMember": "멤버 추가",
+    "noMoreRoles": "추가할 역할이 더 이상 없습니다",
+    "loadFailed": "재정의 불러오기 실패",
+    "saveFailed": "재정의 저장 실패",
+    "partialFailure_other": "재정의 {{count}}개 저장 실패",
+    "unheldLocked": "본인이 가진 권한만 전환할 수 있습니다. 나머지는 잠겨 있습니다.",
+    "unheldPermission": "이 권한이 없습니다",
+    "removeUnheld": "이 재정의에는 본인이 가지지 않은 권한이 설정되어 있습니다. 해당 권한을 가진 사람만 제거할 수 있습니다.",
+    "removeUnheldShort": "이 권한을 가진 사람만 제거할 수 있습니다",
+    "aboveYouRole": "이 역할은 내 최고 역할과 같거나 높습니다. 재정의를 볼 수는 있지만 변경하거나 제거할 수 없습니다.",
+    "aboveYouMember": "이 멤버는 나보다 순위가 같거나 높습니다. 재정의를 볼 수는 있지만 변경하거나 제거할 수 없습니다.",
+    "aboveYouShort": "내 최고 역할과 같거나 높은 순위"
+  },
+  "sidebar": {
+    "directMessages": "다이렉트 메시지",
+    "addSpace": "스페이스 추가",
+    "joinSpace": "스페이스 참여",
+    "exploreSpaces": "스페이스 탐색",
+    "downloadApp": "앱 다운로드",
+    "folder": {
+      "tooltip_other": "폴더 ({{count}})",
+      "spaceCount_other": "스페이스 {{count}}개",
+      "unnamed": "이름 없는 폴더",
+      "rename": "폴더 이름 변경",
+      "color": "폴더 색상",
+      "create": "폴더 만들기",
+      "moveTo": "폴더로 이동",
+      "removeFrom": "폴더에서 제거",
+      "ungroup": "그룹 해제",
+      "created": "폴더가 생성되었습니다",
+      "moved": "폴더로 이동했습니다",
+      "removed": "폴더에서 제거했습니다",
+      "ungrouped": "폴더 그룹을 해제했습니다"
+    },
+    "space": {
+      "inviteCopied": "초대 링크가 클립보드에 복사되었습니다",
+      "inviteFailed": "초대 생성 실패",
+      "transferOwnership": "소유권 이전",
+      "settings": "스페이스 설정",
+      "leave": "스페이스 나가기",
+      "reconnecting": "{{instance}}에 다시 연결 중…",
+      "remoteInstance": "원격 인스턴스",
+      "leaveConfirm": {
+        "title": "스페이스 나가기",
+        "titleNamed": "{{name}} 나가기",
+        "description": "정말 이 스페이스를 나갈까요? 다시 참여하려면 새 초대가 필요합니다."
+      },
+      "left": "스페이스에서 나갔습니다",
+      "leaveFailed": "스페이스 나가기 실패",
+      "editProfile": "스페이스 프로필 편집",
+      "activeVoice": "진행 중인 음성 통화"
+    },
+    "dmList": {
+      "explore": "탐색",
+      "newDm": "새 다이렉트 메시지",
+      "empty": "아직 대화가 없습니다. 누군가에게 인사를 건네보세요.",
+      "leaveGroup": "그룹 나가기",
+      "leaveGroupConfirm": {
+        "title": "그룹 DM 나가기",
+        "description": "정말 나갈까요? 누군가 다시 추가해 주지 않으면 돌아올 수 없습니다."
+      }
+    },
+    "userArea": {
+      "inputDevice": "입력 장치",
+      "outputDevice": "출력 장치",
+      "inputDevices": "입력 장치",
+      "outputDevices": "출력 장치",
+      "inputVolume": "입력 볼륨",
+      "outputVolume": "출력 볼륨",
+      "systemDefault": "시스템 기본값",
+      "microphonePermission": "마이크 권한이 필요합니다.",
+      "audioPermission": "오디오 권한이 필요합니다.",
+      "enable": "허용",
+      "voiceSettings": "음성 설정",
+      "mute": "음소거",
+      "unmute": "음소거 해제",
+      "deafen": "헤드셋 음소거",
+      "undeafen": "헤드셋 음소거 해제",
+      "spaceMuted": "스페이스에서 음소거됨",
+      "spaceDeafened": "스페이스에서 헤드셋 음소거됨",
+      "permissionMuted": "음소거됨 (말하기 권한 없음)"
+    },
+    "studyMode": "스터디 모드",
+    "adminPanel": "인스턴스 관리 패널"
+  },
+  "channels": {
+    "loading": "채널 불러오는 중",
+    "create": "채널 만들기",
+    "createCategory": "카테고리 만들기",
+    "settings": "채널 설정",
+    "categorySettings": "카테고리 설정",
+    "delete": "채널 삭제",
+    "deleteCategory": "카테고리 삭제",
+    "emptyCategory": "채널 없음",
+    "empty": "아직 채널이 없습니다.",
+    "deleteConfirm": {
+      "title": "채널 삭제",
+      "description": "정말 삭제할까요? 채널과 모든 메시지가 영구적으로 삭제됩니다."
+    },
+    "deleteCategoryConfirm": {
+      "title": "카테고리 삭제",
+      "description": "이 카테고리를 삭제할까요? 이 카테고리의 채널은 미분류로 이동되며 채널은 삭제되지 않습니다."
+    },
+    "deleted": "채널이 삭제되었습니다",
+    "deleteFailed": "채널 삭제 실패",
+    "categoryDeleted": "카테고리가 삭제되었습니다",
+    "categoryDeleteFailed": "카테고리 삭제 실패"
+  },
+  "members": {
+    "titleWithCount_other": "멤버 — {{count}}",
+    "loading": "멤버 불러오는 중",
+    "groups": {
+      "owner": "소유자"
+    }
+  },
+  "mobile": {
+    "addSheet": {
+      "createSpace": "스페이스 만들기",
+      "joinSpace": "스페이스 참여",
+      "exploreSpaces": "스페이스 탐색"
+    },
+    "muteUser": "사용자 음소거"
+  },
+  "main": {
+    "selectChannel": "채널 선택",
+    "selectChannelHint": "시작하려면 텍스트 또는 음성 채널을 선택하세요",
+    "notificationSettings": "알림 설정",
+    "voice": {
+      "connectionFailed": "연결 실패",
+      "connected": "연결됨",
+      "connecting": "연결 중…",
+      "participants_other": "{{count}}명 연결됨",
+      "inCall_other": "{{count}}명 통화 중",
+      "empty": "자리가 비어 있습니다. 먼저 앉으면 다른 사람들도 곧 함께할 거예요.",
+      "join": "음성 참가"
+    },
+    "dm": {
+      "fallbackName": "다이렉트 메시지",
+      "composerPlaceholder": "{{target}}에게 메시지 보내기",
+      "calling": "{{name}}님에게 전화 거는 중…",
+      "groupSettings": "그룹 설정",
+      "openGroupSettings": "그룹 설정 열기",
+      "memberCount_other": "({{count}}명)",
+      "startVoiceCall": "음성 통화 시작",
+      "startVideoCall": "영상 통화 시작",
+      "addFriends": "DM에 친구 추가"
+    }
+  },
+  "ownership": {
+    "title": "소유권 이전",
+    "description": "<name>{{name}}</name>의 새 소유자가 될 멤버를 선택하세요",
+    "confirmQuestion": "<name>{{space}}</name>의 소유권을 <name>{{member}}</name>님에게 이전할까요?",
+    "regularMember": "본인은 일반 멤버가 됩니다.",
+    "transferring": "이전 중…",
+    "confirm": "이전",
+    "loading": "멤버 불러오는 중…",
+    "success": "소유권이 {{name}}님에게 이전되었습니다",
+    "failed": "소유권 이전 실패"
+  },
+  "events": {
+    "title": "이벤트",
+    "headerButton": "이벤트",
+    "headerButtonLive": "이벤트: 세션이 진행 중이거나 곧 시작됩니다",
+    "loading": "이벤트 불러오는 중…",
+    "loadFailed": "이벤트를 불러올 수 없습니다.",
+    "retry": "다시 시도",
+    "unsupported": "이 스페이스가 있는 인스턴스는 아직 예약 세션을 지원하지 않습니다.",
+    "emptyTitle": "예약된 상영회가 없습니다",
+    "emptyBody": "누군가 이 스페이스의 음성 채널에서 일정을 잡으면 여기에 표시됩니다.",
+    "emptyBodyCanCreate": "영화의 밤은 어때요? 음성 채널에 일정을 잡으면 모두가 참석 여부를 답할 수 있습니다.",
+    "create": "세션 예약",
+    "live": "진행 중",
+    "startsRelative": "{{relative}} 시작",
+    "until": "{{time}}까지",
+    "inChannel": "{{channel}}에서",
+    "unknownChannel": "알 수 없는 채널",
+    "hostedBy": "주최: {{name}}",
+    "counts": {
+      "going_other": "참석 {{count}}명",
+      "maybe_other": "미정 {{count}}명",
+      "declined_other": "불참 {{count}}명"
+    },
+    "rsvp": {
+      "label": "참석하시나요?",
+      "going": "참석",
+      "maybe": "미정",
+      "declined": "불참",
+      "selectedHint": "내 응답입니다. 다시 클릭하면 취소됩니다.",
+      "failed": "응답을 저장할 수 없습니다."
+    },
+    "join": "참가",
+    "joinChannel": "음성 채널 참가",
+    "edit": "편집",
+    "cancel": "세션 취소",
+    "cancelConfirm": {
+      "title": "이 세션을 취소할까요?",
+      "description": "\"{{title}}\" 일정이 모두의 이벤트 목록에서 사라집니다. 되돌릴 수 없습니다.",
+      "confirm": "세션 취소"
+    },
+    "cancelFailed": "세션을 취소할 수 없습니다.",
+    "editor": {
+      "createTitle": "세션 예약",
+      "editTitle": "세션 편집",
+      "titleLabel": "제목",
+      "titlePlaceholder": "영화의 밤",
+      "descriptionLabel": "설명",
+      "descriptionPlaceholder": "무엇을 볼까요? 준비할 게 있나요?",
+      "charactersLeft_other": "{{count}}자 남음",
+      "channelLabel": "음성 채널",
+      "noChannels": "세션을 예약할 수 있는 음성 채널이 없습니다.",
+      "startLabel": "시작",
+      "endLabel": "종료",
+      "endHint_other": "선택 사항. 종료 시각이 없으면 세션은 {{count}}시간 동안 진행 중으로 표시됩니다.",
+      "clearEnd": "종료 시각 제거",
+      "submitCreate": "예약",
+      "submitSave": "저장",
+      "submitting": "저장 중…",
+      "errors": {
+        "titleRequired": "세션 제목을 입력하세요.",
+        "startRequired": "세션 시작 시각을 선택하세요.",
+        "startInPast": "미래의 시작 시간을 선택하세요.",
+        "endBeforeStart": "종료 시각은 시작 시각 이후여야 합니다.",
+        "channelRequired": "음성 채널을 선택하세요."
+      }
+    },
+    "badge": {
+      "live": "라이브",
+      "soon": "{{relative}} 시작",
+      "join": "참가",
+      "joinLabel": "{{title}} 참가",
+      "openLabel": "이벤트에서 {{title}} 보기"
+    },
+    "reminder": {
+      "soonTitle": "곧 시작: {{title}}",
+      "soonBody": "{{space}}에서 {{relative}} 시작합니다.",
+      "startedTitle": "지금 시작: {{title}}",
+      "startedBody": "{{space}}에서 세션이 시작되었습니다.",
+      "toastSoon": "{{title}} 세션이 {{relative}} 시작합니다.",
+      "toastStarted": "{{title}} 세션이 지금 시작합니다.",
+      "join": "참가"
+    }
+  }
+}

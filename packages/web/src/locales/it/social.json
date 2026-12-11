@@ -1,0 +1,149 @@
+{
+  "tabs": {
+    "all": "Tutte",
+    "pending": "In sospeso",
+    "add": "Aggiungi amico",
+    "activity": "Attività"
+  },
+  "sections": {
+    "online": "Online — {{n}}",
+    "all": "Tutti gli amici — {{n}}",
+    "pending": "In sospeso — {{n}}",
+    "active": "Attivi — {{n}}",
+    "offline": "Offline — {{n}}"
+  },
+  "empty": {
+    "online": "Tutti stanno guardando qualcos'altro.",
+    "onlineHint": "Mentre non c'è nessuno online, prepara una stanza o invita qualcuno.",
+    "calmBadge": "Tutto tranquillo da queste parti",
+    "actions": {
+      "addFriend": "Aggiungi un amico",
+      "joinVoice": "Entra in una stanza vocale",
+      "watchTogether": "Guarda insieme"
+    },
+    "all": "Ancora nessun amico. Ogni cineclub inizia con un invito.",
+    "pending": "Nessuna richiesta in sospeso — Axo sta schiacciando un pisolino.",
+    "activity": "Per ora tutto tace... Quando gli amici iniziano un'attività, la mostreremo qui!"
+  },
+  "friend": {
+    "viaInstance": "tramite {{host}}",
+    "message": "Messaggio",
+    "remove": "Rimuovi amico"
+  },
+  "sendMessage": {
+    "failed": "Impossibile aprire la conversazione: {{reason}}"
+  },
+  "request": {
+    "incoming": "Richiesta di amicizia in arrivo",
+    "outgoing": "Richiesta di amicizia inviata",
+    "ignore": "Ignora",
+    "cancel": "Annulla richiesta",
+    "send": "Invia richiesta di amicizia",
+    "pending": "Richiesta in sospeso",
+    "sending": "Invio...",
+    "cancelling": "Annullamento...",
+    "sent": "Richiesta di amicizia inviata!"
+  },
+  "removeFriend": {
+    "title": "Rimuovi amico",
+    "description": "Vuoi davvero rimuovere {{name}} dagli amici? Potrai sempre inviargli una nuova richiesta in seguito.",
+    "fallbackName": "questo utente"
+  },
+  "add": {
+    "title": "Trova persone",
+    "hint": "Cerca per nome utente o usa <handle>utente@istanza</handle> per aggiungere qualcuno direttamente.",
+    "placeholder": "Cerca o aggiungi per nome utente...",
+    "direct": "Invia richiesta di amicizia a <handle>{{handle}}</handle>",
+    "sendRequest": "Invia richiesta",
+    "discover": "Scopri persone",
+    "noSearchResults": "Nessun utente corrisponde alla tua ricerca.",
+    "noDiscoverable": "Ancora nessun utente visibile — invita persone a unirsi!"
+  },
+  "mutuals": {
+    "friends_one": "{{count}} amico in comune",
+    "friends_many": "{{count}} amici in comune",
+    "friends_other": "{{count}} amici in comune",
+    "spaces_one": "{{count}} spazio in comune",
+    "spaces_many": "{{count}} spazi in comune",
+    "spaces_other": "{{count}} spazi in comune",
+    "noFriends": "Nessun amico in comune",
+    "noSpaces": "Nessuno spazio in comune"
+  },
+  "profile": {
+    "tabs": {
+      "about": "Info",
+      "mutualFriends": "Amici in comune",
+      "mutualSpaces": "Spazi in comune"
+    },
+    "aboutMe": "Su di me",
+    "roles": "Ruoli",
+    "memberSince": "Membro dal",
+    "sendMessage": "Invia messaggio",
+    "editRoles": "Modifica ruoli",
+    "viewFull": "Vedi profilo completo",
+    "addFriend": "Aggiungi amico",
+    "badges": {
+      "label": "Distintivi",
+      "instance_admin": {
+        "name": "Amministratore istanza",
+        "description": "Gestisce questa istanza Axon."
+      },
+      "founder": {
+        "name": "Fondatore",
+        "description": "Era qui fin dall'inizio."
+      },
+      "early_member": {
+        "name": "Primo membro",
+        "description": "Si è unito nei primi 30 giorni di questa istanza."
+      },
+      "beloved": {
+        "name": "Molto amato",
+        "description": "Molto amato da questa community."
+      },
+      "bug_hunter": {
+        "name": "Cacciatore di bug",
+        "description": "Ha trovato e segnalato bug."
+      },
+      "artist": {
+        "name": "Artista",
+        "description": "Crea arte per la community."
+      },
+      "gamer": {
+        "name": "Giocatore",
+        "description": "Sempre pronto per una partita."
+      },
+      "cinephile": {
+        "name": "Cinefilo",
+        "description": "Non perde mai una visione di gruppo."
+      },
+      "music_lover": {
+        "name": "Amante della musica",
+        "description": "Vive con il volume al massimo."
+      },
+      "night_owl": {
+        "name": "Nottambulo",
+        "description": "Più attivo dopo mezzanotte."
+      },
+      "axon_plus": {
+        "name": "Axon+",
+        "description": "Tutti i vantaggi Nitro, gratis."
+      }
+    },
+    "spaceProfile": {
+      "showingSpace": "Profilo dello spazio",
+      "showingMain": "Profilo principale",
+      "viewMain": "Vedi profilo principale",
+      "viewSpace": "Vedi profilo dello spazio"
+    }
+  },
+  "activity": {
+    "title": "Attivi ora",
+    "quietTitle": "Per ora tutto tace...",
+    "quietDescription": "Quando un amico inizia un'attività — come giocare o stare in vocale — la mostreremo qui!",
+    "online": "Online — {{n}}",
+    "offline": "Offline — {{n}}"
+  },
+  "toasts": {
+    "friendRequestUndeliverable": "Impossibile consegnare la richiesta di amicizia a {{handle}}: {{message}}"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "tabs": {
+    "all": "전체",
+    "pending": "대기 중",
+    "add": "친구 추가",
+    "activity": "활동"
+  },
+  "sections": {
+    "online": "온라인 — {{n}}",
+    "all": "모든 친구 — {{n}}",
+    "pending": "대기 중 — {{n}}",
+    "active": "활동 중 — {{n}}",
+    "offline": "오프라인 — {{n}}"
+  },
+  "empty": {
+    "online": "모두 다른 것을 보고 있습니다.",
+    "onlineHint": "아무도 온라인이 아닐 때 방을 준비하거나 누군가를 초대해 보세요.",
+    "calmBadge": "여기는 아주 고요하네요",
+    "actions": {
+      "addFriend": "친구 추가",
+      "joinVoice": "음성 방 참가",
+      "watchTogether": "함께 보기"
+    },
+    "all": "아직 친구가 없습니다. 모든 영화 모임은 첫 초대장에서 시작됩니다.",
+    "pending": "대기 중인 요청이 없습니다 — Axo가 낮잠을 자고 있어요.",
+    "activity": "지금은 조용해요... 친구가 활동을 시작하면 여기에 표시됩니다!"
+  },
+  "friend": {
+    "viaInstance": "{{host}} 경유",
+    "message": "메시지",
+    "remove": "친구 삭제"
+  },
+  "sendMessage": {
+    "failed": "대화를 열 수 없습니다: {{reason}}"
+  },
+  "request": {
+    "incoming": "받은 친구 요청",
+    "outgoing": "보낸 친구 요청",
+    "ignore": "무시",
+    "cancel": "요청 취소",
+    "send": "친구 요청 보내기",
+    "pending": "요청 대기 중",
+    "sending": "보내는 중...",
+    "cancelling": "취소 중...",
+    "sent": "친구 요청을 보냈습니다!"
+  },
+  "removeFriend": {
+    "title": "친구 삭제",
+    "description": "{{name}}님을 친구 목록에서 삭제할까요? 나중에 언제든 다시 친구 요청을 보낼 수 있습니다.",
+    "fallbackName": "이 사용자"
+  },
+  "add": {
+    "title": "사람 찾기",
+    "hint": "사용자 이름으로 검색하거나 <handle>user@instance</handle> 형식으로 바로 추가하세요.",
+    "placeholder": "사용자 이름으로 검색 또는 추가...",
+    "direct": "<handle>{{handle}}</handle>님에게 친구 요청 보내기",
+    "sendRequest": "요청 보내기",
+    "discover": "사람 둘러보기",
+    "noSearchResults": "검색과 일치하는 사용자가 없습니다.",
+    "noDiscoverable": "아직 공개된 사용자가 없습니다 — 사람들을 초대해 보세요!"
+  },
+  "mutuals": {
+    "friends_other": "함께 아는 친구 {{count}}명",
+    "spaces_other": "함께 있는 스페이스 {{count}}개",
+    "noFriends": "함께 아는 친구 없음",
+    "noSpaces": "함께 있는 스페이스 없음"
+  },
+  "profile": {
+    "tabs": {
+      "about": "소개",
+      "mutualFriends": "함께 아는 친구",
+      "mutualSpaces": "함께 있는 스페이스"
+    },
+    "aboutMe": "자기소개",
+    "roles": "역할",
+    "memberSince": "가입일",
+    "sendMessage": "메시지 보내기",
+    "editRoles": "역할 편집",
+    "viewFull": "전체 프로필 보기",
+    "addFriend": "친구 추가",
+    "badges": {
+      "label": "배지",
+      "instance_admin": {
+        "name": "인스턴스 관리자",
+        "description": "이 Axon 인스턴스를 운영합니다."
+      },
+      "founder": {
+        "name": "창립자",
+        "description": "가장 처음부터 함께했습니다."
+      },
+      "early_member": {
+        "name": "초기 멤버",
+        "description": "이 인스턴스의 첫 30일 이내에 가입했습니다."
+      },
+      "beloved": {
+        "name": "인기 멤버",
+        "description": "이 커뮤니티에서 많은 사랑을 받고 있습니다."
+      },
+      "bug_hunter": {
+        "name": "버그 헌터",
+        "description": "버그를 발견하고 제보했습니다."
+      },
+      "artist": {
+        "name": "아티스트",
+        "description": "커뮤니티를 위해 아트를 만듭니다."
+      },
+      "gamer": {
+        "name": "게이머",
+        "description": "언제든 한 판 환영합니다."
+      },
+      "cinephile": {
+        "name": "시네필",
+        "description": "워치 파티를 절대 놓치지 않습니다."
+      },
+      "music_lover": {
+        "name": "음악 애호가",
+        "description": "언제나 볼륨을 높이고 삽니다."
+      },
+      "night_owl": {
+        "name": "올빼미족",
+        "description": "자정 이후에 가장 활발합니다."
+      },
+      "axon_plus": {
+        "name": "Axon+",
+        "description": "모든 Nitro 혜택이 무료."
+      }
+    },
+    "spaceProfile": {
+      "showingSpace": "스페이스 프로필",
+      "showingMain": "기본 프로필",
+      "viewMain": "기본 프로필 보기",
+      "viewSpace": "스페이스 프로필 보기"
+    }
+  },
+  "activity": {
+    "title": "현재 활동 중",
+    "quietTitle": "지금은 조용해요...",
+    "quietDescription": "친구가 게임을 하거나 음성 채널에 들어가는 등 활동을 시작하면 여기에 표시됩니다!",
+    "online": "온라인 — {{n}}",
+    "offline": "오프라인 — {{n}}"
+  },
+  "toasts": {
+    "friendRequestUndeliverable": "{{handle}}님에게 친구 요청을 전달할 수 없습니다: {{message}}"
+  }
+}

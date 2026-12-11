@@ -1,0 +1,24 @@
+{
+  "update": {
+    "laterHint": "後から設定 → デスクトップでインストールできます",
+    "dismiss": "この更新を無視",
+    "failed": {
+      "title": "更新をインストールできませんでした",
+      "body": "Axon {{version}} をダウンロードしましたが、インストールに失敗しました。手動でインストールしてください。"
+    },
+    "ready": {
+      "title": "更新の準備完了",
+      "body": "Axon {{version}} のダウンロードが完了し、インストールできます。"
+    },
+    "available": {
+      "title": "Axon {{version}}が利用可能です",
+      "body": "このビルドは自動更新できないため、新しいバージョンをダウンロードしてください。",
+      "bodyWithCurrent": "現在のバージョンは {{currentVersion}} です。このビルドは自動更新できないため、新しいバージョンをダウンロードしてください。"
+    },
+    "restartNow": "今すぐ再起動",
+    "confirmRestartInSession": "通話・録画・転送が進行中です。今再起動すると中断されます。",
+    "confirmRestartButton": "強制的に再起動",
+    "download": "ダウンロード",
+    "later": "あとで"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "ask": {
+    "title": "Bonjour de la part d'Axon.",
+    "p1": "Axon ne piste personne, pas même moi. Aucun chiffre, aucun tableau de bord, rien. Je vois juste le compteur de téléchargements, puis le silence. Construire ce projet donne parfois l'impression de crier dans l'espace sans jamais entendre d'écho.",
+    "p2": "Alors je vous le demande directement. Une fois par jour, votre instance accepterait-elle de m'envoyer un petit bonjour ? Pas qui vous êtes, ni ce qui a été dit. Uniquement des totaux arrondis : combien de personnes sont là, quelle version tourne, si le vocal et la fédération sont activés, et de quel pays vient le bonjour. Aucun nom, aucun message, aucune adresse.",
+    "previewLead": "Voici exactement ce qu'il dirait aujourd'hui :",
+    "previewToggleShow": "Afficher le message",
+    "previewToggleHide": "Masquer le message",
+    "previewLoading": "Préparation du message",
+    "previewError": "Le message n'a pas pu être préparé pour le moment. Rien n'a été envoyé, et vous pouvez quand même choisir.",
+    "p3": "Tout ce qui revient est publié en données ouvertes sur la page statistiques du projet, et les graphiques apparaissent dès qu'au moins dix instances disent bonjour. C'est désactivé tant que vous ne dites pas oui, et vous pouvez le désactiver à tout moment.",
+    "yes": "Coucou 👋",
+    "no": "Silence radio",
+    "later": "Décider plus tard",
+    "footnote": "Le récepteur tourne sur Cloudflare, qui voit la requête comme n'importe quel hébergeur web et en déduit le pays. Rien d'autre à votre sujet n'est conservé. Vous pouvez changer d'avis à tout moment dans les paramètres de l'instance.",
+    "saving": "Enregistrement de votre choix",
+    "error": "Votre choix n'a pas pu être enregistré. Rien n'a été envoyé. Veuillez réessayer."
+  },
+  "yes": {
+    "title": "Signal acquis.",
+    "body": "Le premier bonjour part à une minute aléatoire, puis chaque jour. Merci. C'est déjà beaucoup moins silencieux par ici.",
+    "close": "Fermer"
+  },
+  "no": {
+    "title": "Compris.",
+    "body": "Rien ne sera envoyé. Je continue ma dérive, et si vous changez un jour d'avis, je ne suis qu'à un interrupteur dans les paramètres de l'instance.",
+    "close": "Fermer"
+  },
+  "panel": {
+    "title": "Dire bonjour à Axon",
+    "intro": "Un rapport quotidien facultatif pour le mainteneur : des compteurs arrondis et la version, rien sur les personnes. Désactivé tant que vous ne l'activez pas.",
+    "toggle": "Envoyer un bonjour quotidien",
+    "status": {
+      "never": "Jamais demandé",
+      "off": "Désactivé",
+      "on": "Activé",
+      "lastDay": "Dernier bonjour envoyé le {{date}}",
+      "none": "Aucun bonjour envoyé pour l'instant",
+      "error": "La dernière tentative du {{date}} a échoué avec le statut {{status}}. Nouvel essai demain.",
+      "id": "ID d'instance (aléatoire, pas votre domaine) : {{id}}"
+    },
+    "previewTitle": "Ce qui serait envoyé aujourd'hui",
+    "learnMore": "Ce qui est envoyé et pourquoi",
+    "refreshPreview": "Actualiser"
+  }
+}

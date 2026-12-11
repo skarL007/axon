@@ -16,9 +16,9 @@ import { app } from 'electron';
 import fs from 'fs';
 import path from 'path';
 
-export type DesktopLanguage = 'en' | 'ru' | 'de' | 'zh' | 'pt-BR';
+export type DesktopLanguage = 'en' | 'pt-BR' | 'es' | 'fr' | 'de' | 'it' | 'ja' | 'ko' | 'ru' | 'zh';
 
-const DESKTOP_LANGUAGES: readonly DesktopLanguage[] = ['en', 'ru', 'de', 'zh', 'pt-BR'];
+const DESKTOP_LANGUAGES: readonly DesktopLanguage[] = ['en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'ru', 'zh'];
 
 const en = {
   'tray.show': 'Show Axon',
@@ -169,7 +169,163 @@ const ptBR: Catalog = {
   'localServer.limitsMessage': 'Isto altera os limites de memória e de CPU do servidor em execução. Se a memória ficar abaixo do que ele precisa, ele pode ser encerrado e reiniciado.',
 };
 
-export const DESKTOP_CATALOGS: Record<DesktopLanguage, Catalog> = { en, ru, de, zh, 'pt-BR': ptBR };
+const es: Catalog = {
+  'tray.show': 'Mostrar Axon',
+  'tray.hide': 'Ocultar',
+  'tray.changeInstance': 'Cambiar de instancia',
+  'tray.sourceCode': 'Código fuente (AGPL)',
+  'tray.quit': 'Salir',
+  'menu.edit': 'Editar',
+  'menu.window': 'Ventana',
+  'update.check': 'Buscar actualizaciones…',
+  'update.checkAfterFailure': 'Buscar actualizaciones… (último intento fallido)',
+  'update.checking': 'Buscando actualizaciones…',
+  'update.downloading': 'Descargando actualización…',
+  'update.ready': 'Actualización lista',
+  'update.available': 'Actualización disponible',
+  'update.restartToInstall': 'Reiniciar para instalar',
+  'update.downloadVersion': 'Descargar Axon {version}…',
+  'update.download': 'Descargar actualización…',
+  'localServer.cancel': 'Cancelar',
+  'localServer.stop': 'Detener',
+  'localServer.shutdown': 'Apagar WSL',
+  'localServer.apply': 'Aplicar límites',
+  'localServer.stackTitle': '¿Detener el servidor local?',
+  'localServer.stackMessage': 'Esto detiene los contenedores del servidor Axon en este PC. Todos los conectados serán desconectados.',
+  'localServer.wslTitle': '¿Apagar WSL?',
+  'localServer.wslMessage': 'Esto apaga WSL: TODAS las distribuciones Linux y TODOS los contenedores de este PC se detendrán, no solo Axon, y se perderá todo lo no guardado.',
+  'localServer.limitsTitle': '¿Cambiar los límites del servidor?',
+  'localServer.limitsMessage': 'Esto cambia los límites de memoria y CPU del servidor en ejecución. Si la memoria baja de lo necesario, el servidor puede cerrarse y reiniciarse.',
+};
+
+const fr: Catalog = {
+  'tray.show': 'Afficher Axon',
+  'tray.hide': 'Masquer',
+  'tray.changeInstance': "Changer d'instance",
+  'tray.sourceCode': 'Code source (AGPL)',
+  'tray.quit': 'Quitter',
+  'menu.edit': 'Édition',
+  'menu.window': 'Fenêtre',
+  'update.check': 'Rechercher des mises à jour…',
+  'update.checkAfterFailure': 'Rechercher des mises à jour… (dernier échec)',
+  'update.checking': 'Recherche de mises à jour…',
+  'update.downloading': 'Téléchargement de la mise à jour…',
+  'update.ready': 'Mise à jour prête',
+  'update.available': 'Mise à jour disponible',
+  'update.restartToInstall': 'Redémarrer pour installer',
+  'update.downloadVersion': 'Télécharger Axon {version}…',
+  'update.download': 'Télécharger la mise à jour…',
+  'localServer.cancel': 'Annuler',
+  'localServer.stop': 'Arrêter',
+  'localServer.shutdown': 'Arrêter WSL',
+  'localServer.apply': 'Appliquer les limites',
+  'localServer.stackTitle': 'Arrêter le serveur local ?',
+  'localServer.stackMessage': 'Cela arrête les conteneurs du serveur Axon sur ce PC. Toutes les personnes connectées seront déconnectées.',
+  'localServer.wslTitle': 'Arrêter WSL ?',
+  'localServer.wslMessage': 'Cela arrête WSL : TOUTES les distributions Linux et TOUS les conteneurs de ce PC seront arrêtés, pas seulement Axon, et le travail non enregistré sera perdu.',
+  'localServer.limitsTitle': 'Modifier les limites du serveur ?',
+  'localServer.limitsMessage': 'Cela modifie les limites de mémoire et de CPU du serveur actif. Si la mémoire descend sous le besoin du serveur, il peut être arrêté et redémarré.',
+};
+
+const it: Catalog = {
+  'tray.show': 'Mostra Axon',
+  'tray.hide': 'Nascondi',
+  'tray.changeInstance': 'Cambia istanza',
+  'tray.sourceCode': 'Codice sorgente (AGPL)',
+  'tray.quit': 'Esci',
+  'menu.edit': 'Modifica',
+  'menu.window': 'Finestra',
+  'update.check': 'Cerca aggiornamenti…',
+  'update.checkAfterFailure': 'Cerca aggiornamenti… (ultimo tentativo fallito)',
+  'update.checking': 'Ricerca aggiornamenti…',
+  'update.downloading': 'Download aggiornamento…',
+  'update.ready': 'Aggiornamento pronto',
+  'update.available': 'Aggiornamento disponibile',
+  'update.restartToInstall': 'Riavvia per installare',
+  'update.downloadVersion': 'Scarica Axon {version}…',
+  'update.download': "Scarica l'aggiornamento…",
+  'localServer.cancel': 'Annulla',
+  'localServer.stop': 'Arresta',
+  'localServer.shutdown': 'Spegni WSL',
+  'localServer.apply': 'Applica limiti',
+  'localServer.stackTitle': 'Arrestare il server locale?',
+  'localServer.stackMessage': 'Questo arresta i container del server Axon su questo PC. Tutti gli utenti connessi verranno disconnessi.',
+  'localServer.wslTitle': 'Spegnere WSL?',
+  'localServer.wslMessage': 'Questo spegne WSL: TUTTE le distribuzioni Linux e TUTTI i container su questo PC si arresteranno, non solo Axon, e il lavoro non salvato andrà perso.',
+  'localServer.limitsTitle': 'Modificare i limiti del server?',
+  'localServer.limitsMessage': 'Questo modifica i limiti di memoria e CPU del server in esecuzione. Se la memoria scende sotto il necessario, il server può essere terminato e riavviato.',
+};
+
+const ja: Catalog = {
+  'tray.show': 'Axon を表示',
+  'tray.hide': '隠す',
+  'tray.changeInstance': 'インスタンスを変更',
+  'tray.sourceCode': 'ソースコード (AGPL)',
+  'tray.quit': '終了',
+  'menu.edit': '編集',
+  'menu.window': 'ウィンドウ',
+  'update.check': 'アップデートを確認…',
+  'update.checkAfterFailure': 'アップデートを確認…（前回の確認に失敗）',
+  'update.checking': 'アップデートを確認中…',
+  'update.downloading': 'アップデートをダウンロード中…',
+  'update.ready': 'アップデートの準備完了',
+  'update.available': 'アップデートが利用可能',
+  'update.restartToInstall': '再起動してインストール',
+  'update.downloadVersion': 'Axon {version} をダウンロード…',
+  'update.download': 'アップデートをダウンロード…',
+  'localServer.cancel': 'キャンセル',
+  'localServer.stop': '停止',
+  'localServer.shutdown': 'WSL を終了',
+  'localServer.apply': '上限を適用',
+  'localServer.stackTitle': 'ローカルサーバーを停止しますか？',
+  'localServer.stackMessage': 'この PC 上の Axon サーバーのコンテナを停止します。接続中の全員が切断されます。',
+  'localServer.wslTitle': 'WSL を終了しますか？',
+  'localServer.wslMessage': 'WSL を終了します。Axon だけでなくこの PC 上のすべての Linux ディストリビューションとコンテナが停止し、未保存のデータは失われます。',
+  'localServer.limitsTitle': 'サーバー上限を変更しますか？',
+  'localServer.limitsMessage': '稼働中サーバーのメモリと CPU 上限を変更します。必要量よりメモリを減らすと強制終了・再起動される場合があります。',
+};
+
+const ko: Catalog = {
+  'tray.show': 'Axon 표시',
+  'tray.hide': '숨기기',
+  'tray.changeInstance': '인스턴스 변경',
+  'tray.sourceCode': '소스 코드 (AGPL)',
+  'tray.quit': '종료',
+  'menu.edit': '편집',
+  'menu.window': '창',
+  'update.check': '업데이트 확인…',
+  'update.checkAfterFailure': '업데이트 확인… (마지막 시도 실패)',
+  'update.checking': '업데이트 확인 중…',
+  'update.downloading': '업데이트 다운로드 중…',
+  'update.ready': '업데이트 준비됨',
+  'update.available': '업데이트 사용 가능',
+  'update.restartToInstall': '재시작하여 업데이트 설치',
+  'update.downloadVersion': 'Axon {version} 다운로드…',
+  'update.download': '업데이트 다운로드…',
+  'localServer.cancel': '취소',
+  'localServer.stop': '중지',
+  'localServer.shutdown': 'WSL 종료',
+  'localServer.apply': '제한 적용',
+  'localServer.stackTitle': '로컬 서버를 중지할까요?',
+  'localServer.stackMessage': '이 PC의 Axon 서버 컨테이너를 중지합니다. 연결된 모든 사용자가 끊어집니다.',
+  'localServer.wslTitle': 'WSL을 종료할까요?',
+  'localServer.wslMessage': 'WSL을 종료합니다. Axon뿐 아니라 이 PC의 모든 Linux 배포판과 컨테이너가 중지되며 저장하지 않은 작업이 손실됩니다.',
+  'localServer.limitsTitle': '서버 제한을 변경할까요?',
+  'localServer.limitsMessage': '실행 중인 서버의 메모리와 CPU 제한을 변경합니다. 필요한 양보다 메모리를 낮추면 서버가 종료 후 재시작될 수 있습니다.',
+};
+
+export const DESKTOP_CATALOGS: Record<DesktopLanguage, Catalog> = {
+  en,
+  'pt-BR': ptBR,
+  es,
+  fr,
+  de,
+  it,
+  ja,
+  ko,
+  ru,
+  zh,
+};
 
 export function isDesktopLanguage(value: unknown): value is DesktopLanguage {
   return typeof value === 'string' && (DESKTOP_LANGUAGES as readonly string[]).includes(value);

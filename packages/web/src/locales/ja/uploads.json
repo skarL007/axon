@@ -1,0 +1,18 @@
+{
+  "transfers": {
+    "title": "転送",
+    "count_other": "転送 {{count}} 件",
+    "clearCompleted": "完了済みをクリア",
+    "empty": "進行中の転送はありません。",
+    "status": {
+      "done": "完了",
+      "failed": "失敗: {{reason}}",
+      "aborted": "中断",
+      "progress": "{{loaded}} / {{total}}"
+    }
+  },
+  "crop": {
+    "title": "画像をトリミング",
+    "applying": "適用中…"
+  }
+}

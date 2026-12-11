@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "label": "Axon",
+    "updatedDot": "Axon se actualizó"
+  },
+  "header": {
+    "title": "Axon",
+    "tagline": "Chat de código abierto que puedes alojar tú mismo."
+  },
+  "whatsNew": {
+    "title": "Novedades",
+    "updated": "Actualizado a {{version}}",
+    "current": "Estás en {{version}}",
+    "noVersion": "Notas de la versión para cada lanzamiento",
+    "action": "Leer las notas de la versión"
+  },
+  "community": {
+    "title": "Únete a la comunidad de Axon",
+    "body": "Habla con quienes desarrollan Axon, haz preguntas y comparte comentarios.",
+    "join": "Unirse",
+    "open": "Abrir",
+    "pending": "Solicitud enviada",
+    "retry": "Intentar de nuevo",
+    "unreachable": "No se pudo conectar con la instancia de la comunidad.",
+    "notListed": "El espacio de la comunidad no está disponible en este momento."
+  },
+  "support": {
+    "title": "Apoya el proyecto",
+    "body": "Ayuda a cubrir las licencias de desarrollador que llevan las apps de Axon a las tiendas y otros costes de mantener el proyecto.",
+    "action": "Abrir página de apoyo"
+  },
+  "insights": {
+    "title": "Estadísticas",
+    "body": "Cifras públicas sobre descargas, instancias y actividad.",
+    "action": "Abrir estadísticas"
+  },
+  "report": {
+    "title": "Informar un error o pedir una función",
+    "body": "Tu versión y navegador se completan automáticamente.",
+    "bug": "Informar un error",
+    "feature": "Pedir una función"
+  },
+  "host": {
+    "title": "Aloja tu propia instancia",
+    "body": "Ejecuta Axon en tu propio servidor e invita a quien quieras.",
+    "action": "Leer la guía de instalación"
+  },
+  "desktop": {
+    "title": "Obtén la app de escritorio",
+    "body": "Pulsar para hablar, atajos globales y estado de actividad.",
+    "action": "Descargar"
+  },
+  "instance": {
+    "title": "Esta instancia"
+  },
+  "footer": {
+    "license": "Licencia (AGPL-3.0)",
+    "security": "Informar un problema de seguridad",
+    "contributors": "Colaboradores",
+    "source": "Código fuente en GitHub"
+  }
+}

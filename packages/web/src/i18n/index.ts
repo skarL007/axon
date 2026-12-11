@@ -51,6 +51,18 @@ function notifyDesktop(language: SupportedLanguage): void {
   window.backspace?.setLanguage?.(language);
 }
 
+async function readDesktopLanguage(): Promise<SupportedLanguage | null> {
+  if (typeof window === 'undefined') return null;
+  const getter = window.backspace?.getLanguage;
+  if (typeof getter !== 'function') return null;
+  try {
+    const value = await getter();
+    return isSupportedLanguage(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface InitI18nOptions {
   /** Overrides `navigator.languages`; used by tests and by the desktop shell. */
   browserLanguages?: readonly string[];
@@ -69,7 +81,17 @@ export async function initI18n(options: InitI18nOptions = {}): Promise<typeof i1
   const preview = options.previewLanguage !== undefined
     ? options.previewLanguage
     : readPreviewLanguage(typeof window === 'undefined' ? '' : window.location.search, import.meta.env.DEV);
-  const language = preview ?? pickLanguage(readStoredLanguage(), options.browserLanguages ?? browserLanguages(), options.releasedLanguages);
+  const storedWeb = readStoredLanguage();
+  const desktopLanguage = preview ? null : await readDesktopLanguage();
+  const effectiveStored = desktopLanguage && (!options.releasedLanguages || options.releasedLanguages.has(desktopLanguage))
+    ? desktopLanguage
+    : storedWeb;
+  const language = preview ?? pickLanguage(effectiveStored, options.browserLanguages ?? browserLanguages(), options.releasedLanguages);
+
+  // Keep web localStorage aligned when the Electron launcher explicitly stored a language.
+  if (!preview && desktopLanguage && language === desktopLanguage && storedWeb !== desktopLanguage) {
+    writeStoredLanguage(desktopLanguage);
+  }
 
   if (i18n.isInitialized) {
     await i18n.changeLanguage(language);

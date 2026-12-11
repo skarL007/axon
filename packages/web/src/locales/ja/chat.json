@@ -1,0 +1,156 @@
+{
+  "message": {
+    "edit": {
+      "hint": "Escで<cancel>キャンセル</cancel> • Enterで<save>保存</save>"
+    },
+    "edited": "（編集済み）",
+    "gifAlt": "GIF",
+    "upload": {
+      "failed": "アップロード失敗",
+      "discard": "破棄"
+    },
+    "actions": {
+      "confirmDelete": "削除を確認"
+    },
+    "reply": {
+      "jump": "元のメッセージへ移動"
+    },
+    "mention": {
+      "unknownUser": "不明なユーザー"
+    },
+    "reactions": {
+      "you": "あなた",
+      "others_other": "ほか{{count}}人",
+      "bySelf": "あなたがリアクションしました",
+      "byOne": "{{name}} がリアクションしました",
+      "byMany": "{{names}} がリアクションしました",
+      "superLabel": "スーパーリアクション",
+      "superHint": "見ている全員にエフェクトを表示します"
+    }
+  },
+  "list": {
+    "noHistoryPermission": "このチャンネルのメッセージ履歴を閲覧する権限がありません",
+    "loading": "メッセージを読み込み中",
+    "loadingOlder": "過去のメッセージを読み込み中",
+    "jumpToPresent": "最新へ移動",
+    "jump": {
+      "unavailable": "そのメッセージは利用できなくなりました",
+      "failed": "そのメッセージを読み込めませんでした",
+      "presentFailed": "最新のメッセージを読み込めませんでした"
+    },
+    "welcome": {
+      "channel": {
+        "title": "チャンネルへようこそ！",
+        "description": "ここが会話の始まりです。"
+      },
+      "group": {
+        "intro": "ここがグループ会話の始まりです。",
+        "owner": "オーナー：<owner>@{{name}}</owner>",
+        "federatedNotice": "メッセージはあなたと受信者のホームインスタンスに保存されます。エンドツーエンド暗号化はされていません。",
+        "openSettings": "グループ設定を開く",
+        "leave": "グループを退出"
+      },
+      "dm": {
+        "fallbackName": "ダイレクトメッセージ",
+        "intro": "<strong>@{{name}}</strong> とのダイレクトメッセージ履歴の始まりです。",
+        "federatedNotice": "メッセージはあなたと相手のホームインスタンスに保存されます。エンドツーエンド暗号化はされていません。",
+        "removeFriend": "フレンドを削除"
+      }
+    }
+  },
+  "composer": {
+    "noPermission": "このチャンネルにメッセージを送信する権限がありません",
+    "placeholder": {
+      "channel": "#{{name}} にメッセージを送信",
+      "dm": "@{{name}} にメッセージを送信"
+    },
+    "replyingTo": "返信先",
+    "cancelReply": "返信をキャンセル",
+    "removeAttachment": "添付ファイルを削除",
+    "attachFile": "ファイルを添付",
+    "uploading": "アップロード中…",
+    "uploadingLabel": "アップロード中",
+    "failedCount_other": "{{count}}件失敗",
+    "failedHint": "送信するには失敗した添付ファイルを削除または再試行してください",
+    "gif": "GIF",
+    "gifPicker": "GIFピッカー",
+    "emoji": "絵文字",
+    "emojiPicker": "絵文字ピッカー",
+    "send": "送信",
+    "sendMessage": "メッセージを送信",
+    "uploadFailed": "{{file}} のアップロードに失敗しました：{{reason}}",
+    "uploadFailedReason": "アップロード失敗",
+    "sendFailed": "メッセージの送信に失敗しました",
+    "typing": {
+      "named_other": "{{names}} が入力中",
+      "several": "複数のユーザーが入力中"
+    }
+  },
+  "menu": {
+    "saveImage": "画像を保存",
+    "copyImage": "画像をコピー",
+    "openOriginal": "元のファイルを開く",
+    "saveVideo": "動画を保存",
+    "saveAudio": "音声を保存",
+    "copyLink": "リンクをコピー",
+    "openLink": "リンクを開く",
+    "copySelectedText": "選択したテキストをコピー",
+    "copyText": "テキストをコピー",
+    "markUnread": "未読にする",
+    "editMessage": "メッセージを編集",
+    "deleteMessage": "メッセージを削除",
+    "linkCopied": "リンクをコピーしました",
+    "linkCopyFailed": "リンクのコピーに失敗しました"
+  },
+  "attachment": {
+    "progress": {
+      "pausedTitle": "一時停止中 — {{percent}}"
+    },
+    "video": {
+      "cannotPlayDownload": "ここでは再生できません — ダウンロード",
+      "unsupportedFormat": "未対応の動画形式",
+      "unsupportedBrowser": "お使いのブラウザは動画再生に対応していません。"
+    },
+    "audio": {
+      "unsupportedBrowser": "お使いのブラウザは音声再生に対応していません。"
+    },
+    "federation": {
+      "remoteNamed": "{{sender}} のインスタンスでホストされています。ローカル保存するにはダウンロードしてください。",
+      "remoteUnknown": "送信者のインスタンスでホストされています。ローカル保存するにはダウンロードしてください。",
+      "partialGeneric": "一部の受信者はこのファイルをローカルにキャッシュできません。",
+      "partialInstance": "{{username}} のインスタンス（上限：{{limit}}）",
+      "partialList": "{{instances}} にファイルをキャッシュできませんでした。あなたのインスタンスからは引き続き閲覧できます。",
+      "listPair": "{{first}} と {{second}}"
+    }
+  },
+  "gif": {
+    "searchPlaceholder": "GIFを検索",
+    "noResults": "GIFが見つかりません",
+    "noTrending": "トレンドのGIFがありません",
+    "attribution": "Klipy提供"
+  },
+  "preview": {
+    "save": "画像を保存",
+    "copy": "画像をコピー",
+    "alt": "画像プレビュー"
+  },
+  "invite": {
+    "sentBy": "{{name}} が招待を送信しました",
+    "memberCount_other": "{{count}}人のメンバー",
+    "revoked": "この招待はもう無効です",
+    "join": "参加",
+    "joining": "参加中…",
+    "joinFailed": "参加に失敗しました"
+  },
+  "notification": {
+    "unknownSender": "誰か",
+    "attachmentOnly": "添付ファイルを送信しました"
+  },
+  "toasts": {
+    "uploadExpired": "「{{content}}」を送信できませんでした — アップロードの有効期限が切れました。",
+    "uploadExpiredAttachmentOnly": "添付ファイルを送信できませんでした — アップロードの有効期限が切れました。",
+    "openedInNewTab": "新しいタブで開きました",
+    "copiedGifLink": "GIFリンクをコピーしました",
+    "copiedImageLink": "画像リンクをコピーしました"
+  }
+}

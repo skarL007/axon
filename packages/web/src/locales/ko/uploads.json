@@ -1,0 +1,18 @@
+{
+  "transfers": {
+    "title": "전송",
+    "count_other": "전송 {{count}}건",
+    "clearCompleted": "완료 항목 지우기",
+    "empty": "진행 중인 전송이 없습니다.",
+    "status": {
+      "done": "완료",
+      "failed": "실패: {{reason}}",
+      "aborted": "중단됨",
+      "progress": "{{loaded}} / {{total}}"
+    }
+  },
+  "crop": {
+    "title": "이미지 자르기",
+    "applying": "적용 중…"
+  }
+}

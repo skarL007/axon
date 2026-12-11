@@ -52,11 +52,14 @@ vi.mock('../api/client', async (importOriginal) => {
 import { JoinPage } from './JoinPage';
 import { RegisterPage } from './auth/RegisterPage';
 import { useAuthStore } from '../stores/authStore';
+import { LANGUAGE_STORAGE_KEY, availableLanguages, setLanguage } from '../i18n';
 
 const mockInitSession = vi.fn();
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks();
+  localStorage.clear();
+  await setLanguage('en');
   useAuthStore.setState({
     token: null,
     user: null,
@@ -195,5 +198,57 @@ describe('RegisterPage guest invite tab', () => {
     });
     expect(mockInitSession).toHaveBeenCalledWith('guest-jwt-2', expect.objectContaining({ isGuest: true }));
     expect(mockNavigate).toHaveBeenCalledWith('/channels/@me');
+  });
+});
+
+describe('Guest & invite 10-language selector', () => {
+  it('shows all 10 languages on /join/:code, switches live, persists to localStorage, and notifies Electron launcher', async () => {
+    const user = userEvent.setup();
+    const setLanguageIpc = vi.fn();
+    (window as unknown as { backspace?: unknown }).backspace = {
+      platform: 'win32',
+      setLanguage: setLanguageIpc,
+    };
+    mockInvitePreview.mockResolvedValue({
+      spaceId: 'sp-lang',
+      spaceName: 'Global Lounge',
+      icon: null,
+      avatarColor: 'cyan',
+      description: null,
+      memberCount: 8,
+      instanceName: 'Axon',
+      allowGuestJoin: true,
+    });
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/join/lang1234']}>
+          <Routes>
+            <Route path="/join/:inviteCode" element={<JoinPage />} />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      await screen.findByText('Global Lounge');
+      const selector = screen.getByTestId('language-quick-selector');
+      const trigger = selector.querySelector('button')!;
+      await user.click(trigger);
+
+      const options = screen.getAllByRole('option');
+      expect(options).toHaveLength(10);
+      expect(availableLanguages).toHaveLength(10);
+
+      await user.click(screen.getByRole('option', { name: 'Español' }));
+
+      await waitFor(() => {
+        expect(document.documentElement.lang).toBe('es');
+      });
+      expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('es');
+      expect(setLanguageIpc).toHaveBeenCalledWith('es');
+      expect(screen.getByRole('button', { name: /Entrar con nick aleatorio/i })).toBeInTheDocument();
+    } finally {
+      delete (window as unknown as { backspace?: unknown }).backspace;
+      await setLanguage('en');
+    }
   });
 });

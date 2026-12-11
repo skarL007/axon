@@ -1,0 +1,164 @@
+{
+  "message": {
+    "edit": {
+      "hint": "Esc per <cancel>annullare</cancel> • Invio per <save>salvare</save>"
+    },
+    "edited": "(modificato)",
+    "gifAlt": "GIF",
+    "upload": {
+      "failed": "Caricamento fallito",
+      "discard": "Scarta"
+    },
+    "actions": {
+      "confirmDelete": "Conferma eliminazione"
+    },
+    "reply": {
+      "jump": "Vai al messaggio originale"
+    },
+    "mention": {
+      "unknownUser": "Utente sconosciuto"
+    },
+    "reactions": {
+      "you": "Tu",
+      "others_one": "{{count}} altro",
+      "others_many": "{{count}} altri",
+      "others_other": "{{count}} altri",
+      "bySelf": "Hai reagito",
+      "byOne": "{{name}} ha reagito",
+      "byMany": "{{names}} hanno reagito",
+      "superLabel": "Super reazione",
+      "superHint": "Riproduce un'esplosione per tutti gli spettatori"
+    }
+  },
+  "list": {
+    "noHistoryPermission": "Non hai il permesso di vedere la cronologia messaggi in questo canale",
+    "loading": "Caricamento messaggi",
+    "loadingOlder": "Caricamento messaggi precedenti",
+    "jumpToPresent": "Vai al presente",
+    "jump": {
+      "unavailable": "Quel messaggio non è più disponibile",
+      "failed": "Impossibile caricare quel messaggio",
+      "presentFailed": "Impossibile caricare gli ultimi messaggi"
+    },
+    "welcome": {
+      "channel": {
+        "title": "Benvenuto nel canale!",
+        "description": "Questo è l'inizio della conversazione."
+      },
+      "group": {
+        "intro": "Questo è l'inizio della tua conversazione di gruppo.",
+        "owner": "Proprietario: <owner>@{{name}}</owner>",
+        "federatedNotice": "I messaggi sono salvati sulla tua istanza di origine e su quelle dei destinatari. Non sono crittografati end-to-end.",
+        "openSettings": "Apri impostazioni gruppo",
+        "leave": "Abbandona gruppo"
+      },
+      "dm": {
+        "fallbackName": "Messaggio diretto",
+        "intro": "Questo è l'inizio della cronologia di messaggi diretti con <strong>@{{name}}</strong>.",
+        "federatedNotice": "I messaggi sono salvati sulla tua istanza di origine e su quella del destinatario. Non sono crittografati end-to-end.",
+        "removeFriend": "Rimuovi amico"
+      }
+    }
+  },
+  "composer": {
+    "noPermission": "Non hai il permesso di inviare messaggi in questo canale",
+    "placeholder": {
+      "channel": "Messaggio a #{{name}}",
+      "dm": "Messaggio a @{{name}}"
+    },
+    "replyingTo": "In risposta a",
+    "cancelReply": "Annulla risposta",
+    "removeAttachment": "Rimuovi allegato",
+    "attachFile": "Allega file",
+    "uploading": "Caricamento…",
+    "uploadingLabel": "Caricamento in corso",
+    "failedCount_one": "{{count}} non riuscito",
+    "failedCount_many": "{{count}} non riuscito",
+    "failedCount_other": "{{count}} non riuscito",
+    "failedHint": "Rimuovi o riprova l'allegato non riuscito per inviare",
+    "gif": "GIF",
+    "gifPicker": "Selettore GIF",
+    "emoji": "Emoji",
+    "emojiPicker": "Selettore emoji",
+    "send": "Invia",
+    "sendMessage": "Invia messaggio",
+    "uploadFailed": "Caricamento di {{file}} non riuscito: {{reason}}",
+    "uploadFailedReason": "Caricamento fallito",
+    "sendFailed": "Invio messaggio non riuscito",
+    "typing": {
+      "named_one": "{{names}} sta scrivendo",
+      "named_many": "{{names}} stanno scrivendo",
+      "named_other": "{{names}} stanno scrivendo",
+      "several": "Diverse persone stanno scrivendo"
+    }
+  },
+  "menu": {
+    "saveImage": "Salva immagine",
+    "copyImage": "Copia immagine",
+    "openOriginal": "Apri originale",
+    "saveVideo": "Salva video",
+    "saveAudio": "Salva audio",
+    "copyLink": "Copia link",
+    "openLink": "Apri link",
+    "copySelectedText": "Copia testo selezionato",
+    "copyText": "Copia testo",
+    "markUnread": "Segna come non letto",
+    "editMessage": "Modifica messaggio",
+    "deleteMessage": "Elimina messaggio",
+    "linkCopied": "Link copiato",
+    "linkCopyFailed": "Impossibile copiare il link"
+  },
+  "attachment": {
+    "progress": {
+      "pausedTitle": "In pausa — {{percent}}"
+    },
+    "video": {
+      "cannotPlayDownload": "Impossibile riprodurre qui — scarica",
+      "unsupportedFormat": "Formato video non supportato",
+      "unsupportedBrowser": "Il tuo browser non supporta la riproduzione video."
+    },
+    "audio": {
+      "unsupportedBrowser": "Il tuo browser non supporta la riproduzione audio."
+    },
+    "federation": {
+      "remoteNamed": "Ospitato sull'istanza di {{sender}}. Scarica per conservare una copia locale.",
+      "remoteUnknown": "Ospitato sull'istanza del mittente. Scarica per conservare una copia locale.",
+      "partialGeneric": "Alcuni destinatari non possono salvare questo file nella cache locale.",
+      "partialInstance": "Istanza di {{username}} (limite: {{limit}})",
+      "partialList": "Impossibile memorizzare il file nella cache su {{instances}}. Possono comunque vederlo dalla tua.",
+      "listPair": "{{first}} e {{second}}"
+    }
+  },
+  "gif": {
+    "searchPlaceholder": "Cerca GIF",
+    "noResults": "Nessuna GIF trovata",
+    "noTrending": "Nessuna GIF di tendenza",
+    "attribution": "Offerto da Klipy"
+  },
+  "preview": {
+    "save": "Salva immagine",
+    "copy": "Copia immagine",
+    "alt": "Anteprima immagine"
+  },
+  "invite": {
+    "sentBy": "{{name}} ha inviato un invito",
+    "memberCount_one": "{{count}} membro",
+    "memberCount_many": "{{count}} membri",
+    "memberCount_other": "{{count}} membri",
+    "revoked": "Invito non più valido",
+    "join": "Unisciti",
+    "joining": "Accesso allo spazio…",
+    "joinFailed": "Impossibile unirsi"
+  },
+  "notification": {
+    "unknownSender": "Qualcuno",
+    "attachmentOnly": "Ha inviato un allegato"
+  },
+  "toasts": {
+    "uploadExpired": "Impossibile inviare \"{{content}}\" — caricamento scaduto.",
+    "uploadExpiredAttachmentOnly": "Impossibile inviare l'allegato — caricamento scaduto.",
+    "openedInNewTab": "Aperto in una nuova scheda",
+    "copiedGifLink": "Link GIF copiato",
+    "copiedImageLink": "Link immagine copiato"
+  }
+}

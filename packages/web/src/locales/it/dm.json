@@ -1,0 +1,147 @@
+{
+  "names": {
+    "group": "Gruppo",
+    "directMessage": "Messaggio diretto",
+    "theGroup": "il gruppo",
+    "unknownHandle": "sconosciuto",
+    "groupFallback": "DM di gruppo",
+    "emptyGroup": "Gruppo vuoto"
+  },
+  "preview": {
+    "image": "Immagine",
+    "video": "Video",
+    "audio": "Audio",
+    "files_one": "📎 {{count}} file",
+    "files_many": "📎 {{count}} file",
+    "files_other": "📎 {{count}} file",
+    "withSender": "{{name}}: {{text}}"
+  },
+  "system": {
+    "spaceInviteNamed": "📨 Ha inviato un invito a {{spaceName}}",
+    "spaceInvite": "📨 Ha inviato un invito a uno spazio",
+    "memberAdded": "{{actor}} ha aggiunto {{target}}",
+    "memberLeft": "{{target}} ha lasciato il gruppo",
+    "memberRemoved": "{{actor}} ha rimosso {{target}}",
+    "ownerChanged": "{{newOwner}} è ora il proprietario del gruppo",
+    "renamed": "{{actor}} ha rinominato il gruppo",
+    "nameCleared": "{{actor}} ha cancellato il nome del gruppo",
+    "iconChanged": "{{actor}} ha aggiornato l'icona del gruppo",
+    "generic": "Messaggio di sistema",
+    "someone": "qualcuno",
+    "aMember": "Un membro"
+  },
+  "deletedNotice": {
+    "accountDeleted": "L'account di questo utente è stato eliminato"
+  },
+  "memberRow": {
+    "viewProfile": "Visualizza profilo",
+    "transferOwnership": "Trasferisci proprietà",
+    "removeFromGroup": "Rimuovi dal gruppo",
+    "removeFriend": "Rimuovi amico",
+    "ownerTooltip": "Proprietario del gruppo",
+    "actions": "Azioni membro"
+  },
+  "roster": {
+    "owner": "Proprietario",
+    "sectionCount": "{{label}} — {{total}}"
+  },
+  "kick": {
+    "title": "Rimuovi dal gruppo",
+    "description": "Rimuovere {{name}} da questo gruppo? Non potrà più vedere i nuovi messaggi.",
+    "success": "{{name}} rimosso dal gruppo",
+    "failed": "Impossibile rimuovere il membro"
+  },
+  "transfer": {
+    "title": "Trasferisci proprietà",
+    "description": "Trasferire la proprietà a {{name}}? Perderai i privilegi di proprietario.",
+    "confirm": "Trasferisci",
+    "success": "Proprietà trasferita a {{name}}",
+    "failed": "Impossibile trasferire la proprietà"
+  },
+  "removeFriend": {
+    "failed": "Impossibile rimuovere l'amico"
+  },
+  "leave": {
+    "title": "Abbandona gruppo",
+    "description": "Abbandonare “{{name}}”? Non riceverai più messaggi da questa conversazione.",
+    "inProgress": "Uscita…",
+    "failed": "Impossibile lasciare il gruppo",
+    "explanation": "Non riceverai più messaggi da questa conversazione. Gli altri membri vedranno un messaggio di sistema."
+  },
+  "search": {
+    "trigger": "Trova o avvia una conversazione",
+    "placeholder": "Cerca…",
+    "emptyHint": "Cerca un utente per iniziare a chattare",
+    "conversations": "Conversazioni",
+    "users": "Utenti",
+    "searching": "Ricerca…",
+    "noResults": "Nessun risultato trovato",
+    "createFailed": "Impossibile creare il messaggio diretto"
+  },
+  "list": {
+    "title": "Messaggi",
+    "empty": "Nessuna conversazione ancora. Saluta qualcuno.",
+    "leaveGroup": "Abbandona gruppo",
+    "justNow": "ora",
+    "minutesShort_one": "{{count}} min",
+    "minutesShort_many": "{{count}} min",
+    "minutesShort_other": "{{count}} min",
+    "hoursShort_one": "{{count}} h",
+    "hoursShort_many": "{{count}} h",
+    "hoursShort_other": "{{count}} h",
+    "daysShort_one": "{{count}} g",
+    "daysShort_many": "{{count}} g",
+    "daysShort_other": "{{count}} g"
+  },
+  "newDm": {
+    "title": "Nuovo messaggio diretto",
+    "searchPlaceholder": "Cerca un utente…",
+    "noUsers": "Nessun utente trovato"
+  },
+  "addMember": {
+    "title": "Aggiungi amici al DM",
+    "description": "Seleziona amici da aggiungere a questa conversazione.",
+    "capacity": "{{current}}/{{max}}",
+    "searchPlaceholder": "Cerca amici…",
+    "limitReached": "Questo DM di gruppo ha raggiunto il limite di {{max}} membri.",
+    "alreadyInDm": "Già in questo DM",
+    "noMatch": "Nessun amico corrisponde alla ricerca",
+    "noFriends": "Nessun amico ancora",
+    "selectFriends": "Seleziona amici",
+    "addCount_one": "Aggiungi {{count}} amico",
+    "addCount_many": "Aggiungi {{count}} amici",
+    "addCount_other": "Aggiungi {{count}} amici",
+    "adding": "Aggiunta…",
+    "noOtherMember": "Impossibile determinare l'altro membro di questa conversazione.",
+    "failed": "Impossibile aggiungere membri"
+  },
+  "groupSettings": {
+    "title": "Impostazioni gruppo",
+    "general": "Generale",
+    "overview": "Panoramica",
+    "backToMenu": "Torna al menu impostazioni del DM di gruppo",
+    "changeIcon": "Cambia icona gruppo",
+    "icon": "Icona gruppo",
+    "clickToUpload": "Clicca per caricare",
+    "removeIcon": "Rimuovi icona gruppo",
+    "nameLabel": "Nome gruppo",
+    "nameAria": "Nome gruppo",
+    "nameCount": "{{current}}/{{max}}",
+    "addMember": "Aggiungi membro",
+    "groupFull": "Il gruppo è pieno",
+    "groupFullSuffix": "— Il gruppo è pieno",
+    "cropTitle": "Ritaglia icona gruppo",
+    "saveFailed": "Impossibile salvare le impostazioni"
+  },
+  "groupInfo": {
+    "title": "Info gruppo",
+    "plainTitle": "Info",
+    "notFound": "Conversazione non trovata.",
+    "notGroup": "Questa conversazione non ha informazioni di gruppo.",
+    "cancelEdit": "Annulla modifica",
+    "federated": "Gruppo federato",
+    "memberCount_one": "{{count}} membro",
+    "memberCount_many": "{{count}} membri",
+    "memberCount_other": "{{count}} membri"
+  }
+}

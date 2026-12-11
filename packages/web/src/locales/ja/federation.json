@@ -1,0 +1,328 @@
+{
+  "connections": {
+    "title": "接続済みインスタンス",
+    "description": "連合されたAxonインスタンス間でアカウントを連携します。",
+    "empty": "接続済みのリモートインスタンスがありません。追加して連合を始めましょう。",
+    "addButton": "+ インスタンスを追加",
+    "home": {
+      "title": "ホームインスタンス",
+      "asUser": "{{username}} として",
+      "local": "ローカル"
+    },
+    "status": {
+      "connected": "接続済み",
+      "disconnected": "未接続",
+      "unreachable": "接続不可",
+      "authExpired": "認証期限切れ"
+    },
+    "add": {
+      "title": "リモートインスタンスを追加",
+      "urlPlaceholder": "https://instance.example.com",
+      "probing": "確認中…",
+      "connect": "接続",
+      "connecting": "接続中…",
+      "registrationClosed": "このインスタンスは新規の連合登録を無効にしています。既存アカウントは引き続きログインできます。",
+      "passwordLabel": "{{host}} に接続するためのパスワードを入力",
+      "passwordPlaceholder": "普段ログインに使うパスワード",
+      "passwordHint": "パスワードはホームインスタンスでのみ検証され、{{host}} には送信されません。接続先には専用の認証情報のみが発行されます。",
+      "fallbackNotice": {
+        "credentialRefused": "{{host}} にはすでにアカウントが存在し、ホームインスタンス発行の認証情報を受け付けません。そのインスタンスで設定したパスワードでログインすると、その後発行済みの認証情報に切り替わります。",
+        "registrationClosed": "{{host}} は他インスタンスからの新規アカウントを受け付けていないため作成できませんでした。すでに {{host}} にアカウントがある場合は以下からログインしてください。"
+      },
+      "usernamePlaceholder": "このインスタンスでのユーザー名",
+      "remotePasswordLabel": "このインスタンス用のパスワード",
+      "remotePasswordPlaceholder": "リモートインスタンスのパスワード",
+      "loggingIn": "ログイン中…",
+      "loginAndConnect": "ログインして接続"
+    },
+    "filter": {
+      "all": "すべて",
+      "connected": "接続済み",
+      "disconnected": "未接続",
+      "issues": "問題あり",
+      "noMatch": "現在のフィルターに一致するインスタンスはありません。"
+    },
+    "sort": {
+      "dateAdded": "追加日",
+      "lastConnected": "最終接続"
+    },
+    "row": {
+      "asUser": "{{username}} として",
+      "added": "{{date}} に追加",
+      "connectedAgo": "{{time}} に接続",
+      "disconnectedAgo": "{{time}} に切断",
+      "lastConnectedAgo": "最終接続 {{time}}",
+      "remoteUserId": "リモートユーザーID",
+      "addedLabel": "追加日",
+      "disconnectedLabel": "未接続",
+      "lastConnectedLabel": "最終接続",
+      "homePasswordLabel": "ホームアカウントのパスワード",
+      "disconnect": "切断",
+      "reconnect": "再接続",
+      "reauthenticate": "再認証",
+      "forceRemove": "強制削除",
+      "deleteIdentity": "IDを削除",
+      "deleteIdentityDisabled": "IDを削除するには先に切断してください",
+      "reason": {
+        "unreachable": "このインスタンスに接続できませんでした。",
+        "sessionExpired": "保存されたセッションの期限が切れました。再認証して再接続してください。",
+        "reauthenticate": "接続するには再認証してください。",
+        "authenticateHome": "ホームインスタンスに接続するため認証してください。"
+      }
+    },
+    "forceRemove": {
+      "title": "エントリを強制削除",
+      "description": "{{name}} の登録エントリを削除します。リモートインスタンスには通知されません。完全に接続不能な場合のみ使用してください。",
+      "confirm": "強制削除"
+    },
+    "deleteIdentity": {
+      "title": "IDを削除",
+      "description": "<name>{{name}}</name> の連合IDを削除します。データの扱いを選択してください。",
+      "leave": {
+        "title": "静かに切断",
+        "description": "このインスタンスから切断します。アカウントとデータはそのまま残ります。"
+      },
+      "soft": {
+        "title": "ユーザーを削除",
+        "description": "アカウントを削除しメッセージは残します。「削除されたユーザー」と表示されます。"
+      },
+      "full": {
+        "title": "すべて完全消去",
+        "description": "アカウントとすべてのメッセージ、DM、リアクション、ファイルを削除します。何も残りません。"
+      },
+      "scope": {
+        "heading": "対象範囲",
+        "this": "このインスタンスのみ",
+        "select": "インスタンスを選択…",
+        "all": "すべてのリモートインスタンス"
+      },
+      "deleting": "削除中…",
+      "disconnect": "切断",
+      "confirm": "IDを削除",
+      "toast": {
+        "disconnected": "切断しました",
+        "deleted_other": "{{count}}件のインスタンスでIDを削除しました",
+        "ownsSpaces": "{{host}}：先にスペースの所有権を譲渡してください",
+        "failed": "{{host}}: {{error}}",
+        "failedGeneric": "失敗"
+      }
+    },
+    "action": {
+      "friendRequest": "フレンド申請",
+      "spaceJoin": "スペース参加",
+      "directMessage": "ダイレクトメッセージ",
+      "friendRequestTo": "{{target}} へのフレンド申請",
+      "joinSpace": "{{target}} に参加",
+      "directMessageTo": "{{target}} へのダイレクトメッセージ",
+      "instanceConnect": "接続",
+      "connectTo": "{{target}} に接続"
+    },
+    "pending": {
+      "title": "承認待ちのピアリング",
+      "description": "これらのリクエストを進めるには管理者の承認が必要です。",
+      "onPeer": "<peer>{{peer}}</peer> 上",
+      "cancelling": "キャンセル中…",
+      "cancelled": "ピアリング申請をキャンセルしました",
+      "cancelFailed": "キャンセルに失敗しました：{{error}}"
+    },
+    "outcomes": {
+      "title": "最近のピアリング結果",
+      "approved": "{{host}} へのピアリング申請が管理者に承認されました。",
+      "denied": "{{host}} へのピアリング申請が管理者に拒否されました。",
+      "expired": "{{host}} へのピアリング申請は管理者の操作なく期限切れになりました。",
+      "originalAction": "元の操作：{{action}}",
+      "retry": "{{action}} を再試行",
+      "dismissing": "閉じています…",
+      "dismissFailed": "閉じるのに失敗しました：{{error}}",
+      "dismissAllFailed": "すべて閉じるのに失敗しました：{{error}}"
+    },
+    "peering": {
+      "unavailable": "管理者がピアリングを承認するまで {{name}} のユーザーとのメッセージは中継できません。",
+      "inProgress": "{{name}} とのピアリングを設定中です。まもなくメッセージが中継されます。"
+    }
+  },
+  "admin": {
+    "title": "連合",
+    "description": "連合リレー、シークレットローテーション、接続先インスタンスを管理します。",
+    "relay": {
+      "title": "リレー設定",
+      "description": "連合インスタンス間のDM中継を制御します。有効にすると接続先インスタンスのユーザーとのDMがサーバー間で中継されます。",
+      "enable": {
+        "label": "DMリレーを有効化",
+        "description": "ピアインスタンス間でダイレクトメッセージを中継する"
+      },
+      "autoAccept": {
+        "label": "ピアリングを自動承認",
+        "description": "他インスタンスからのピアリング申請を自動的に承認します。無効時は手動開始のピアリングのみ許可されます。"
+      },
+      "ttl": {
+        "label": "リレー保持期間（日）",
+        "description": "中継メッセージをクリーンアップ前に送信箱へ保持する日数"
+      },
+      "rotation": {
+        "label": "既定のシークレット更新間隔（日）",
+        "description": "新規ピアの自動ローテーション間隔。既存ピアは現在の設定を保持します。"
+      }
+    },
+    "status": {
+      "active": "有効",
+      "pending": "保留中",
+      "unreachable": "接続不可",
+      "rejected": "拒否（自動ピアリング不可）",
+      "rejectedShort": "拒否済み",
+      "revoked": "無効化済み",
+      "awaitingApproval": "承認待ち",
+      "needsAttention": "要注意"
+    },
+    "filter": {
+      "statusHeading": "ステータス",
+      "sort": {
+        "domain": "ドメイン（A-Z）",
+        "lastSeen": "最終確認",
+        "dateAdded": "追加日",
+        "failures": "失敗回数",
+        "revokedDate": "無効化日"
+      }
+    },
+    "views": {
+      "active": "有効",
+      "revoked": "無効化済み"
+    },
+    "peer": {
+      "instanceName": "インスタンス名",
+      "revokedMeta": "無効化：{{revoked}} · ピアリング：{{peered}}",
+      "unreachableMeta": "最終確認：{{lastSeen}} · {{failures}}",
+      "activeMeta": "最終確認：{{lastSeen}} · 同期：{{synced}}",
+      "failures_other": "{{count}}回の失敗",
+      "reinitiate": "ピアリングを再開始",
+      "deletePermanently": "完全に削除",
+      "consecutiveFailures": "連続失敗数",
+      "authFailures": "認証失敗数",
+      "lastFailure": "最終失敗",
+      "peeredSince": "ピアリング開始",
+      "secretRotated": "シークレット更新",
+      "autoRotate": "自動ローテーション",
+      "rotationStatus": "ローテーション状態",
+      "rotateEvery_other": "{{count}}日ごと",
+      "defaultTag": "（既定）",
+      "inProgress": "進行中",
+      "idle": "退席中",
+      "intervalRange": "1〜365の間にしてください",
+      "intervalUpdated": "ローテーション間隔を更新しました",
+      "checking": "確認中…",
+      "checkNow": "今すぐ確認",
+      "resetPeering": "ピアリングをリセット",
+      "rotateSecret": "シークレットを更新",
+      "rotationInProgress": "ローテーションはすでに進行中です",
+      "revoke": "無効化",
+      "editInterval": "ローテーション間隔を編集"
+    },
+    "approvals": {
+      "title": "承認待ちのリクエスト",
+      "outboundTitle_other": "{{name}} — {{count}}人がピアリングを希望",
+      "requested": "{{time}} にリクエスト",
+      "subscriber": {
+        "friendAdd": "{{target}} へのフレンド申請",
+        "spaceJoin": "{{target}} への参加を希望",
+        "directMessage": "{{target}} へのDMを希望",
+        "instanceConnect": "{{target}} のアカウントを接続"
+      },
+      "approve": "承認",
+      "deny": "拒否",
+      "established": "{{name}} とピアリングを確立しました",
+      "deniedToast": "{{name}} からのピアリング申請を拒否しました",
+      "confirm": {
+        "approveTitle": "ピアリング申請を承認",
+        "denyTitle": "ピアリング申請を拒否",
+        "approveOutbound_other": "{{count}}人の申請ユーザーに代わり {{name}} とピアリングハンドシェイクを開始します。リモートインスタンスが到達可能である必要があります。",
+        "approveInbound": "{{name}} とピアリングハンドシェイクを開始します。リモートインスタンスが到達可能である必要があります。",
+        "denyOutbound_other": "送信ピアリング申請を却下し、申請したユーザーに通知します。同じ操作を行えば再度申請できます。",
+        "denyInbound": "この申請を却下し、{{name}} からの今後の自動ピアリング申請をブロックします。拒否されたピア一覧から後で解除できます。",
+        "approveAndPeer": "承認してピア接続",
+        "approve": "承認",
+        "denyAndNotify": "却下して通知",
+        "deny": "拒否"
+      }
+    },
+    "resetCleanup": {
+      "title": "リセット後の整理",
+      "peerReset": "{{name}} がリセットされました",
+      "peerResetDescription": "このドメインで新しいインスタンスが稼働しています。古いフレンド関係やDMを修復するため、フェデレーションを再構築してください。",
+      "repeer": "再ピア接続",
+      "resetToast": "{{host}} がリセットされました — フェデレーションの再構築が必要です",
+      "repeerIncomplete": "再ピア接続が完了していません — {{name}} 側に古いピア設定が残っています。先方の管理者がリセットした後、再度ピア接続してください。",
+      "repeerInitiated": "{{name}} との再ピア接続を開始しました",
+      "removed": "{{username}} とそのすべてのコンテンツを削除しました",
+      "ownsSpaces": "{{username}} はスペースを所有しています — 先に所有権を譲渡してください（スペース設定 → 所有権）。",
+      "staleRemote": "リモートインスタンス側に古いピア設定が残っています。先方の管理者にリセットを依頼した後、再度ピア接続してください。",
+      "eventSummary": "<host>{{host}}</host> がリセットされました — {{identities}} を自動整理し、ローカルコンテンツを持つ {{accounts}} を切り離しました。切り離されたアカウントはローカルで引き続き利用でき、所有者は既存のパスワードでアクセスを維持します。所有者は両方にログインした状態で、アカウント設定（アカウント → 切り離し通知）から新しいホームIDに再連携できます。",
+      "identitiesCleaned_other": "複製ID {{count}}件",
+      "accountsDetached_other": "アカウント {{count}}件",
+      "memberships_other": "メンバーシップ {{count}}件",
+      "messages_other": "メッセージ {{count}}件",
+      "owns": "所有スペース: {{spaces}}",
+      "dismissKeep": "閉じる — 切り離されたアカウントをすべて保持",
+      "confirm": {
+        "repeerTitle": "フェデレーションを再構築",
+        "removeTitle": "切り離されたアカウントを削除",
+        "repeerDescription": "ローカルのピア記録を削除し、{{origin}} と新しく認証ハンドシェイクを開始します。リモート側が到達可能であり、（自動承認でない場合は）申請を承認する必要があります。",
+        "removeDescription": "このインスタンス上の {{username}} とそのすべてのコンテンツを完全に削除しますか？この操作は取り消せません。",
+        "repeerConfirm": "再ピア接続して修復",
+        "removeConfirm": "完全に削除"
+      }
+    },
+    "peers": {
+      "title": "ピア接続済みインスタンス",
+      "empty": "フェデレーションピアはまだ設定されていません。ユーザーがリモートインスタンスに接続すると自動的に作成されます。",
+      "noMatch": "現在のフィルターに一致するピアはありません。",
+      "noRevoked": "失効済みのピアはありません。",
+      "backOnline": "{{name}} がオンラインに復帰しました",
+      "stillUnreachable": "{{name}} はまだ到達できません",
+      "rotationInitiated": "シークレットのローテーションを開始しました — 15分間の猶予期間があります",
+      "revoked": "ピアを失効しました",
+      "reinitiated": "ピア接続を再開しました",
+      "reinitiateFailed": "ピア記録は削除されましたがハンドシェイクに失敗しました: {{error}}。{{origin}} と手動で再ピア接続してください",
+      "deleted": "ピアを完全に削除しました",
+      "resetDone": "{{name}} のピア接続をリセットしました",
+      "confirm": {
+        "rotate": {
+          "title": "HMACシークレットをローテーション",
+          "description": "{{name}} 用の新しいHMACシークレットを生成します。両インスタンスは15分間の猶予期間中、新旧両方のシークレットを受け入れます。",
+          "confirm": "ローテーション"
+        },
+        "revoke": {
+          "title": "ピアを失効",
+          "description": "{{name}} とのフェデレーション中継通信をすべて停止し、保留中の送信キューを削除します。後からピア接続を再開できます。",
+          "confirm": "無効化"
+        },
+        "reinitiate": {
+          "title": "ピアリングを再開始",
+          "description": "失効済みの記録を削除し、{{origin}} と新しいハンドシェイクを開始します。リモートインスタンスが到達可能である必要があります。",
+          "confirm": "再開する"
+        },
+        "delete": {
+          "title": "ピア記録を削除",
+          "description": "{{name}} のピア記録を完全に削除します。この操作は取り消せません。",
+          "confirm": "削除"
+        },
+        "reset": {
+          "title": "ピアリングをリセット",
+          "description": "{{name}} とのピア接続をリセットしますか？ローカルのピア記録と保留中の送信キューがすべて削除されます。リセット後はリモート管理者と別経路でピア接続を再開する必要があります。この操作は取り消せません。",
+          "confirm": "リセット"
+        }
+      }
+    }
+  },
+  "toasts": {
+    "connectionLost": "{{label}} への接続が切れました — 再接続中...",
+    "reconnected": "{{label}} に再接続しました",
+    "relinked": "アカウントを {{domain}} に再連携しました",
+    "pendingPeering_other": "保留中のピアリング申請が {{count}} 件あります",
+    "relayRejected": "{{label}} へメッセージを中継できません — {{reason}}",
+    "fileNotCached": "{{instances}} にファイルをキャッシュできませんでした。あなたのインスタンスからは引き続き閲覧できます。",
+    "fileNotCachedInstance": "{{username}} のインスタンス（上限: {{limit}} MB）",
+    "peeringApproved": "ピアリング申請が承認されました",
+    "peeringDenied": "ピアリング申請が却下されました",
+    "peeringExpired": "ピアリング申請の有効期限が切れました"
+  }
+}

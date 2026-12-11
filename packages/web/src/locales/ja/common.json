@@ -1,0 +1,154 @@
+{
+  "appName": "Axon",
+  "actions": {
+    "save": "保存",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "delete": "削除",
+    "confirm": "確認",
+    "copy": "コピー",
+    "copied": "コピー済み",
+    "retry": "再試行",
+    "back": "戻る",
+    "done": "完了",
+    "edit": "編集",
+    "remove": "削除",
+    "add": "追加",
+    "apply": "適用",
+    "reset": "リセット",
+    "continue": "続行",
+    "dismiss": "閉じる",
+    "ok": "OK",
+    "search": "検索",
+    "clear": "クリア",
+    "change": "変更",
+    "refresh": "更新",
+    "openLink": "リンクを開く",
+    "tryAgain": "もう一度試す",
+    "reply": "返信",
+    "addReaction": "リアクションを追加",
+    "addSuperReaction": "スーパーリアクションを追加",
+    "share": "共有",
+    "accept": "承認",
+    "decline": "辞退",
+    "pause": "一時停止",
+    "resume": "再開",
+    "abort": "中止",
+    "dismissAll": "すべて閉じる",
+    "filter": "フィルター",
+    "sort": "並び替え",
+    "sortBy": "並び替え順",
+    "leave": "退出",
+    "invitePeople": "メンバーを招待",
+    "previous": "前へ",
+    "next": "次へ",
+    "preview": "プレビュー",
+    "logIn": "ログイン"
+  },
+  "states": {
+    "loading": "読み込み中…",
+    "saving": "保存中…",
+    "saved": "保存済み",
+    "unknown": "不明",
+    "none": "なし",
+    "enabled": "有効",
+    "disabled": "無効",
+    "on": "オン",
+    "off": "オフ",
+    "yes": "はい",
+    "no": "いいえ",
+    "optional": "任意",
+    "required": "必須",
+    "default": "デフォルト",
+    "recommended": "推奨",
+    "online": "オンライン",
+    "idle": "退席中",
+    "doNotDisturb": "取り込み中",
+    "offline": "オフライン",
+    "loadingSettings": "設定を読み込み中…",
+    "loadSettingsFailed": "設定を読み込めませんでした。",
+    "settingsSaved": "設定を保存しました",
+    "saveFailed": "保存に失敗しました",
+    "scanning": "スキャン中…",
+    "pleaseWait": "お待ちください…"
+  },
+  "labels": {
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "displayName": "表示名",
+    "friends": "フレンド",
+    "members": "メンバー",
+    "settings": "設定",
+    "dangerZone": "危険な操作",
+    "searchMembers": "メンバーを検索…",
+    "noMembersFound": "メンバーが見つかりません",
+    "or": "または",
+    "nameAZ": "名前（A-Z）"
+  },
+  "time": {
+    "today": "今日 {{time}}",
+    "yesterday": "昨日 {{time}}",
+    "never": "なし",
+    "justNow": "たった今",
+    "minutesShort": "{{minutes}}分",
+    "hoursMinutesShort": "{{hours}}時間 {{minutes}}分",
+    "elapsed": "{{duration}} 経過"
+  },
+  "units": {
+    "ms": "{{value}} ms",
+    "percent": "{{value}}%",
+    "kbps": "{{value}} kbps",
+    "mbps": "{{value}} Mbps"
+  },
+  "colors": {
+    "mint": "Mint",
+    "sky": "スカイ",
+    "lavender": "ラベンダー",
+    "coral": "Coral",
+    "rose": "ローズ",
+    "teal": "ティール",
+    "amber": "アンバー",
+    "peach": "ピーチ"
+  },
+  "language": {
+    "label": "言語",
+    "description": "メニュー、ボタン、システムメッセージがこの言語で表示されます。他の人のメッセージは書かれた言語のまま表示されます。"
+  },
+  "crash": {
+    "title": "問題が発生しました",
+    "reload": "ページを再読み込み",
+    "details": "エラーの詳細"
+  },
+  "app": {
+    "loading": "Axonを読み込み中",
+    "loadingStages": {
+      "authPending": "認証中...",
+      "authDone": "認証OK",
+      "serversPending": "サーバーを同期中...",
+      "serversDone": "サーバーOK",
+      "voicePending": "LiveKitを準備中...",
+      "voiceDone": "LiveKit準備完了"
+    }
+  },
+  "chrome": {
+    "toggleMemberList": "メンバー一覧を表示/非表示",
+    "closeSettings": "設定を閉じる"
+  },
+  "sourceCode": {
+    "label": "ソースコード（AGPL）",
+    "labelWithBuild": "ソースコード（AGPL）· {{build}}",
+    "title": "このインスタンスで稼働中のバージョンのソースコードを表示（AGPL-3.0）"
+  },
+  "devices": {
+    "newAudioInput": "{{label}} を検出しました。切り替えるには音声設定で選択してください。",
+    "unnamedAudioInput": "新しいオーディオデバイス"
+  },
+  "swUpdate": {
+    "ready": "新しいバージョンのAxonの準備ができました",
+    "waitingInSession": "更新準備完了 — セッション終了後に適用されます",
+    "reloadNow": "今すぐ更新",
+    "confirmReload": "強制的に再読み込み",
+    "confirmSessionWarning": "今再読み込みすると、進行中の通話・録画・転送が中断されます。",
+    "dismiss": "更新通知を閉じる"
+  }
+}

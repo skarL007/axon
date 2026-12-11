@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "label": "Axon",
+    "updatedDot": "Axon a été mis à jour"
+  },
+  "header": {
+    "title": "Axon",
+    "tagline": "Messagerie open source que vous pouvez héberger vous-même."
+  },
+  "whatsNew": {
+    "title": "Nouveautés",
+    "updated": "Mis à jour vers {{version}}",
+    "current": "Vous utilisez {{version}}",
+    "noVersion": "Notes de version pour chaque sortie",
+    "action": "Lire les notes de version"
+  },
+  "community": {
+    "title": "Rejoindre la communauté Axon",
+    "body": "Discutez avec les créateurs d'Axon, posez vos questions et partagez vos retours.",
+    "join": "Rejoindre",
+    "open": "Ouvrir",
+    "pending": "Demande envoyée",
+    "retry": "Réessayer",
+    "unreachable": "L'instance de la communauté est injoignable.",
+    "notListed": "L'espace communautaire n'est pas disponible pour le moment."
+  },
+  "support": {
+    "title": "Soutenir le projet",
+    "body": "Aide à financer les licences développeur nécessaires aux boutiques d'applications et les autres frais du projet.",
+    "action": "Ouvrir la page de soutien"
+  },
+  "insights": {
+    "title": "Statistiques",
+    "body": "Chiffres publics sur les téléchargements, instances et activité.",
+    "action": "Ouvrir les statistiques"
+  },
+  "report": {
+    "title": "Signaler un bug ou proposer une fonctionnalité",
+    "body": "Votre version et votre navigateur sont préremplis.",
+    "bug": "Signaler un bug",
+    "feature": "Proposer une fonctionnalité"
+  },
+  "host": {
+    "title": "Hébergez votre propre instance",
+    "body": "Faites tourner Axon sur votre propre serveur et invitez qui vous voulez.",
+    "action": "Lire le guide d'installation"
+  },
+  "desktop": {
+    "title": "Obtenir l'app de bureau",
+    "body": "Appuyer pour parler, raccourcis globaux et statut d'activité.",
+    "action": "Télécharger"
+  },
+  "instance": {
+    "title": "Cette instance"
+  },
+  "footer": {
+    "license": "Licence (AGPL-3.0)",
+    "security": "Signaler une faille de sécurité",
+    "contributors": "Contributeurs",
+    "source": "Code source sur GitHub"
+  }
+}
