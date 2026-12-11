@@ -129,7 +129,7 @@ O **Axon Servidor Portátil** empacota o servidor completo (Axon App + SQLite + 
 
 ### Passo a Passo no Windows (`Axon Servidor.exe`)
 
-1. Baixe **`Axon-Servidor-1.8.7.zip`** em `https://github.com/skarL007/axon/releases/latest`.
+1. Baixe **[`Axon-Servidor-1.8.7.zip`](https://github.com/skarL007/axon/releases/download/v1.8.7/Axon-Servidor-1.8.7.zip)** (ou acesse [`releases/latest`](https://github.com/skarL007/axon/releases/latest)).
 2. Clique com o botão direito no `.zip` → **Extrair tudo…** para uma pasta própria (ex.: `C:\Users\Voce\Axon-Servidor` ou em outro disco `D:\Axon-Servidor`).
 3. Abra **`Axon Servidor.exe`** (ícone oficial do Axon). Na primeira execução, o **Assistente Guiado de 3 Passos** é exibido:
    - **Passo 1 — Identidade & Privacidade:** defina o nome do servidor (ex.: `meu-servidor`) e escolha se novas contas entram **somente por convite** (padrão recomendado) ou cadastro aberto.

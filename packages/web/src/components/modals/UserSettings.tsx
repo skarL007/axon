@@ -158,7 +158,7 @@ export function UserSettingsModal() {
           </div>
 
           {/* Nav list */}
-          <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col">
+          <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col min-w-0 overflow-hidden">
             <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.userSettings')}</div>
             <button onClick={() => handleTabClick('account')} className={tabClass('account')}>{t('settings:nav.tabs.account')}</button>
             <button onClick={() => handleTabClick('appearance')} className={tabClass('appearance')}>{t('settings:nav.tabs.appearance')}</button>
@@ -197,8 +197,13 @@ export function UserSettingsModal() {
             </button>
 
             {instanceInfo && (
-              <div className="px-3 pt-2">
-                <SourceCodeLink sourceCodeUrl={instanceInfo.sourceCodeUrl} version={instanceInfo.version} commit={instanceInfo.commit} />
+              <div className="px-3 pt-2 min-w-0">
+                <SourceCodeLink
+                  sourceCodeUrl={instanceInfo.sourceCodeUrl}
+                  version={instanceInfo.version}
+                  commit={instanceInfo.commit}
+                  layout="stacked"
+                />
               </div>
             )}
           </div>
@@ -252,7 +257,7 @@ export function UserSettingsModal() {
               </button>
 
               {instanceInfo && (
-                <div className="px-3 pt-2">
+                <div className="px-3 pt-2 min-w-0">
                   <SourceCodeLink sourceCodeUrl={instanceInfo.sourceCodeUrl} version={instanceInfo.version} commit={instanceInfo.commit} />
                 </div>
               )}

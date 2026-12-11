@@ -7,6 +7,8 @@ interface SourceCodeLinkProps {
   version?: string;
   /** Short git commit/tag of the running build; appended to pin the exact version. */
   commit?: string | null;
+  /** Narrow sidebars stack the build tag on a second line so nothing clips. */
+  layout?: 'inline' | 'stacked';
   /** Extra classes for layout composition (alignment, spacing) at the call site. */
   className?: string;
 }
@@ -22,17 +24,26 @@ interface SourceCodeLinkProps {
  * Rendered on every network-facing surface (settings sidebars, pre-auth pages)
  * so any network user — authenticated or anonymous — can reach the source.
  */
-export function SourceCodeLink({ sourceCodeUrl, version, commit, className }: SourceCodeLinkProps) {
+export function SourceCodeLink({
+  sourceCodeUrl,
+  version,
+  commit,
+  layout = 'inline',
+  className,
+}: SourceCodeLinkProps) {
   const { t } = useTranslation('common');
   const build = version ? `v${version}${commit ? ` (${commit})` : ''}` : '';
   const label = build ? t('sourceCode.labelWithBuild', { build }) : t('sourceCode.label');
+  const isStacked = layout === 'stacked' && build.length > 0;
 
   return (
     <a
       href={sourceCodeUrl}
       target="_blank"
       rel="noreferrer noopener"
-      className={`inline-flex items-center gap-1.5 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors${
+      className={`${
+        isStacked ? 'flex items-start' : 'inline-flex items-center'
+      } gap-1.5 max-w-full min-w-0 text-xs text-txt-tertiary hover:text-txt-secondary transition-colors${
         className ? ` ${className}` : ''
       }`}
       title={`${t('sourceCode.title')}${build ? ` — ${build}` : ''}`}
@@ -47,12 +58,19 @@ export function SourceCodeLink({ sourceCodeUrl, version, commit, className }: So
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        className="flex-shrink-0"
+        className={`flex-shrink-0${isStacked ? ' mt-[2px]' : ''}`}
       >
         <polyline points="16 18 22 12 16 6" />
         <polyline points="8 6 2 12 8 18" />
       </svg>
-      <span className="truncate">{label}</span>
+      {isStacked ? (
+        <span className="min-w-0 flex-1 flex flex-col leading-tight">
+          <span className="truncate">{t('sourceCode.label')}</span>
+          <span className="truncate text-[11px] font-mono tabular-nums opacity-75 mt-0.5">{build}</span>
+        </span>
+      ) : (
+        <span className="truncate min-w-0">{label}</span>
+      )}
     </a>
   );
 }
