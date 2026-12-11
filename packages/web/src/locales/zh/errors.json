@@ -258,5 +258,7 @@
   "space_avatar_format_unsupported": "空间头像须为 PNG、GIF、WebP、AVIF 或 JPEG 图片。",
   "watch_party_protected_service": "该流媒体服务不允许在其自有网站之外播放视频。",
   "watch_party_playlist_unavailable": "无法加载该 YouTube 播放列表。它可能是私享、为空或不可用。",
-  "watch_party_queue_full": "一起看播放列表已满。"
+  "watch_party_queue_full": "一起看播放列表已满。",
+  "guest_not_allowed": "此链接不允许无账号访客加入。",
+  "guest_nickname_invalid": "昵称长度需在 {{min}} 到 {{max}} 个字符之间。"
 }

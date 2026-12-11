@@ -28,6 +28,8 @@ export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   registration_closed: 'Registration is closed',
   invite_required: 'An invite is required to register',
   invite_invalid: 'Invite is invalid or expired',
+  guest_not_allowed: 'Guest access without login is not enabled for this link',
+  guest_nickname_invalid: 'Nickname must be between {{min}} and {{max}} characters',
   current_password_incorrect: 'Current password is incorrect',
   password_unchanged: 'New password must differ from the current password',
   display_name_too_long: 'Display name can be at most {{max}} characters',

@@ -11,6 +11,7 @@ export interface SpaceInviteSnapshot {
   avatarColor: AvatarColor | null;
   memberCount: number;
   instanceName: string;
+  allowGuestJoin: boolean;
 }
 
 /**
@@ -42,6 +43,7 @@ export function getLocalInviteSnapshot(inviteCode: string): SpaceInviteSnapshot 
     avatarColor: (space.avatarColor as AvatarColor | null) ?? null,
     memberCount,
     instanceName,
+    allowGuestJoin: space.allowGuestJoin === 1 && space.visibility !== 'request',
   };
 }
 
@@ -74,6 +76,7 @@ export async function fetchSpaceInviteSnapshot(
       avatarColor: data.avatarColor ?? null,
       memberCount: typeof data.memberCount === 'number' ? data.memberCount : 0,
       instanceName: data.instanceName ?? 'Axon',
+      allowGuestJoin: data.allowGuestJoin === true,
     };
   } catch {
     return null;

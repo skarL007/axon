@@ -3,6 +3,8 @@ import type {
   UpdateSpaceProfileRequest,
   SetSpaceAvatarRequest,
   AuthResponse,
+  GuestAuthRequest,
+  GuestAuthResponse,
   PeerEnsureRequest,
   RegisterRequest,
   LoginRequest,
@@ -174,6 +176,7 @@ export class BackspaceApiClient {
   readonly auth: {
     register: (data: RegisterRequest) => Promise<AuthResponse>;
     login: (data: LoginRequest) => Promise<AuthResponse>;
+    guest: (data: GuestAuthRequest) => Promise<GuestAuthResponse>;
     checkUsername: (username: string) => Promise<CheckUsernameResponse>;
     checkInvite: (token: string) => Promise<CheckInviteResponse>;
     attachProof: (targetDomain: string) => Promise<AttachProofResponse>;
@@ -517,6 +520,8 @@ export class BackspaceApiClient {
         request<AuthResponse>('POST', '/auth/register', data, false),
       login: (data: LoginRequest) =>
         request<AuthResponse>('POST', '/auth/login', data, false),
+      guest: (data: GuestAuthRequest) =>
+        request<GuestAuthResponse>('POST', '/auth/guest', data, false),
       checkUsername: (username: string) =>
         request<CheckUsernameResponse>('GET', `/auth/check-username?username=${encodeURIComponent(username)}`, undefined, false),
       checkInvite: (token: string) =>

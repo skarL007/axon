@@ -11,6 +11,7 @@ export * from './cooldown.js';
 export * from './reactions.js';
 export * from './profileCosmetics.js';
 export * from './spaceProfile.js';
+export * from './guestNickname.js';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -47,6 +48,7 @@ export interface User {
   status: UserStatus;
   customStatus: string | null;
   isAdmin: boolean;
+  isGuest?: boolean;
   isDeleted?: boolean;
   discoverable?: boolean;
   profileUpdatedAt?: number;
@@ -121,6 +123,7 @@ export interface Space {
   avatarColor: AvatarColor | null;
   ownerId: string;
   inviteCode: string | null;
+  allowGuestJoin?: boolean;
   visibility: SpaceVisibility;
   directoryListed: boolean;
   description: string | null;
@@ -135,6 +138,7 @@ export interface InvitePreview {
   avatarColor: AvatarColor | null;
   memberCount: number;
   instanceName: string;
+  allowGuestJoin?: boolean;
 }
 
 export interface ExploreSpace {
@@ -915,6 +919,17 @@ export interface AuthResponse {
   user: User;
 }
 
+export interface GuestAuthRequest {
+  inviteToken?: string;
+  spaceInviteCode?: string;
+  nickname?: string;
+  avatarColor?: string;
+}
+
+export interface GuestAuthResponse extends AuthResponse {
+  space?: Space;
+}
+
 export interface CreateSpaceRequest {
   name: string;
   icon?: string;
@@ -945,6 +960,7 @@ export interface UpdateSpaceRequest {
   avatarColor?: string;
   visibility?: SpaceVisibility;
   directoryListed?: boolean;
+  allowGuestJoin?: boolean;
   description?: string;
 }
 
@@ -2038,6 +2054,8 @@ export interface InviteLinkSummary {
   lastRedeemedAt: number | null;
   /** Server-constructed full URL, e.g. `https://host.example/register?invite=<token>`. Clients must NOT assemble this themselves. */
   url: string;
+  /** Whether recipients can enter without creating an account/password (nickname or random nick only). */
+  allowGuest?: boolean;
 }
 
 export interface InviteRedemption {
@@ -2053,12 +2071,14 @@ export interface CreateInviteRequest {
   name: string;
   maxUses: number | null;
   expiresAt: number | null;
+  allowGuest?: boolean;
 }
 
 export interface UpdateInviteRequest {
   name?: string;
   maxUses?: number | null;
   expiresAt?: number | null;
+  allowGuest?: boolean;
 }
 
 export interface ReinstateInviteRequest {
@@ -2074,6 +2094,7 @@ export interface ReinstateInviteResponse {
 export interface CheckInviteValidResponse {
   valid: true;
   name: string;
+  allowGuest?: boolean;
 }
 
 export interface CheckInviteInvalidResponse {

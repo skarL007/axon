@@ -394,6 +394,7 @@ function CreateInviteModal({ onClose, onCreated }: CreateInviteModalProps) {
   const [maxUses, setMaxUses] = useState('1');
   const [expiryId, setExpiryId] = useState<ExpiryPresetId>('7d');
   const [customDateTime, setCustomDateTime] = useState<string>('');
+  const [allowGuest, setAllowGuest] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -441,7 +442,7 @@ function CreateInviteModal({ onClose, onCreated }: CreateInviteModalProps) {
 
     setSubmitting(true);
     try {
-      const created = await api.invites.create({ name: trimmed, maxUses: maxUsesNum, expiresAt });
+      const created = await api.invites.create({ name: trimmed, maxUses: maxUsesNum, expiresAt, allowGuest });
       try {
         await navigator.clipboard.writeText(created.url);
         addToast(t('admin:invites.createModal.createdCopied'), 'success', 2000);
@@ -561,6 +562,35 @@ function CreateInviteModal({ onClose, onCreated }: CreateInviteModalProps) {
           />
         </div>
 
+        {/* Allow guest entry without login */}
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.03] border border-white/[0.06] px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="text-[13px] font-medium text-txt-primary">
+              {t('admin:invites.form.allowGuest')}
+            </div>
+            <p className="text-[11.5px] text-txt-tertiary leading-snug mt-0.5">
+              {t('admin:invites.form.allowGuestHint')}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={allowGuest}
+            aria-label={t('admin:invites.form.allowGuest')}
+            disabled={submitting}
+            onClick={() => setAllowGuest((v) => !v)}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
+              allowGuest ? 'bg-accent-mint' : 'bg-white/15'
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface-base transition-transform ${
+                allowGuest ? 'translate-x-[18px]' : 'translate-x-[3px]'
+              }`}
+            />
+          </button>
+        </div>
+
         {/* Actions */}
         <div className="flex justify-center pt-2">
           <div className="glass-bubble rounded-full px-4 py-2 flex items-center gap-3 animate-slide-up">
@@ -606,6 +636,7 @@ function EditInviteModal({ invite, onClose, onUpdated }: EditInviteModalProps) {
   const [maxUses, setMaxUses] = useState(invite.maxUses?.toString() ?? '1');
   const [expiryId, setExpiryId] = useState<EditExpiryId>('keep');
   const [customDateTime, setCustomDateTime] = useState<string>('');
+  const [allowGuest, setAllowGuest] = useState(Boolean(invite.allowGuest));
   const [submitting, setSubmitting] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -647,9 +678,10 @@ function EditInviteModal({ invite, onClose, onUpdated }: EditInviteModalProps) {
     }
 
     // Build a partial body — only include fields the user actually changed.
-    const body: { name?: string; maxUses?: number | null; expiresAt?: number | null } = {};
+    const body: { name?: string; maxUses?: number | null; expiresAt?: number | null; allowGuest?: boolean } = {};
     if (trimmed !== invite.name) body.name = trimmed;
     if (newMax !== invite.maxUses) body.maxUses = newMax;
+    if (allowGuest !== Boolean(invite.allowGuest)) body.allowGuest = allowGuest;
 
     const resolved = resolveExpiryFromSelector(expiryId, customDateTime);
     if (resolved.kind === 'invalid') {
@@ -780,6 +812,35 @@ function EditInviteModal({ invite, onClose, onUpdated }: EditInviteModalProps) {
             showKeep={true}
             disabled={submitting}
           />
+        </div>
+
+        {/* Allow guest entry without login */}
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-white/[0.03] border border-white/[0.06] px-3.5 py-2.5">
+          <div className="min-w-0">
+            <div className="text-[13px] font-medium text-txt-primary">
+              {t('admin:invites.form.allowGuest')}
+            </div>
+            <p className="text-[11.5px] text-txt-tertiary leading-snug mt-0.5">
+              {t('admin:invites.form.allowGuestHint')}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={allowGuest}
+            aria-label={t('admin:invites.form.allowGuest')}
+            disabled={submitting}
+            onClick={() => setAllowGuest((v) => !v)}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
+              allowGuest ? 'bg-accent-mint' : 'bg-white/15'
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface-base transition-transform ${
+                allowGuest ? 'translate-x-[18px]' : 'translate-x-[3px]'
+              }`}
+            />
+          </button>
         </div>
 
         {/* Actions */}
@@ -1294,6 +1355,11 @@ function InviteRow({ invite, expanded, onToggleExpand, onMutate }: InviteRowProp
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 ml-2">
+            {invite.allowGuest && (
+              <span className="inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded bg-accent-mint/15 text-accent-mint">
+                {t('admin:invites.row.guestBadge')}
+              </span>
+            )}
             {!isActive && (
               <span
                 className={`inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded ${inviteStatusPillColor(invite.status)}`}

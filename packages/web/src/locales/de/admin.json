@@ -141,7 +141,9 @@
       "uses": "Nutzungen",
       "expires": "Läuft ab",
       "nameLength": "Die Bezeichnung muss 1 bis 64 Zeichen lang sein",
-      "maxUsesInteger": "Maximale Nutzungen müssen eine positive ganze Zahl sein"
+      "maxUsesInteger": "Maximale Nutzungen müssen eine positive ganze Zahl sein",
+      "allowGuest": "Beitritt ohne Anmeldung erlauben (Gast)",
+      "allowGuestHint": "Empfänger können einfach mit einem Spitznamen oder Zufallsnamen ohne Passwort beitreten."
     },
     "createModal": {
       "title": "Einladungslink erstellen",
@@ -228,7 +230,8 @@
         "title": "„{{name}}“ endgültig löschen?",
         "description": "Das lässt sich nicht rückgängig machen. Auch die Einlösungshistorie dieses Links wird entfernt. Wenn der Link nur nicht mehr funktionieren soll, nutze stattdessen <strong>Widerrufen</strong> – dabei bleibt die Einlösungshistorie erhalten.",
         "confirm": "Endgültig löschen"
-      }
+      },
+      "guestBadge": "Gast"
     }
   },
   "storage": {

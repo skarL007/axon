@@ -9,6 +9,13 @@ import { parseInviteInput, buildInstanceJoinUrl } from '../utils/inviteParser';
 import { Avatar } from './ui/Avatar';
 import { AuthShell } from './auth/AuthShell';
 import type { InvitePreview } from '@backspace/shared';
+import {
+  GUEST_NICKNAME_MIN,
+  GUEST_NICKNAME_MAX,
+  sanitizeGuestNickname,
+  isValidGuestNickname,
+  generateRandomGuestNickname,
+} from '@backspace/shared';
 import { describeError } from '../i18n/errors';
 import { isAlreadyMemberError } from '../utils/joinErrors';
 import { FallbackNotice } from './modals/RemotePasswordStep';
@@ -23,6 +30,7 @@ export function JoinPage() {
   const user = useAuthStore((s) => s.user);
   const loadUser = useAuthStore((s) => s.loadUser);
   const isAuthLoading = useAuthStore((s) => s.isLoading);
+  const initSession = useAuthStore((s) => s.initSession);
   const logout = useAuthStore((s) => s.logout);
   const joinByCode = useSpaceStore((s) => s.joinByCode);
   const connectToRemote = useInstanceStore((s) => s.connectToRemote);
@@ -43,6 +51,10 @@ export function JoinPage() {
   const [phase, setPhase] = useState<JoinPhase>('preview');
   const [error, setError] = useState('');
   const [isJoining, setIsJoining] = useState(false);
+
+  // Guest join state (unauthenticated visitors when space allows guest join)
+  const [guestNickname, setGuestNickname] = useState('');
+  const [isGuestJoining, setIsGuestJoining] = useState(false);
 
   // Federation connect state
   const [password, setPassword] = useState('');
@@ -122,6 +134,30 @@ export function JoinPage() {
       }
     } finally {
       setIsJoining(false);
+    }
+  };
+
+  // Guest join handler (no account/password required when space allows it)
+  const handleGuestJoin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!parsed || parsed.origin || !preview) return;
+    setError('');
+    const cleaned = sanitizeGuestNickname(guestNickname);
+    if (cleaned !== null && !isValidGuestNickname(cleaned)) {
+      setError(t('auth:guest.nicknameInvalid', { min: GUEST_NICKNAME_MIN, max: GUEST_NICKNAME_MAX }));
+      return;
+    }
+    setIsGuestJoining(true);
+    try {
+      const response = await api.auth.guest({
+        spaceInviteCode: parsed.code,
+        ...(cleaned ? { nickname: cleaned } : {}),
+      });
+      initSession(response.token, response.user);
+      navigate(`/channels/${response.space?.id ?? preview.spaceId}`);
+    } catch (err) {
+      setError(err instanceof Error ? describeError(err) : t('auth:join.errors.joinFailed'));
+      setIsGuestJoining(false);
     }
   };
 
@@ -342,25 +378,114 @@ export function JoinPage() {
             ) : (
               /* Unauthenticated user */
               <div className="space-y-3">
-                <Link
-                  to={`/login${redirectParam}`}
-                  className="btn-primary block w-full py-2.5 text-center"
-                >
-                  {t('auth:join.loginToJoin')}
-                </Link>
-                <Link
-                  to={`/register${redirectParam}`}
-                  className="block w-full py-2.5 bg-surface-input hover:bg-interactive-active text-txt-primary font-medium rounded-lg transition-colors text-center"
-                >
-                  {t('auth:join.createAccount')}
-                </Link>
+                {preview.allowGuestJoin && !parsed?.origin && (
+                  <>
+                    <form onSubmit={handleGuestJoin} className="space-y-3 rounded-xl bg-surface-input/50 border border-accent-mint/20 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-mint">
+                          <span className="w-1.5 h-1.5 rounded-full bg-accent-mint" />
+                          {t('auth:guest.quickEntryBadge')}
+                        </span>
+                      </div>
+                      <div>
+                        <label htmlFor="guest-join-nickname" className="label-caps block text-txt-secondary mb-1.5">
+                          {t('auth:guest.nicknameLabel')}
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            id="guest-join-nickname"
+                            type="text"
+                            value={guestNickname}
+                            onChange={(e) => setGuestNickname(e.target.value)}
+                            maxLength={GUEST_NICKNAME_MAX}
+                            placeholder={t('auth:guest.nicknamePlaceholder')}
+                            className="input-standard flex-1 py-2.5 rounded-lg text-base md:text-sm"
+                            disabled={isGuestJoining}
+                            autoComplete="nickname"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setGuestNickname(generateRandomGuestNickname())}
+                            disabled={isGuestJoining}
+                            title={t('auth:guest.randomButton')}
+                            aria-label={t('auth:guest.randomButton')}
+                            className="shrink-0 h-[42px] px-3 rounded-lg bg-surface-input hover:bg-interactive-active border border-white/[0.08] text-txt-secondary hover:text-txt-primary transition-colors flex items-center gap-1.5 text-xs font-medium disabled:opacity-50"
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <rect x="3" y="3" width="18" height="18" rx="3" />
+                              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+                              <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+                              <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+                              <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+                              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+                            </svg>
+                            <span className="hidden sm:inline">{t('auth:guest.randomShort')}</span>
+                          </button>
+                        </div>
+                        <p className="text-[11.5px] text-txt-tertiary mt-1.5">
+                          {t('auth:guest.nicknameHint')}
+                        </p>
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={isGuestJoining}
+                        className="btn-primary w-full py-2.5"
+                      >
+                        {isGuestJoining
+                          ? t('auth:join.joining')
+                          : guestNickname.trim()
+                            ? t('auth:guest.joinWithNick')
+                            : t('auth:guest.joinRandom')}
+                      </button>
+                    </form>
 
-                {/* Divider */}
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-px bg-border-soft" />
-                  <span className="text-xs text-txt-tertiary">{t('common:labels.or')}</span>
-                  <div className="flex-1 h-px bg-border-soft" />
-                </div>
+                    {/* Divider */}
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 h-px bg-border-soft" />
+                      <span className="text-xs text-txt-tertiary">{t('common:labels.or')}</span>
+                      <div className="flex-1 h-px bg-border-soft" />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        to={`/login${redirectParam}`}
+                        className="block py-2.5 bg-surface-input hover:bg-interactive-active text-txt-primary text-sm font-medium rounded-lg transition-colors text-center"
+                      >
+                        {t('auth:join.loginToJoin')}
+                      </Link>
+                      <Link
+                        to={`/register${redirectParam}`}
+                        className="block py-2.5 bg-surface-input hover:bg-interactive-active text-txt-primary text-sm font-medium rounded-lg transition-colors text-center"
+                      >
+                        {t('auth:join.createAccount')}
+                      </Link>
+                    </div>
+                  </>
+                )}
+
+                {(!preview.allowGuestJoin || Boolean(parsed?.origin)) && (
+                  <>
+                    <Link
+                      to={`/login${redirectParam}`}
+                      className="btn-primary block w-full py-2.5 text-center"
+                    >
+                      {t('auth:join.loginToJoin')}
+                    </Link>
+                    <Link
+                      to={`/register${redirectParam}`}
+                      className="block w-full py-2.5 bg-surface-input hover:bg-interactive-active text-txt-primary font-medium rounded-lg transition-colors text-center"
+                    >
+                      {t('auth:join.createAccount')}
+                    </Link>
+
+                    {/* Divider */}
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 h-px bg-border-soft" />
+                      <span className="text-xs text-txt-tertiary">{t('common:labels.or')}</span>
+                      <div className="flex-1 h-px bg-border-soft" />
+                    </div>
+                  </>
+                )}
 
                 <button
                   type="button"

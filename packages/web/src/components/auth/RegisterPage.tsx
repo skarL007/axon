@@ -5,7 +5,14 @@ import { useAuthStore } from '../../stores/authStore';
 import { Avatar } from '../ui/Avatar';
 import { ImageCropModal } from '../ui/ImageCropModal';
 import { AVATAR_GRADIENT_MAP } from '../../utils/gradients';
-import { AVATAR_COLORS } from '@backspace/shared';
+import {
+  AVATAR_COLORS,
+  GUEST_NICKNAME_MIN,
+  GUEST_NICKNAME_MAX,
+  sanitizeGuestNickname,
+  isValidGuestNickname,
+  generateRandomGuestNickname,
+} from '@backspace/shared';
 import type { AvatarColor, CheckInviteResponse, InstanceInfoResponse } from '@backspace/shared';
 import { api, HttpError, RateLimitError } from '../../api/client';
 import { useTransferStore } from '../../stores/transferStore';
@@ -68,6 +75,12 @@ export function RegisterPage() {
   const [isRegistering, setIsRegistering] = useState(false);
   const [retryAfter, setRetryAfter] = useState(0);
 
+  // Guest entry state (shown when active invite allows joining without login)
+  const [entryMode, setEntryMode] = useState<'guest' | 'account'>('account');
+  const [guestNickname, setGuestNickname] = useState('');
+  const [isGuestJoining, setIsGuestJoining] = useState(false);
+  const autoSwitchedToGuestRef = useRef(false);
+
   const initSession = useAuthStore((s) => s.initSession);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -93,16 +106,13 @@ export function RegisterPage() {
     return () => { cancelled = true; };
   }, []);
 
-  // Validate URL-supplied invite token — only fires when:
-  // (a) a URL token is present, AND
-  // (b) instanceInfo has loaded AND indicates registration is closed.
-  // Per spec §4.4: when registration is open, the URL invite param is silently ignored
-  // (no token consumption, no validation, no rate-limit slot burned).
-  // When the result is invalid, urlTokenInvalidRef is set so the manual-entry
-  // debounce effect can use it as a stable gate without introducing a dep loop.
+  // Validate URL-supplied invite token whenever a URL token is present so both
+  // closed-registration invites and guest-enabled invite links (even on open
+  // instances) are recognized. On open instances, invalid or non-guest tokens
+  // remain silently ignored and never block standard account signup.
   useEffect(() => {
     if (!urlInviteToken) return;
-    if (!instanceInfo || instanceInfo.registrationOpen) return;
+    if (!instanceInfo) return;
     let cancelled = false;
     urlTokenInvalidRef.current = false;
     setInviteChecking(true);
@@ -262,6 +272,59 @@ export function RegisterPage() {
   // ── Invite requirements ──
   const inviteRequired = instanceInfo !== null && !instanceInfo.registrationOpen;
   const inviteValid = inviteRequired ? inviteCheck?.valid === true : true;
+  const guestAllowed = inviteCheck?.valid === true && inviteCheck.allowGuest === true;
+
+  // Automatically default to frictionless guest entry when opening a guest-enabled invite link.
+  useEffect(() => {
+    if (guestAllowed && !autoSwitchedToGuestRef.current) {
+      autoSwitchedToGuestRef.current = true;
+      setEntryMode('guest');
+    } else if (!guestAllowed && entryMode === 'guest') {
+      setEntryMode('account');
+    }
+  }, [guestAllowed, entryMode]);
+
+  const activeGuestInviteToken = (() => {
+    if (!guestAllowed) return undefined;
+    if (urlInviteToken && !urlTokenInvalidRef.current) return urlInviteToken;
+    const trimmed = manualInviteToken.trim();
+    if (!trimmed) return undefined;
+    const urlMatch = trimmed.match(INVITE_URL_REGEX);
+    return urlMatch ? urlMatch[1] : trimmed;
+  })();
+
+  const handleGuestJoin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeGuestInviteToken) return;
+    setError('');
+    const cleaned = sanitizeGuestNickname(guestNickname);
+    if (cleaned !== null && !isValidGuestNickname(cleaned)) {
+      setError(t('auth:guest.nicknameInvalid', { min: GUEST_NICKNAME_MIN, max: GUEST_NICKNAME_MAX }));
+      return;
+    }
+    setIsGuestJoining(true);
+    try {
+      const response = await api.auth.guest({
+        inviteToken: activeGuestInviteToken,
+        avatarColor,
+        ...(cleaned ? { nickname: cleaned } : {}),
+      });
+      initSession(response.token, response.user);
+      if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
+        navigate(redirect);
+      } else {
+        navigate('/channels/@me');
+      }
+    } catch (err) {
+      if (err instanceof RateLimitError) {
+        setRetryAfter(err.retryAfter);
+        setError('');
+      } else {
+        setError(err instanceof Error ? describeError(err) : t('auth:register.failed'));
+      }
+      setIsGuestJoining(false);
+    }
+  };
 
   // Show the manual-entry container when:
   // - Registration is closed AND
@@ -431,16 +494,143 @@ export function RegisterPage() {
         />
       )}
     >
-        {/* Progress: two lamps, the current step lit */}
-        <div className="flex justify-center gap-2 mb-5" aria-hidden="true">
-          <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 1 ? 'w-6 bg-marquee shadow-[0_0_8px_rgb(var(--marquee)/0.5)]' : 'w-1.5 bg-txt-tertiary/30'}`} />
-          <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 2 ? 'w-6 bg-marquee shadow-[0_0_8px_rgb(var(--marquee)/0.5)]' : 'w-1.5 bg-txt-tertiary/30'}`} />
-        </div>
+        {/* Progress: two lamps, the current step lit (hidden in 1-step guest mode) */}
+        {!(step === 1 && guestAllowed && entryMode === 'guest') && (
+          <div className="flex justify-center gap-2 mb-5" aria-hidden="true">
+            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 1 ? 'w-6 bg-marquee shadow-[0_0_8px_rgb(var(--marquee)/0.5)]' : 'w-1.5 bg-txt-tertiary/30'}`} />
+            <div className={`h-1.5 rounded-full transition-all duration-300 ${step === 2 ? 'w-6 bg-marquee shadow-[0_0_8px_rgb(var(--marquee)/0.5)]' : 'w-1.5 bg-txt-tertiary/30'}`} />
+          </div>
+        )}
 
         {step === 1 ? (
           <div key="step1" className={`w-full${direction === 'back' ? ' animate-step-back' : ''}`}>
-            <AuthHeading title={t('auth:register.title')} subtitle={t('auth:register.subtitle')} />
+            <AuthHeading
+              title={guestAllowed && entryMode === 'guest' ? t('auth:guest.registerTitle') : t('auth:register.title')}
+              subtitle={guestAllowed && entryMode === 'guest' ? t('auth:guest.registerSubtitle') : t('auth:register.subtitle')}
+            />
 
+            {guestAllowed && (
+              <div
+                role="tablist"
+                aria-label={t('auth:guest.modeSwitcherLabel')}
+                className="grid grid-cols-2 gap-1 p-1 mb-5 rounded-lg bg-surface-input/80 border border-white/[0.06]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={entryMode === 'guest'}
+                  onClick={() => { setEntryMode('guest'); setError(''); }}
+                  className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors ${
+                    entryMode === 'guest'
+                      ? 'bg-accent-mint text-surface-base shadow-sm'
+                      : 'text-txt-secondary hover:text-txt-primary'
+                  }`}
+                >
+                  {t('auth:guest.tabGuest')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={entryMode === 'account'}
+                  onClick={() => { setEntryMode('account'); setError(''); }}
+                  className={`py-2 px-3 rounded-md text-xs font-semibold transition-colors ${
+                    entryMode === 'account'
+                      ? 'bg-accent-primary text-surface-base shadow-sm'
+                      : 'text-txt-secondary hover:text-txt-primary'
+                  }`}
+                >
+                  {t('auth:guest.tabAccount')}
+                </button>
+              </div>
+            )}
+
+            {guestAllowed && entryMode === 'guest' ? (
+              <form onSubmit={handleGuestJoin}>
+                {error && (
+                  <div role="alert" className="mb-4 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-lg text-txt-danger text-sm">
+                    {error}
+                  </div>
+                )}
+
+                {retryAfter > 0 && (
+                  <div role="alert" className="mb-4 p-3 bg-accent-amber/10 border border-accent-amber/30 rounded-lg text-accent-amber text-sm">
+                    {t('auth:register.rateLimited.retryIn', { seconds: retryAfter })}
+                  </div>
+                )}
+
+                {inviteCheck?.valid === true && (
+                  <div className="mb-4 flex md:inline-flex items-start md:items-center gap-2 px-3 py-1.5 rounded-md md:rounded-full bg-accent-mint/10 text-accent-mint text-xs">
+                    <svg className="w-3 h-3 flex-shrink-0 mt-0.5 md:mt-0" viewBox="0 0 20 20" fill="currentColor">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                    <span className="break-all">{t('auth:register.invite.using', { name: inviteCheck.name })}</span>
+                  </div>
+                )}
+
+                <div className="mb-5">
+                  <label htmlFor="guest-register-nickname" className="field-label">
+                    {t('auth:guest.nicknameLabel')}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="guest-register-nickname"
+                      type="text"
+                      value={guestNickname}
+                      onChange={(e) => setGuestNickname(e.target.value)}
+                      maxLength={GUEST_NICKNAME_MAX}
+                      placeholder={t('auth:guest.nicknamePlaceholder')}
+                      className="input-standard flex-1 py-2.5 rounded-lg text-base md:text-sm"
+                      disabled={isGuestJoining || retryAfter > 0}
+                      autoFocus
+                      autoComplete="nickname"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setGuestNickname(generateRandomGuestNickname())}
+                      disabled={isGuestJoining || retryAfter > 0}
+                      title={t('auth:guest.randomButton')}
+                      aria-label={t('auth:guest.randomButton')}
+                      className="shrink-0 h-[42px] px-3 rounded-lg bg-surface-input hover:bg-interactive-active border border-white/[0.08] text-txt-secondary hover:text-txt-primary transition-colors flex items-center gap-1.5 text-xs font-medium disabled:opacity-50"
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+                        <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+                        <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+                        <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+                        <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
+                      </svg>
+                      <span>{t('auth:guest.randomShort')}</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-txt-tertiary mt-1.5">
+                    {t('auth:guest.nicknameHint')}
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isGuestJoining || retryAfter > 0}
+                  className="btn-primary w-full py-3"
+                >
+                  {isGuestJoining
+                    ? t('auth:join.joining')
+                    : guestNickname.trim()
+                      ? t('auth:guest.enterWithNick')
+                      : t('auth:guest.enterRandom')}
+                </button>
+
+                <p className="mt-4 text-sm text-txt-secondary text-center">
+                  <Trans
+                    t={t}
+                    i18nKey="auth:register.loginPrompt"
+                    components={{
+                      actionLink: <Link to={`/login${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`} className="text-txt-link hover:underline" />,
+                    }}
+                  />
+                </p>
+              </form>
+            ) : (
             <form onSubmit={handleContinue}>
               {error && (
                 <div role="alert" className="mb-5 p-3 bg-accent-rose/10 border border-accent-rose/30 rounded-lg text-txt-danger text-sm">
@@ -618,6 +808,7 @@ export function RegisterPage() {
                 />
               </p>
             </form>
+            )}
           </div>
         ) : (
           <div key="step2" className={`w-full${direction === 'forward' ? ' animate-step-forward' : ''}`}>

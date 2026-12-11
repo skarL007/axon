@@ -1217,6 +1217,13 @@ select option { background: var(--surf-1); color: var(--texto); }
               <input type="number" id="convDias" min="1" max="3650" value="7" placeholder="Vazio = nunca vence">
             </div>
           </div>
+          <div class="chave row-mt">
+            <div class="chave-txt">
+              <b>Permitir entrar sem login (visitante)</b>
+              <small>Quem abrir o link pode entrar apenas escolhendo um apelido ou com um nick aleatório, sem criar senha.</small>
+            </div>
+            <label class="sw"><input type="checkbox" id="convVisitante" aria-label="Permitir entrar sem login"><span></span></label>
+          </div>
           <div class="row row-mt">
             <button type="button" class="btn prim" id="criarConvite">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -2584,7 +2591,14 @@ select option { background: var(--surf-1); color: var(--texto); }
         const usados = c.usedCount != null ? c.usedCount : (c.uses || 0);
         const usos = c.maxUses ? `${usados}/${c.maxUses} usos` : `${usados} usos (ilimitado)`;
         const exp = c.expiresAt ? 'vence em ' + fmtData(c.expiresAt) : 'não vence';
-        info.append(el('div', 'item-title', c.name || 'Convite'), el('div', 'item-sub', `${usos} · ${exp}`));
+        const tituloRow = el('div', 'item-title');
+        tituloRow.append(document.createTextNode(c.name || 'Convite'));
+        if (c.allowGuest) {
+          const tag = el('span', 'badge-tag ok', 'Sem login');
+          tag.style.marginLeft = '8px';
+          tituloRow.append(tag);
+        }
+        info.append(tituloRow, el('div', 'item-sub', `${usos} · ${exp}`));
         const acoes = el('div', 'item-acoes');
         const bCop = el('button', 'btn mini', 'Copiar');
         bCop.type = 'button';
@@ -3226,6 +3240,7 @@ select option { background: var(--surf-1); color: var(--texto); }
         nome: $('convNome').value.trim() || 'Convite do painel',
         usos: $('convUsos').value,
         dias: $('convDias').value,
+        visitante: $('convVisitante').checked,
       });
       state.ultimoConviteLink = r.link || '';
       $('conviteUrl').textContent = state.ultimoConviteLink;

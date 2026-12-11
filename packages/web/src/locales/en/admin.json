@@ -141,7 +141,9 @@
       "uses": "uses",
       "expires": "Expires",
       "nameLength": "Name must be 1–64 characters",
-      "maxUsesInteger": "Max uses must be a positive integer"
+      "maxUsesInteger": "Max uses must be a positive integer",
+      "allowGuest": "Allow joining without login (guest)",
+      "allowGuestHint": "Recipients can enter with just a nickname or a random nick, without creating a password."
     },
     "createModal": {
       "title": "Create invite link",
@@ -228,7 +230,8 @@
         "title": "Delete \"{{name}}\" permanently?",
         "description": "This cannot be undone. Redemption history for this link will also be removed. If you only want to stop the link from working, use <strong>Revoke</strong> instead — that preserves the redemption record.",
         "confirm": "Delete permanently"
-      }
+      },
+      "guestBadge": "Guest"
     }
   },
   "storage": {

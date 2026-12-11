@@ -258,5 +258,7 @@
   "space_avatar_format_unsupported": "Space avatars must be PNG, GIF, WebP, AVIF or JPEG images.",
   "watch_party_protected_service": "This streaming service does not allow its videos to play outside its own site.",
   "watch_party_playlist_unavailable": "That YouTube playlist could not be loaded. It may be private, empty, or unavailable.",
-  "watch_party_queue_full": "The watch party playlist is full."
+  "watch_party_queue_full": "The watch party playlist is full.",
+  "guest_not_allowed": "This link does not allow joining without an account.",
+  "guest_nickname_invalid": "Nickname must be between {{min}} and {{max}} characters."
 }

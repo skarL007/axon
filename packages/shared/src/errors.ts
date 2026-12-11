@@ -36,6 +36,8 @@ export const ERROR_CODES = [
   'registration_closed',
   'invite_required',
   'invite_invalid',
+  'guest_not_allowed',
+  'guest_nickname_invalid',
   'current_password_incorrect',
   'password_unchanged',
   'display_name_too_long',

@@ -258,5 +258,7 @@
   "space_avatar_format_unsupported": "Avatares do espaço devem ser imagens PNG, GIF, WebP, AVIF ou JPEG.",
   "watch_party_protected_service": "Este serviço de streaming não permite tocar seus vídeos fora do próprio site.",
   "watch_party_playlist_unavailable": "Não foi possível carregar essa playlist do YouTube. Ela pode ser privada, estar vazia ou indisponível.",
-  "watch_party_queue_full": "A playlist do assistir junto está cheia."
+  "watch_party_queue_full": "A playlist do assistir junto está cheia.",
+  "guest_not_allowed": "Este link não permite entrar sem conta.",
+  "guest_nickname_invalid": "O apelido deve ter entre {{min}} e {{max}} caracteres."
 }

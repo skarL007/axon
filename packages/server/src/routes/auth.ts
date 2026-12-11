@@ -1,13 +1,30 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { and, eq, lt, or, sql } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
-import { getDb, schema } from '../db/index.js';
+import { getDb, getRawDb, schema } from '../db/index.js';
 import { hashPassword, verifyPassword, signJwt, authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
 import { config } from '../config.js';
-import type { RegisterRequest, LoginRequest, AuthResponse } from '@backspace/shared';
-import { AVATAR_COLORS } from '@backspace/shared';
+import type {
+  RegisterRequest,
+  LoginRequest,
+  AuthResponse,
+  GuestAuthRequest,
+  GuestAuthResponse,
+  MemberWithUser,
+} from '@backspace/shared';
+import {
+  AVATAR_COLORS,
+  GUEST_NICKNAME_MIN,
+  GUEST_NICKNAME_MAX,
+  sanitizeGuestNickname,
+  isValidGuestNickname,
+  generateRandomGuestNickname,
+} from '@backspace/shared';
 import { sanitizeUser } from '../utils/sanitize.js';
+import { EMPTY_MEMBER_PROFILE } from '../utils/spaceProfile.js';
+import { connectionManager } from '../ws/handler.js';
+import { rowToSpace } from './spaces.js';
 import { extractDomain } from './federation.js';
 import { fetchPeerEpoch } from '../utils/federationEpoch.js';
 import { federationFetch } from '../utils/federationFetch.js';
@@ -436,7 +453,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
     const status = inviteStatus(row);
     if (status === 'active') {
-      return reply.code(200).send({ valid: true, name: row.name });
+      return reply.code(200).send({ valid: true, name: row.name, allowGuest: row.allowGuest === 1 });
     }
     if (status === 'expired' || status === 'exhausted') {
       return reply.code(200).send({ valid: false, reason: status });
@@ -473,6 +490,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
     if (user.isDeleted) {
       return sendError(reply, 401, 'account_deleted');
+    }
+
+    if (user.isGuest === 1 || user.passwordHash === '!guest-no-password') {
+      return sendError(reply, 401, 'invalid_credentials');
     }
 
     const validPassword = await verifyPassword(password, user.passwordHash);
@@ -595,6 +616,181 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     };
 
     return reply.code(200).send(response);
+  });
+
+  // ─── POST /api/auth/guest ─────────────────────────────────────────────────
+  // Create a lightweight guest session without a password, authorized ONLY by
+  // an explicit guest-enabled invite link (registration invite with
+  // allow_guest=1 OR space invite code with allow_guest_join=1 and
+  // visibility != 'request'). Guests are never instance admins and cannot log
+  // in via password.
+  app.post<{ Body: GuestAuthRequest }>('/api/auth/guest', {
+    config: {
+      rateLimit: {
+        max: 10,
+        timeWindow: '2 minutes',
+        keyGenerator: (request: FastifyRequest) => request.ip,
+      },
+    },
+  }, async (request, reply) => {
+    const body = request.body ?? {};
+    const rawInviteToken = typeof body.inviteToken === 'string' ? body.inviteToken.trim() : '';
+    const rawSpaceInviteCode = typeof body.spaceInviteCode === 'string' ? body.spaceInviteCode.trim() : '';
+
+    if (!rawInviteToken && !rawSpaceInviteCode) {
+      return sendError(reply, 400, 'invite_required');
+    }
+
+    let resolvedDisplayName: string;
+    if (body.nickname !== undefined && body.nickname !== null) {
+      if (typeof body.nickname !== 'string') {
+        return sendError(reply, 400, 'guest_nickname_invalid', {
+          min: GUEST_NICKNAME_MIN,
+          max: GUEST_NICKNAME_MAX,
+        });
+      }
+      const cleaned = sanitizeGuestNickname(body.nickname);
+      if (cleaned === null) {
+        resolvedDisplayName = generateRandomGuestNickname();
+      } else if (!isValidGuestNickname(cleaned)) {
+        return sendError(reply, 400, 'guest_nickname_invalid', {
+          min: GUEST_NICKNAME_MIN,
+          max: GUEST_NICKNAME_MAX,
+        });
+      } else {
+        resolvedDisplayName = cleaned;
+      }
+    } else {
+      resolvedDisplayName = generateRandomGuestNickname();
+    }
+
+    const db = getDb();
+
+    const avatarColor =
+      body.avatarColor && (AVATAR_COLORS as readonly string[]).includes(body.avatarColor)
+        ? body.avatarColor
+        : AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+
+    // Generate a collision-free internal guest username (`guest_<8hex>`).
+    let guestUsername = '';
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = `guest_${randomBytes(4).toString('hex')}`;
+      const taken = db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.username, candidate)).get();
+      if (!taken) {
+        guestUsername = candidate;
+        break;
+      }
+    }
+    if (!guestUsername) {
+      return sendError(reply, 500, 'user_create_failed');
+    }
+
+    const userId = generateSnowflake();
+    const now = Date.now();
+    const userRow = {
+      id: userId,
+      username: guestUsername,
+      displayName: resolvedDisplayName,
+      passwordHash: '!guest-no-password',
+      isAdmin: 0,
+      isGuest: 1,
+      discoverable: 0,
+      homeInstance: null,
+      homeUserId: null,
+      avatarColor,
+      createdAt: now,
+    };
+
+    if (rawInviteToken) {
+      const inviteRow = getInviteByToken(rawInviteToken);
+      if (!inviteRow || inviteStatus(inviteRow) !== 'active') {
+        return sendError(reply, 403, 'invite_invalid');
+      }
+      if (inviteRow.allowGuest !== 1) {
+        return sendError(reply, 403, 'guest_not_allowed');
+      }
+
+      try {
+        redeemInvite(rawInviteToken, () => {
+          db.insert(schema.users).values(userRow).run();
+          return { id: userId, username: guestUsername };
+        });
+      } catch (err) {
+        if (err instanceof InviteUnavailableError) {
+          return sendError(reply, 403, 'invite_invalid');
+        }
+        throw err;
+      }
+
+      const user = db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
+      if (!user) {
+        return sendError(reply, 500, 'user_create_failed');
+      }
+
+      const token = signJwt({
+        userId: user.id,
+        username: user.username,
+        iatMs: Date.now(),
+      });
+
+      const response: GuestAuthResponse = {
+        token,
+        user: sanitizeUser(user, true),
+      };
+      return reply.code(201).send(response);
+    }
+
+    // Space invite code path: verify space exists and explicitly allows guest join.
+    const space = db.select().from(schema.spaces).where(eq(schema.spaces.inviteCode, rawSpaceInviteCode)).get();
+    if (!space) {
+      return sendError(reply, 404, 'invite_not_found');
+    }
+    if (space.visibility === 'request' || space.allowGuestJoin !== 1) {
+      return sendError(reply, 403, 'guest_not_allowed');
+    }
+
+    const rawDb = getRawDb();
+    rawDb.transaction(() => {
+      db.insert(schema.users).values(userRow).run();
+      db.insert(schema.spaceMembers).values({
+        spaceId: space.id,
+        userId,
+        joinedAt: now,
+      }).run();
+    })();
+
+    const user = db.select().from(schema.users).where(eq(schema.users.id, userId)).get();
+    if (!user) {
+      return sendError(reply, 500, 'user_create_failed');
+    }
+
+    connectionManager.addUserSpace(userId, space.id);
+    const memberPayload: MemberWithUser = {
+      spaceId: space.id,
+      userId,
+      ...EMPTY_MEMBER_PROFILE,
+      joinedAt: now,
+      user: sanitizeUser(user),
+      roles: [],
+    };
+    connectionManager.sendToSpace(space.id, {
+      type: 'member_joined',
+      spaceId: space.id,
+      member: memberPayload,
+    });
+
+    const token = signJwt({
+      userId: user.id,
+      username: user.username,
+      iatMs: Date.now(),
+    });
+
+    const response: GuestAuthResponse = {
+      token,
+      user: sanitizeUser(user, true),
+      space: rowToSpace(space),
+    };
+    return reply.code(201).send(response);
   });
 
   // ─── POST /api/auth/attach-proof ──────────────────────────────────────────

@@ -144,7 +144,9 @@
       "uses": "usos",
       "expires": "Expira",
       "nameLength": "O nome deve ter de 1 a 64 caracteres",
-      "maxUsesInteger": "O máximo de usos deve ser um número inteiro positivo"
+      "maxUsesInteger": "O máximo de usos deve ser um número inteiro positivo",
+      "allowGuest": "Permitir entrar sem login (visitante)",
+      "allowGuestHint": "Quem abrir o link pode entrar apenas escolhendo um apelido ou usando um nick aleatório."
     },
     "createModal": {
       "title": "Criar link de convite",
@@ -233,7 +235,8 @@
         "title": "Excluir “{{name}}” permanentemente?",
         "description": "Isso não pode ser desfeito. O histórico de usos deste link também será removido. Se você só quer que o link pare de funcionar, use <strong>Revogar</strong> — assim o registro de usos é preservado.",
         "confirm": "Excluir permanentemente"
-      }
+      },
+      "guestBadge": "Sem login"
     }
   },
   "storage": {

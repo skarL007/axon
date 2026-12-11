@@ -131,6 +131,10 @@
       "invalidTarget": "Invalid target",
       "unreachable": "Couldn't reach your instance",
       "serverError": "Couldn't send (server error)"
+    },
+    "allowGuest": {
+      "label": "Allow joining without login",
+      "hint": "Anyone with this link can join using just a nickname or a random nick."
     }
   },
   "join": {

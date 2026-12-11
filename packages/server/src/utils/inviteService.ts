@@ -162,6 +162,7 @@ function rowToSummary(
     createdAt: row.createdAt,
     lastRedeemedAt,
     url: buildInviteUrl(row.token),
+    allowGuest: row.allowGuest === 1,
   };
 }
 
@@ -230,6 +231,7 @@ export function createInvite(req: CreateInviteRequest, creatorId: string): Invit
     usedCount: 0,
     expiresAt,
     revokedAt: null,
+    allowGuest: req.allowGuest === true ? 1 : 0,
   }).run();
 
   const row = db.select().from(schema.inviteLinks).where(eq(schema.inviteLinks.id, id)).get();
@@ -381,6 +383,12 @@ export function patchInvite(id: string, req: UpdateInviteRequest): InviteLinkSum
     }
     if (req.expiresAt !== undefined) {
       updates.expiresAt = validateExpiresAt(req.expiresAt, true);
+    }
+    if (req.allowGuest !== undefined) {
+      if (typeof req.allowGuest !== 'boolean') {
+        throw new InviteValidationError('allowGuest must be a boolean');
+      }
+      updates.allowGuest = req.allowGuest ? 1 : 0;
     }
 
     if (Object.keys(updates).length === 0) {

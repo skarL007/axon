@@ -132,6 +132,10 @@
       "invalidTarget": "Destino inválido",
       "unreachable": "Não foi possível acessar sua instância",
       "serverError": "Não foi possível enviar (erro do servidor)"
+    },
+    "allowGuest": {
+      "label": "Permitir entrar sem login",
+      "hint": "Quem abrir este link pode entrar só com um apelido ou nick aleatório."
     }
   },
   "join": {

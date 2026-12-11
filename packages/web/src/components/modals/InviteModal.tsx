@@ -4,9 +4,10 @@ import type { TFunction } from 'i18next';
 import { Modal } from '../ui/Modal';
 import { Avatar } from '../ui/Avatar';
 import { useUIStore } from '../../stores/uiStore';
-import { useSpaceStore } from '../../stores/spaceStore';
+import { useSpaceStore, getMyUserIdForOrigin } from '../../stores/spaceStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useSocialStore } from '../../stores/socialStore';
+import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import { api, HttpError } from '../../api/client';
 import { isSelf, parseFederatedUsername } from '../../utils/identity';
 import { useCanonicalUserView } from '../../utils/userViewLookup';
@@ -151,9 +152,12 @@ export function InviteModal() {
   const { t } = useTranslation(['spaces', 'common']);
   const activeModal = useUIStore((s) => s.activeModal);
   const closeModal = useUIStore((s) => s.closeModal);
+  const addToast = useUIStore((s) => s.addToast);
   const generateInvite = useSpaceStore((s) => s.generateInvite);
+  const updateSpace = useSpaceStore((s) => s.updateSpace);
   const currentSpaceId = useSpaceStore((s) => s.currentSpaceId);
   const spaces = useSpaceStore((s) => s.spaces);
+  const spacePermissions = useSpaceStore((s) => s.spacePermissions);
   const spaceMembers = useSpaceStore((s) => s.members);
   const friends = useSocialStore((s) => s.friends);
   const myUser = useAuthStore((s) => s.user);
@@ -161,6 +165,9 @@ export function InviteModal() {
   const isOpen = activeModal === 'invite';
   const currentSpace = spaces.find((s) => s.id === currentSpaceId);
   const instanceOrigin = currentSpace?._instanceOrigin ?? '';
+  const isOwner = !!currentSpace && currentSpace.ownerId === getMyUserIdForOrigin(instanceOrigin);
+  const myPerms = currentSpaceId ? spacePermissions.get(currentSpaceId) : undefined;
+  const canManageSpace = isOwner || hasPermissionBit(myPerms, PermissionBits.MANAGE_SPACE);
   // Request-only spaces are approval-gated: they have no usable invite link and
   // the /invite endpoint 403s. Show an explanatory notice instead of the invite
   // affordances, and skip the invite-code fetch entirely.
@@ -170,6 +177,7 @@ export function InviteModal() {
   const [codeError, setCodeError] = useState('');
   const [codeLoading, setCodeLoading] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [togglingGuest, setTogglingGuest] = useState(false);
 
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -487,6 +495,45 @@ export function InviteModal() {
               {linkCopied ? t('common:actions.copied') : t('common:actions.copy')}
             </button>
           </div>
+          {canManageSpace && currentSpace && (
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-white/[0.03] border border-white/[0.06] px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-medium text-txt-primary">
+                  {t('spaces:invite.allowGuest.label')}
+                </div>
+                <p className="text-[11px] text-txt-tertiary leading-snug mt-0.5">
+                  {t('spaces:invite.allowGuest.hint')}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(currentSpace.allowGuestJoin)}
+                aria-label={t('spaces:invite.allowGuest.label')}
+                disabled={togglingGuest}
+                onClick={async () => {
+                  const next = !currentSpace.allowGuestJoin;
+                  setTogglingGuest(true);
+                  try {
+                    await updateSpace(currentSpace.id, { allowGuestJoin: next });
+                  } catch (err) {
+                    addToast(describeError(err), 'warning');
+                  } finally {
+                    setTogglingGuest(false);
+                  }
+                }}
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
+                  currentSpace.allowGuestJoin ? 'bg-accent-mint' : 'bg-white/15'
+                }`}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface-base transition-transform ${
+                    currentSpace.allowGuestJoin ? 'translate-x-[18px]' : 'translate-x-[3px]'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
         </div>
       </div>
       )}

@@ -131,6 +131,10 @@
       "invalidTarget": "Ungültiges Ziel",
       "unreachable": "Deine Instanz ist nicht erreichbar",
       "serverError": "Senden fehlgeschlagen (Serverfehler)"
+    },
+    "allowGuest": {
+      "label": "Beitritt ohne Anmeldung erlauben",
+      "hint": "Jeder mit diesem Link kann nur mit einem Spitznamen oder Zufallsnamen beitreten."
     }
   },
   "join": {

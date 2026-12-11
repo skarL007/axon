@@ -130,6 +130,10 @@
       "invalidTarget": "目标无效",
       "unreachable": "无法连接到您的实例",
       "serverError": "无法发送（服务器错误）"
+    },
+    "allowGuest": {
+      "label": "允许免登录加入",
+      "hint": "打开此链接的人只需填写昵称或使用随机昵称即可加入。"
     }
   },
   "join": {

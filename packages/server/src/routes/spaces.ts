@@ -53,7 +53,7 @@ export const DEFAULT_SPACE_LAYOUT = {
   voiceChannel: 'sala',
 } as const;
 
-function rowToSpace(row: typeof schema.spaces.$inferSelect): Space {
+export function rowToSpace(row: typeof schema.spaces.$inferSelect): Space {
   return {
     id: row.id,
     name: row.name,
@@ -64,6 +64,7 @@ function rowToSpace(row: typeof schema.spaces.$inferSelect): Space {
     inviteCode: row.inviteCode,
     visibility: (row.visibility ?? 'private') as Space['visibility'],
     directoryListed: row.directoryListed === 1,
+    allowGuestJoin: row.allowGuestJoin === 1,
     description: row.description ?? null,
     createdAt: row.createdAt,
   };
@@ -485,7 +486,7 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
     preHandler: authenticate,
   }, async (request, reply) => {
     const { id } = request.params;
-    const { name, icon, banner, avatarColor, visibility, description, directoryListed } = request.body;
+    const { name, icon, banner, avatarColor, visibility, description, directoryListed, allowGuestJoin } = request.body;
     const db = getDb();
 
     const server = db.select().from(schema.spaces).where(eq(schema.spaces.id, id)).get();
@@ -569,6 +570,22 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
     }
     if (resultingVisibility === 'private' && server.directoryListed === 1) {
       updates.directoryListed = 0;
+    }
+
+    // Guest invite access is opt-in and incompatible with approval-gated
+    // ('request') spaces: refuse enabling it when visibility is 'request', and
+    // auto-clear it if a space switches to 'request'.
+    if (allowGuestJoin !== undefined) {
+      if (typeof allowGuestJoin !== 'boolean') {
+        return sendError(reply, 400, 'field_not_boolean', { field: 'allowGuestJoin' });
+      }
+      if (allowGuestJoin && resultingVisibility === 'request') {
+        return sendError(reply, 400, 'join_request_required');
+      }
+      updates.allowGuestJoin = allowGuestJoin ? 1 : 0;
+    }
+    if (resultingVisibility === 'request' && server.allowGuestJoin === 1) {
+      updates.allowGuestJoin = 0;
     }
 
     if (Object.keys(updates).length === 0) {

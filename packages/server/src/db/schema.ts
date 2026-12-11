@@ -19,6 +19,7 @@ export const users = sqliteTable('users', {
   chosenStatus: text('chosen_status').notNull().default('online'),
   customStatus: text('custom_status'),
   isAdmin: integer('is_admin').default(0),
+  isGuest: integer('is_guest').notNull().default(0),
   homeInstance: text('home_instance'),
   homeUserId: text('home_user_id'),
   replicatedInstances: text('replicated_instances').default('[]'),
@@ -67,6 +68,7 @@ export const spaces = sqliteTable('spaces', {
   avatarColor: text('avatar_color'),
   ownerId: text('owner_id').notNull().references(() => users.id),
   inviteCode: text('invite_code').unique(),
+  allowGuestJoin: integer('allow_guest_join').notNull().default(0),
   visibility: text('visibility').default('private'),
   directoryListed: integer('directory_listed').notNull().default(0),
   description: text('description'),
@@ -687,6 +689,7 @@ export const inviteLinks = sqliteTable('invite_links', {
   usedCount: integer('used_count').notNull().default(0),
   expiresAt: integer('expires_at'),
   revokedAt: integer('revoked_at'),
+  allowGuest: integer('allow_guest').notNull().default(0),
 }, (table) => ({
   createdAtIdx: index('idx_invite_links_created_at').on(table.createdAt),
 }));

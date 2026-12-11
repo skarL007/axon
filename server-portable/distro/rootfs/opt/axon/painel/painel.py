@@ -2007,8 +2007,12 @@ class Painel(BaseHTTPRequestHandler):
                 if dias < 1 or dias > 3650:
                     raise ValueError('validade em dias invalida')
                 expira = int((time.time() + dias * 86400) * 1000)
-            status, resp = api_admin('POST', '/api/admin/invites',
-                                     {'name': nome, 'maxUses': usos, 'expiresAt': expira})
+            visitante = bool(corpo.get('visitante'))
+            status, resp = api_admin(
+                'POST',
+                '/api/admin/invites',
+                {'name': nome, 'maxUses': usos, 'expiresAt': expira, 'allowGuest': visitante},
+            )
             if status != 201 or not isinstance(resp, dict):
                 raise RuntimeError(_msg_erro_axon(resp, status, 'o Axon recusou o convite'))
             base = link_publico() or f'http://localhost:{porta_axon()}'

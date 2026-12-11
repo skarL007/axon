@@ -258,5 +258,7 @@
   "space_avatar_format_unsupported": "Аватар в пространстве должен быть изображением PNG, GIF, WebP, AVIF или JPEG.",
   "watch_party_protected_service": "Этот стриминговый сервис не позволяет воспроизводить свои видео вне собственного сайта.",
   "watch_party_playlist_unavailable": "Не удалось загрузить этот плейлист YouTube. Возможно, он приватный, пустой или недоступен.",
-  "watch_party_queue_full": "Плейлист совместного просмотра заполнен."
+  "watch_party_queue_full": "Плейлист совместного просмотра заполнен.",
+  "guest_not_allowed": "Эта ссылка не позволяет войти без аккаунта.",
+  "guest_nickname_invalid": "Ник должен содержать от {{min}} до {{max}} символов."
 }

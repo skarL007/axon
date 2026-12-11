@@ -138,7 +138,9 @@
       "uses": "次",
       "expires": "过期时间",
       "nameLength": "名称长度须在 1–64 个字符之间",
-      "maxUsesInteger": "最大使用次数必须为正整数"
+      "maxUsesInteger": "最大使用次数必须为正整数",
+      "allowGuest": "允许免登录加入（访客）",
+      "allowGuestHint": "收到链接的人只需输入昵称或使用随机昵称即可进入，无需密码。"
     },
     "createModal": {
       "title": "创建邀请链接",
@@ -223,7 +225,8 @@
         "title": "确定永久删除“{{name}}”吗？",
         "description": "此操作无法撤销。该链接的兑换历史也将一并清除。如果您只想停止该链接的使用，请改用<strong>撤销</strong> — 这将保留兑换记录。",
         "confirm": "永久删除"
-      }
+      },
+      "guestBadge": "免登录"
     }
   },
   "storage": {

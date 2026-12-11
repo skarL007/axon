@@ -258,5 +258,7 @@
   "space_avatar_format_unsupported": "Space-Avatare müssen PNG-, GIF-, WebP-, AVIF- oder JPEG-Bilder sein.",
   "watch_party_protected_service": "Dieser Streaming-Dienst erlaubt die Wiedergabe seiner Videos nur auf der eigenen Website.",
   "watch_party_playlist_unavailable": "Diese YouTube-Playlist konnte nicht geladen werden. Sie ist möglicherweise privat, leer oder nicht verfügbar.",
-  "watch_party_queue_full": "Die Playlist der Watch-Party ist voll."
+  "watch_party_queue_full": "Die Playlist der Watch-Party ist voll.",
+  "guest_not_allowed": "Dieser Link erlaubt keinen Beitritt ohne Konto.",
+  "guest_nickname_invalid": "Der Spitzname muss zwischen {{min}} und {{max}} Zeichen lang sein."
 }
