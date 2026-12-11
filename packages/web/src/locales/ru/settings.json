@@ -689,5 +689,52 @@
     "githubReleasesTitle": "Официальные загрузки",
     "githubReleasesAction": "Скачать на GitHub Releases",
     "githubReleasesNote": "Скачивайте портативный сервер Axon (Axon-Servidor.zip / Axon Servidor.exe) и установщики Axon Desktop для Windows и macOS напрямую с GitHub Releases."
+  },
+  "monitor": {
+    "title": "Монитор ресурсов",
+    "legend": "Система всего и доля Axon",
+    "sampling": "Измерение…",
+    "systemShort": "Система",
+    "metrics": {
+      "cpu": "ЦП",
+      "ram": "Память (ОЗУ)",
+      "gpu": "ГП"
+    },
+    "details": {
+      "cpu": "{{cores}} логич. ядер активно",
+      "ram": "Axon {{axon}} · Всего {{used}} / {{total}}",
+      "gpuVram": "VRAM Axon {{axonVram}} · Всего {{totalVram}}",
+      "gpuProc": "GPU-процесс Axon {{axonVram}}",
+      "gpuUnavailable": "Метрики 3D-движка ГП недоступны на этой системе"
+    },
+    "trendTitle": "История {{metric}} (Система и Axon)",
+    "processesTitle": "Axon по модулям",
+    "processBuckets": {
+      "ui": "Интерфейс и WebGL",
+      "gpu": "ГП и видео",
+      "main": "Ядро и звук",
+      "utility": "Сеть и утилиты",
+      "other": "Прочее"
+    },
+    "status": {
+      "healthy": "Лёгкая нагрузка · всё работает плавно",
+      "moderate": "Умеренная нагрузка · стабильная работа",
+      "high": "Обнаружена высокая нагрузка на систему"
+    },
+    "tips": {
+      "highLoad": "Высокая нагрузка на ЦП/ГП. Снижение анимаций освободит ресурсы.",
+      "elevatedAxon": "Повышенная нагрузка Axon. Проверьте настройки голоса и видео.",
+      "highRam": "ОЗУ системы выше 88% (основная часть вне Axon).",
+      "reduceMotionAction": "Уменьшить анимации",
+      "voiceSettingsAction": "Голос и видео"
+    },
+    "settings": {
+      "label": "Компактный монитор ресурсов",
+      "desktopDescription": "Показывает ЦП, ОЗУ и ГП (система и Axon) в верхней панели окна",
+      "browserDescription": "Показывает компактный индикатор FPS и JS-памяти в браузере"
+    },
+    "browserNote": "Для системных метрик ЦП, ГП и ОЗУ используйте приложение Axon Desktop.",
+    "browserFps": "Частота кадров (FPS)",
+    "browserHeap": "Память JS (Heap)"
   }
 }

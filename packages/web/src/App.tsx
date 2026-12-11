@@ -9,6 +9,7 @@ import { TelemetryAsk } from './components/telemetry/TelemetryAsk';
 import { ScreenShareSetup } from './components/voice/ScreenShareSetup';
 import { RecordingIndicator } from './components/voice/RecordingIndicator';
 import { AxonLoadingScreen } from './components/ui/AxonLoadingScreen';
+import { ResourceMonitorWidget } from './components/ui/ResourceMonitorWidget';
 import { useAuthStore } from './stores/authStore';
 import { isElectron } from './platform/platform';
 
@@ -74,8 +75,8 @@ export function App() {
     <div className={`flex flex-col ${showTitleBar ? 'h-screen' : 'contents'}`}>
       {showTitleBar && !usesLauncherAuthShell && (
         <div
-          className={`flex-shrink-0 bg-surface-base border-b border-border-hard titlebar-drag flex items-center select-none ${
-            isMacDesktop ? 'justify-center' : 'justify-start pl-3.5'
+          className={`flex-shrink-0 bg-surface-base border-b border-border-hard titlebar-drag flex items-center justify-between select-none ${
+            isMacDesktop ? 'pl-[76px] pr-4' : 'pl-3.5 pr-[148px]'
           }`}
           style={{ height: 'var(--titlebar-inset)', borderBottomWidth: 'calc(1px / var(--interface-scale))' }}
         >
@@ -90,7 +91,11 @@ export function App() {
               Axon
             </span>
           </div>
+          {Boolean(token) && <ResourceMonitorWidget variant="titlebar" />}
         </div>
+      )}
+      {!showTitleBar && !usesLauncherAuthShell && Boolean(token) && (
+        <ResourceMonitorWidget variant="floating" />
       )}
       <div className={showTitleBar ? 'flex-1 min-h-0' : 'contents'}>
         <SwAutoUpdate />

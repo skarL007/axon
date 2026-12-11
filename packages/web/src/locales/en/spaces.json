@@ -643,7 +643,8 @@
       "spaceDeafened": "Space Deafened",
       "permissionMuted": "Muted (No Speak Permission)"
     },
-    "studyMode": "Study mode"
+    "studyMode": "Study mode",
+    "adminPanel": "Instance Admin Panel"
   },
   "channels": {
     "loading": "Loading channels",

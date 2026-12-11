@@ -688,5 +688,52 @@
     "githubReleasesTitle": "Downloads oficiais",
     "githubReleasesAction": "Baixar no GitHub Releases",
     "githubReleasesNote": "Baixe o Axon Servidor Portátil (Axon-Servidor.zip / Axon Servidor.exe) e os instaladores do Axon Desktop para Windows e macOS diretamente no GitHub Releases."
+  },
+  "monitor": {
+    "title": "Monitor de Desempenho",
+    "legend": "Uso total do sistema vs. Axon",
+    "sampling": "Medindo…",
+    "systemShort": "Sistema",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "Memória (RAM)",
+      "gpu": "Gráficos (GPU)"
+    },
+    "details": {
+      "cpu": "{{cores}} núcleos lógicos ativos",
+      "ram": "Axon {{axon}} · Sistema {{used}} / {{total}}",
+      "gpuVram": "VRAM do Axon {{axonVram}} · Total {{totalVram}}",
+      "gpuProc": "Processo GPU do Axon {{axonVram}}",
+      "gpuUnavailable": "Telemetria de motor 3D indisponível neste sistema"
+    },
+    "trendTitle": "Histórico {{metric}} (Sistema vs. Axon)",
+    "processesTitle": "Axon por módulo",
+    "processBuckets": {
+      "ui": "Interface & WebGL",
+      "gpu": "GPU & Vídeo",
+      "main": "Núcleo & Áudio",
+      "utility": "Rede & Utilitários",
+      "other": "Outros"
+    },
+    "status": {
+      "healthy": "Uso leve e fluido · sem gargalos",
+      "moderate": "Carga moderada · operando estável",
+      "high": "Uso elevado de recursos detectado"
+    },
+    "tips": {
+      "highLoad": "CPU/GPU do sistema em carga alta. Reduzir animações alivia a GPU.",
+      "elevatedAxon": "Uso do Axon elevado. Revise qualidade de vídeo/câmera em Voz e Vídeo.",
+      "highRam": "RAM do PC acima de 88% (maior parte fora do Axon).",
+      "reduceMotionAction": "Reduzir animações",
+      "voiceSettingsAction": "Voz e Vídeo"
+    },
+    "settings": {
+      "label": "Monitor discreto de recursos",
+      "desktopDescription": "Exibe CPU, RAM e GPU em tempo real (sistema vs. Axon) na barra superior",
+      "browserDescription": "Exibe um indicador flutuante discreto de FPS e heap JS no navegador"
+    },
+    "browserNote": "Para telemetria completa de CPU, GPU e RAM do sistema operacional, use o Axon Desktop.",
+    "browserFps": "Taxa de quadros (FPS)",
+    "browserHeap": "Memória JS (Heap)"
   }
 }

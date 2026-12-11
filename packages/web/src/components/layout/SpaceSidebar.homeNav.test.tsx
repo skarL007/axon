@@ -11,8 +11,9 @@ vi.mock('../../audio/AudioManager', () => ({
   },
 }));
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
@@ -31,6 +32,7 @@ function railButton(name: string): HTMLElement {
 }
 
 beforeEach(() => {
+  useAuthStore.setState({ user: null });
   useChatStore.setState({ currentChannelId: null });
   useSpaceStore.setState({ spaces: [], currentSpaceId: null, channels: [], dmChannels: [], folders: [], spaceLayout: [] });
   useUIStore.setState({ showDms: false });
@@ -53,5 +55,38 @@ describe('SpaceSidebar @me item', () => {
     useUIStore.setState({ showDms: true });
     renderAt('/channels/@me');
     expect(railButton('Direct Messages')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows the 1-click Admin Panel shortcut strictly to admin accounts', () => {
+    useAuthStore.setState({
+      user: {
+        id: 'u-member',
+        username: 'member',
+        isAdmin: false,
+        createdAt: 1,
+        status: 'online',
+      } as never,
+    });
+    const { rerender } = renderAt('/channels/@me');
+    expect(screen.queryByTitle('Instance Admin Panel')).toBeNull();
+
+    useAuthStore.setState({
+      user: {
+        id: 'u-admin',
+        username: 'admin',
+        isAdmin: true,
+        createdAt: 1,
+        status: 'online',
+      } as never,
+    });
+    rerender(
+      <MemoryRouter initialEntries={['/channels/@me']}>
+        <SpaceSidebar />
+      </MemoryRouter>,
+    );
+    const adminBtn = railButton('Instance Admin Panel');
+    fireEvent.click(adminBtn);
+    expect(useUIStore.getState().activeModal).toBe('userSettings');
+    expect(useUIStore.getState().modalData).toEqual({ tab: 'instance' });
   });
 });

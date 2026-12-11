@@ -9,7 +9,9 @@ import { activeHomeNavItem } from '../../utils/homeNav';
 import { useChatStore } from '../../stores/chatStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useUIStore } from '../../stores/uiStore';
+import { useAuthStore } from '../../stores/authStore';
 import { useInstanceStore } from '../../stores/instanceStore';
+import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { Tooltip } from '../ui/Tooltip';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -46,8 +48,9 @@ interface SidebarItemProps {
   onClick: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   type?: 'space' | 'dm' | 'action';
-  actionType?: 'add' | 'join' | 'explore' | 'download' | 'study';
+  actionType?: 'add' | 'join' | 'explore' | 'download' | 'study' | 'admin';
   hasUnread?: boolean;
+  badgeDot?: boolean;
   hasActiveVoice?: boolean;
   dimmed?: boolean;
   federationBadge?: boolean;
@@ -62,7 +65,7 @@ interface SidebarItemProps {
   dropIndicator?: 'before' | 'after' | 'merge' | null;
 }
 
-function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMenu, type = 'space', actionType, hasUnread, hasActiveVoice, dimmed, federationBadge, federationDisconnected, tooltipText, draggable, onDragStart, onDragOver, onDragEnd, onDrop, isDragging, dropIndicator }: SidebarItemProps) {
+function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMenu, type = 'space', actionType, hasUnread, badgeDot, hasActiveVoice, dimmed, federationBadge, federationDisconnected, tooltipText, draggable, onDragStart, onDragOver, onDragEnd, onDrop, isDragging, dropIndicator }: SidebarItemProps) {
   const { t } = useTranslation(['spaces', 'common']);
   const [isHovered, setIsHovered] = useState(false);
   const firstLetter = name.charAt(0).toUpperCase();
@@ -132,6 +135,11 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" />
           </svg>
+        ) : actionType === 'admin' ? (
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v5c0 5-3.4 9.1-7 10-3.6-.9-7-5-7-10V6l7-3z" />
+            <circle cx="12" cy="11.5" r="2.2" />
+          </svg>
         ) : (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" />
@@ -152,6 +160,12 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
   const innerContent = (
     <div className={`relative ${dropIndicator === 'merge' ? 'scale-110 ring-2 ring-accent-mint/60 rounded-full' : ''} transition-transform duration-150`}>
       {buttonContent}
+      {badgeDot && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-accent-amber ring-2 ring-surface-base"
+        />
+      )}
       {hasActiveVoice && (
         <div
           data-testid="space-active-voice-badge"
@@ -640,6 +654,8 @@ export function SpaceSidebar() {
   const setShowDms = useUIStore((s) => s.setShowDms);
   const openModal = useUIStore((s) => s.openModal);
   const addToast = useUIStore((s) => s.addToast);
+  const isAdmin = useAuthStore((s) => Boolean(s.user?.isAdmin));
+  const instanceUpdateBadge = useInstanceUpdateBadge();
   const floatingPanelHeight = useUIStore((s) => s.floatingPanelHeight);
   const currentChannelId = useChatStore((s) => s.currentChannelId);
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);
@@ -1313,6 +1329,21 @@ export function SpaceSidebar() {
           type="action"
           actionType="download"
         />
+      )}
+
+      {isAdmin && (
+        <>
+          <div className="w-8 h-[2px] bg-white/[0.06] rounded-full my-1.5 shrink-0" />
+          <SidebarItem
+            id="admin-panel"
+            name={t('spaces:sidebar.adminPanel')}
+            active={false}
+            onClick={() => openModal('userSettings', { tab: 'instance' })}
+            type="action"
+            actionType="admin"
+            badgeDot={instanceUpdateBadge}
+          />
+        </>
       )}
 
       {transferModalSpaceId && (

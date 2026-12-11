@@ -687,5 +687,52 @@
     "githubReleasesTitle": "Offizielle Downloads",
     "githubReleasesAction": "Auf GitHub Releases herunterladen",
     "githubReleasesNote": "Lade den portablen Axon-Server (Axon-Servidor.zip / Axon Servidor.exe) sowie die Axon-Desktop-Installer für Windows und macOS direkt über GitHub Releases herunter."
+  },
+  "monitor": {
+    "title": "Leistungsmonitor",
+    "legend": "System gesamt vs. Axon-Nutzung",
+    "sampling": "Wird erfasst…",
+    "systemShort": "Gesamt",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "Arbeitsspeicher (RAM)",
+      "gpu": "Grafik (GPU)"
+    },
+    "details": {
+      "cpu": "{{cores}} logische Kerne aktiv",
+      "ram": "Axon {{axon}} · Belegt {{used}} / {{total}}",
+      "gpuVram": "VRAM Axon {{axonVram}} · Gesamt {{totalVram}}",
+      "gpuProc": "Axon-GPU-Prozess {{axonVram}}",
+      "gpuUnavailable": "Systemweite GPU-Auslastung auf diesem Host nicht verfügbar"
+    },
+    "trendTitle": "{{metric}}-Verlauf (System vs. Axon)",
+    "processesTitle": "Axon nach Modul",
+    "processBuckets": {
+      "ui": "Oberfläche & WebGL",
+      "gpu": "GPU & Videos",
+      "main": "Kern & Audio",
+      "utility": "Netzwerk & Hilfsdienste",
+      "other": "Sonstige"
+    },
+    "status": {
+      "healthy": "Geringe, flüssige Auslastung · keine Engpässe",
+      "moderate": "Moderate Auslastung · stabiler Betrieb",
+      "high": "Hohe Systemauslastung erkannt"
+    },
+    "tips": {
+      "highLoad": "Hohe System-CPU/GPU-Last. Reduzierte Bewegung entlastet die Grafik.",
+      "elevatedAxon": "Erhöhte Axon-Medienlast. Prüfe Sprach- & Videoeinstellungen.",
+      "highRam": "System-RAM über 88 % (Hauptanteil außerhalb von Axon).",
+      "reduceMotionAction": "Bewegung reduzieren",
+      "voiceSettingsAction": "Sprache & Video"
+    },
+    "settings": {
+      "label": "Dezenter Ressourcenmonitor",
+      "desktopDescription": "Zeigt Echtzeit-CPU, -RAM und -GPU (System vs. Axon) in der Titelleiste",
+      "browserDescription": "Zeigt ein dezentes schwebendes FPS- und JS-Heap-Abzeichen im Browser"
+    },
+    "browserNote": "Für vollständige System-CPU-, GPU- und RAM-Werte nutze bitte Axon Desktop.",
+    "browserFps": "Bildrate (FPS)",
+    "browserHeap": "JS-Speicher (Heap)"
   }
 }

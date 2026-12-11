@@ -643,7 +643,8 @@
       "spaceDeafened": "Ton im Space ausgeschaltet",
       "permissionMuted": "Stummgeschaltet (keine Sprechberechtigung)"
     },
-    "studyMode": "Lernmodus"
+    "studyMode": "Lernmodus",
+    "adminPanel": "Instanz-Admin-Bereich"
   },
   "channels": {
     "loading": "Kanäle werden geladen",

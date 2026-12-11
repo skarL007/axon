@@ -3,6 +3,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Toggle } from '../../ui/Toggle';
 import { useUpdateStore } from '../../../stores/updateStore';
+import { useResourceMonitorStore } from '../../../stores/resourceMonitorStore';
 import { useFormatters, type Formatters } from '../../../i18n/formatters';
 
 function AutoLaunchSettings() {
@@ -225,6 +226,8 @@ function UpdateSettings() {
 export function DesktopPanel() {
   const { t } = useTranslation('settings');
   const initialize = useUpdateStore((s) => s.initialize);
+  const monitorEnabled = useResourceMonitorStore((s) => s.enabled);
+  const setMonitorEnabled = useResourceMonitorStore((s) => s.setEnabled);
   const [sandboxed, setSandboxed] = useState<boolean | null>(null);
 
   useEffect(() => initialize(), [initialize]);
@@ -245,6 +248,15 @@ export function DesktopPanel() {
 
       <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-3">
         {sandboxed === false && <AutoLaunchSettings />}
+        <div className="flex items-center justify-between py-1">
+          <div className="flex-1 mr-4">
+            <div className="text-sm text-txt-primary">{t('monitor.settings.label')}</div>
+            <div className="text-xs text-txt-tertiary mt-0.5">
+              {t('monitor.settings.desktopDescription')}
+            </div>
+          </div>
+          <Toggle enabled={monitorEnabled} onChange={setMonitorEnabled} />
+        </div>
         <UpdateSettings />
 
         <div className="border-t border-white/[0.04]" />

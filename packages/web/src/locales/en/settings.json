@@ -687,5 +687,52 @@
     "githubReleasesTitle": "Official Downloads",
     "githubReleasesAction": "Download on GitHub Releases",
     "githubReleasesNote": "Download Axon Portable Server (Axon-Servidor.zip / Axon Servidor.exe) and the Axon Desktop installers for Windows and macOS directly from GitHub Releases."
+  },
+  "monitor": {
+    "title": "Performance Monitor",
+    "legend": "System total vs. Axon usage",
+    "sampling": "Sampling…",
+    "systemShort": "System",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "Memory (RAM)",
+      "gpu": "GPU"
+    },
+    "details": {
+      "cpu": "{{cores}} logical cores active",
+      "ram": "Axon {{axon}} · Total used {{used}} / {{total}}",
+      "gpuVram": "VRAM Axon {{axonVram}} · Total {{totalVram}}",
+      "gpuProc": "Axon GPU process {{axonVram}}",
+      "gpuUnavailable": "Total GPU engine telemetry unavailable on this host"
+    },
+    "trendTitle": "{{metric}} History (System vs. Axon)",
+    "processesTitle": "Axon by module",
+    "processBuckets": {
+      "ui": "UI & WebGL",
+      "gpu": "GPU & Video",
+      "main": "Core & Audio",
+      "utility": "Network & Utility",
+      "other": "Other"
+    },
+    "status": {
+      "healthy": "Light and smooth load · no bottlenecks",
+      "moderate": "Moderate load · running steadily",
+      "high": "High system resource usage detected"
+    },
+    "tips": {
+      "highLoad": "High system CPU/GPU load. Reduced motion can free graphics headroom.",
+      "elevatedAxon": "Axon media/WebGL usage is elevated. Check voice & video preferences.",
+      "highRam": "Host memory above 88% (most usage is outside Axon).",
+      "reduceMotionAction": "Reduce motion",
+      "voiceSettingsAction": "Voice & Video"
+    },
+    "settings": {
+      "label": "Discreet resource monitor",
+      "desktopDescription": "Shows real-time CPU, RAM, and GPU usage (total vs. Axon) in the window bar",
+      "browserDescription": "Shows a discreet floating FPS and JS memory badge while using Axon in the browser"
+    },
+    "browserNote": "For real-time OS CPU, GPU, and per-process RAM breakdown, use Axon Desktop.",
+    "browserFps": "Frame rate (FPS)",
+    "browserHeap": "JS Memory (Heap)"
   }
 }

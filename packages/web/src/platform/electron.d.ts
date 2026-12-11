@@ -269,6 +269,50 @@ interface BackspaceElectronAPI {
 
   // Local server control; see LocalServerBridge. Absent in older desktop apps.
   localServer?: LocalServerBridge;
+
+  // Discreet CPU / RAM / GPU system + Axon process telemetry.
+  resourceMonitor?: ResourceMonitorBridge;
+}
+
+interface ResourceProcessBreakdown {
+  key: 'ui' | 'gpu' | 'main' | 'utility' | 'other';
+  count: number;
+  cpuPercent: number;
+  ramBytes: number;
+}
+
+interface ResourceTelemetrySnapshot {
+  ts: number;
+  platform: string;
+  cpu: {
+    systemPercent: number;
+    axonPercent: number;
+    cores: number;
+  };
+  ram: {
+    totalBytes: number;
+    usedBytes: number;
+    systemPercent: number;
+    axonBytes: number;
+    axonPercent: number;
+  };
+  gpu: {
+    available: boolean;
+    source: 'windows-pdh' | 'electron-gpu-proc' | 'unavailable';
+    adapterName: string | null;
+    systemPercent: number | null;
+    axonPercent: number | null;
+    vramUsedBytes: number | null;
+    vramTotalBytes: number | null;
+    axonVramBytes: number | null;
+  };
+  processes: ResourceProcessBreakdown[];
+}
+
+interface ResourceMonitorBridge {
+  getSnapshot: () => Promise<ResourceTelemetrySnapshot | null>;
+  subscribe: (mode: 'off' | 'compact' | 'expanded') => void;
+  onUpdate: (callback: (snapshot: ResourceTelemetrySnapshot) => void) => () => void;
 }
 
 interface Window {

@@ -220,4 +220,17 @@ contextBridge.exposeInMainWorld('backspace', {
       return () => { ipcRenderer.removeListener('local-server:progress', handler); };
     },
   },
+
+  // Host + Axon system resource telemetry (CPU, RAM, GPU)
+  resourceMonitor: {
+    getSnapshot: (): Promise<unknown> => ipcRenderer.invoke('resource-monitor:get'),
+    subscribe: (mode: 'off' | 'compact' | 'expanded'): void => {
+      ipcRenderer.send('resource-monitor:subscribe', mode);
+    },
+    onUpdate: (callback: (snapshot: unknown) => void): (() => void) => {
+      const handler = (_event: Electron.IpcRendererEvent, snapshot: unknown) => callback(snapshot);
+      ipcRenderer.on('resource-monitor:update', handler);
+      return () => { ipcRenderer.removeListener('resource-monitor:update', handler); };
+    },
+  },
 });

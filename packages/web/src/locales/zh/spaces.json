@@ -636,7 +636,8 @@
       "spaceDeafened": "已被空间拒听",
       "permissionMuted": "已静音（无发言权限）"
     },
-    "studyMode": "学习模式"
+    "studyMode": "学习模式",
+    "adminPanel": "实例管理面板"
   },
   "channels": {
     "loading": "正在加载频道",

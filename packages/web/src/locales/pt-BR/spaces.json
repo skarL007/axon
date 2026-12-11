@@ -650,7 +650,8 @@
       "spaceDeafened": "Áudio desativado no espaço",
       "permissionMuted": "Silenciado (sem permissão para falar)"
     },
-    "studyMode": "Modo estudo"
+    "studyMode": "Modo estudo",
+    "adminPanel": "Painel Admin da Instância"
   },
   "channels": {
     "loading": "Carregando canais",

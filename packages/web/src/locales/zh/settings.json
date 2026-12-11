@@ -686,5 +686,52 @@
     "githubReleasesTitle": "官方下载",
     "githubReleasesAction": "前往 GitHub Releases 下载",
     "githubReleasesNote": "直接从 GitHub Releases 下载 Axon 便携服务器（Axon-Servidor.zip / Axon Servidor.exe）以及适用于 Windows 和 macOS 的 Axon 桌面客户端安装程序。"
+  },
+  "monitor": {
+    "title": "性能监视器",
+    "legend": "系统总占用对比 Axon 占用",
+    "sampling": "采样中…",
+    "systemShort": "系统",
+    "metrics": {
+      "cpu": "CPU",
+      "ram": "内存 (RAM)",
+      "gpu": "显卡 (GPU)"
+    },
+    "details": {
+      "cpu": "{{cores}} 个逻辑核心活跃",
+      "ram": "Axon {{axon}} · 已用 {{used}} / {{total}}",
+      "gpuVram": "Axon 显存 {{axonVram}} · 总计 {{totalVram}}",
+      "gpuProc": "Axon GPU 进程 {{axonVram}}",
+      "gpuUnavailable": "当前系统不支持主机 GPU 引擎统计"
+    },
+    "trendTitle": "{{metric}} 历史曲线（系统 vs Axon）",
+    "processesTitle": "Axon 分模块占用",
+    "processBuckets": {
+      "ui": "界面与 WebGL",
+      "gpu": "GPU 与视频",
+      "main": "主进程与音频",
+      "utility": "网络与辅助",
+      "other": "其他"
+    },
+    "status": {
+      "healthy": "负载轻盈流畅 · 无性能瓶颈",
+      "moderate": "负载适中 · 运行稳定",
+      "high": "检测到系统资源占用较高"
+    },
+    "tips": {
+      "highLoad": "系统 CPU/GPU 负载较高，开启减少动态效果可释放图形资源。",
+      "elevatedAxon": "Axon 媒体或 WebGL 占用偏高，可在语音与视频中调整画质。",
+      "highRam": "系统内存超过 88%（主要由 Axon 以外的程序占用）。",
+      "reduceMotionAction": "减少动画",
+      "voiceSettingsAction": "语音与视频"
+    },
+    "settings": {
+      "label": "轻量资源监视器",
+      "desktopDescription": "在窗口顶部栏实时显示系统与 Axon 的 CPU、内存和 GPU 占用",
+      "browserDescription": "在浏览器中使用 Axon 时显示悬浮 FPS 与 JS 堆内存指示"
+    },
+    "browserNote": "如需查看操作系统实时 CPU、GPU 与分进程内存，请使用 Axon 桌面端。",
+    "browserFps": "帧率 (FPS)",
+    "browserHeap": "JS 堆内存"
   }
 }

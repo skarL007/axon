@@ -94,6 +94,7 @@ import {
 } from './windowMode';
 import { createLocalServer, createWslExecutor } from './localServer';
 import { createLocalServerIpc, createNativeConfirm, type LocalServerCaller } from './localServerIpc';
+import { createResourceMonitor } from './resourceMonitor';
 
 // Override Electron's package.json-derived app name so userData lives at
 // "<appData>/Axon" instead of leaking the monorepo's "@backspace/desktop"
@@ -132,6 +133,15 @@ let launchHiddenFlag = false;
 let currentWindowMode: DesktopWindowMode | 'picker' | 'recovery' = 'app';
 let savedAppWindowState: WindowState | null = null;
 const keybindManager = new KeybindManager();
+const resourceMonitor = createResourceMonitor({
+  getAppMetrics: () => app.getAppMetrics(),
+  getGPUInfo: (infoType) => app.getGPUInfo(infoType),
+  onUpdate: (snapshot) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('resource-monitor:update', snapshot);
+    }
+  },
+});
 let tray: Tray | null = null;
 let isQuitting = false;
 let pendingDeepLink: string | null = null;
@@ -721,6 +731,7 @@ function createWindow(): void {
   });
 
   mainWindow.on('closed', () => {
+    resourceMonitor.setWindowVisible(false);
     closeSplashWindow();
     setMainWindow(null);
     mainWindow = null;
@@ -742,10 +753,22 @@ function createWindow(): void {
   // Call mini window: leaving the app (minimize, or close-to-tray) lets the
   // renderer pop an ongoing call out into an always-on-top window, and coming
   // back lets it fold that window away again. See signalWindowVisibility.
-  mainWindow.on('minimize', () => signalWindowVisibility(false));
-  mainWindow.on('hide', () => signalWindowVisibility(false));
-  mainWindow.on('restore', () => signalWindowVisibility(true));
-  mainWindow.on('show', () => signalWindowVisibility(true));
+  mainWindow.on('minimize', () => {
+    resourceMonitor.setWindowVisible(false);
+    signalWindowVisibility(false);
+  });
+  mainWindow.on('hide', () => {
+    resourceMonitor.setWindowVisible(false);
+    signalWindowVisibility(false);
+  });
+  mainWindow.on('restore', () => {
+    resourceMonitor.setWindowVisible(true);
+    signalWindowVisibility(true);
+  });
+  mainWindow.on('show', () => {
+    resourceMonitor.setWindowVisible(true);
+    signalWindowVisibility(true);
+  });
 
   // Intercept own-instance /join/* URLs so they open in-app instead of the
   // system browser. Other URLs continue to open externally.
@@ -952,6 +975,19 @@ function signalWindowVisibility(visible: boolean): void {
 }
 
 function registerIpcHandlers(): void {
+  ipcMain.handle('resource-monitor:get', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+    return resourceMonitor.getSnapshot();
+  });
+
+  ipcMain.on('resource-monitor:subscribe', (event, mode: unknown) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    if (mode === 'off' || mode === 'compact' || mode === 'expanded') {
+      resourceMonitor.setWindowVisible(Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()));
+      resourceMonitor.subscribe(mode);
+    }
+  });
+
   // Brings the main window back from the call mini window's "back to app" button.
   ipcMain.on('show-window', (event) => {
     if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
@@ -2097,6 +2133,7 @@ if (!gotTheLock) {
 
   app.on('before-quit', () => {
     isQuitting = true;
+    resourceMonitor.dispose();
     closeSplashWindow();
     stopActivityDetection();
     keybindManager.stop();
