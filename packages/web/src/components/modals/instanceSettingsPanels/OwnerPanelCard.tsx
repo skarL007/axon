@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getElectronAPI } from '../../../platform/platform';
 import { useUIStore } from '../../../stores/uiStore';
+import { ServerOwnerPanelModal } from './ServerOwnerPanelModal';
 
 const DEFAULT_OWNER_PANEL_PORT = 8095;
 
@@ -11,12 +12,16 @@ interface OwnerPanelCardProps {
 }
 
 /**
- * Directional shortcut to the standalone Axon Servidor Owner Panel (127.0.0.1:8095).
+ * Integrated Server Panel (Owner Panel) entry point.
  *
- * Security model: the Owner Panel lives outside Docker on loopback only, so
- * this card never forwards tokens or embeds it in an iframe. On the Electron
- * desktop app matching the host instance, it triggers the local `--painel`
- * shortcut via IPC; elsewhere it offers a plain external loopback link.
+ * Works everywhere — VPS, Docker, web browsers, mobile, and portable Windows
+ * servers — by opening the authenticated in-app Server Owner Panel modal
+ * backed by `/api/admin/server-panel` and `/api/admin/backups`.
+ *
+ * When running on the Windows host PC of a local portable installation, it
+ * also detects the standalone loopback host panel (`127.0.0.1:<port>`) and
+ * offers a secondary button for host-outside-Docker controls (WSL/power/tunnel).
+ * Never presents a dead `127.0.0.1:8095` link on a remote VPS.
  */
 export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
   const { t } = useTranslation(['admin']);
@@ -25,7 +30,8 @@ export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
   const detectBridge = electronApi?.ownerPanel?.detect;
 
   const [status, setStatus] = useState<OwnerPanelStatus | null>(null);
-  const [opening, setOpening] = useState(false);
+  const [openingLocal, setOpeningLocal] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
 
   useEffect(() => {
     if (!detectBridge) return;
@@ -44,12 +50,11 @@ export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
 
   const port = status?.port ?? DEFAULT_OWNER_PANEL_PORT;
   const localUrl = `http://127.0.0.1:${port}`;
-  const detected = Boolean(status?.available && (status.running || status.hasLauncher));
-  const hasDesktopBridge = typeof openBridge === 'function';
+  const detectedLocalHost = Boolean(status?.available && (status.running || status.hasLauncher));
 
-  const handleDesktopOpen = useCallback(async () => {
-    if (!openBridge || opening) return;
-    setOpening(true);
+  const handleOpenLocalHost = useCallback(async () => {
+    if (!openBridge || openingLocal) return;
+    setOpeningLocal(true);
     try {
       const result = await openBridge();
       if (!result?.ok) {
@@ -58,51 +63,48 @@ export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
     } catch {
       useUIStore.getState().addToast(t('admin:ownerPanel.openFailed', { url: localUrl }), 'warning', 7000);
     } finally {
-      setOpening(false);
+      setOpeningLocal(false);
     }
-  }, [openBridge, opening, t, localUrl]);
+  }, [openBridge, openingLocal, t, localUrl]);
 
-  const trigger = hasDesktopBridge ? (
+  const primaryButton = (
     <button
       type="button"
-      onClick={() => void handleDesktopOpen()}
-      disabled={opening}
+      onClick={() => setPanelOpen(true)}
       className={
         compact
-          ? 'inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-txt-primary transition-colors disabled:opacity-50'
-          : 'btn-primary px-3.5 py-1.5 text-sm inline-flex items-center gap-1.5 disabled:opacity-50'
+          ? 'inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-txt-primary transition-colors'
+          : 'btn-primary px-3.5 py-1.5 text-sm inline-flex items-center gap-1.5'
       }
     >
       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
       </svg>
-      <span>{opening ? t('admin:ownerPanel.openingButton') : t('admin:ownerPanel.openButton')}</span>
-    </button>
-  ) : (
-    <a
-      href={localUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={
-        compact
-          ? 'inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-txt-primary transition-colors no-underline'
-          : 'btn-primary px-3.5 py-1.5 text-sm inline-flex items-center gap-1.5 no-underline'
-      }
-    >
       <span>{t('admin:ownerPanel.openButton')}</span>
-      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-      </svg>
-    </a>
+    </button>
   );
 
-  if (compact) return trigger;
+  if (compact) {
+    return (
+      <>
+        {primaryButton}
+        {panelOpen && (
+          <ServerOwnerPanelModal
+            onClose={() => setPanelOpen(false)}
+            localHostDetected={detectedLocalHost}
+            localHostPort={port}
+            onOpenLocalHost={detectedLocalHost ? () => void handleOpenLocalHost() : undefined}
+          />
+        )}
+      </>
+    );
+  }
 
-  const badgeText = detected
+  const badgeText = detectedLocalHost
     ? (status?.running
       ? t('admin:ownerPanel.status.running', { port })
       : t('admin:ownerPanel.status.available', { port }))
-    : t('admin:ownerPanel.status.hostOnly', { port });
+    : t('admin:ownerPanel.status.integrated');
 
   return (
     <div data-testid="owner-panel-card">
@@ -110,14 +112,8 @@ export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
       <div className="rounded-lg bg-white/[0.02] border border-white/[0.06] p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="text-sm font-medium text-txt-primary">{t('admin:ownerPanel.title')}</div>
-          <span
-            className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full ${
-              detected
-                ? 'bg-status-online/15 text-status-online'
-                : 'bg-white/[0.06] text-txt-tertiary'
-            }`}
-          >
-            <span className={`w-1.5 h-1.5 rounded-full ${detected ? 'bg-status-online' : 'bg-txt-tertiary'}`} />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-status-online/15 text-status-online">
+            <span className="w-1.5 h-1.5 rounded-full bg-status-online" />
             {badgeText}
           </span>
         </div>
@@ -126,15 +122,38 @@ export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
           {t('admin:ownerPanel.description')}
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 pt-0.5">
-          {trigger}
+        <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+          {primaryButton}
+          {detectedLocalHost && typeof openBridge === 'function' && (
+            <button
+              type="button"
+              onClick={() => void handleOpenLocalHost()}
+              disabled={openingLocal}
+              className="px-3 py-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.09] text-xs font-medium text-txt-primary inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            >
+              <span>
+                {openingLocal
+                  ? t('admin:ownerPanel.openingButton')
+                  : t('admin:ownerPanel.openLocalHostButton', { port })}
+              </span>
+            </button>
+          )}
           <span className="text-xs text-txt-tertiary">
-            {detected && status?.hasLauncher
+            {detectedLocalHost && status?.hasLauncher
               ? t('admin:ownerPanel.launcherHint')
-              : t('admin:ownerPanel.hostHint')}
+              : t('admin:ownerPanel.integratedHint')}
           </span>
         </div>
       </div>
+
+      {panelOpen && (
+        <ServerOwnerPanelModal
+          onClose={() => setPanelOpen(false)}
+          localHostDetected={detectedLocalHost}
+          localHostPort={port}
+          onOpenLocalHost={detectedLocalHost ? () => void handleOpenLocalHost() : undefined}
+        />
+      )}
     </div>
   );
 }

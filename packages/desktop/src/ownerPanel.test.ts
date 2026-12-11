@@ -75,7 +75,7 @@ describe('ownerPanel IPC', () => {
     expect(JSON.stringify(status)).not.toContain('supersecrettokenvalue');
   });
 
-  it('hides host detection and refuses to launch executable for unrelated remote origins', async () => {
+  it('hides host detection and refuses to launch executable or open loopback for unrelated remote origins', async () => {
     const deps = makeDeps();
     const ipc = createOwnerPanelIpc(deps);
 
@@ -88,12 +88,11 @@ describe('ownerPanel IPC', () => {
 
     const openRes = await ipc.open(CALLER_REMOTE_OTHER);
     expect(openRes).toEqual({
-      ok: true,
-      mode: 'browser',
-      url: 'http://127.0.0.1:8096',
+      ok: false,
+      mode: 'failed',
     });
     expect(deps.spawnLauncher).not.toHaveBeenCalled();
-    expect(deps.openExternal).toHaveBeenCalledWith('http://127.0.0.1:8096');
+    expect(deps.openExternal).not.toHaveBeenCalled();
     expect(JSON.stringify(openRes)).not.toContain('supersecrettokenvalue');
   });
 

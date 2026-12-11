@@ -467,8 +467,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "服务器面板（所有者面板）",
-    "title": "本地便携服务器管理",
-    "description": "在 Docker 外部安全地管理服务器电源、数据库 (.db) 备份、网络模式、Cloudflare Tunnel 与诊断日志。",
+    "title": "服务器管理面板",
+    "description": "实时监控 CPU、内存、磁盘、在线人数与通话状态，生成带二维码的邀请链接（支持免登录访客加入），切换视频画质预设，创建并下载 SQLite（.db）备份以及查看服务诊断。",
     "openButton": "打开服务器面板",
     "openingButton": "正在打开面板…",
     "launcherHint": "通过本机快捷方式在当前电脑上安全打开。",
@@ -477,7 +477,142 @@
     "status": {
       "running": "本地运行中 · 127.0.0.1:{{port}}",
       "available": "检测到本地启动器 · 127.0.0.1:{{port}}",
-      "hostOnly": "仅宿主机 · 127.0.0.1:{{port}}"
+      "hostOnly": "仅宿主机 · 127.0.0.1:{{port}}",
+      "integrated": "内置面板已启用"
+    },
+    "openLocalHostButton": "本地电脑面板 (127.0.0.1:{{port}})",
+    "integratedHint": "支持 VPS、Docker、浏览器、手机及便携服务器。"
+  },
+  "serverPanelModal": {
+    "title": "服务器面板",
+    "subtitle": "所有者面板",
+    "statusOnline": "运行中",
+    "uptimeLabel": "已运行 {{uptime}}",
+    "integratedBadge": "内置管理面板",
+    "headerHint": "使用您的管理员会话安全认证的实时控制台。",
+    "refresh": "刷新",
+    "loading": "正在加载服务器数据…",
+    "loadFailed": "无法加载服务器面板数据。",
+    "copyFailed": "复制到剪贴板失败。",
+    "actionFailed": "无法完成该操作。",
+    "tabs": {
+      "overview": "总览",
+      "people": "成员与邀请",
+      "network": "网络、语音与画质",
+      "storage": "存储与备份",
+      "diagnostics": "诊断与服务"
+    },
+    "overview": {
+      "serverAddress": "服务器地址",
+      "onlineCount": "{{n}} 人在线",
+      "voiceCount": "{{n}} 人正在通话",
+      "copyLink": "复制链接",
+      "linkCopied": "链接已复制！",
+      "qrCode": "二维码",
+      "memory": "内存",
+      "processRss": "Axon 进程：{{size}}",
+      "cpu": "处理器",
+      "cpuCores": "{{n}} 核",
+      "loadAvg": "平均负载 (1m)：{{value}}",
+      "disk": "存储空间",
+      "diskFree": "剩余 {{size}}",
+      "dbAndUploads": "数据库 {{db}} · 附件 {{uploads}}",
+      "community": "有效邀请",
+      "totalUsers": "{{n}} 个账号",
+      "spacesMessages": "{{spaces}} 个空间 · {{messages}} 条消息",
+      "guestsInvites": "{{guests}} 位访客 · {{guestInvites}} 个免登录链接",
+      "quickInviteTitle": "邀请好友",
+      "quickInviteDesc": "生成带二维码的普通或免登录访客邀请链接。",
+      "quickQualityTitle": "语音与画质设置",
+      "quickQualityDesc": "一键切换 720p、1080p 或 2K/4K 共享画质。",
+      "quickBackupTitle": "备份与更新",
+      "quickBackupDesc": "创建并下载安全的 .db 数据库备份。"
+    },
+    "people": {
+      "createTitle": "创建邀请链接",
+      "worksEvenClosed": "即使关闭公开注册也能使用",
+      "inviteName": "邀请备注",
+      "inviteNamePlaceholder": "例如：朋友、家人、游戏之夜",
+      "defaultInviteName": "快速邀请",
+      "maxUses": "使用上限",
+      "validDays": "有效天数",
+      "allowGuestLabel": "允许免登录加入（访客）",
+      "allowGuestDesc": "打开链接即可自定义或随机昵称直接进入，无需设置密码。",
+      "createButton": "+ 创建邀请",
+      "creating": "创建中…",
+      "inviteCreatedCopied": "邀请已创建并复制链接！",
+      "inviteCreateFailed": "无法创建邀请。",
+      "inviteCopied": "邀请链接已复制！",
+      "inviteRevoked": "邀请已撤销。",
+      "activeInvites": "有效邀请 ({{n}})",
+      "noInvites": "暂无有效邀请。",
+      "guestBadge": "免登录访客",
+      "usesMeta": "已用 {{used}} / {{max}} 次",
+      "revoke": "撤销",
+      "accountsSummary": "账号（共 {{total}} · 管理员 {{admins}} · 访客 {{guests}}）",
+      "adminBadge": "管理员"
+    },
+    "network": {
+      "connectivityTitle": "连接与访问",
+      "livekitLabel": "语音与视频 (LiveKit)",
+      "livekitUnconfigured": "未配置",
+      "registrationTitle": "公开账号注册",
+      "registrationOpenDesc": "知道服务器地址的任何人都可以注册账号。",
+      "registrationClosedDesc": "仅限持有邀请链接的用户加入。",
+      "registrationOpenBadge": "已开启 · 点击关闭",
+      "registrationClosedBadge": "仅限邀请 · 点击开启",
+      "registrationSaved": "注册设置已更新。",
+      "qualityTitle": "视频与屏幕共享画质",
+      "qualityDesc": "选择适合服务器带宽的预设。",
+      "activePreset": "当前使用",
+      "qualitySaved": "画质预设已更新。",
+      "presets": {
+        "eco": {
+          "title": "省流 · 720p",
+          "desc": "最高 720p 30fps · 2.5 Mbps"
+        },
+        "balanced": {
+          "title": "均衡 · 1080p",
+          "desc": "最高 1080p 60fps · 6 Mbps"
+        },
+        "ultra": {
+          "title": "超清 · 2K / 4K",
+          "desc": "最高 4K / 原生 60fps · 15 Mbps"
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "数据库备份 (.db)",
+      "backupsDesc": "支持 WAL 的安全 SQLite 快照，随时可下载。",
+      "createBackupButton": "立即创建备份 (.db)",
+      "creatingBackup": "正在备份…",
+      "backupCreated": "安全 .db 备份已创建！",
+      "backupFailed": "创建备份失败。",
+      "noBackups": "暂无备份文件。",
+      "downloadButton": "下载 .db",
+      "downloading": "下载中…",
+      "updatesTitle": "版本与更新",
+      "currentVersion": "当前版本 {{version}}",
+      "latestVersion": "最新版本 {{version}}",
+      "checkUpdatesButton": "检查更新",
+      "checkingUpdates": "检查中…"
+    },
+    "diagnostics": {
+      "servicesTitle": "服务器状态",
+      "copyButton": "复制诊断信息",
+      "copied": "诊断信息已复制（不含密钥）。",
+      "api": "HTTP 与 WebSocket API",
+      "database": "SQLite 数据库",
+      "livekit": "语音与视频 (LiveKit)",
+      "storage": "文件存储",
+      "backups": "自动备份",
+      "healthy": "正常",
+      "inactive": "未启用",
+      "runtimeTitle": "运行环境详情",
+      "version": "版本",
+      "commit": "提交",
+      "platform": "平台",
+      "runtime": "运行时"
     }
   }
 }

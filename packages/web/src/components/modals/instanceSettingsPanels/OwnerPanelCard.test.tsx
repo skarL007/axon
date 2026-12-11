@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { api } from '../../../api/client';
 import { OwnerPanelCard } from './OwnerPanelCard';
 
 afterEach(() => {
@@ -8,18 +9,76 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const MOCK_SNAPSHOT = {
+  status: 'online' as const,
+  version: '1.8.9',
+  commit: 'abc1234',
+  instanceName: 'Axon Test',
+  publicOrigin: 'https://axon.example.test',
+  domain: 'axon.example.test',
+  uptimeSeconds: 3660,
+  nodeVersion: 'v22.0.0',
+  platform: 'linux/x64',
+  resources: {
+    processRssBytes: 120 * 1024 * 1024,
+    processHeapUsedBytes: 64 * 1024 * 1024,
+    memoryTotalBytes: 4 * 1024 * 1024 * 1024,
+    memoryUsedBytes: 1024 * 1024 * 1024,
+    memoryPercent: 25,
+    cpuCores: 4,
+    loadAvg1m: 0.4,
+    cpuPercent: 10,
+    diskTotalBytes: 80 * 1024 * 1024 * 1024,
+    diskFreeBytes: 60 * 1024 * 1024 * 1024,
+    diskUsedPercent: 25,
+    dbBytes: 640 * 1024,
+    uploadsBytes: 12 * 1024 * 1024,
+    uploadFileCount: 14,
+  },
+  activity: {
+    totalUsers: 5,
+    adminUsers: 1,
+    guestUsers: 2,
+    onlineUsers: 3,
+    activeVoiceUsers: 2,
+    activeVoiceRooms: 1,
+    totalSpaces: 2,
+    totalMessages: 42,
+    activeInvites: 3,
+    guestInvites: 2,
+  },
+  services: {
+    api: 'ok' as const,
+    database: 'ok' as const,
+    livekit: 'ok' as const,
+    livekitUrl: 'wss://lk.example.test',
+    storage: 'ok' as const,
+    backupsEnabled: true,
+  },
+  registrationOpen: false,
+  backups: [],
+};
+
 describe('OwnerPanelCard', () => {
-  it('renders an external loopback link on web browsers with noopener noreferrer', () => {
+  it('opens the integrated Server Owner Panel modal on VPS/web without broken 127.0.0.1 links', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api.admin, 'serverPanel').mockResolvedValue(MOCK_SNAPSHOT);
+
     render(<OwnerPanelCard />);
 
-    const link = screen.getByRole('link', { name: /Open Server Panel/i });
-    expect(link).toHaveAttribute('href', 'http://127.0.0.1:8095');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByText(/Host PC only · 127\.0\.0\.1:8095/)).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText(/Integrated panel active/i)).toBeInTheDocument();
+
+    const btn = screen.getByRole('button', { name: /Open Server Panel/i });
+    await user.click(btn);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('server-owner-panel-modal')).toBeInTheDocument();
+      expect(screen.getAllByText('https://axon.example.test').length).toBeGreaterThanOrEqual(1);
+    });
   });
 
-  it('detects a running local server in Electron and invokes ownerPanel.open() on click', async () => {
+  it('also offers the local host panel shortcut in Electron when a local portable server is detected', async () => {
     const user = userEvent.setup();
     const detect = vi.fn(async () => ({ available: true, running: true, port: 8096, hasLauncher: true }));
     const open = vi.fn(async () => ({ ok: true as const, mode: 'launcher' as const }));
@@ -34,17 +93,23 @@ describe('OwnerPanelCard', () => {
       expect(screen.getByText(/Running locally · 127\.0\.0\.1:8096/)).toBeInTheDocument();
     });
 
-    const btn = screen.getByRole('button', { name: /Open Server Panel/i });
-    expect(btn).toHaveAttribute('type', 'button');
-    await user.click(btn);
+    const localBtn = screen.getByRole('button', { name: /Local PC Panel \(127\.0\.0\.1:8096\)/i });
+    await user.click(localBtn);
     expect(open).toHaveBeenCalledTimes(1);
   });
 
-  it('renders only the compact directional trigger in compact mode', () => {
+  it('renders only the compact trigger button in compact mode and opens modal on click', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(api.admin, 'serverPanel').mockResolvedValue(MOCK_SNAPSHOT);
+
     render(<OwnerPanelCard compact />);
 
     expect(screen.queryByTestId('owner-panel-card')).not.toBeInTheDocument();
-    const link = screen.getByRole('link', { name: /Open Server Panel/i });
-    expect(link).toHaveAttribute('href', 'http://127.0.0.1:8095');
+    const btn = screen.getByRole('button', { name: /Open Server Panel/i });
+    await user.click(btn);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('server-owner-panel-modal')).toBeInTheDocument();
+    });
   });
 });

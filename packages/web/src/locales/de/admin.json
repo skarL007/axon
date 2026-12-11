@@ -482,8 +482,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "Server-Panel (Besitzer-Panel)",
-    "title": "Lokale Verwaltung des portablen Servers",
-    "description": "Verwalte Server-Energie, Datenbank-Backups (.db), Netzwerkmodus, Cloudflare Tunnel und Diagnose-Logs sicher außerhalb von Docker.",
+    "title": "Integriertes Server-Panel",
+    "description": "Überwache CPU, Arbeitsspeicher, Speicherplatz, aktive Nutzer und Anrufe in Echtzeit, erstelle Einladungen mit QR-Code (auch für Gäste ohne Konto), passe Videoqualität an, erstelle/lade .db-Backups und prüfe Diagnosen.",
     "openButton": "Server-Panel öffnen",
     "openingButton": "Panel wird geöffnet…",
     "launcherHint": "Öffnet sicher auf diesem PC über die lokale Axon-Verknüpfung.",
@@ -492,7 +492,142 @@
     "status": {
       "running": "Lokal aktiv · 127.0.0.1:{{port}}",
       "available": "Lokaler Launcher erkannt · 127.0.0.1:{{port}}",
-      "hostOnly": "Nur Host-PC · 127.0.0.1:{{port}}"
+      "hostOnly": "Nur Host-PC · 127.0.0.1:{{port}}",
+      "integrated": "Integriertes Panel aktiv"
+    },
+    "openLocalHostButton": "Lokales PC-Panel (127.0.0.1:{{port}})",
+    "integratedHint": "Funktioniert auf VPS, Docker, Browser, Mobilgerät und portablem Server."
+  },
+  "serverPanelModal": {
+    "title": "Server-Panel",
+    "subtitle": "Inhaber-Panel",
+    "statusOnline": "Online",
+    "uptimeLabel": "Laufzeit {{uptime}}",
+    "integratedBadge": "Integriertes Panel",
+    "headerHint": "Live-Verwaltung über deine angemeldete Admin-Sitzung.",
+    "refresh": "Aktualisieren",
+    "loading": "Server-Telemetrie wird geladen…",
+    "loadFailed": "Server-Telemetrie konnte nicht geladen werden.",
+    "copyFailed": "Kopieren fehlgeschlagen.",
+    "actionFailed": "Aktion konnte nicht ausgeführt werden.",
+    "tabs": {
+      "overview": "Übersicht",
+      "people": "Nutzer & Einladungen",
+      "network": "Netzwerk, Sprache & Qualität",
+      "storage": "Speicher & Backups",
+      "diagnostics": "Diagnose & Dienste"
+    },
+    "overview": {
+      "serverAddress": "Serveradresse",
+      "onlineCount": "{{n}} aktiv",
+      "voiceCount": "{{n}} im Anruf",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Link kopiert!",
+      "qrCode": "QR-Code",
+      "memory": "Arbeitsspeicher",
+      "processRss": "Axon-Prozess: {{size}}",
+      "cpu": "Prozessor",
+      "cpuCores": "{{n}} Kerne",
+      "loadAvg": "Last (1m): {{value}}",
+      "disk": "Speicher",
+      "diskFree": "{{size}} frei",
+      "dbAndUploads": "DB {{db}} · Dateien {{uploads}}",
+      "community": "Aktive Einladungen",
+      "totalUsers": "{{n}} Konten",
+      "spacesMessages": "{{spaces}} Server · {{messages}} Nachrichten",
+      "guestsInvites": "{{guests}} Gäste · {{guestInvites}} Gast-Links",
+      "quickInviteTitle": "Freunde einladen",
+      "quickInviteDesc": "Normale oder Gast-Einladungen ohne Login mit QR-Code erstellen.",
+      "quickQualityTitle": "Sprach- & Videoqualität",
+      "quickQualityDesc": "720p, 1080p oder 2K/4K mit einem Klick umstellen.",
+      "quickBackupTitle": "Backups & Updates",
+      "quickBackupDesc": "Sicheres .db-Backup erstellen und herunterladen."
+    },
+    "people": {
+      "createTitle": "Einladungslink erstellen",
+      "worksEvenClosed": "Funktioniert auch bei geschlossener Registrierung",
+      "inviteName": "Name der Einladung",
+      "inviteNamePlaceholder": "z. B. Freunde, Familie, Spieleabend",
+      "defaultInviteName": "Schnelle Einladung",
+      "maxUses": "Max. Nutzungen",
+      "validDays": "Gültig (Tage)",
+      "allowGuestLabel": "Beitritt ohne Login erlauben (Gast)",
+      "allowGuestDesc": "Teilnehmer können mit Wunsch- oder Zufallsnamen ohne Passwort beitreten.",
+      "createButton": "+ Einladung erstellen",
+      "creating": "Wird erstellt…",
+      "inviteCreatedCopied": "Einladung erstellt und Link kopiert!",
+      "inviteCreateFailed": "Einladung konnte nicht erstellt werden.",
+      "inviteCopied": "Einladungslink kopiert!",
+      "inviteRevoked": "Einladung widerrufen.",
+      "activeInvites": "Aktive Einladungen ({{n}})",
+      "noInvites": "Noch keine aktiven Einladungen.",
+      "guestBadge": "Gast ohne Login",
+      "usesMeta": "{{used}} / {{max}} genutzt",
+      "revoke": "Widerrufen",
+      "accountsSummary": "Konten ({{total}} gesamt · {{admins}} Admins · {{guests}} Gäste)",
+      "adminBadge": "Verwalter"
+    },
+    "network": {
+      "connectivityTitle": "Verbindung & Zugang",
+      "livekitLabel": "Sprache & Video (LiveKit)",
+      "livekitUnconfigured": "Nicht konfiguriert",
+      "registrationTitle": "Öffentliche Registrierung",
+      "registrationOpenDesc": "Jeder mit dem Serverlink kann ein Konto anlegen.",
+      "registrationClosedDesc": "Beitritt nur mit Einladungslink möglich.",
+      "registrationOpenBadge": "Offen · zum Schließen klicken",
+      "registrationClosedBadge": "Nur Einladung · zum Öffnen klicken",
+      "registrationSaved": "Registrierungseinstellung gespeichert.",
+      "qualityTitle": "Video- & Bildschirmqualität",
+      "qualityDesc": "Wähle das passende Profil für deine Bandbreite.",
+      "activePreset": "Aktiv",
+      "qualitySaved": "Qualitätsprofil aktualisiert.",
+      "presets": {
+        "eco": {
+          "title": "Sparsam · 720p",
+          "desc": "Bis 720p 30fps · 2,5 Mbit/s."
+        },
+        "balanced": {
+          "title": "Ausgewogen · 1080p",
+          "desc": "Bis 1080p 60fps · 6 Mbit/s."
+        },
+        "ultra": {
+          "title": "Ultra · 2K/4K (Hoch)",
+          "desc": "Bis 4K / nativ 60fps · 15 Mbit/s."
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "Datenbank-Backups (.db)",
+      "backupsDesc": "WAL-sichere SQLite-Snapshots jederzeit zum Herunterladen.",
+      "createBackupButton": "Jetzt Backup erstellen (.db)",
+      "creatingBackup": "Backup wird erstellt…",
+      "backupCreated": "Sicheres .db-Backup erstellt!",
+      "backupFailed": "Backup fehlgeschlagen.",
+      "noBackups": "Noch keine Backups vorhanden.",
+      "downloadButton": ".db herunterladen",
+      "downloading": "Lädt…",
+      "updatesTitle": "Version & Updates",
+      "currentVersion": "Aktiv {{version}}",
+      "latestVersion": "Neueste Version {{version}}",
+      "checkUpdatesButton": "Nach Updates suchen",
+      "checkingUpdates": "Prüfe…"
+    },
+    "diagnostics": {
+      "servicesTitle": "Serverdienste",
+      "copyButton": "Diagnose kopieren",
+      "copied": "Diagnose kopiert (ohne Geheimnisse).",
+      "api": "HTTP- & WebSocket-API",
+      "database": "SQLite-Datenbank",
+      "livekit": "Sprache & Video (LiveKit)",
+      "storage": "Dateispeicher",
+      "backups": "Automatische Backups",
+      "healthy": "Aktiv",
+      "inactive": "Inaktiv",
+      "runtimeTitle": "Laufzeitdetails",
+      "version": "Build-Version",
+      "commit": "Build-Commit",
+      "platform": "Plattform",
+      "runtime": "Laufzeit"
     }
   }
 }

@@ -1,9 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import crypto from 'crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { eq, or, and, ne, sql, isNull, isNotNull, gte, lte, asc, desc } from 'drizzle-orm';
 import { authenticate, requireAdmin, hashPassword } from '../utils/auth.js';
 import { getStorageStats, getOrphanedFiles, cleanupStorage, cleanupOldMedia, cleanupStaleTusSessions } from '../utils/storageJanitor.js';
-import { getDb, schema } from '../db/index.js';
+import { getDb, getRawDb, schema } from '../db/index.js';
+import { config } from '../config.js';
+import { createSnapshot, listSnapshots, pruneSnapshots } from '../utils/backup.js';
+import { listInvites } from '../utils/inviteService.js';
 import { connectionManager } from '../ws/handler.js';
 import { tombstoneUser, collectDeletionBroadcastTargets, collectProfileBroadcastTargetIds } from '../utils/userDeletion.js';
 import { queueLocalProfileRelay } from '../utils/profileRelay.js';
@@ -12,8 +18,136 @@ import { deleteUploadFileIfUnreferenced } from '../utils/fileCleanup.js';
 import { likeContainsEscaped } from '../utils/sqlLike.js';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { sendError, ERROR_MESSAGES } from '../utils/httpErrors.js';
-import type { AdminUser, AdminUserListResponse, AdminResetPasswordResponse, AdminSetUserBadgesRequest } from '@backspace/shared';
+import type {
+  AdminBackupSnapshotInfo,
+  AdminCreateBackupResponse,
+  AdminServerPanelSnapshot,
+  AdminUser,
+  AdminUserListResponse,
+  AdminResetPasswordResponse,
+  AdminSetUserBadgesRequest,
+} from '@backspace/shared';
 import { GRANTABLE_BADGES, MAX_GRANTED_BADGES, isGrantableBadgeId, normalizeGrantedBadges, ownsChosenStatus } from '@backspace/shared';
+
+const BACKUP_FILENAME_RE = /^backspace-[A-Za-z0-9T]+(?:-\d{3})?-(?:manual|scheduled|pre-migration)\.db$/;
+
+let lastCpuUsage: NodeJS.CpuUsage | null = null;
+let lastCpuSampleMs = 0;
+
+function readCgroupMemory(): { total: number; used: number } | null {
+  if (process.platform !== 'linux') return null;
+  try {
+    // cgroup v2
+    const maxRaw = fs.readFileSync('/sys/fs/cgroup/memory.max', 'utf8').trim();
+    const curRaw = fs.readFileSync('/sys/fs/cgroup/memory.current', 'utf8').trim();
+    const cur = Number(curRaw);
+    if (maxRaw !== 'max') {
+      const max = Number(maxRaw);
+      if (Number.isFinite(max) && max > 0 && max < os.totalmem() * 1.1 && Number.isFinite(cur) && cur >= 0) {
+        return { total: max, used: Math.min(cur, max) };
+      }
+    }
+  } catch {
+    // Fallback to cgroup v1 or os.totalmem()
+  }
+  try {
+    const limRaw = fs.readFileSync('/sys/fs/cgroup/memory/memory.limit_in_bytes', 'utf8').trim();
+    const useRaw = fs.readFileSync('/sys/fs/cgroup/memory/memory.usage_in_bytes', 'utf8').trim();
+    const lim = Number(limRaw);
+    const use = Number(useRaw);
+    if (Number.isFinite(lim) && lim > 0 && lim < os.totalmem() * 1.1 && Number.isFinite(use) && use >= 0) {
+      return { total: lim, used: Math.min(use, lim) };
+    }
+  } catch {
+    // Fallback to host memory
+  }
+  return null;
+}
+
+function readMemoryMetrics(): {
+  processRssBytes: number;
+  processHeapUsedBytes: number;
+  memoryTotalBytes: number;
+  memoryUsedBytes: number;
+  memoryPercent: number;
+} {
+  const mem = process.memoryUsage();
+  const cgroup = readCgroupMemory();
+  const total = cgroup ? cgroup.total : os.totalmem();
+  const used = cgroup ? cgroup.used : Math.max(0, total - os.freemem());
+  const pct = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 1000) / 10)) : 0;
+  return {
+    processRssBytes: mem.rss,
+    processHeapUsedBytes: mem.heapUsed,
+    memoryTotalBytes: total,
+    memoryUsedBytes: used,
+    memoryPercent: pct,
+  };
+}
+
+function readCpuMetrics(): { cpuCores: number; loadAvg1m: number; cpuPercent: number } {
+  const cpuCores = Math.max(1, os.cpus().length);
+  const loadAvg1m = Math.round((os.loadavg()[0] ?? 0) * 100) / 100;
+  const now = Date.now();
+  let procPct = 0;
+  if (lastCpuUsage && now > lastCpuSampleMs) {
+    const delta = process.cpuUsage(lastCpuUsage);
+    const elapsedUs = (now - lastCpuSampleMs) * 1000;
+    procPct = ((delta.user + delta.system) / (elapsedUs * cpuCores)) * 100;
+  }
+  lastCpuUsage = process.cpuUsage();
+  lastCpuSampleMs = now;
+  const loadPct = process.platform !== 'win32' ? (loadAvg1m / cpuCores) * 100 : 0;
+  const cpuPercent = Math.min(100, Math.max(0, Math.round(Math.max(loadPct, procPct) * 10) / 10));
+  return { cpuCores, loadAvg1m, cpuPercent };
+}
+
+function readDiskStats(targetDir: string): {
+  diskTotalBytes: number | null;
+  diskFreeBytes: number | null;
+  diskUsedPercent: number | null;
+} {
+  try {
+    if (typeof fs.statfsSync === 'function') {
+      const st = fs.statfsSync(targetDir);
+      const total = Number(st.blocks) * Number(st.bsize);
+      const free = Number(st.bavail) * Number(st.bsize);
+      if (Number.isFinite(total) && total > 0 && Number.isFinite(free) && free >= 0) {
+        const usedPct = Math.min(100, Math.max(0, Math.round(((total - free) / total) * 1000) / 10));
+        return { diskTotalBytes: total, diskFreeBytes: free, diskUsedPercent: usedPct };
+      }
+    }
+  } catch {
+    // statfs unavailable on this filesystem
+  }
+  return { diskTotalBytes: null, diskFreeBytes: null, diskUsedPercent: null };
+}
+
+function readDbSizeBytes(): number {
+  let total = 0;
+  for (const suffix of ['', '-wal', '-shm']) {
+    try {
+      const st = fs.statSync(`${config.dbPath}${suffix}`);
+      if (st.isFile()) total += st.size;
+    } catch {
+      // file absent
+    }
+  }
+  return total;
+}
+
+function formatBackupsList(): AdminBackupSnapshotInfo[] {
+  try {
+    return listSnapshots().slice(0, 20).map((s) => ({
+      filename: path.basename(s.path),
+      reason: s.reason,
+      bytes: s.bytes,
+      createdAt: Math.round(s.mtimeMs),
+    }));
+  } catch {
+    return [];
+  }
+}
 
 function toAdminUser(row: typeof schema.users.$inferSelect): AdminUser {
   const badgesGrantable = ownsChosenStatus(row) && row.isDeleted !== 1;
@@ -53,6 +187,153 @@ function publishProfileChange(userId: string): typeof schema.users.$inferSelect 
 }
 
 export async function adminRoutes(app: FastifyInstance): Promise<void> {
+  // ─── Integrated Server Owner Panel (works on VPS, Docker, and portable) ───
+
+  // GET /api/admin/server-panel — live server telemetry, activity, services & backups
+  app.get('/api/admin/server-panel', { preHandler: [authenticate, requireAdmin] }, async (request, reply) => {
+    try {
+      const db = getDb();
+      const settingsRow = db.select().from(schema.instanceSettings).where(eq(schema.instanceSettings.id, 1)).get();
+
+      const totalUsersRow = db.select({ count: sql<number>`count(*)` })
+        .from(schema.users)
+        .where(eq(schema.users.isDeleted, 0))
+        .get();
+      const adminUsersRow = db.select({ count: sql<number>`count(*)` })
+        .from(schema.users)
+        .where(and(eq(schema.users.isDeleted, 0), eq(schema.users.isAdmin, 1)))
+        .get();
+      const guestUsersRow = db.select({ count: sql<number>`count(*)` })
+        .from(schema.users)
+        .where(and(eq(schema.users.isDeleted, 0), eq(schema.users.isGuest, 1)))
+        .get();
+      const totalSpacesRow = db.select({ count: sql<number>`count(*)` }).from(schema.spaces).get();
+      const totalMessagesRow = db.select({ count: sql<number>`count(*)` }).from(schema.messages).get();
+
+      const activeInvitesList = listInvites('active');
+      const guestInvitesCount = activeInvitesList.filter((i) => i.allowGuest === true).length;
+
+      const rooms = connectionManager.getAllRooms();
+      const voiceParticipants = new Set<string>();
+      let occupiedRooms = 0;
+      for (const room of rooms.values()) {
+        if (room.participants.size > 0) {
+          occupiedRooms++;
+          for (const uid of room.participants) {
+            voiceParticipants.add(uid);
+          }
+        }
+      }
+
+      const mem = readMemoryMetrics();
+      const cpu = readCpuMetrics();
+      const disk = readDiskStats(path.dirname(config.dbPath));
+      const storage = getStorageStats();
+      const livekitConfigured = Boolean(config.livekit.url && config.livekit.apiKey && config.livekit.apiSecret);
+
+      const snapshot: AdminServerPanelSnapshot = {
+        status: 'online',
+        version: config.version,
+        commit: config.commit,
+        instanceName: settingsRow?.instanceName ?? 'Axon',
+        publicOrigin: config.publicOrigin ?? (config.domain ? `https://${config.domain}` : null),
+        domain: config.domain ?? null,
+        uptimeSeconds: Math.floor(process.uptime()),
+        nodeVersion: process.version,
+        platform: `${process.platform}/${process.arch}`,
+        resources: {
+          ...mem,
+          ...cpu,
+          ...disk,
+          dbBytes: readDbSizeBytes(),
+          uploadsBytes: storage.totalSize,
+          uploadFileCount: storage.totalFiles,
+        },
+        activity: {
+          totalUsers: totalUsersRow?.count ?? 0,
+          adminUsers: adminUsersRow?.count ?? 0,
+          guestUsers: guestUsersRow?.count ?? 0,
+          onlineUsers: connectionManager.getAllOnlineUserIds().length,
+          activeVoiceUsers: voiceParticipants.size,
+          activeVoiceRooms: occupiedRooms,
+          totalSpaces: totalSpacesRow?.count ?? 0,
+          totalMessages: totalMessagesRow?.count ?? 0,
+          activeInvites: activeInvitesList.length,
+          guestInvites: guestInvitesCount,
+        },
+        services: {
+          api: 'ok',
+          database: 'ok',
+          livekit: livekitConfigured ? 'ok' : 'unconfigured',
+          livekitUrl: livekitConfigured ? (config.livekit.url ?? null) : null,
+          storage: 'ok',
+          backupsEnabled: !config.backup.disabled,
+        },
+        registrationOpen:
+          settingsRow?.registrationOpen !== null && settingsRow?.registrationOpen !== undefined
+            ? settingsRow.registrationOpen === 1
+            : config.registrationOpen,
+        backups: formatBackupsList(),
+      };
+
+      return reply.code(200).send(snapshot);
+    } catch (err: unknown) {
+      request.log.error({ err }, 'Failed to build admin server panel snapshot');
+      return reply.code(500).send({ error: 'Failed to load server panel', statusCode: 500 });
+    }
+  });
+
+  // POST /api/admin/backups — create a WAL-safe manual SQLite backup snapshot
+  app.post('/api/admin/backups', { preHandler: [authenticate, requireAdmin] }, async (request, reply) => {
+    try {
+      const filePath = createSnapshot(getRawDb(), 'manual');
+      pruneSnapshots();
+      const st = fs.statSync(filePath);
+      const backup: AdminBackupSnapshotInfo = {
+        filename: path.basename(filePath),
+        reason: 'manual',
+        bytes: st.size,
+        createdAt: Math.round(st.mtimeMs),
+      };
+      const payload: AdminCreateBackupResponse = {
+        backup,
+        backups: formatBackupsList(),
+      };
+      return reply.code(201).send(payload);
+    } catch (err: unknown) {
+      request.log.error({ err }, 'Failed to create manual backup snapshot');
+      return reply.code(500).send({ error: 'Failed to create backup', statusCode: 500 });
+    }
+  });
+
+  // GET /api/admin/backups/:filename — stream a verified SQLite backup snapshot
+  app.get<{ Params: { filename: string } }>(
+    '/api/admin/backups/:filename',
+    { preHandler: [authenticate, requireAdmin] },
+    async (request, reply) => {
+      const { filename } = request.params;
+      if (!BACKUP_FILENAME_RE.test(filename)) {
+        return reply.code(400).send({ error: 'Invalid backup filename', statusCode: 400 });
+      }
+      const backupDir = path.resolve(config.backup.dir);
+      const resolved = path.resolve(backupDir, filename);
+      if (path.dirname(resolved) !== backupDir || !fs.existsSync(resolved)) {
+        return reply.code(404).send({ error: 'Backup not found', statusCode: 404 });
+      }
+      const st = fs.statSync(resolved);
+      if (!st.isFile()) {
+        return reply.code(404).send({ error: 'Backup not found', statusCode: 404 });
+      }
+      reply
+        .header('Content-Type', 'application/octet-stream')
+        .header('Content-Disposition', `attachment; filename="${filename}"`)
+        .header('Content-Length', String(st.size))
+        .header('Cache-Control', 'no-store')
+        .header('X-Content-Type-Options', 'nosniff');
+      return reply.send(fs.createReadStream(resolved));
+    },
+  );
+
   // ─── Storage Management ──────────────────────────────────────────────────
 
   // GET /api/admin/storage/stats — storage overview

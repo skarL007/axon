@@ -512,8 +512,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "Панель сервера (Панель владельца)",
-    "title": "Локальное управление портативным сервером",
-    "description": "Управляйте питанием, резервными копиями БД (.db), сетью, Cloudflare Tunnel и журналами диагностики вне Docker.",
+    "title": "Панель управления сервером",
+    "description": "Отслеживайте CPU, память, диск, пользователей онлайн и звонки в реальном времени, создавайте приглашения с QR-кодом (включая вход гостем без регистрации), настраивайте качество видео, делайте и скачивайте бэкапы (.db) и диагностику.",
     "openButton": "Открыть панель сервера",
     "openingButton": "Открытие панели…",
     "launcherHint": "Безопасно открывается на этом ПК через локальный ярлык Axon.",
@@ -522,7 +522,142 @@
     "status": {
       "running": "Локально запущено · 127.0.0.1:{{port}}",
       "available": "Найден локальный запуск · 127.0.0.1:{{port}}",
-      "hostOnly": "Только хост-ПК · 127.0.0.1:{{port}}"
+      "hostOnly": "Только хост-ПК · 127.0.0.1:{{port}}",
+      "integrated": "Встроенная панель активна"
+    },
+    "openLocalHostButton": "Локальная панель ПК (127.0.0.1:{{port}})",
+    "integratedHint": "Работает на VPS, в Docker, в браузере, на телефоне и портативном сервере."
+  },
+  "serverPanelModal": {
+    "title": "Панель Сервера",
+    "subtitle": "Панель Владельца",
+    "statusOnline": "В сети",
+    "uptimeLabel": "Аптайм {{uptime}}",
+    "integratedBadge": "Встроенная панель",
+    "headerHint": "Управление в реальном времени через вашу сессию администратора.",
+    "refresh": "Обновить",
+    "loading": "Загрузка телеметрии сервера…",
+    "loadFailed": "Не удалось загрузить данные панели сервера.",
+    "copyFailed": "Не удалось скопировать в буфер обмена.",
+    "actionFailed": "Не удалось выполнить действие.",
+    "tabs": {
+      "overview": "Обзор",
+      "people": "Люди и приглашения",
+      "network": "Сеть, голос и качество",
+      "storage": "Хранилище и бэкапы",
+      "diagnostics": "Диагностика и сервисы"
+    },
+    "overview": {
+      "serverAddress": "Адрес сервера",
+      "onlineCount": "{{n}} онлайн",
+      "voiceCount": "{{n}} в звонке",
+      "copyLink": "Копировать ссылку",
+      "linkCopied": "Ссылка скопирована!",
+      "qrCode": "QR-код",
+      "memory": "Память",
+      "processRss": "Процесс Axon: {{size}}",
+      "cpu": "Процессор",
+      "cpuCores": "{{n}} ядер",
+      "loadAvg": "Нагрузка (1м): {{value}}",
+      "disk": "Диск",
+      "diskFree": "{{size}} свободно",
+      "dbAndUploads": "БД {{db}} · Файлы {{uploads}}",
+      "community": "Активные приглашения",
+      "totalUsers": "{{n}} аккаунтов",
+      "spacesMessages": "{{spaces}} серверов · {{messages}} сообщений",
+      "guestsInvites": "{{guests}} гостей · {{guestInvites}} гостевых ссылок",
+      "quickInviteTitle": "Пригласить друзей",
+      "quickInviteDesc": "Обычные или гостевые ссылки без регистрации с QR-кодом.",
+      "quickQualityTitle": "Качество голоса и видео",
+      "quickQualityDesc": "Переключайте 720p, 1080p и 2K/4K одним кликом.",
+      "quickBackupTitle": "Бэкапы и обновления",
+      "quickBackupDesc": "Создайте и скачайте безопасный снимок базы (.db)."
+    },
+    "people": {
+      "createTitle": "Создать приглашение",
+      "worksEvenClosed": "Работает даже при закрытой регистрации",
+      "inviteName": "Название приглашения",
+      "inviteNamePlaceholder": "Напр.: Друзья, Семья, Игровой вечер",
+      "defaultInviteName": "Быстрое приглашение",
+      "maxUses": "Лимит использований",
+      "validDays": "Срок (дней)",
+      "allowGuestLabel": "Разрешить вход без регистрации (гость)",
+      "allowGuestDesc": "Можно войти с выбранным или случайным ником без пароля.",
+      "createButton": "+ Создать приглашение",
+      "creating": "Создание…",
+      "inviteCreatedCopied": "Приглашение создано, ссылка скопирована!",
+      "inviteCreateFailed": "Не удалось создать приглашение.",
+      "inviteCopied": "Ссылка приглашения скопирована!",
+      "inviteRevoked": "Приглашение отозвано.",
+      "activeInvites": "Активные приглашения ({{n}})",
+      "noInvites": "Нет активных приглашений.",
+      "guestBadge": "Гость без входа",
+      "usesMeta": "{{used}} / {{max}} исп.",
+      "revoke": "Отозвать",
+      "accountsSummary": "Аккаунты ({{total}} всего · {{admins}} админов · {{guests}} гостей)",
+      "adminBadge": "Админ"
+    },
+    "network": {
+      "connectivityTitle": "Подключение и доступ",
+      "livekitLabel": "Голос и видео (LiveKit)",
+      "livekitUnconfigured": "Не настроен",
+      "registrationTitle": "Публичная регистрация",
+      "registrationOpenDesc": "Любой с адресом сервера может создать аккаунт.",
+      "registrationClosedDesc": "Вход только по ссылке-приглашению.",
+      "registrationOpenBadge": "Открыта · нажать чтобы закрыть",
+      "registrationClosedBadge": "По приглашению · нажать чтобы открыть",
+      "registrationSaved": "Настройка регистрации обновлена.",
+      "qualityTitle": "Качество видео и трансляции",
+      "qualityDesc": "Выберите профиль под скорость вашего канала.",
+      "activePreset": "Активен",
+      "qualitySaved": "Качество трансляции обновлено.",
+      "presets": {
+        "eco": {
+          "title": "Эконом · 720p",
+          "desc": "До 720p 30fps · 2,5 Мбит/с."
+        },
+        "balanced": {
+          "title": "Баланс · 1080p",
+          "desc": "До 1080p 60fps · 6 Мбит/с."
+        },
+        "ultra": {
+          "title": "Ультра · 2K / 4K",
+          "desc": "До 4K / нативно 60fps · 15 Мбит/с."
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "Резервные копии БД (.db)",
+      "backupsDesc": "Безопасные WAL-снимки SQLite, готовые к скачиванию.",
+      "createBackupButton": "Создать бэкап сейчас (.db)",
+      "creatingBackup": "Создание…",
+      "backupCreated": "Бэкап .db создан!",
+      "backupFailed": "Не удалось создать бэкап.",
+      "noBackups": "Бэкапов пока нет.",
+      "downloadButton": "Скачать .db",
+      "downloading": "Загрузка…",
+      "updatesTitle": "Версия и обновления",
+      "currentVersion": "Запущена {{version}}",
+      "latestVersion": "Последняя {{version}}",
+      "checkUpdatesButton": "Проверить обновления",
+      "checkingUpdates": "Проверка…"
+    },
+    "diagnostics": {
+      "servicesTitle": "Сервисы сервера",
+      "copyButton": "Копировать диагностику",
+      "copied": "Диагностика скопирована (без секретов).",
+      "api": "HTTP и WebSocket API",
+      "database": "База данных SQLite",
+      "livekit": "Голос и видео (LiveKit)",
+      "storage": "Хранилище файлов",
+      "backups": "Автобэкапы",
+      "healthy": "Работает",
+      "inactive": "Неактивен",
+      "runtimeTitle": "Сведения о системе",
+      "version": "Версия",
+      "commit": "Коммит",
+      "platform": "Платформа",
+      "runtime": "Среда"
     }
   }
 }

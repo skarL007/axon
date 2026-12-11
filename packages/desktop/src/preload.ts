@@ -189,8 +189,8 @@ contextBridge.exposeInMainWorld('backspace', {
   checkAccessibility: () => ipcRenderer.invoke('check-accessibility'),
 
   // Recovery mode bridge (Task 11)
-  rendererReady: (): void => {
-    ipcRenderer.send('renderer-ready');
+  rendererReady: (options?: { waitForHydration?: boolean }): void => {
+    ipcRenderer.send('renderer-ready', options?.waitForHydration === true ? { waitForHydration: true } : undefined);
   },
 
   getRecoveryState: (): Promise<unknown> => {

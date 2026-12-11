@@ -221,15 +221,24 @@ export function createOwnerPanelIpc(
       }
       const install = discoverInstall();
       const trusted = deps.platform === 'win32' && isTrustedOriginForHost(caller.url, install);
-      if (trusted && install.exePath) {
+      // Never open a dead http://127.0.0.1:8095 browser tab when connected to a
+      // remote VPS or when no local portable install exists on this PC.
+      if (!trusted) {
+        return { ok: false, mode: 'failed' };
+      }
+      if (install.exePath) {
         try {
           deps.spawnLauncher(install.exePath);
           return { ok: true, mode: 'launcher' };
         } catch {
-          // Fall through to opening plain loopback URL if spawn fails.
+          // Fall through to loopback URL only if the local panel port is alive.
         }
       }
 
+      const running = await deps.probePort(install.port);
+      if (!running) {
+        return { ok: false, mode: 'failed' };
+      }
       const safeUrl = `http://127.0.0.1:${install.port}`;
       try {
         await deps.openExternal(safeUrl);

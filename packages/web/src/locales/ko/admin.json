@@ -467,8 +467,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "서버 패널 (소유자 패널)",
-    "title": "로컬 포터블 서버 관리",
-    "description": "서버 전원, 데이터베이스(.db) 백업, 네트워크 모드, Cloudflare Tunnel 및 진단 로그를 Docker 외부에서 안전하게 관리합니다.",
+    "title": "통합 서버 관리 패널",
+    "description": "실시간 CPU·메모리·디스크·접속자 및 통화 현황 확인, QR 코드 초대(로그인 없는 게스트 입장 지원), 화질 프리셋 설정, SQLite(.db) 백업 생성/다운로드 및 진단을 Axon 안에서 바로 관리합니다.",
     "openButton": "서버 패널 열기",
     "openingButton": "패널 여는 중…",
     "launcherHint": "이 PC의 로컬 Axon Admin 바로가기를 통해 안전하게 열립니다.",
@@ -477,7 +477,142 @@
     "status": {
       "running": "로컬 실행 중 · 127.0.0.1:{{port}}",
       "available": "로컬 런처 감지됨 · 127.0.0.1:{{port}}",
-      "hostOnly": "호스트 PC 전용 · 127.0.0.1:{{port}}"
+      "hostOnly": "호스트 PC 전용 · 127.0.0.1:{{port}}",
+      "integrated": "통합 패널 활성"
+    },
+    "openLocalHostButton": "로컬 PC 패널 (127.0.0.1:{{port}})",
+    "integratedHint": "VPS, Docker, 웹 브라우저, 모바일, 포터블 서버에서 모두 동작합니다."
+  },
+  "serverPanelModal": {
+    "title": "서버 패널",
+    "subtitle": "소유자 패널",
+    "statusOnline": "온라인",
+    "uptimeLabel": "가동 시간 {{uptime}}",
+    "integratedBadge": "통합 관리 패널",
+    "headerHint": "관리자 세션으로 안전하게 인증된 실시간 서버 관리입니다.",
+    "refresh": "새로고침",
+    "loading": "서버 상태를 불러오는 중…",
+    "loadFailed": "서버 패널 데이터를 불러올 수 없습니다.",
+    "copyFailed": "클립보드에 복사하지 못했습니다.",
+    "actionFailed": "작업을 완료할 수 없습니다.",
+    "tabs": {
+      "overview": "개요",
+      "people": "사용자 및 초대",
+      "network": "네트워크·음성·화질",
+      "storage": "저장소 및 백업",
+      "diagnostics": "진단 및 서비스"
+    },
+    "overview": {
+      "serverAddress": "서버 주소",
+      "onlineCount": "온라인 {{n}}명",
+      "voiceCount": "통화 중 {{n}}명",
+      "copyLink": "링크 복사",
+      "linkCopied": "링크가 복사되었습니다!",
+      "qrCode": "QR 코드",
+      "memory": "메모리",
+      "processRss": "Axon 프로세스: {{size}}",
+      "cpu": "프로세서",
+      "cpuCores": "{{n}}코어",
+      "loadAvg": "평균 부하 (1분): {{value}}",
+      "disk": "저장소",
+      "diskFree": "{{size}} 여유",
+      "dbAndUploads": "DB {{db}} · 파일 {{uploads}}",
+      "community": "활성 초대",
+      "totalUsers": "계정 {{n}}개",
+      "spacesMessages": "스페이스 {{spaces}} · 메시지 {{messages}}",
+      "guestsInvites": "게스트 {{guests}} · 무로그인 초대 {{guestInvites}}",
+      "quickInviteTitle": "친구 초대",
+      "quickInviteDesc": "QR 코드가 포함된 일반/무로그인 게스트 초대 링크 생성.",
+      "quickQualityTitle": "음성 및 화질",
+      "quickQualityDesc": "720p, 1080p, 2K/4K 프리셋을 한 번의 클릭으로 변경.",
+      "quickBackupTitle": "백업 및 업데이트",
+      "quickBackupDesc": "안전한 .db 백업을 생성하고 다운로드합니다."
+    },
+    "people": {
+      "createTitle": "초대 링크 만들기",
+      "worksEvenClosed": "가입이 닫혀 있어도 사용 가능",
+      "inviteName": "초대 이름",
+      "inviteNamePlaceholder": "예: 친구들, 가족, 게임 모임",
+      "defaultInviteName": "빠른 초대",
+      "maxUses": "최대 사용 횟수",
+      "validDays": "유효 기간 (일)",
+      "allowGuestLabel": "로그인 없이 참여 허용 (게스트)",
+      "allowGuestDesc": "비밀번호 없이 닉네임이나 랜덤 닉네임으로 바로 입장할 수 있습니다.",
+      "createButton": "+ 초대 만들기",
+      "creating": "생성 중…",
+      "inviteCreatedCopied": "초대가 생성되고 링크가 복사되었습니다!",
+      "inviteCreateFailed": "초대를 만들지 못했습니다.",
+      "inviteCopied": "초대 링크가 복사되었습니다!",
+      "inviteRevoked": "초대가 취소되었습니다.",
+      "activeInvites": "활성 초대 ({{n}})",
+      "noInvites": "활성화된 초대가 없습니다.",
+      "guestBadge": "게스트 · 무로그인",
+      "usesMeta": "{{used}} / {{max}}회 사용",
+      "revoke": "취소",
+      "accountsSummary": "계정 (총 {{total}} · 관리자 {{admins}} · 게스트 {{guests}})",
+      "adminBadge": "관리자"
+    },
+    "network": {
+      "connectivityTitle": "연결 및 접근",
+      "livekitLabel": "음성 및 영상 (LiveKit)",
+      "livekitUnconfigured": "미설정",
+      "registrationTitle": "공개 회원가입",
+      "registrationOpenDesc": "서버 주소가 있는 누구나 계정을 만들 수 있습니다.",
+      "registrationClosedDesc": "초대 링크를 받은 사람만 참여할 수 있습니다.",
+      "registrationOpenBadge": "열림 · 클릭하여 닫기",
+      "registrationClosedBadge": "초대 전용 · 클릭하여 열기",
+      "registrationSaved": "가입 설정이 저장되었습니다.",
+      "qualityTitle": "영상 및 화면 공유 화질",
+      "qualityDesc": "서버 대역폭에 맞는 프리셋을 선택하세요.",
+      "activePreset": "적용됨",
+      "qualitySaved": "스트리밍 화질이 업데이트되었습니다.",
+      "presets": {
+        "eco": {
+          "title": "절약 · 720p",
+          "desc": "최대 720p 30fps · 2.5 Mbps"
+        },
+        "balanced": {
+          "title": "균형 · 1080p",
+          "desc": "최대 1080p 60fps · 6 Mbps"
+        },
+        "ultra": {
+          "title": "울트라 · 2K / 4K",
+          "desc": "최대 4K / 원본 60fps · 15 Mbps"
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "데이터베이스 백업 (.db)",
+      "backupsDesc": "안전한 WAL SQLite 스냅샷을 언제든 다운로드할 수 있습니다.",
+      "createBackupButton": "지금 백업 만들기 (.db)",
+      "creatingBackup": "백업 생성 중…",
+      "backupCreated": "안전한 .db 백업이 생성되었습니다!",
+      "backupFailed": "백업 생성에 실패했습니다.",
+      "noBackups": "아직 생성된 백업이 없습니다.",
+      "downloadButton": ".db 다운로드",
+      "downloading": "다운로드 중…",
+      "updatesTitle": "버전 및 업데이트",
+      "currentVersion": "실행 중 {{version}}",
+      "latestVersion": "최신 버전 {{version}}",
+      "checkUpdatesButton": "업데이트 확인",
+      "checkingUpdates": "확인 중…"
+    },
+    "diagnostics": {
+      "servicesTitle": "서버 서비스",
+      "copyButton": "진단 정보 복사",
+      "copied": "진단 정보가 복사되었습니다(비밀 키 제외).",
+      "api": "HTTP 및 WebSocket API",
+      "database": "SQLite 데이터베이스",
+      "livekit": "음성 및 영상 (LiveKit)",
+      "storage": "파일 저장소",
+      "backups": "자동 백업",
+      "healthy": "정상",
+      "inactive": "비활성",
+      "runtimeTitle": "실행 환경",
+      "version": "버전",
+      "commit": "커밋",
+      "platform": "플랫폼",
+      "runtime": "런타임"
     }
   }
 }

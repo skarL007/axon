@@ -14,6 +14,8 @@ export interface AxonLoadingScreenProps {
   voiceReady?: boolean;
   /** Optional explicit progress override in 0..100. */
   progress?: number;
+  /** Optional starting floor for eased progress (e.g. 86 when continuing from desktop splash). */
+  initialProgress?: number;
   /** True while fading out the ceremony overlay smoothly. */
   exiting?: boolean;
   /** Smoothly ease progress at 60fps when no explicit `progress` prop is passed. */
@@ -36,6 +38,7 @@ export function AxonLoadingScreen({
   serversReady = false,
   voiceReady = false,
   progress,
+  initialProgress: initialProgressProp,
   exiting = false,
   animateProgress = true,
   className,
@@ -43,7 +46,7 @@ export function AxonLoadingScreen({
   const { t } = useTranslation(['common']);
   const reducedMotion = useMotionStore((s) => s.reducedMotion);
 
-  const computedProgress =
+  const stageProgress =
     typeof progress === 'number'
       ? Math.max(0, Math.min(100, Math.round(progress)))
       : authReady && serversReady && voiceReady
@@ -53,17 +56,27 @@ export function AxonLoadingScreen({
           : authReady
             ? 64
             : 28;
+  const computedProgress =
+    typeof initialProgressProp === 'number' && typeof progress !== 'number'
+      ? Math.max(Math.min(100, Math.round(initialProgressProp)), stageProgress)
+      : stageProgress;
 
   const shouldEaseProgress =
     animateProgress && !reducedMotion && !isJsdomEnv() && typeof progress !== 'number';
 
-  const initialProgress = shouldEaseProgress ? Math.min(28, computedProgress) : computedProgress;
+  const startFloor =
+    typeof initialProgressProp === 'number'
+      ? Math.max(0, Math.min(100, initialProgressProp))
+      : 28;
+  const initialProgress = shouldEaseProgress ? Math.min(startFloor, computedProgress) : computedProgress;
   // Coarse state only for React color thresholds & Mascot sync; per-frame DOM
   // animation drives the bar, halo ring, and percentage text with zero re-renders.
   const [mascotProgress, setMascotProgress] = useState<number>(initialProgress);
   const easedProgressRef = useRef<number>(initialProgress);
   const targetProgressRef = useRef<number>(computedProgress);
-  targetProgressRef.current = computedProgress;
+  targetProgressRef.current = Math.max(targetProgressRef.current, computedProgress);
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const progressbarRef = useRef<HTMLDivElement>(null);
@@ -72,7 +85,28 @@ export function AxonLoadingScreen({
   const pctRef = useRef<HTMLSpanElement>(null);
   const haloCircumference = 2 * Math.PI * 91;
 
+  // Non-eased / reduced-motion / explicit-progress direct sync
   useEffect(() => {
+    if (shouldEaseProgress) return;
+    easedProgressRef.current = computedProgress;
+    setMascotProgress(computedProgress);
+    const clamped = Math.max(0, Math.min(100, computedProgress));
+    const rounded = Math.round(clamped);
+    if (rootRef.current) rootRef.current.dataset.loadingProgress = String(rounded);
+    if (progressbarRef.current) progressbarRef.current.setAttribute('aria-valuenow', String(rounded));
+    if (barFillRef.current) barFillRef.current.style.width = `${clamped.toFixed(2)}%`;
+    if (haloArcRef.current) {
+      haloArcRef.current.setAttribute('stroke-dashoffset', String(haloCircumference * (1 - clamped / 100)));
+    }
+    if (pctRef.current) {
+      pctRef.current.textContent = tRef.current('common:units.percent', { value: rounded });
+    }
+  }, [shouldEaseProgress, computedProgress, haloCircumference, t]);
+
+  // Single uninterrupted 60fps rAF loop — never torn down when stages advance.
+  useEffect(() => {
+    if (!shouldEaseProgress) return;
+
     const syncDom = (val: number) => {
       const clamped = Math.max(0, Math.min(100, val));
       const rounded = Math.round(clamped);
@@ -83,20 +117,21 @@ export function AxonLoadingScreen({
         haloArcRef.current.setAttribute('stroke-dashoffset', String(haloCircumference * (1 - clamped / 100)));
       }
       if (pctRef.current) {
-        pctRef.current.textContent = t('common:units.percent', { value: rounded });
+        pctRef.current.textContent = tRef.current('common:units.percent', { value: rounded });
       }
     };
-
-    if (!shouldEaseProgress) {
-      easedProgressRef.current = computedProgress;
-      setMascotProgress(computedProgress);
-      syncDom(computedProgress);
-      return;
-    }
 
     let rafId = 0;
     let lastNow = performance.now();
     let lastCommitted = Math.round(easedProgressRef.current);
+
+    const onVisibilityChange = () => {
+      lastNow = performance.now();
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
       lastNow = now;
@@ -108,9 +143,9 @@ export function AxonLoadingScreen({
         const next = delta <= 0.35
           ? target
           : Math.min(target, prev + Math.max(30 * dt, delta * (1 - Math.exp(-4.6 * dt))));
-        easedProgressRef.current = next;
-        syncDom(next);
-        const rounded = Math.round(next);
+        easedProgressRef.current = Math.max(prev, next);
+        syncDom(easedProgressRef.current);
+        const rounded = Math.round(easedProgressRef.current);
         const crossedPeak = (rounded >= 90) !== (lastCommitted >= 90) || (rounded >= 55) !== (lastCommitted >= 55);
         if (crossedPeak || Math.abs(rounded - lastCommitted) >= 4 || rounded === target) {
           lastCommitted = rounded;
@@ -129,15 +164,19 @@ export function AxonLoadingScreen({
     }
 
     return () => {
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
       if (rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [shouldEaseProgress, computedProgress, haloCircumference, t]);
+  }, [shouldEaseProgress, haloCircumference]);
 
   const displayProgress = shouldEaseProgress ? easedProgressRef.current : computedProgress;
-  const roundedProgress = Math.max(0, Math.min(100, Math.round(mascotProgress)));
-  const isReadyPeak = roundedProgress >= 90;
+  // Use monotonic live displayProgress for text/ARIA so stage re-renders never rewind the displayed % backwards
+  const roundedProgress = Math.max(0, Math.min(100, Math.round(displayProgress)));
+  const isReadyPeak = Math.max(roundedProgress, mascotProgress) >= 90;
   const haloOffset = haloCircumference * (1 - displayProgress / 100);
 
   const stages = [

@@ -482,8 +482,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "Server Panel (Owner Panel)",
-    "title": "Local portable server administration",
-    "description": "Manage server power, database (.db) backups, network mode, Cloudflare Tunnel, and diagnostic logs safely outside Docker.",
+    "title": "Server Owner Panel",
+    "description": "Monitor live CPU, memory, disk, online users and calls, create guest/regular invites with QR Code, tune video quality, create/download SQLite (.db) backups, and inspect diagnostics directly inside Axon.",
     "openButton": "Open Server Panel",
     "openingButton": "Opening panel…",
     "launcherHint": "Opens safely on this PC via the local Axon Admin shortcut.",
@@ -492,7 +492,142 @@
     "status": {
       "running": "Running locally · 127.0.0.1:{{port}}",
       "available": "Local launcher found · 127.0.0.1:{{port}}",
-      "hostOnly": "Host PC only · 127.0.0.1:{{port}}"
+      "hostOnly": "Host PC only · 127.0.0.1:{{port}}",
+      "integrated": "Integrated panel active"
+    },
+    "openLocalHostButton": "Local PC Panel (127.0.0.1:{{port}})",
+    "integratedHint": "Works on VPS, Docker, web browsers, mobile, and portable servers."
+  },
+  "serverPanelModal": {
+    "title": "Server Panel",
+    "subtitle": "Server Owner Panel",
+    "statusOnline": "Online",
+    "uptimeLabel": "Uptime {{uptime}}",
+    "integratedBadge": "Integrated Admin Panel",
+    "headerHint": "Live administration authenticated with your admin session.",
+    "refresh": "Refresh",
+    "loading": "Loading server telemetry…",
+    "loadFailed": "Could not load server panel telemetry.",
+    "copyFailed": "Could not copy to clipboard.",
+    "actionFailed": "Could not complete this action.",
+    "tabs": {
+      "overview": "Overview",
+      "people": "People & Invites",
+      "network": "Network, Voice & Quality",
+      "storage": "Storage & Backups",
+      "diagnostics": "Diagnostics & Services"
+    },
+    "overview": {
+      "serverAddress": "Server address",
+      "onlineCount": "{{n}} online",
+      "voiceCount": "{{n}} in call now",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied to clipboard.",
+      "qrCode": "QR Code",
+      "memory": "Memory",
+      "processRss": "Axon process: {{size}}",
+      "cpu": "Processor",
+      "cpuCores": "{{n}} cores",
+      "loadAvg": "Load average (1m): {{value}}",
+      "disk": "Storage",
+      "diskFree": "{{size}} free",
+      "dbAndUploads": "DB {{db}} · Uploads {{uploads}}",
+      "community": "Active invites",
+      "totalUsers": "{{n}} accounts",
+      "spacesMessages": "{{spaces}} spaces · {{messages}} messages",
+      "guestsInvites": "{{guests}} guests · {{guestInvites}} guest links",
+      "quickInviteTitle": "Invite friends",
+      "quickInviteDesc": "Generate regular or no-login guest links with QR Code.",
+      "quickQualityTitle": "Voice & video quality",
+      "quickQualityDesc": "Switch 720p, 1080p, or 2K/4K screen-share limits in 1 click.",
+      "quickBackupTitle": "Backups & updates",
+      "quickBackupDesc": "Create and download a safe .db snapshot of your server."
+    },
+    "people": {
+      "createTitle": "Create invite link",
+      "worksEvenClosed": "Works even with open registration closed",
+      "inviteName": "Invite label",
+      "inviteNamePlaceholder": "e.g. Friends, Family, Game Night",
+      "defaultInviteName": "Quick invite",
+      "maxUses": "Max uses",
+      "validDays": "Valid for (days)",
+      "allowGuestLabel": "Allow joining without login (guest)",
+      "allowGuestDesc": "Anyone with this link can join using a custom or random nickname, without creating a password.",
+      "createButton": "+ Create invite",
+      "creating": "Creating…",
+      "inviteCreatedCopied": "Invite created and link copied!",
+      "inviteCreateFailed": "Could not create invite.",
+      "inviteCopied": "Invite link copied!",
+      "inviteRevoked": "Invite revoked.",
+      "activeInvites": "Active invites ({{n}})",
+      "noInvites": "No active invite links yet.",
+      "guestBadge": "Guest · no login",
+      "usesMeta": "{{used}} / {{max}} uses",
+      "revoke": "Revoke",
+      "accountsSummary": "Accounts ({{total}} total · {{admins}} admins · {{guests}} guests)",
+      "adminBadge": "Admin"
+    },
+    "network": {
+      "connectivityTitle": "Connectivity & access",
+      "livekitLabel": "LiveKit Voice & Video",
+      "livekitUnconfigured": "Not configured",
+      "registrationTitle": "Public account registration",
+      "registrationOpenDesc": "Anyone with the server link can create an account.",
+      "registrationClosedDesc": "Only people with an invite link can join.",
+      "registrationOpenBadge": "Open · click to close",
+      "registrationClosedBadge": "Invite-only · click to open",
+      "registrationSaved": "Registration setting updated.",
+      "qualityTitle": "Video & screen-share quality",
+      "qualityDesc": "Choose a preset that fits your server bandwidth.",
+      "activePreset": "Active",
+      "qualitySaved": "Streaming quality preset updated.",
+      "presets": {
+        "eco": {
+          "title": "Saver · 720p",
+          "desc": "Up to 720p 30fps · 2.5 Mbps. Ideal for low bandwidth."
+        },
+        "balanced": {
+          "title": "Balanced · 1080p",
+          "desc": "Up to 1080p 60fps · 6 Mbps. Crisp for daily gaming and work."
+        },
+        "ultra": {
+          "title": "Ultra · 2K / 4K",
+          "desc": "Up to 4K / native 60fps · 15 Mbps for high-speed connections."
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "Database backups (.db)",
+      "backupsDesc": "WAL-safe SQLite snapshots stored on your server and downloadable anytime.",
+      "createBackupButton": "Create backup now (.db)",
+      "creatingBackup": "Creating backup…",
+      "backupCreated": "Safe .db backup created!",
+      "backupFailed": "Could not create database backup.",
+      "noBackups": "No backups created yet.",
+      "downloadButton": "Download .db",
+      "downloading": "Downloading…",
+      "updatesTitle": "Version & updates",
+      "currentVersion": "Running {{version}}",
+      "latestVersion": "Latest release {{version}}",
+      "checkUpdatesButton": "Check for updates",
+      "checkingUpdates": "Checking…"
+    },
+    "diagnostics": {
+      "servicesTitle": "Server services",
+      "copyButton": "Copy diagnostics",
+      "copied": "Diagnostics copied (zero secrets).",
+      "api": "HTTP & WebSocket API",
+      "database": "SQLite database",
+      "livekit": "Voice & Video (LiveKit)",
+      "storage": "Uploads storage",
+      "backups": "Automatic backups",
+      "healthy": "Healthy",
+      "inactive": "Inactive",
+      "runtimeTitle": "Runtime details",
+      "version": "Version",
+      "commit": "Commit",
+      "platform": "Platform",
+      "runtime": "Runtime"
     }
   }
 }

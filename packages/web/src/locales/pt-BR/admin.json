@@ -497,8 +497,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "Painel do Servidor (Painel do Dono)",
-    "title": "Administração local do servidor portátil",
-    "description": "Gerencie energia do servidor, backups do banco (.db), modo de rede, Cloudflare Tunnel e logs de diagnóstico com segurança fora do Docker.",
+    "title": "Painel completo do servidor",
+    "description": "Acompanhe CPU, memória, disco, pessoas online e chamadas ao vivo, crie convites com QR Code (incluindo entrada sem login), ajuste qualidade de vídeo, gere e baixe backups (.db) e veja diagnósticos direto no Axon.",
     "openButton": "Abrir Painel do Servidor",
     "openingButton": "Abrindo painel…",
     "launcherHint": "Abre com segurança neste computador pelo atalho Axon - Painel Admin.",
@@ -507,7 +507,142 @@
     "status": {
       "running": "Servidor local ativo · 127.0.0.1:{{port}}",
       "available": "Atalho local detectado · 127.0.0.1:{{port}}",
-      "hostOnly": "Somente no PC hospedeiro · 127.0.0.1:{{port}}"
+      "hostOnly": "Somente no PC hospedeiro · 127.0.0.1:{{port}}",
+      "integrated": "Painel integrado ativo"
+    },
+    "openLocalHostButton": "Painel Local do PC (127.0.0.1:{{port}})",
+    "integratedHint": "Funciona em VPS, Docker, navegador, celular e servidor portátil."
+  },
+  "serverPanelModal": {
+    "title": "Painel do Servidor",
+    "subtitle": "Painel do Dono",
+    "statusOnline": "No ar",
+    "uptimeLabel": "Ativo há {{uptime}}",
+    "integratedBadge": "Painel Integrado",
+    "headerHint": "Administração ao vivo autenticada pela sua conta de administrador.",
+    "refresh": "Atualizar",
+    "loading": "Carregando dados do servidor…",
+    "loadFailed": "Não foi possível carregar os dados do painel do servidor.",
+    "copyFailed": "Não foi possível copiar para a área de transferência.",
+    "actionFailed": "Não foi possível concluir esta ação.",
+    "tabs": {
+      "overview": "Visão Geral",
+      "people": "Pessoas & Convites",
+      "network": "Rede, Voz & Qualidade",
+      "storage": "Armazenamento & Backups",
+      "diagnostics": "Diagnóstico & Serviços"
+    },
+    "overview": {
+      "serverAddress": "Endereço do servidor",
+      "onlineCount": "{{n}} conectados",
+      "voiceCount": "{{n}} em chamada agora",
+      "copyLink": "Copiar link",
+      "linkCopied": "Link copiado!",
+      "qrCode": "Código QR",
+      "memory": "Memória",
+      "processRss": "Processo Axon: {{size}}",
+      "cpu": "Processador",
+      "cpuCores": "{{n}} núcleos",
+      "loadAvg": "Carga média (1m): {{value}}",
+      "disk": "Armazenamento",
+      "diskFree": "{{size}} livres",
+      "dbAndUploads": "Banco {{db}} · Arquivos {{uploads}}",
+      "community": "Convites ativos",
+      "totalUsers": "{{n}} contas",
+      "spacesMessages": "{{spaces}} servidores · {{messages}} mensagens",
+      "guestsInvites": "{{guests}} visitantes · {{guestInvites}} links sem login",
+      "quickInviteTitle": "Convidar amigos",
+      "quickInviteDesc": "Crie convites normais ou sem login (visitante) com QR Code.",
+      "quickQualityTitle": "Qualidade de voz e tela",
+      "quickQualityDesc": "Alterne entre 720p, 1080p ou 2K/4K com 1 clique.",
+      "quickBackupTitle": "Backups & atualizações",
+      "quickBackupDesc": "Gere e baixe um backup seguro (.db) do seu servidor."
+    },
+    "people": {
+      "createTitle": "Criar convite",
+      "worksEvenClosed": "Funciona mesmo com o cadastro fechado",
+      "inviteName": "Nome do convite",
+      "inviteNamePlaceholder": "Ex: Amigos, Família, Noite de jogo",
+      "defaultInviteName": "Convite rápido",
+      "maxUses": "Limite de usos",
+      "validDays": "Validade (dias)",
+      "allowGuestLabel": "Permitir entrar sem login (visitante)",
+      "allowGuestDesc": "Quem abrir o link pode entrar apenas escolhendo um apelido ou com nick aleatório, sem criar senha.",
+      "createButton": "+ Criar convite",
+      "creating": "Criando…",
+      "inviteCreatedCopied": "Convite criado e link copiado!",
+      "inviteCreateFailed": "Não foi possível criar o convite.",
+      "inviteCopied": "Link do convite copiado!",
+      "inviteRevoked": "Convite revogado.",
+      "activeInvites": "Convites ativos ({{n}})",
+      "noInvites": "Nenhum convite ativo no momento.",
+      "guestBadge": "Visitante sem login",
+      "usesMeta": "{{used}} / {{max}} usos",
+      "revoke": "Revogar",
+      "accountsSummary": "Contas ({{total}} no total · {{admins}} admins · {{guests}} visitantes)",
+      "adminBadge": "Administrador"
+    },
+    "network": {
+      "connectivityTitle": "Conectividade e acesso",
+      "livekitLabel": "Voz & Vídeo (LiveKit)",
+      "livekitUnconfigured": "Não configurado",
+      "registrationTitle": "Cadastro aberto ao público",
+      "registrationOpenDesc": "Qualquer pessoa com o endereço do servidor pode criar conta.",
+      "registrationClosedDesc": "Somente quem receber um link de convite pode entrar.",
+      "registrationOpenBadge": "Aberto · clique para fechar",
+      "registrationClosedBadge": "Só por convite · clique para abrir",
+      "registrationSaved": "Configuração de cadastro atualizada.",
+      "qualityTitle": "Qualidade de vídeo e transmissão",
+      "qualityDesc": "Escolha o perfil ideal para a internet do seu servidor.",
+      "activePreset": "Ativo",
+      "qualitySaved": "Qualidade de transmissão atualizada.",
+      "presets": {
+        "eco": {
+          "title": "Economia · 720p",
+          "desc": "Até 720p 30fps · 2,5 Mbps. Ideal para economizar banda."
+        },
+        "balanced": {
+          "title": "Equilibrado · 1080p",
+          "desc": "Até 1080p 60fps · 6 Mbps. Ótimo para jogos e chamadas."
+        },
+        "ultra": {
+          "title": "Ultra · 2K / 4K (Máxima)",
+          "desc": "Até 4K / nativo 60fps · 15 Mbps para conexões rápidas."
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "Backups do banco (.db)",
+      "backupsDesc": "Cópias seguras do SQLite (WAL-safe) salvas no servidor e prontas para baixar.",
+      "createBackupButton": "Criar backup agora (.db)",
+      "creatingBackup": "Criando backup…",
+      "backupCreated": "Backup seguro (.db) criado!",
+      "backupFailed": "Não foi possível criar o backup.",
+      "noBackups": "Nenhum backup criado ainda.",
+      "downloadButton": "Baixar .db",
+      "downloading": "Baixando…",
+      "updatesTitle": "Versão e atualizações",
+      "currentVersion": "Rodando {{version}}",
+      "latestVersion": "Última versão {{version}}",
+      "checkUpdatesButton": "Verificar atualizações",
+      "checkingUpdates": "Verificando…"
+    },
+    "diagnostics": {
+      "servicesTitle": "Serviços do servidor",
+      "copyButton": "Copiar diagnóstico",
+      "copied": "Diagnóstico copiado (sem senhas ou chaves).",
+      "api": "API HTTP & WebSocket",
+      "database": "Banco de dados SQLite",
+      "livekit": "Voz & Vídeo (LiveKit)",
+      "storage": "Armazenamento de arquivos",
+      "backups": "Backups automáticos",
+      "healthy": "Saudável",
+      "inactive": "Inativo",
+      "runtimeTitle": "Detalhes do ambiente",
+      "version": "Versão",
+      "commit": "Revisão",
+      "platform": "Plataforma",
+      "runtime": "Ambiente de execução"
     }
   }
 }

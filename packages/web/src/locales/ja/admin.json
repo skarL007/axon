@@ -467,8 +467,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "サーバーパネル（オーナーパネル）",
-    "title": "ローカルポータブルサーバー管理",
-    "description": "サーバーの起動/停止、データベース（.db）バックアップ、ネットワークモード、Cloudflare Tunnel、診断ログをDocker外から安全に管理します。",
+    "title": "サーバー管理パネル",
+    "description": "CPU・メモリ・ディスク・オンライン人数や通話状況をリアルタイムで確認し、QRコード付き招待（ログイン不要ゲスト参加対応）、映像品質プリセット、SQLite（.db）バックアップの作成とダウンロード、診断を実行できます。",
     "openButton": "サーバーパネルを開く",
     "openingButton": "パネルを起動中…",
     "launcherHint": "このPCのローカルAxon Adminショートカット経由で安全に開きます。",
@@ -477,7 +477,142 @@
     "status": {
       "running": "ローカル稼働中 · 127.0.0.1:{{port}}",
       "available": "ローカルランチャー検出 · 127.0.0.1:{{port}}",
-      "hostOnly": "ホストPC専用 · 127.0.0.1:{{port}}"
+      "hostOnly": "ホストPC専用 · 127.0.0.1:{{port}}",
+      "integrated": "統合パネル有効"
+    },
+    "openLocalHostButton": "ローカルPCパネル (127.0.0.1:{{port}})",
+    "integratedHint": "VPS・Docker・ブラウザ・モバイル・ポータブルサーバーで動作します。"
+  },
+  "serverPanelModal": {
+    "title": "サーバーパネル",
+    "subtitle": "オーナーパネル",
+    "statusOnline": "稼働中",
+    "uptimeLabel": "稼働時間 {{uptime}}",
+    "integratedBadge": "統合管理パネル",
+    "headerHint": "管理者セッションで安全に認証されたライブ管理画面です。",
+    "refresh": "更新",
+    "loading": "サーバー情報を読み込み中…",
+    "loadFailed": "サーバー情報を取得できませんでした。",
+    "copyFailed": "コピーできませんでした。",
+    "actionFailed": "操作を完了できませんでした。",
+    "tabs": {
+      "overview": "概要",
+      "people": "メンバー・招待",
+      "network": "ネットワーク・通話・画質",
+      "storage": "ストレージ・バックアップ",
+      "diagnostics": "診断・サービス"
+    },
+    "overview": {
+      "serverAddress": "サーバーアドレス",
+      "onlineCount": "オンライン {{n}}人",
+      "voiceCount": "通話中 {{n}}人",
+      "copyLink": "リンクをコピー",
+      "linkCopied": "リンクをコピーしました！",
+      "qrCode": "QRコード",
+      "memory": "メモリ",
+      "processRss": "Axon プロセス: {{size}}",
+      "cpu": "CPU",
+      "cpuCores": "{{n}} コア",
+      "loadAvg": "ロード平均 (1m): {{value}}",
+      "disk": "ストレージ",
+      "diskFree": "空き {{size}}",
+      "dbAndUploads": "DB {{db}} · ファイル {{uploads}}",
+      "community": "有効な招待",
+      "totalUsers": "{{n}} アカウント",
+      "spacesMessages": "{{spaces}} スペース · {{messages}} メッセージ",
+      "guestsInvites": "ゲスト {{guests}} · ログイン不要リンク {{guestInvites}}",
+      "quickInviteTitle": "友達を招待",
+      "quickInviteDesc": "QRコード付き招待リンクやログイン不要ゲストリンクを作成。",
+      "quickQualityTitle": "音声・映像品質",
+      "quickQualityDesc": "720p・1080p・2K/4Kをワンクリックで切り替え。",
+      "quickBackupTitle": "バックアップと更新",
+      "quickBackupDesc": "安全な .db スナップショットを作成してダウンロード。"
+    },
+    "people": {
+      "createTitle": "招待リンクを作成",
+      "worksEvenClosed": "新規登録を閉じていても利用可能",
+      "inviteName": "招待名",
+      "inviteNamePlaceholder": "例: 友達、家族、ゲーム会",
+      "defaultInviteName": "クイック招待",
+      "maxUses": "最大使用回数",
+      "validDays": "有効日数",
+      "allowGuestLabel": "ログイン不要で参加を許可（ゲスト）",
+      "allowGuestDesc": "パスワードを作成せず、ニックネームまたはランダム名ですぐ参加できます。",
+      "createButton": "+ 招待を作成",
+      "creating": "作成中…",
+      "inviteCreatedCopied": "招待を作成してリンクをコピーしました！",
+      "inviteCreateFailed": "招待を作成できませんでした。",
+      "inviteCopied": "招待リンクをコピーしました！",
+      "inviteRevoked": "招待を取り消しました。",
+      "activeInvites": "有効な招待 ({{n}})",
+      "noInvites": "有効な招待はありません。",
+      "guestBadge": "ゲスト（ログイン不要）",
+      "usesMeta": "{{used}} / {{max}} 回使用",
+      "revoke": "取り消し",
+      "accountsSummary": "アカウント (合計 {{total}} · 管理者 {{admins}} · ゲスト {{guests}})",
+      "adminBadge": "管理者"
+    },
+    "network": {
+      "connectivityTitle": "接続とアクセス",
+      "livekitLabel": "音声・ビデオ (LiveKit)",
+      "livekitUnconfigured": "未設定",
+      "registrationTitle": "公開アカウント登録",
+      "registrationOpenDesc": "URLを知る人なら誰でもアカウントを作成できます。",
+      "registrationClosedDesc": "招待リンクを持つ人だけ参加できます。",
+      "registrationOpenBadge": "公開中 · クリックで閉じる",
+      "registrationClosedBadge": "招待のみ · クリックで開く",
+      "registrationSaved": "登録設定を更新しました。",
+      "qualityTitle": "映像・画面共有品質",
+      "qualityDesc": "サーバー回線に合うプリセットを選択してください。",
+      "activePreset": "適用中",
+      "qualitySaved": "配信品質を更新しました。",
+      "presets": {
+        "eco": {
+          "title": "節約 · 720p",
+          "desc": "最大 720p 30fps · 2.5 Mbps"
+        },
+        "balanced": {
+          "title": "バランス · 1080p",
+          "desc": "最大 1080p 60fps · 6 Mbps"
+        },
+        "ultra": {
+          "title": "ウルトラ · 2K / 4K",
+          "desc": "最大 4K / ネイティブ 60fps · 15 Mbps"
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "データベースバックアップ (.db)",
+      "backupsDesc": "WAL対応の安全なSQLiteスナップショットをダウンロードできます。",
+      "createBackupButton": "今すぐバックアップ (.db)",
+      "creatingBackup": "作成中…",
+      "backupCreated": "バックアップ (.db) を作成しました！",
+      "backupFailed": "バックアップ作成に失敗しました。",
+      "noBackups": "バックアップはまだありません。",
+      "downloadButton": ".db をダウンロード",
+      "downloading": "ダウンロード中…",
+      "updatesTitle": "バージョンと更新",
+      "currentVersion": "実行中 {{version}}",
+      "latestVersion": "最新版 {{version}}",
+      "checkUpdatesButton": "更新を確認",
+      "checkingUpdates": "確認中…"
+    },
+    "diagnostics": {
+      "servicesTitle": "サーバーサービス",
+      "copyButton": "診断情報をコピー",
+      "copied": "診断情報をコピーしました（機密情報なし）。",
+      "api": "HTTP・WebSocket API",
+      "database": "SQLite データベース",
+      "livekit": "音声・ビデオ (LiveKit)",
+      "storage": "ファイルストレージ",
+      "backups": "自動バックアップ",
+      "healthy": "正常",
+      "inactive": "無効",
+      "runtimeTitle": "実行環境",
+      "version": "バージョン",
+      "commit": "コミット",
+      "platform": "プラットフォーム",
+      "runtime": "ランタイム"
     }
   }
 }

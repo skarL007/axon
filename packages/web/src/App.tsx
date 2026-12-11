@@ -16,6 +16,8 @@ import { isElectron } from './platform/platform';
 // Only visitors who open /download need it, so it stays out of the main chunk.
 const DownloadPage = lazy(() => import('./components/download/DownloadPage').then(m => ({ default: m.DownloadPage })));
 
+const COLD_BOOT_WITH_TOKEN = Boolean(useAuthStore.getState().token);
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const token = useAuthStore((s) => s.token);
   // i18n-check: allow-literal — the `; return` between the two elements is code, not text.
@@ -60,12 +62,18 @@ export function App() {
 
   // Boot-completion ping — disarms the main-process boot timer and reveals the
   // main window from behind the native launcher splash. Single fire on first commit.
+  // When cold-booting an authenticated session inside Electron, hold the native
+  // splash briefly while AppLayout hydrates the user/spaces so the user sees ONE
+  // unified loading animation instead of two back-to-back loading screens.
   // Gated on VITE_FORCE_BOOT_STALL for the recovery smoke harness.
   useEffect(() => {
     if (import.meta.env.VITE_FORCE_BOOT_STALL) return;
     if (typeof window.backspace?.rendererReady === 'function') {
-      window.backspace.rendererReady();
+      const waitForHydration =
+        isElectron() && COLD_BOOT_WITH_TOKEN && !isAuthWindowMode && !usesLauncherAuthShell;
+      window.backspace.rendererReady(waitForHydration ? { waitForHydration: true } : undefined);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- single fire on initial app commit
   }, []);
 
   const showTitleBar = isElectron();

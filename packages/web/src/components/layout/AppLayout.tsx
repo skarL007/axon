@@ -80,9 +80,11 @@ const ELECTRON_READY_DWELL_MS = 260;
 const ELECTRON_EXIT_DWELL_MS = 220;
 
 let bootCeremonyCompletedForToken: string | null = null;
+let coldBootHandledBySplash = isElectron() && Boolean(useAuthStore.getState().token);
 useAuthStore.subscribe((state) => {
   if (!state.token) {
     bootCeremonyCompletedForToken = null;
+    coldBootHandledBySplash = false;
   }
 });
 
@@ -267,17 +269,51 @@ export function AppLayout() {
   const showBootSkeleton = useDelayedLoading(isLoading);
 
   const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+  const inDesktopShell = isElectron();
+  const skipForDesktopSplash = inDesktopShell && coldBootHandledBySplash;
   const shouldSkipCeremony =
     isJsdom ||
     reducedMotion ||
+    skipForDesktopSplash ||
     Boolean(token && bootCeremonyCompletedForToken === token);
 
   const [ceremonyStep, setCeremonyStep] = useState<BootCeremonyStep>(() =>
     shouldSkipCeremony ? 'done' : 'auth',
   );
   const ceremonyStartRef = useRef<number>(Date.now());
+  const [documentVisible, setDocumentVisible] = useState<boolean>(() =>
+    typeof document === 'undefined' ? true : !document.hidden,
+  );
 
-  const inDesktopShell = isElectron();
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onVisibility = () => {
+      const visible = !document.hidden;
+      if (visible) {
+        ceremonyStartRef.current = Date.now();
+      }
+      setDocumentVisible(visible);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  // Desktop cold-boot handoff: splash.html already owns the boot animation while
+  // mainWindow hydrates in the background. Signal completion as soon as auth is
+  // hydrated so splash fades straight onto the ready workspace with zero double loading.
+  const desktopHydrationSignaledRef = useRef(false);
+  useEffect(() => {
+    if (!inDesktopShell || desktopHydrationSignaledRef.current) return;
+    if (user && !showBootSkeleton) {
+      desktopHydrationSignaledRef.current = true;
+      bootCeremonyCompletedForToken = token ?? '__ready__';
+      coldBootHandledBySplash = false;
+      if (typeof window.backspace?.rendererReady === 'function') {
+        window.backspace.rendererReady();
+      }
+    }
+  }, [inDesktopShell, user, showBootSkeleton, token]);
+
   const stageMinMs = inDesktopShell ? ELECTRON_BOOT_STAGE_MIN_MS : WEB_BOOT_STAGE_MIN_MS;
   const readyDwellMs = inDesktopShell ? ELECTRON_READY_DWELL_MS : BOOT_READY_DWELL_MS;
   const exitDwellMs = inDesktopShell ? ELECTRON_EXIT_DWELL_MS : BOOT_EXIT_DWELL_MS;
@@ -287,7 +323,7 @@ export function AppLayout() {
       if (ceremonyStep !== 'done') setCeremonyStep('done');
       return;
     }
-    if (ceremonyStep === 'done') return;
+    if (ceremonyStep === 'done' || !documentVisible) return;
 
     const elapsed = Date.now() - ceremonyStartRef.current;
 
@@ -329,7 +365,7 @@ export function AppLayout() {
       }, exitDwellMs);
       return () => clearTimeout(t);
     }
-  }, [shouldSkipCeremony, ceremonyStep, user, isLoading, showBootSkeleton, socialLoading, token, stageMinMs, readyDwellMs, exitDwellMs]);
+  }, [shouldSkipCeremony, ceremonyStep, documentVisible, user, isLoading, showBootSkeleton, socialLoading, token, stageMinMs, readyDwellMs, exitDwellMs]);
   const setCurrentSpace = useSpaceStore((s) => s.setCurrentSpace);
   const loadSpaceDetail = useSpaceStore((s) => s.loadSpaceDetail);
   const setCurrentChannel = useChatStore((s) => s.setCurrentChannel);
@@ -470,6 +506,7 @@ export function AppLayout() {
       className="fixed inset-0 z-[250]"
     >
       <AxonLoadingScreen
+        initialProgress={skipForDesktopSplash ? 86 : undefined}
         authReady={ceremonyActive ? ceremonyStep !== 'auth' : Boolean(user)}
         serversReady={
           ceremonyActive

@@ -51,6 +51,8 @@ import type {
   AdminUserListResponse,
   AdminUser,
   AdminResetPasswordResponse,
+  AdminServerPanelSnapshot,
+  AdminCreateBackupResponse,
   InstanceUpdateStatus,
   ExploreSpace,
   JoinRequest,
@@ -440,6 +442,9 @@ export class BackspaceApiClient {
   };
 
   readonly admin: {
+    serverPanel: () => Promise<AdminServerPanelSnapshot>;
+    createBackup: () => Promise<AdminCreateBackupResponse>;
+    downloadBackup: (filename: string) => Promise<Blob>;
     storageStats: () => Promise<StorageStats>;
     storageOrphans: () => Promise<{ orphans: OrphanedFile[] }>;
     storageCleanup: (dryRun?: boolean) => Promise<CleanupResult>;
@@ -979,6 +984,24 @@ export class BackspaceApiClient {
     };
 
     this.admin = {
+      serverPanel: () => request<AdminServerPanelSnapshot>('GET', '/admin/server-panel'),
+      createBackup: () => request<AdminCreateBackupResponse>('POST', '/admin/backups'),
+      downloadBackup: async (filename: string): Promise<Blob> => {
+        const headers: Record<string, string> = {};
+        const token = getToken();
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const res = await fetch(`${baseUrl}/admin/backups/${encodeURIComponent(filename)}`, {
+          method: 'GET',
+          headers,
+        });
+        if (res.status === 401 && onUnauthorized) {
+          onUnauthorized();
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res.blob();
+      },
       storageStats: () => request<StorageStats>('GET', '/admin/storage/stats'),
       storageOrphans: () => request<{ orphans: OrphanedFile[] }>('GET', '/admin/storage/orphans'),
       storageCleanup: (dryRun = false) => request<CleanupResult>('POST', '/admin/storage/cleanup', { dryRun }),

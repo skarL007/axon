@@ -497,8 +497,8 @@
   },
   "ownerPanel": {
     "sectionLabel": "Panneau Serveur (Panneau Propriétaire)",
-    "title": "Administration locale du serveur portable",
-    "description": "Gérez l'alimentation du serveur, les sauvegardes de base de données (.db), le mode réseau, Cloudflare Tunnel et les journaux de diagnostic en toute sécurité hors de Docker.",
+    "title": "Panneau complet du serveur",
+    "description": "Surveillez CPU, mémoire, disque, utilisateurs et appels en direct, créez des invitations QR Code (avec accès invité sans connexion), réglez la qualité vidéo, créez/téléchargez des sauvegardes (.db) et consultez les diagnostics.",
     "openButton": "Ouvrir le Panneau Serveur",
     "openingButton": "Ouverture du panneau…",
     "launcherHint": "S'ouvre en toute sécurité sur ce PC via le raccourci local Axon Admin.",
@@ -507,7 +507,142 @@
     "status": {
       "running": "Actif localement · 127.0.0.1:{{port}}",
       "available": "Lanceur local détecté · 127.0.0.1:{{port}}",
-      "hostOnly": "PC hôte uniquement · 127.0.0.1:{{port}}"
+      "hostOnly": "PC hôte uniquement · 127.0.0.1:{{port}}",
+      "integrated": "Panneau intégré actif"
+    },
+    "openLocalHostButton": "Panneau local PC (127.0.0.1:{{port}})",
+    "integratedHint": "Fonctionne sur VPS, Docker, navigateur, mobile et serveur portable."
+  },
+  "serverPanelModal": {
+    "title": "Panneau du Serveur",
+    "subtitle": "Panneau Propriétaire",
+    "statusOnline": "En ligne",
+    "uptimeLabel": "Actif {{uptime}}",
+    "integratedBadge": "Panneau Intégré",
+    "headerHint": "Administration en direct authentifiée par votre session admin.",
+    "refresh": "Actualiser",
+    "loading": "Chargement des données serveur…",
+    "loadFailed": "Impossible de charger les données du serveur.",
+    "copyFailed": "Impossible de copier dans le presse-papiers.",
+    "actionFailed": "Impossible de terminer cette action.",
+    "tabs": {
+      "overview": "Vue d’ensemble",
+      "people": "Membres & Invitations",
+      "network": "Réseau, Voix & Qualité",
+      "storage": "Stockage & Sauvegardes",
+      "diagnostics": "Diagnostics et services"
+    },
+    "overview": {
+      "serverAddress": "Adresse du serveur",
+      "onlineCount": "{{n}} en ligne",
+      "voiceCount": "{{n}} en appel",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Lien copié !",
+      "qrCode": "Code QR",
+      "memory": "Mémoire",
+      "processRss": "Processus Axon : {{size}}",
+      "cpu": "Processeur",
+      "cpuCores": "{{n}} cœurs",
+      "loadAvg": "Charge moyenne (1m) : {{value}}",
+      "disk": "Stockage",
+      "diskFree": "{{size}} libres",
+      "dbAndUploads": "Base {{db}} · Fichiers {{uploads}}",
+      "community": "Invitations actives",
+      "totalUsers": "{{n}} comptes",
+      "spacesMessages": "{{spaces}} espaces · {{messages}} messages",
+      "guestsInvites": "{{guests}} invités · {{guestInvites}} liens sans compte",
+      "quickInviteTitle": "Inviter des amis",
+      "quickInviteDesc": "Créez des invitations classiques ou invité sans compte avec QR Code.",
+      "quickQualityTitle": "Qualité voix & vidéo",
+      "quickQualityDesc": "Passez de 720p à 1080p ou 2K/4K en un clic.",
+      "quickBackupTitle": "Sauvegardes & mises à jour",
+      "quickBackupDesc": "Créez et téléchargez une sauvegarde sûre (.db)."
+    },
+    "people": {
+      "createTitle": "Créer une invitation",
+      "worksEvenClosed": "Fonctionne même si les inscriptions sont fermées",
+      "inviteName": "Nom de l’invitation",
+      "inviteNamePlaceholder": "Ex : Amis, Famille, Soirée jeu",
+      "defaultInviteName": "Invitation rapide",
+      "maxUses": "Utilisations max",
+      "validDays": "Validité (jours)",
+      "allowGuestLabel": "Autoriser l’accès sans connexion (invité)",
+      "allowGuestDesc": "Permet de rejoindre avec un pseudo choisi ou aléatoire sans mot de passe.",
+      "createButton": "+ Créer l’invitation",
+      "creating": "Création…",
+      "inviteCreatedCopied": "Invitation créée et lien copié !",
+      "inviteCreateFailed": "Impossible de créer l’invitation.",
+      "inviteCopied": "Lien d’invitation copié !",
+      "inviteRevoked": "Invitation révoquée.",
+      "activeInvites": "Invitations actives ({{n}})",
+      "noInvites": "Aucune invitation active.",
+      "guestBadge": "Invité sans compte",
+      "usesMeta": "{{used}} / {{max}} utilisations",
+      "revoke": "Révoquer",
+      "accountsSummary": "Comptes ({{total}} total · {{admins}} admins · {{guests}} invités)",
+      "adminBadge": "Administrateur"
+    },
+    "network": {
+      "connectivityTitle": "Connectivité & accès",
+      "livekitLabel": "Voix & Vidéo (LiveKit)",
+      "livekitUnconfigured": "Non configuré",
+      "registrationTitle": "Inscription publique",
+      "registrationOpenDesc": "Toute personne ayant l’adresse peut créer un compte.",
+      "registrationClosedDesc": "Seules les personnes invitées peuvent rejoindre.",
+      "registrationOpenBadge": "Ouvert · cliquer pour fermer",
+      "registrationClosedBadge": "Sur invitation · cliquer pour ouvrir",
+      "registrationSaved": "Paramètre d’inscription mis à jour.",
+      "qualityTitle": "Qualité vidéo et partage d’écran",
+      "qualityDesc": "Choisissez un profil adapté à votre bande passante.",
+      "activePreset": "Actif",
+      "qualitySaved": "Qualité vidéo mise à jour.",
+      "presets": {
+        "eco": {
+          "title": "Éco · 720p",
+          "desc": "Jusqu’à 720p 30fps · 2,5 Mbps."
+        },
+        "balanced": {
+          "title": "Équilibré · 1080p",
+          "desc": "Jusqu’à 1080p 60fps · 6 Mbps."
+        },
+        "ultra": {
+          "title": "Ultra · 2K / 4K (Max)",
+          "desc": "Jusqu’à 4K / natif 60fps · 15 Mbps."
+        }
+      }
+    },
+    "storage": {
+      "backupsTitle": "Sauvegardes de base (.db)",
+      "backupsDesc": "Instantanés SQLite sécurisés prêts au téléchargement.",
+      "createBackupButton": "Créer une sauvegarde (.db)",
+      "creatingBackup": "Création…",
+      "backupCreated": "Sauvegarde .db créée !",
+      "backupFailed": "Échec de création de la sauvegarde.",
+      "noBackups": "Aucune sauvegarde pour le moment.",
+      "downloadButton": "Télécharger .db",
+      "downloading": "Téléchargement…",
+      "updatesTitle": "Version & mises à jour",
+      "currentVersion": "Version actuelle {{version}}",
+      "latestVersion": "Dernière version {{version}}",
+      "checkUpdatesButton": "Vérifier les mises à jour",
+      "checkingUpdates": "Vérification…"
+    },
+    "diagnostics": {
+      "servicesTitle": "Services du serveur",
+      "copyButton": "Copier le diagnostic",
+      "copied": "Diagnostic copié (sans secrets).",
+      "api": "API HTTP & WebSocket",
+      "database": "Base de données SQLite",
+      "livekit": "Voix & Vidéo (LiveKit)",
+      "storage": "Stockage des fichiers",
+      "backups": "Sauvegardes automatiques",
+      "healthy": "Opérationnel",
+      "inactive": "Inactif",
+      "runtimeTitle": "Détails techniques",
+      "version": "Version actuelle",
+      "commit": "Révision",
+      "platform": "Plateforme",
+      "runtime": "Exécution"
     }
   }
 }

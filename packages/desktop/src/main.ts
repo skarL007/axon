@@ -125,7 +125,9 @@ let mainWindow: BrowserWindow | null = null;
 let splashWindow: BrowserWindow | null = null;
 let splashMinTimer: ReturnType<typeof setTimeout> | null = null;
 let splashFailsafeTimer: ReturnType<typeof setTimeout> | null = null;
+let splashHydrationFailsafeTimer: ReturnType<typeof setTimeout> | null = null;
 let splashRevealTimer: ReturnType<typeof setTimeout> | null = null;
+let splashFadeTimer: ReturnType<typeof setInterval> | null = null;
 let mainWindowRevealed = false;
 let mainReadyToShow = false;
 let rendererReadyForReveal = false;
@@ -428,10 +430,57 @@ function clearSplashTimers(): void {
     clearTimeout(splashFailsafeTimer);
     splashFailsafeTimer = null;
   }
+  if (splashHydrationFailsafeTimer) {
+    clearTimeout(splashHydrationFailsafeTimer);
+    splashHydrationFailsafeTimer = null;
+  }
   if (splashRevealTimer) {
     clearTimeout(splashRevealTimer);
     splashRevealTimer = null;
   }
+  if (splashFadeTimer) {
+    clearInterval(splashFadeTimer);
+    splashFadeTimer = null;
+  }
+}
+
+function fadeOutAndCloseSplash(): void {
+  if (!splashWindow || splashWindow.isDestroyed()) {
+    closeSplashWindow();
+    return;
+  }
+  // Native OS window opacity crossfade avoids shrinking an opaque #06080f
+  // inner surface into a black rectangle over the revealed mainWindow.
+  if (process.platform === 'win32' || process.platform === 'darwin') {
+    const start = Date.now();
+    const durationMs = 160;
+    if (splashFadeTimer) {
+      clearInterval(splashFadeTimer);
+      splashFadeTimer = null;
+    }
+    splashFadeTimer = setInterval(() => {
+      if (!splashWindow || splashWindow.isDestroyed()) {
+        closeSplashWindow();
+        return;
+      }
+      const progress = Math.min(1, (Date.now() - start) / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 2);
+      const nextOpacity = Math.max(0, 1 - eased);
+      try {
+        splashWindow.setOpacity(nextOpacity);
+      } catch {
+        closeSplashWindow();
+        return;
+      }
+      if (progress >= 1) {
+        closeSplashWindow();
+      }
+    }, 16);
+    return;
+  }
+  splashRevealTimer = setTimeout(() => {
+    closeSplashWindow();
+  }, 32);
 }
 
 function closeSplashWindow(): void {
@@ -479,11 +528,8 @@ function tryRevealMainWindow(): void {
         mainWindow.show();
         mainWindow.focus();
       }
-      pushSplashProgress(100, 3, true);
-      splashRevealTimer = setTimeout(() => {
-        closeSplashWindow();
-      }, 200);
-    }, 340);
+      fadeOutAndCloseSplash();
+    }, 280);
     return;
   }
 
@@ -1411,9 +1457,30 @@ function registerIpcHandlers(): void {
   });
 
   // Recovery / boot-stall protocol
-  ipcMain.on('renderer-ready', (event) => {
+  ipcMain.on('renderer-ready', (event, rawOptions?: unknown) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     handleRendererReady();
+    const waitForHydration = Boolean(
+      rawOptions &&
+      typeof rawOptions === 'object' &&
+      (rawOptions as { waitForHydration?: unknown }).waitForHydration === true,
+    );
+    const splashAlive = Boolean(splashWindow && !splashWindow.isDestroyed());
+    if (waitForHydration && splashAlive && !rendererReadyForReveal && !mainWindowRevealed) {
+      pushSplashProgress(88, 2);
+      if (!splashHydrationFailsafeTimer) {
+        splashHydrationFailsafeTimer = setTimeout(() => {
+          splashHydrationFailsafeTimer = null;
+          rendererReadyForReveal = true;
+          tryRevealMainWindow();
+        }, 1600);
+      }
+      return;
+    }
+    if (splashHydrationFailsafeTimer) {
+      clearTimeout(splashHydrationFailsafeTimer);
+      splashHydrationFailsafeTimer = null;
+    }
     pushSplashProgress(96, 2);
     rendererReadyForReveal = true;
     tryRevealMainWindow();

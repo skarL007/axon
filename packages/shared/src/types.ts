@@ -2133,3 +2133,65 @@ export interface TelemetryStatus {
    */
   askDue: boolean;
 }
+
+export interface AdminBackupSnapshotInfo {
+  filename: string;
+  reason: 'pre-migration' | 'scheduled' | 'manual';
+  bytes: number;
+  createdAt: number;
+}
+
+export interface AdminCreateBackupResponse {
+  backup: AdminBackupSnapshotInfo;
+  backups: AdminBackupSnapshotInfo[];
+}
+
+export interface AdminServerPanelSnapshot {
+  status: 'online';
+  version: string;
+  commit: string | null;
+  instanceName: string;
+  publicOrigin: string | null;
+  domain: string | null;
+  uptimeSeconds: number;
+  nodeVersion: string;
+  platform: string;
+  resources: {
+    processRssBytes: number;
+    processHeapUsedBytes: number;
+    memoryTotalBytes: number;
+    memoryUsedBytes: number;
+    memoryPercent: number;
+    cpuCores: number;
+    loadAvg1m: number;
+    cpuPercent: number;
+    diskTotalBytes: number | null;
+    diskFreeBytes: number | null;
+    diskUsedPercent: number | null;
+    dbBytes: number;
+    uploadsBytes: number;
+    uploadFileCount: number;
+  };
+  activity: {
+    totalUsers: number;
+    adminUsers: number;
+    guestUsers: number;
+    onlineUsers: number;
+    activeVoiceUsers: number;
+    activeVoiceRooms: number;
+    totalSpaces: number;
+    totalMessages: number;
+    activeInvites: number;
+    guestInvites: number;
+  };
+  services: {
+    api: 'ok';
+    database: 'ok';
+    livekit: 'ok' | 'unconfigured';
+    livekitUrl: string | null;
+    storage: 'ok';
+    backupsEnabled: boolean;
+  };
+  registrationOpen: boolean;
+  backups: AdminBackupSnapshotInfo[];
+}

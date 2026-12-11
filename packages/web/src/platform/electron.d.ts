@@ -263,7 +263,7 @@ interface BackspaceElectronAPI {
   checkAccessibility: () => Promise<boolean>;
 
   // Recovery mode bridge (Task 11)
-  rendererReady: () => void;
+  rendererReady: (options?: { waitForHydration?: boolean }) => void;
   getRecoveryState: () => Promise<RecoveryState>;
   onRecoveryStateChanged: (cb: (state: RecoveryState) => void) => () => void;
   recoveryAction: (action: RecoveryAction) => void;
