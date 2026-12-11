@@ -75,6 +75,7 @@ describe('ResourceMonitorWidget', () => {
     expect(pill.textContent).toContain('34%');
     expect(pill.textContent).toContain('4.6%');
     expect(pill.textContent).toContain('44%');
+    expect(pill.textContent).toContain('1.3%');
     expect(pill.textContent).toContain('19%');
 
     fireEvent.click(pill);
@@ -119,13 +120,14 @@ describe('ResourceMonitorWidget', () => {
     const pill = container.querySelector('[data-resource-monitor-pill="true"]') as HTMLElement;
     expect(pill).toBeTruthy();
     expect(pill.textContent).toContain('2.4%');
-    expect(pill.textContent).toContain('96 MB');
+    expect(pill.textContent).toContain('4.7%');
     expect(pill.textContent).toContain('60 fps');
 
     fireEvent.click(pill);
     const popover = container.querySelector('[data-resource-monitor-popover="true"]') as HTMLElement;
     expect(popover).toBeTruthy();
     expect(popover.textContent).toContain('NVIDIA GeForce RTX 5060 Ti');
+    expect(popover.textContent).toContain('4.7%');
     expect(popover.textContent).toContain('96 MB');
     const dlLink = popover.querySelector('a[href="/download"]');
     expect(dlLink).toBeTruthy();

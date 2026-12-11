@@ -263,13 +263,17 @@ export function ResourceMonitorWidget({
     };
   }, [enabled, popoverOpen, bridge, pushSnapshot]);
 
-  // Browser sandbox sampler: main-thread busy %, JS heap, WebGL GPU renderer, and live FPS
+  // Browser sandbox sampler: adaptive main-thread busy % (240Hz-safe), JS heap %, WebGL GPU & FPS
   useEffect(() => {
     if (!enabled || bridge) return;
     let rafId = 0;
+    let probeIntervalId = 0;
+    let probeTimeoutId = 0;
     let frames = 0;
     let longtaskMs = 0;
     let overrunMs = 0;
+    let loopLagMs = 0;
+    let nominalFrameMs = 16.67;
     let windowStart = performance.now();
     let prevFrameAt = windowStart;
     const gpuInfo = detectBrowserGpuInfo();
@@ -308,6 +312,29 @@ export function ResourceMonitorWidget({
       }
     }
 
+    const startLagProbe = () => {
+      if (probeIntervalId) return;
+      probeIntervalId = window.setInterval(() => {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        const scheduledAt = performance.now();
+        probeTimeoutId = window.setTimeout(() => {
+          if (typeof document !== 'undefined' && document.hidden) return;
+          loopLagMs += Math.max(0, performance.now() - scheduledAt);
+        }, 0);
+      }, 300);
+    };
+
+    const stopLagProbe = () => {
+      if (probeIntervalId) {
+        window.clearInterval(probeIntervalId);
+        probeIntervalId = 0;
+      }
+      if (probeTimeoutId) {
+        window.clearTimeout(probeTimeoutId);
+        probeTimeoutId = 0;
+      }
+    };
+
     const tick = (now: number) => {
       if (typeof document !== 'undefined' && document.hidden) {
         rafId = 0;
@@ -316,18 +343,22 @@ export function ResourceMonitorWidget({
       frames += 1;
       const frameDelta = Math.min(250, Math.max(0, now - prevFrameAt));
       prevFrameAt = now;
-      overrunMs += Math.max(0, frameDelta - 16.67);
+      if (frameDelta >= 3.2 && frameDelta <= 17.5) {
+        nominalFrameMs = Math.min(nominalFrameMs, Math.max(3.5, frameDelta));
+      }
+      overrunMs += Math.max(0, frameDelta - nominalFrameMs * 1.4);
 
       const elapsed = now - windowStart;
       if (elapsed >= 1500) {
         const fps = Math.max(1, Math.round((frames * 1000) / elapsed));
         const frameTimeMs = Math.round((elapsed / frames) * 10) / 10;
-        const busyMs = Math.max(longtaskMs, overrunMs);
+        const busyMs = Math.max(longtaskMs, overrunMs, loopLagMs);
         const threadLoadPercent = Math.min(100, Math.round((busyMs / elapsed) * 1000) / 10);
 
         frames = 0;
         longtaskMs = 0;
         overrunMs = 0;
+        loopLagMs = 0;
         windowStart = now;
 
         setBrowserSample({
@@ -346,23 +377,28 @@ export function ResourceMonitorWidget({
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
+        stopLagProbe();
         return;
       }
       frames = 0;
       longtaskMs = 0;
       overrunMs = 0;
+      loopLagMs = 0;
       windowStart = performance.now();
       prevFrameAt = windowStart;
+      startLagProbe();
       if (!rafId) rafId = window.requestAnimationFrame(tick);
     };
 
     if (typeof document === 'undefined' || !document.hidden) {
+      startLagProbe();
       rafId = window.requestAnimationFrame(tick);
     }
     document?.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      stopLagProbe();
       observer?.disconnect();
       document?.removeEventListener('visibilitychange', onVisibilityChange);
     };
@@ -440,7 +476,9 @@ export function ResourceMonitorWidget({
     browserHeapUsedBytes !== null && browserHeapLimitBytes && browserHeapLimitBytes > 0
       ? Math.min(100, (browserHeapUsedBytes / browserHeapLimitBytes) * 100)
       : null;
-  const browserFpsBarPct = browserFps !== null ? Math.min(100, Math.round((browserFps / 60) * 100)) : null;
+  const browserFpsCeiling = Math.max(60, ...browserHistory.fps, browserFps ?? 60);
+  const browserFpsBarPct =
+    browserFps !== null ? Math.min(100, Math.round((browserFps / browserFpsCeiling) * 100)) : null;
 
   const containerClass =
     variant === 'sidebar'
@@ -482,7 +520,7 @@ export function ResourceMonitorWidget({
                 <span>
                   <span className="text-txt-tertiary">RAM</span>{' '}
                   <span className="text-txt-primary">{Math.round(snapshot.ram.systemPercent)}%</span>
-                  <span className="text-sky-300/90 hidden sm:inline">/{formatMbOrGb(snapshot.ram.axonBytes)}</span>
+                  <span className="text-sky-300/90 hidden sm:inline">/{formatCompactPct(snapshot.ram.axonPercent)}</span>
                 </span>
                 <span className="text-white/20 hidden sm:inline" aria-hidden="true">·</span>
                 <span className="hidden sm:inline">
@@ -507,7 +545,11 @@ export function ResourceMonitorWidget({
                   <span className="text-white/20" aria-hidden="true">·</span>
                   <span>
                     <span className="text-txt-tertiary">RAM</span>{' '}
-                    <span className="text-txt-primary">{formatMbOrGb(browserHeapUsedBytes)}</span>
+                    <span className="text-txt-primary">
+                      {browserHeapPct !== null
+                        ? formatCompactPct(browserHeapPct)
+                        : formatMbOrGb(browserHeapUsedBytes)}
+                    </span>
                   </span>
                 </>
               )}
@@ -727,7 +769,11 @@ export function ResourceMonitorWidget({
                   label={t('settings:monitor.metrics.ram')}
                   systemPercent={null}
                   axonPercent={browserHeapPct}
-                  primaryRight={formatMbOrGb(browserHeapUsedBytes)}
+                  primaryRight={
+                    browserHeapPct !== null
+                      ? `${formatCompactPct(browserHeapPct)} · ${formatMbOrGb(browserHeapUsedBytes)}`
+                      : formatMbOrGb(browserHeapUsedBytes)
+                  }
                   detailLine={
                     browserHeapUsedBytes !== null
                       ? t('settings:monitor.browser.ramDetail', {

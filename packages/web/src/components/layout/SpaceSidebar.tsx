@@ -86,7 +86,12 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
 
     if (type === 'dm') {
       const lit = active || isHovered;
-      return { background: lit ? 'rgb(var(--accent-primary))' : 'rgb(var(--interactive-muted))' };
+      return {
+        background: '#090e1c',
+        boxShadow: lit
+          ? '0 0 0 1.5px rgba(56, 189, 248, 0.72), 0 0 14px rgba(56, 189, 248, 0.34)'
+          : '0 0 0 1px rgba(56, 189, 248, 0.22)',
+      };
     }
 
     // Space type — if it has a custom icon image, no gradient needed
@@ -117,7 +122,7 @@ function SidebarItem({ id, name, icon, avatarColor, active, onClick, onContextMe
   const buttonContent = (
     <button onClick={onClick} className={`${getButtonClasses()} ${dimmed ? 'opacity-40 saturate-50' : ''}`} style={backgroundStyle} title={tooltipText ? undefined : name} aria-current={active ? 'page' : undefined}>
       {type === 'dm' ? (
-        <img src="/brand/axon-emblem.webp?v=1" alt={t('common:appName')} className="w-8 h-8 object-contain" />
+        <img src="/brand/axon-home-icon.webp?v=1" alt={t('common:appName')} className="w-full h-full object-cover" />
       ) : type === 'action' ? (
         actionType === 'add' ? (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
