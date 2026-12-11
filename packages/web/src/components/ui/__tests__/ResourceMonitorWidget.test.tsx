@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ResourceMonitorWidget } from '../ResourceMonitorWidget';
-import { useResourceMonitorStore } from '../../../stores/resourceMonitorStore';
+import { readInitialMonitorEnabled, useResourceMonitorStore } from '../../../stores/resourceMonitorStore';
 
 const SAMPLE_SNAPSHOT = {
   ts: Date.now(),
@@ -39,6 +39,7 @@ describe('ResourceMonitorWidget', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     updateCb = null;
+    localStorage.clear();
     useResourceMonitorStore.getState().resetTelemetry();
     useResourceMonitorStore.getState().setEnabled(true);
     Object.defineProperty(window, 'backspace', {
@@ -93,6 +94,41 @@ describe('ResourceMonitorWidget', () => {
       });
     });
     expect(screen.getByRole('button', { name: /reduce motion|reduzir animações/i })).toBeInTheDocument();
+  });
+
+  it('defaults to enabled in web browsers and renders sandboxed tab telemetry in sidebar variant', () => {
+    Reflect.deleteProperty(window as unknown as Record<string, unknown>, 'backspace');
+    localStorage.clear();
+    expect(readInitialMonitorEnabled()).toBe(true);
+
+    const { container } = render(<ResourceMonitorWidget variant="sidebar" />);
+    act(() => {
+      useResourceMonitorStore.getState().setBrowserSample({
+        fps: 60,
+        frameTimeMs: 16.7,
+        threadLoadPercent: 2.4,
+        cores: 12,
+        deviceMemoryGb: 8,
+        heapUsedBytes: 96 * 1024 * 1024,
+        heapLimitBytes: 2048 * 1024 * 1024,
+        gpuRenderer: 'NVIDIA GeForce RTX 5060 Ti',
+        hardwareAccelerated: true,
+      });
+    });
+
+    const pill = container.querySelector('[data-resource-monitor-pill="true"]') as HTMLElement;
+    expect(pill).toBeTruthy();
+    expect(pill.textContent).toContain('2.4%');
+    expect(pill.textContent).toContain('96 MB');
+    expect(pill.textContent).toContain('60 fps');
+
+    fireEvent.click(pill);
+    const popover = container.querySelector('[data-resource-monitor-popover="true"]') as HTMLElement;
+    expect(popover).toBeTruthy();
+    expect(popover.textContent).toContain('NVIDIA GeForce RTX 5060 Ti');
+    expect(popover.textContent).toContain('96 MB');
+    const dlLink = popover.querySelector('a[href="/download"]');
+    expect(dlLink).toBeTruthy();
   });
 
   it('renders nothing when disabled', () => {

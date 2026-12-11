@@ -729,10 +729,22 @@
     "settings": {
       "label": "Discreet resource monitor",
       "desktopDescription": "Shows real-time CPU, RAM, and GPU usage (total vs. Axon) in the window bar",
-      "browserDescription": "Shows a discreet floating FPS and JS memory badge while using Axon in the browser"
+      "browserDescription": "Shows discreet tab CPU load, JS memory, and GPU/FPS telemetry in the sidebar"
     },
-    "browserNote": "For real-time OS CPU, GPU, and per-process RAM breakdown, use Axon Desktop.",
-    "browserFps": "Frame rate (FPS)",
-    "browserHeap": "JS Memory (Heap)"
+    "browser": {
+      "subtitle": "Browser · Axon tab telemetry",
+      "cpuLabel": "CPU (Axon tab)",
+      "cpuDetail": "Main-thread busy load · {{cores}} logical cores",
+      "ramDetail": "JS Heap {{used}} / {{limit}} · Device ~{{device}}",
+      "ramUnavailable": "JS heap telemetry unavailable in this browser",
+      "gpuLabel": "GPU & Frame Pacing",
+      "gpuDetail": "{{renderer}} · {{frameTime}} ms/frame",
+      "gpuSoftware": "Software renderer",
+      "gpuUnavailable": "GPU adapter name hidden by browser",
+      "trendTitle": "{{metric}} History (Axon tab)",
+      "tipSlow": "High load on this tab ({{thread}} · {{fps}} fps). Reduced motion improves smoothness.",
+      "note": "Browsers block OS CPU, RAM, and GPU metrics from other apps. For full System vs. Axon and VRAM breakdown, use Axon Desktop.",
+      "downloadCta": "Get Axon Desktop"
+    }
   }
 }

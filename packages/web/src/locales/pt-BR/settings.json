@@ -730,10 +730,22 @@
     "settings": {
       "label": "Monitor discreto de recursos",
       "desktopDescription": "Exibe CPU, RAM e GPU em tempo real (sistema vs. Axon) na barra superior",
-      "browserDescription": "Exibe um indicador flutuante discreto de FPS e heap JS no navegador"
+      "browserDescription": "Exibe carga da aba (CPU), memória JS e GPU/FPS discretos na barra lateral"
     },
-    "browserNote": "Para telemetria completa de CPU, GPU e RAM do sistema operacional, use o Axon Desktop.",
-    "browserFps": "Taxa de quadros (FPS)",
-    "browserHeap": "Memória JS (Heap)"
+    "browser": {
+      "subtitle": "Navegador · Telemetria da aba Axon",
+      "cpuLabel": "CPU (aba Axon)",
+      "cpuDetail": "Carga da thread principal · {{cores}} núcleos lógicos",
+      "ramDetail": "Heap JS {{used}} / {{limit}} · RAM aprox. {{device}}",
+      "ramUnavailable": "Heap JS indisponível neste navegador",
+      "gpuLabel": "GPU e Quadros",
+      "gpuDetail": "{{renderer}} · {{frameTime}} ms/quadro",
+      "gpuSoftware": "Renderização por software",
+      "gpuUnavailable": "Nome da GPU oculto pelo navegador",
+      "trendTitle": "Histórico {{metric}} (aba Axon)",
+      "tipSlow": "Carga alta nesta aba ({{thread}} · {{fps}} fps). Reduzir animações melhora a fluidez.",
+      "note": "Por segurança, navegadores bloqueiam CPU, RAM e GPU de outros programas. Para ver Sistema vs. Axon e VRAM completos, use o app Desktop.",
+      "downloadCta": "Baixar Axon Desktop"
+    }
   }
 }

@@ -729,10 +729,22 @@
     "settings": {
       "label": "Dezenter Ressourcenmonitor",
       "desktopDescription": "Zeigt Echtzeit-CPU, -RAM und -GPU (System vs. Axon) in der Titelleiste",
-      "browserDescription": "Zeigt ein dezentes schwebendes FPS- und JS-Heap-Abzeichen im Browser"
+      "browserDescription": "Zeigt Tab-CPU-Last, JS-Speicher und GPU/FPS dezent in der Seitenleiste"
     },
-    "browserNote": "Für vollständige System-CPU-, GPU- und RAM-Werte nutze bitte Axon Desktop.",
-    "browserFps": "Bildrate (FPS)",
-    "browserHeap": "JS-Speicher (Heap)"
+    "browser": {
+      "subtitle": "Browser · Axon-Tab-Telemetrie",
+      "cpuLabel": "CPU (Axon-Tab)",
+      "cpuDetail": "Hauptthread-Auslastung · {{cores}} logische Kerne",
+      "ramDetail": "JS-Heap {{used}} / {{limit}} · Gerät ca. {{device}}",
+      "ramUnavailable": "JS-Heap-Werte in diesem Browser nicht verfügbar",
+      "gpuLabel": "GPU & Bild pacing",
+      "gpuDetail": "{{renderer}} · {{frameTime}} ms/Bild",
+      "gpuSoftware": "Software-Renderer",
+      "gpuUnavailable": "GPU-Name vom Browser verborgen",
+      "trendTitle": "{{metric}}-Verlauf (Axon-Tab)",
+      "tipSlow": "Hohe Tab-Last ({{thread}} · {{fps}} fps). Reduzierte Bewegung sorgt für flüssige Darstellung.",
+      "note": "Browser blockieren CPU-, RAM- und GPU-Daten anderer Programme. Für System vs. Axon und VRAM nutze Axon Desktop.",
+      "downloadCta": "Axon Desktop holen"
+    }
   }
 }

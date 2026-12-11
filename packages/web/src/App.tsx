@@ -94,9 +94,6 @@ export function App() {
           {Boolean(token) && <ResourceMonitorWidget variant="titlebar" />}
         </div>
       )}
-      {!showTitleBar && !usesLauncherAuthShell && Boolean(token) && (
-        <ResourceMonitorWidget variant="floating" />
-      )}
       <div className={showTitleBar ? 'flex-1 min-h-0' : 'contents'}>
         <SwAutoUpdate />
         <TelemetryAsk />

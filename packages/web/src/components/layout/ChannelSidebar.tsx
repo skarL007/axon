@@ -33,6 +33,8 @@ import { HubUpdateDot } from '../projectHub/HubUpdateDot';
 import { DropdownItem } from '../modals/settingsPanels/_shared/SettingsPickerPrimitives';
 import { SpaceEventsButton } from '../events/SpaceEventsButton';
 import { VoiceChannelEventBadge } from '../events/VoiceChannelEventBadge';
+import { isElectron } from '../../platform/platform';
+import { ResourceMonitorWidget } from '../ui/ResourceMonitorWidget';
 
 export function ChannelSidebar() {
   const { t } = useTranslation(['spaces', 'common', 'project']);
@@ -482,6 +484,8 @@ export function ChannelSidebar() {
   const floatingPanel = user ? (
     <div ref={setFloatingPanelEl} data-pip-obstacle="bottom" className="fixed bottom-0 left-0 right-0 z-[105] p-2 desktop:right-auto desktop:w-[296px] desktop:bottom-[10px] desktop:left-[10px] desktop:p-0">
       <div className="glass-bubble rounded-[14px]">
+        {/* Discreet browser resource telemetry (hidden automatically inside Electron caption bar) */}
+        {!isElectron() && <ResourceMonitorWidget variant="sidebar" />}
         {/* Voice controls (expands when connected) */}
         {(currentVoiceChannelId || activeDmCall) && <VoiceControls />}
         {/* Separator between voice and user area */}

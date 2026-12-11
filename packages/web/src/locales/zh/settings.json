@@ -728,10 +728,22 @@
     "settings": {
       "label": "轻量资源监视器",
       "desktopDescription": "在窗口顶部栏实时显示系统与 Axon 的 CPU、内存和 GPU 占用",
-      "browserDescription": "在浏览器中使用 Axon 时显示悬浮 FPS 与 JS 堆内存指示"
+      "browserDescription": "在浏览器侧边栏低调显示当前标签页 CPU、JS 内存和 GPU/帧率"
     },
-    "browserNote": "如需查看操作系统实时 CPU、GPU 与分进程内存，请使用 Axon 桌面端。",
-    "browserFps": "帧率 (FPS)",
-    "browserHeap": "JS 堆内存"
+    "browser": {
+      "subtitle": "浏览器 · Axon 标签页遥测",
+      "cpuLabel": "CPU（Axon 标签页）",
+      "cpuDetail": "主线程负载 · {{cores}} 个逻辑核心",
+      "ramDetail": "JS 堆 {{used}} / {{limit}} · 设备内存约 {{device}}",
+      "ramUnavailable": "当前浏览器不支持 JS 堆内存统计",
+      "gpuLabel": "显卡与帧率",
+      "gpuDetail": "{{renderer}} · {{frameTime}} 毫秒/帧",
+      "gpuSoftware": "软件光栅化渲染",
+      "gpuUnavailable": "浏览器已隐藏显卡型号",
+      "trendTitle": "{{metric}} 趋势（Axon 标签页）",
+      "tipSlow": "当前标签页负载较高（{{thread}} · {{fps}} fps），减少动画可提升流畅度。",
+      "note": "出于安全限制，浏览器无法读取其他程序的 CPU、内存与显卡占用。如需完整系统对比与显存信息，请使用 Axon 桌面端。",
+      "downloadCta": "获取 Axon 桌面端"
+    }
   }
 }

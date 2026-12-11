@@ -731,10 +731,22 @@
     "settings": {
       "label": "Компактный монитор ресурсов",
       "desktopDescription": "Показывает ЦП, ОЗУ и ГП (система и Axon) в верхней панели окна",
-      "browserDescription": "Показывает компактный индикатор FPS и JS-памяти в браузере"
+      "browserDescription": "Показывает нагрузку ЦП вкладки, память JS и ГП/FPS в боковой панели"
     },
-    "browserNote": "Для системных метрик ЦП, ГП и ОЗУ используйте приложение Axon Desktop.",
-    "browserFps": "Частота кадров (FPS)",
-    "browserHeap": "Память JS (Heap)"
+    "browser": {
+      "subtitle": "Браузер · Телеметрия вкладки Axon",
+      "cpuLabel": "ЦП (вкладка Axon)",
+      "cpuDetail": "Нагрузка главного потока · {{cores}} логич. ядер",
+      "ramDetail": "JS Heap {{used}} / {{limit}} · ОЗУ ~{{device}}",
+      "ramUnavailable": "Данные о JS Heap недоступны в этом браузере",
+      "gpuLabel": "ГП и кадры",
+      "gpuDetail": "{{renderer}} · {{frameTime}} мс/кадр",
+      "gpuSoftware": "Программный рендеринг",
+      "gpuUnavailable": "Имя ГП скрыто браузером",
+      "trendTitle": "История {{metric}} (вкладка Axon)",
+      "tipSlow": "Высокая нагрузка вкладки ({{thread}} · {{fps}} fps). Снижение анимаций повысит плавность.",
+      "note": "Браузеры скрывают ЦП, ОЗУ и ГП других программ. Для полной разбивки Система и Axon используйте Axon Desktop.",
+      "downloadCta": "Скачать Axon Desktop"
+    }
   }
 }
