@@ -13,6 +13,7 @@ import { encodeStreamWatch } from '../../utils/streamWatchProtocol';
 import { AudioManager } from '../../audio/AudioManager';
 import { getSfxVolume } from '../../utils/sfx';
 import { ScreenShareSettingsPopover } from './ScreenShareSettingsPopover';
+import { StreamAudioControls } from './StreamAudioControls';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import type { StreamTile as StreamTileType } from '../../hooks/useLiveKit';
 import type { TrackStatsSnapshot } from '../../hooks/useTrackStats';
@@ -36,6 +37,8 @@ interface StreamTileProps {
   tile: StreamTileType;
   large?: boolean;
   stats: TrackStatsSnapshot | null;
+  /** True when mounted inside StreamCinemaStage (which renders its own cinema audio bar). */
+  inCinemaStage?: boolean;
 }
 
 const STREAM_HEALTH_KEYS = {
@@ -92,6 +95,43 @@ function StreamQualityItem() {
             anchorRef={btnRef}
           />
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Wrapper component for the sharer's own local stream volume slider. */
+function LocalStreamVolumeItem() {
+  const { t } = useTranslation(['voice', 'common']);
+  const f = useFormatters();
+  const localVolume = useVoiceStore((s) => s.localStreamVolume);
+  const setLocalVolume = useVoiceStore((s) => s.setLocalStreamVolume);
+  const setLocalMuted = useVoiceStore((s) => s.setLocalStreamMuted);
+
+  return (
+    <div className="p-3">
+      <div className="label-caps text-txt-tertiary mb-2">
+        {t('voice:stream.localVolume')}
+      </div>
+      <div className="flex items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary flex-shrink-0">
+          <path d="M3 9v6h4l5 5V4L7 9H3z" />
+        </svg>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={localVolume}
+          onChange={(e) => {
+            const next = parseInt(e.target.value, 10);
+            setLocalVolume(next);
+            if (next > 0) setLocalMuted(false);
+          }}
+          className="flex-1 min-w-0 accent-accent-primary h-1"
+        />
+        <span className="text-xs text-txt-secondary min-w-[32px] flex-shrink-0 text-right">
+          {f.formatPercent(localVolume)}
+        </span>
       </div>
     </div>
   );
@@ -213,7 +253,7 @@ function handleViewerWatchToggle(streamerUserId: string, watching: boolean): voi
   void room.localParticipant.publishData(payload, { reliable: true });
 }
 
-export function StreamTile({ tile, large, stats }: StreamTileProps) {
+export function StreamTile({ tile, large, stats, inCinemaStage = false }: StreamTileProps) {
   const { t } = useTranslation(['voice', 'common']);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -238,6 +278,8 @@ export function StreamTile({ tile, large, stats }: StreamTileProps) {
       muted: streamMuted,
     });
   const streamDucking = useVoiceStore((s) => s.streamDuckingActive);
+  const localStreamAudioMode = useVoiceStore((s) => s.localStreamAudioMode);
+  const localStreamDucking = useVoiceStore((s) => s.localStreamDuckingActive);
   const voiceConnectionStatus = useVoiceStore((s) => s.voiceConnectionStatus);
   const localConnectionQuality = useVoiceStore((s) => s.connectionQuality);
   const publisherConnectionQuality = useVoiceStore((s) => s.connectionQualities.get(participant.identity) ?? 'unknown');
@@ -415,6 +457,28 @@ export function StreamTile({ tile, large, stats }: StreamTileProps) {
           type: 'custom',
           render: () => React.createElement(StreamQualityItem),
         });
+        if (useVoiceStore.getState().localStreamAudioMode !== 'none') {
+          items.push({ key: 'local-audio-sep', type: 'separator' });
+          items.push({
+            key: 'local-mute-stream',
+            type: 'checkbox',
+            label: t('voice:stream.localMute'),
+            subscribe: useVoiceStore.subscribe,
+            getChecked: () => useVoiceStore.getState().localStreamMuted,
+            onChange: (checked) => useVoiceStore.getState().setLocalStreamMuted(checked),
+          });
+          items.push({
+            key: 'local-stream-volume',
+            type: 'custom',
+            render: () => React.createElement(LocalStreamVolumeItem),
+          });
+          items.push({ key: 'local-attenuation-sep', type: 'separator' });
+          items.push({
+            key: 'local-stream-attenuation',
+            type: 'custom',
+            render: () => React.createElement(StreamAttenuationItem),
+          });
+        }
       } else {
         // Remote stream: watch/unwatch, mute, volume, attenuation
         const currentIsWatching = useVoiceStore.getState().watchingStreams.has(userId);
@@ -487,10 +551,16 @@ export function StreamTile({ tile, large, stats }: StreamTileProps) {
   );
 
   const handleWatch = useCallback(() => {
+    void AudioManager.getInstance().resumeContext?.();
     useVoiceStore.getState().watchStream(userId);
     setStreamSubscription(getActiveRoom(), participant.identity, true);
     handleViewerWatchToggle(userId, true);
   }, [userId, participant.identity]);
+
+  const tileHasAudio = participant.hasScreenAudioPublication === true || participant.screenAudioTrack !== null;
+  const tileDuckingActive = isLocal
+    ? (localStreamAudioMode !== 'none' && localStreamDucking)
+    : (isWatching && tileHasAudio && !streamMuted && streamVolume > 0 && streamDucking);
 
   return (
     <div
@@ -561,9 +631,10 @@ export function StreamTile({ tile, large, stats }: StreamTileProps) {
         </button>
       )}
 
-      {!isLocal && isWatching && streamDucking && audioHint !== 'soundOff' && (
+      {tileDuckingActive && audioHint !== 'soundOff' && (
         <div
-          className="absolute bottom-2 left-2 z-10 h-6 px-2 rounded-full bg-black/70 flex items-center gap-1 text-[11px] font-medium text-white/85 pointer-events-none animate-fade-in"
+          data-testid="stream-ducking-badge"
+          className={`absolute ${hasVideo && isWatching ? 'bottom-11' : 'bottom-2'} left-2 z-10 h-6 px-2 rounded-full bg-black/70 flex items-center gap-1 text-[11px] font-medium text-white/85 pointer-events-none animate-fade-in`}
           role="status"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -616,34 +687,44 @@ export function StreamTile({ tile, large, stats }: StreamTileProps) {
               <span className="text-[10px] text-white/40 font-medium">{t('voice:badges.you')}</span>
             )}
           </div>
-          {canPopout && (
-            <button
-              type="button"
-              data-testid="stream-pip-button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (liveLkScreenTrack) {
-                  void toggleExclusiveCameraPip(
-                    { identity: participant.identity, kind: 'screen' },
-                    liveLkScreenTrack,
-                    videoRef.current,
-                  );
-                }
-              }}
-              aria-pressed={isPoppedOut}
-              aria-label={isPoppedOut ? t('voice:miniWindow.closeStream') : t('voice:miniWindow.openStream')}
-              title={isPoppedOut ? t('voice:miniWindow.closeStream') : t('voice:miniWindow.openStream')}
-              className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
-                isPoppedOut
-                  ? 'opacity-100 bg-accent-primary text-white shadow-md'
-                  : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100 bg-black/60 hover:bg-black/80 text-white/85 hover:text-white'
-              }`}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z" />
-              </svg>
-            </button>
-          )}
+          <div className="flex items-center gap-1.5 flex-shrink-0">
+            {!inCinemaStage && (
+              <StreamAudioControls
+                participant={participant}
+                compact={!large}
+                showAttenuation={Boolean(large)}
+                className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100 transition-opacity duration-150 bg-black/55 rounded-full px-1.5 py-0.5"
+              />
+            )}
+            {canPopout && (
+              <button
+                type="button"
+                data-testid="stream-pip-button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (liveLkScreenTrack) {
+                    void toggleExclusiveCameraPip(
+                      { identity: participant.identity, kind: 'screen' },
+                      liveLkScreenTrack,
+                      videoRef.current,
+                    );
+                  }
+                }}
+                aria-pressed={isPoppedOut}
+                aria-label={isPoppedOut ? t('voice:miniWindow.closeStream') : t('voice:miniWindow.openStream')}
+                title={isPoppedOut ? t('voice:miniWindow.closeStream') : t('voice:miniWindow.openStream')}
+                className={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                  isPoppedOut
+                    ? 'opacity-100 bg-accent-primary text-white shadow-md'
+                    : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100 bg-black/60 hover:bg-black/80 text-white/85 hover:text-white'
+                }`}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
       </div>}
     </div>

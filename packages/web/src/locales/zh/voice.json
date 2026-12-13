@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} 正在直播",
     "ducking": "有人说话时降低音量",
     "hasSound": "此直播有声音 — 点击观看",
-    "soundOffAction": "此直播的声音已关闭 — 点击开启"
+    "soundOffAction": "此直播的声音已关闭 — 点击开启",
+    "unmute": "取消直播静音",
+    "localVolume": "本地音量",
+    "localMute": "仅为自己静音",
+    "localUnmute": "取消本地静音",
+    "attenuationOnSelf": "我说话时也降低音量",
+    "localAudioUnavailableBrowser": "在浏览器中，共享标签页时可使用本地音量和自动压低（共享窗口或整个屏幕请使用 Axon 桌面版）。"
   },
   "streamDiagnostics": {
     "publisherNetwork": "推流端网络不稳定",

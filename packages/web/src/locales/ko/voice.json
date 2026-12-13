@@ -216,7 +216,13 @@
     "isStreaming": "{{name}}님이 방송 중",
     "ducking": "대화 중 음량 낮춤",
     "hasSound": "이 방송에 소리가 있습니다 — 클릭해서 보기",
-    "soundOffAction": "이 방송의 소리가 꺼져 있습니다 — 켜기"
+    "soundOffAction": "이 방송의 소리가 꺼져 있습니다 — 켜기",
+    "unmute": "방송 음소거 해제",
+    "localVolume": "내 로컬 볼륨",
+    "localMute": "나에게만 음소거",
+    "localUnmute": "내 음소거 해제",
+    "attenuationOnSelf": "내가 말할 때도 낮추기",
+    "localAudioUnavailableBrowser": "브라우저에서는 탭 공유 시 로컬 볼륨과 자동 낮춤이 작동합니다(창 및 전체 화면은 Axon 데스크톱 앱을 사용하세요)."
   },
   "streamDiagnostics": {
     "publisherNetwork": "방송자의 네트워크가 불안정합니다",

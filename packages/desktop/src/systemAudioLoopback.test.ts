@@ -243,4 +243,28 @@ describe('SystemAudioLoopback', () => {
     expect(parseIsolationMode('ready mode=exclude-pid targetPid=10')).toBe('exclude-pid');
     expect(parseIsolationMode('ready mixChannels=2')).toBeNull();
   });
+
+  it('forwards clamped local gain commands and sends stop before closing stdin', async () => {
+    const loopback = new SystemAudioLoopback(deps());
+    const started = loopback.start(sink(), { sourceId: 'window:77:0', excludePid: 123 });
+    const child = children[0]!;
+    const received: string[] = [];
+    child.stdin.setEncoding('utf8');
+    child.stdin.on('data', (chunk: string) => received.push(chunk));
+
+    // Ignored before ready
+    expect(loopback.setLocalGain(1, 0.25)).toBe(false);
+
+    child.status('ready mode=include-pid targetPid=99 mixChannels=2 mixRate=48000');
+    await started;
+
+    expect(loopback.setLocalGain(1, 0.145)).toBe(true);
+    expect(loopback.setLocalGain(1, -0.5)).toBe(true);
+    expect(loopback.setLocalGain(1, 2.5)).toBe(true);
+    loopback.stop(1);
+    expect(loopback.setLocalGain(1, 0.5)).toBe(false);
+    await flush();
+
+    expect(received.join('')).toBe('gain 0.1450\ngain 0.0000\ngain 1.0000\nstop\n');
+  });
 });

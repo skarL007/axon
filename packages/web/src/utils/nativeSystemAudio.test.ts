@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { captureNativeSystemAudio, nativeSystemAudioSupported } from './nativeSystemAudio';
+import {
+  captureNativeSystemAudio,
+  getNativeSystemAudioCaptureId,
+  nativeSystemAudioSupported,
+  setNativeSystemAudioLocalGain,
+} from './nativeSystemAudio';
 
 vi.mock('../audio/nativeSystemAudioWorklet.js?url&no-inline', () => ({ default: '/assets/native-system-audio.js' }));
 
@@ -21,6 +26,7 @@ let api: {
   supportsNativeSystemAudio: boolean;
   startNativeSystemAudio: ReturnType<typeof vi.fn>;
   stopNativeSystemAudio: ReturnType<typeof vi.fn>;
+  setNativeSystemAudioLocalGain: ReturnType<typeof vi.fn>;
   onNativeSystemAudioData: ReturnType<typeof vi.fn>;
   onNativeSystemAudioEnded: ReturnType<typeof vi.fn>;
 };
@@ -49,6 +55,7 @@ beforeEach(() => {
     supportsNativeSystemAudio: true,
     startNativeSystemAudio: vi.fn().mockResolvedValue({ ok: true, id: 7, sampleRate: 48_000, channels: 2, mixChannels: 8 }),
     stopNativeSystemAudio: vi.fn(),
+    setNativeSystemAudioLocalGain: vi.fn(),
     onNativeSystemAudioData: vi.fn((cb: DataListener) => {
       dataListeners.push(cb);
       return () => { dataListeners = dataListeners.filter((l) => l !== cb); };
@@ -117,5 +124,17 @@ describe('native system audio', () => {
     await expect(captureNativeSystemAudio()).rejects.toMatchObject({ name: 'NotReadableError' });
     expect(closed).toBe(1);
     expect(dataListeners).toHaveLength(0);
+  });
+
+  it('tracks capture id for local gain modulation and restores gain to 1 on stop', async () => {
+    const result = await captureNativeSystemAudio();
+    expect(getNativeSystemAudioCaptureId(result)).toBe(7);
+    expect(setNativeSystemAudioLocalGain(result, 0.2)).toBe(true);
+    expect(api.setNativeSystemAudioLocalGain).toHaveBeenCalledWith(7, 0.2);
+
+    result.stop();
+    expect(api.setNativeSystemAudioLocalGain).toHaveBeenLastCalledWith(7, 1);
+    expect(getNativeSystemAudioCaptureId(result)).toBeNull();
+    expect(setNativeSystemAudioLocalGain(result, 0.5)).toBe(false);
   });
 });

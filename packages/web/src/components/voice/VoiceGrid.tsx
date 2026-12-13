@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VoiceUser } from './VoiceUser';
 import { StreamTile } from './StreamTile';
+import { StreamAudioControls } from './StreamAudioControls';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useWatchPartyStore } from '../../stores/watchPartyStore';
 import { useCinemaStore, type CinemaStageKind } from '../../stores/cinemaStore';
@@ -29,7 +30,13 @@ interface VoiceGridProps {
  * reaction row. Revealed by pointer movement or a key press and hidden after
  * three seconds, like the watch party controls.
  */
-function StreamCinemaStage({ children }: { children: React.ReactNode }) {
+function StreamCinemaStage({
+  participant,
+  children,
+}: {
+  participant: ParticipantInfo;
+  children: React.ReactNode;
+}) {
   const { t } = useTranslation('voice');
   const ref = useRef<HTMLDivElement>(null);
   const revealed = usePointerReveal(ref, true, CINEMA_REVEAL_IDLE_MS, true);
@@ -55,21 +62,28 @@ function StreamCinemaStage({ children }: { children: React.ReactNode }) {
               <CinemaReactionBar />
             </div>
           )}
-          <div className="glass-bubble rounded-full p-1 flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setReactionsOpen((open) => !open)}
-              aria-expanded={reactionsOpen}
-              aria-label={t('cinema.reactions.open')}
-              title={t('cinema.reactions.open')}
-              className={`control-btn w-9 h-9 ${reactionsOpen ? 'control-btn-open' : ''}`}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-              </svg>
-            </button>
-            <CinemaAudienceControls buttonClassName="control-btn w-9 h-9" />
-            <DarkRoomToggle />
+          <div className="flex items-center gap-2">
+            <StreamAudioControls
+              participant={participant}
+              showAttenuation
+              className="glass-bubble rounded-full px-2 py-1"
+            />
+            <div className="glass-bubble rounded-full p-1 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setReactionsOpen((open) => !open)}
+                aria-expanded={reactionsOpen}
+                aria-label={t('cinema.reactions.open')}
+                title={t('cinema.reactions.open')}
+                className={`control-btn w-9 h-9 ${reactionsOpen ? 'control-btn-open' : ''}`}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-3.5-9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+                </svg>
+              </button>
+              <CinemaAudienceControls buttonClassName="control-btn w-9 h-9" />
+              <DarkRoomToggle />
+            </div>
           </div>
         </div>
       </div>
@@ -223,11 +237,11 @@ export function VoiceGrid({ participants }: VoiceGridProps) {
   }
 
   // Render a single tile polymorphically
-  const renderTile = (tile: GridTile, large?: boolean) =>
+  const renderTile = (tile: GridTile, large?: boolean, inCinemaStage?: boolean) =>
     tile.kind === 'user' ? (
       <VoiceUser tile={tile} large={large} fit={videoFit} />
     ) : (
-      <StreamTile tile={tile} large={large} stats={streamStats} />
+      <StreamTile tile={tile} large={large} stats={streamStats} inCinemaStage={inCinemaStage} />
     );
 
   /** A strip tile takes its own camera's shape (16:9 for a share or no camera). */
@@ -354,7 +368,7 @@ export function VoiceGrid({ participants }: VoiceGridProps) {
     ) : undefined;
     const focusedContent = (
       <>
-        {renderTile(stageTile, true)}
+        {renderTile(stageTile, true, stageTile.kind === 'stream')}
         {/* Grid button — top-right, only for a stage pinned by hand */}
         {pinned && <button
           onClick={(e) => {
@@ -385,7 +399,7 @@ export function VoiceGrid({ participants }: VoiceGridProps) {
           title={pinned ? t('voice:grid.returnToGridHint') : t('voice:grid.pinHint')}
         >
           {stageTile.kind === 'stream'
-            ? renderStageArea(<StreamCinemaStage>{focusedContent}</StreamCinemaStage>)
+            ? renderStageArea(<StreamCinemaStage participant={stageTile.participant}>{focusedContent}</StreamCinemaStage>)
             : <div className="relative h-full w-full">{focusedContent}</div>}
         </div>
         {renderStrip(withoutAudience(otherTiles), backToParty, verticalStrip)}

@@ -7,6 +7,7 @@ import { useChatStore } from '../../stores/chatStore';
 import { useUIStore } from '../../stores/uiStore';
 import { useSpaceStore } from '../../stores/spaceStore';
 import { Avatar } from '../ui/Avatar';
+import { StreamAudioControls } from './StreamAudioControls';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import { useCallMiniWindowStore } from '../../utils/callMiniWindow';
@@ -536,22 +537,31 @@ export function PictureInPicture() {
         </svg>
       </button>
 
-      {/* Bottom overlay with name */}
-      <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/70 to-transparent">
-        <div className="flex items-center gap-1.5">
-          <span className="text-white text-xs font-semibold truncate">{displayName}</span>
-          {displayParticipant && speakingParticipantIds.has(displayParticipant.identity) && (
-            <div className="w-2 h-2 rounded-full bg-status-online flex-shrink-0 animate-pulse" />
-          )}
+      {/* Bottom overlay with name and compact stream volume on hover */}
+      <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/75 to-transparent flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="text-white text-xs font-semibold truncate">{displayName}</span>
+            {displayParticipant && speakingParticipantIds.has(displayParticipant.identity) && (
+              <div className="w-2 h-2 rounded-full bg-status-online flex-shrink-0 animate-pulse" />
+            )}
+          </div>
+          <div className="text-white/50 text-[10px] truncate">{channelName}</div>
         </div>
-        <div className="text-white/50 text-[10px] truncate">{channelName}</div>
-      </div>
-
-      {/* Expand icon hint (bottom-right) */}
-      <div className="absolute bottom-2 right-2 w-5 h-5 flex items-center justify-center text-white/40">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z" />
-        </svg>
+        {isScreen && selectedStream ? (
+          <StreamAudioControls
+            participant={selectedStream.participant}
+            compact
+            showAttenuation={false}
+            className="flex-shrink-0 bg-black/55 rounded-full px-1 py-0.5"
+          />
+        ) : (
+          <div className="w-5 h-5 flex-shrink-0 flex items-center justify-center text-white/40">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z" />
+            </svg>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -127,6 +127,9 @@ contextBridge.exposeInMainWorld('backspace', {
   stopNativeSystemAudio: (id: number): void => {
     ipcRenderer.send('system-audio-loopback-stop', id);
   },
+  setNativeSystemAudioLocalGain: (id: number, gain: number): void => {
+    ipcRenderer.send('system-audio-loopback-set-gain', id, gain);
+  },
   onNativeSystemAudioData: (callback: (id: number, pcm: Uint8Array) => void): (() => void) => {
     const handler = (_event: Electron.IpcRendererEvent, id: number, pcm: Uint8Array) => callback(id, pcm);
     ipcRenderer.on('system-audio-loopback-data', handler);

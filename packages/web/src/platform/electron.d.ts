@@ -227,6 +227,8 @@ interface BackspaceElectronAPI {
   supportsNativeSystemAudio?: boolean;
   startNativeSystemAudio?: (options?: { sourceId?: string | null }) => Promise<NativeSystemAudioStartResult>;
   stopNativeSystemAudio?: (id: number) => void;
+  /** Adjusts the sharer's local Windows session volume multiplier (0..1) while keeping captured PCM compensated. */
+  setNativeSystemAudioLocalGain?: (id: number, gain: number) => void;
   /** Interleaved stereo float32 PCM at the start result's sample rate, frame-aligned. */
   onNativeSystemAudioData?: (callback: (id: number, pcm: Uint8Array) => void) => () => void;
   /** The capture stopped without being asked to (the helper exited). */

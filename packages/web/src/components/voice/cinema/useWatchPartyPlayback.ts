@@ -153,15 +153,19 @@ export function useWatchPartyPlayback(
   // While someone in the call talks, the film dips with the rest of the
   // call's media (GlobalAudioRenderer sets the gain), gliding down and back.
   const duck = useRampedValue(useVoiceStore((s) => s.mediaDuck));
+  const outputVolume = useVoiceStore((s) => s.outputVolume);
+  const isDeafened = useVoiceStore((s) => s.isDeafened);
   useEffect(() => {
     if (!player) return;
     try {
-      player.setVolume(duckedPlayerVolume(volume, duck), muted);
+      const outputScale = Math.max(0, Math.min(1, outputVolume / 100));
+      const effectiveVolume = outputScale === 0 ? 0 : Math.max(volume > 0 ? 1 : 0, Math.round(volume * outputScale));
+      player.setVolume(duckedPlayerVolume(effectiveVolume, duck), muted || isDeafened || outputScale === 0);
       setPlayerSilent(player.isMuted());
     } catch {
       // Ignore if player tore down between renders.
     }
-  }, [player, volume, muted, duck]);
+  }, [player, volume, muted, duck, outputVolume, isDeafened]);
 
   // The browser or the embed can silence the player on its own; read the
   // real state whenever the player says its audio or state changed.

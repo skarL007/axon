@@ -186,12 +186,11 @@ function resolveParticipantUserId(identity: string): string {
   return match?.id ?? rawId;
 }
 
-/** A remote screen share ended: drop the watch and the per-stream audio settings. */
+/** A remote screen share ended: drop the watch and mute, but preserve the user's chosen stream volume across tab/window switches. */
 function endRemoteStream(identity: string): void {
   const userId = resolveParticipantUserId(identity);
   const state = useVoiceStore.getState();
   state.unwatchStream(userId);
-  state.clearStreamVolume(userId);
   state.clearStreamMute(userId);
 }
 

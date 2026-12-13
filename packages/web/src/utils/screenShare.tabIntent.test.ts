@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useVoiceStore } from '../stores/voiceStore';
-import { stageScreenCapture } from './screenShare';
+import { isLocalTabAudioSuppressed, stageScreenCapture } from './screenShare';
 
 vi.mock('./hwOverdrive', () => ({ activate: vi.fn(), deactivate: vi.fn() }));
 vi.mock('../audio/AudioManager', () => ({
@@ -39,9 +39,18 @@ describe('tab-with-sound intent (a link a protected service refused)', () => {
 
     await stageScreenCapture({ tabAudio: true });
 
-    const constraints = getDisplayMedia.mock.calls[0]![0] as DisplayMediaStreamOptions;
-    expect(constraints.audio).toBeTruthy();
+    const constraints = getDisplayMedia.mock.calls[0]![0] as DisplayMediaStreamOptions & { selfBrowserSurface?: string };
+    expect(constraints.audio).toEqual(expect.objectContaining({ suppressLocalAudioPlayback: true }));
+    expect(constraints.selfBrowserSurface).toBe('exclude');
     expect((constraints.video as MediaTrackConstraints).displaySurface).toBe('browser');
+  });
+
+  it('detects confirmed browser-tab local audio suppression on live tracks', () => {
+    const suppressed = { readyState: 'live', getSettings: () => ({ suppressLocalAudioPlayback: true }) } as unknown as MediaStreamTrack;
+    const unsuppressed = { readyState: 'live', getSettings: () => ({ suppressLocalAudioPlayback: false }) } as unknown as MediaStreamTrack;
+    expect(isLocalTabAudioSuppressed(suppressed)).toBe(true);
+    expect(isLocalTabAudioSuppressed(unsuppressed)).toBe(false);
+    expect(isLocalTabAudioSuppressed(null)).toBe(false);
   });
 
   it('asks for no tab audio from a browser that cannot capture display audio', async () => {

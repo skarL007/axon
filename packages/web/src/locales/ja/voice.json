@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} が配信中",
     "ducking": "会話中は音量を下げています",
     "hasSound": "この配信には音声があります — クリックして視聴",
-    "soundOffAction": "この配信の音声はオフです — オンにする"
+    "soundOffAction": "この配信の音声はオフです — オンにする",
+    "unmute": "配信のミュートを解除",
+    "localVolume": "自分のローカル音量",
+    "localMute": "自分だけミュート",
+    "localUnmute": "自分のミュートを解除",
+    "attenuationOnSelf": "自分が話すときも下げる",
+    "localAudioUnavailableBrowser": "ブラウザではタブ共有時にローカル音量とダッキングが機能します（ウィンドウや画面全体はAxonデスクトップアプリをご利用ください）。"
   },
   "streamDiagnostics": {
     "publisherNetwork": "配信者の回線が不安定です",

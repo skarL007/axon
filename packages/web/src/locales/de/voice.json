@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} streamt",
     "ducking": "Leiser, während jemand spricht",
     "hasSound": "Diese Übertragung hat Ton — zum Ansehen klicken",
-    "soundOffAction": "Ton dieser Übertragung ist aus — einschalten"
+    "soundOffAction": "Ton dieser Übertragung ist aus — einschalten",
+    "unmute": "Stream-Ton aktivieren",
+    "localVolume": "Deine lokale Lautstärke",
+    "localMute": "Für dich stummschalten",
+    "localUnmute": "Ton für dich aktivieren",
+    "attenuationOnSelf": "Auch wenn ich spreche",
+    "localAudioUnavailableBrowser": "Im Browser funktionieren lokale Lautstärke und Absenkung beim Teilen eines Tabs (oder nutze Axon Desktop für Fenster und ganze Bildschirme)."
   },
   "streamDiagnostics": {
     "publisherNetwork": "Das Netzwerk des Streamers ist instabil",

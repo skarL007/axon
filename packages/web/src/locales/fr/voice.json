@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} diffuse",
     "ducking": "Atténué pendant la parole",
     "hasSound": "Ce flux a du son — cliquez pour regarder",
-    "soundOffAction": "Le son de ce flux est coupé — réactiver"
+    "soundOffAction": "Le son de ce flux est coupé — réactiver",
+    "unmute": "Rétablir le son du flux",
+    "localVolume": "Votre volume local",
+    "localMute": "Couper le son pour vous",
+    "localUnmute": "Rétablir le son pour vous",
+    "attenuationOnSelf": "Aussi quand je parle",
+    "localAudioUnavailableBrowser": "Dans le navigateur, le volume local et l’atténuation fonctionnent lors du partage d’un onglet (ou utilisez Axon Desktop pour les fenêtres et écrans entiers)."
   },
   "streamDiagnostics": {
     "publisherNetwork": "Le réseau du diffuseur est instable",

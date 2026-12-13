@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { RADIO_STATIONS, useStudyStore, displayTargetMs, isFocusPhase, timerElapsedMs } from '../../stores/studyStore';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useUIStore } from '../../stores/uiStore';
-import { isAnyoneTalking, useHeldTalking } from '../../audio/streamDucking';
+import { duckedPlayerVolume, duckPlayerMultiplier, isAnyoneTalking, useHeldTalking } from '../../audio/streamDucking';
 import { loadYouTubeIframeApi, YOUTUBE_PLAYER_HOST, YouTubePlayerState, type YouTubePlayer } from '../../utils/youtubeIframeApi';
 import { formatClock } from '../../study/studyModel';
 import { isStudyMiniWindowSupported, openStudyMiniWindow } from './StudyMiniView';
@@ -14,8 +14,6 @@ import { changeRadio, RADIO_SEEK_TOLERANCE_SEC, setRadioPositionProvider } from 
 import { useCallStageVisible } from '../../hooks/useVoiceFocusMode';
 import { EqualizerBars, StudyRing, StudyRoundDots } from './StudyRing';
 
-/** Radio volume while people talk in a call, as a share of the set volume. */
-const RADIO_DUCK_FACTOR = 0.3;
 const RAMP_STEP_MS = 50;
 /** Lofi Girl's channel: its current live stream stands in when a station id has ended. */
 const LOFI_GIRL_CHANNEL_ID = 'UCSJ4gkVC6NrvII8umztf0Ow';
@@ -68,6 +66,11 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
   const participants = useVoiceStore((s) => s.participants);
   const speakingIds = useVoiceStore((s) => s.speakingParticipantIds);
   const participantMutes = useVoiceStore((s) => s.participantMutes);
+  const streamAttenuationEnabled = useVoiceStore((s) => s.streamAttenuationEnabled);
+  const streamAttenuationStrength = useVoiceStore((s) => s.streamAttenuationStrength);
+  const streamAttenuationOnSelf = useVoiceStore((s) => s.streamAttenuationOnSelf);
+  const outputVolume = useVoiceStore((s) => s.outputVolume);
+  const isDeafened = useVoiceStore((s) => s.isDeafened);
   const [collapsed, setCollapsed] = useState(false);
   const [corner, setCorner] = useState<DockCorner>(readCorner);
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
@@ -123,10 +126,18 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
     else setError(true);
   };
 
-  // Talking in the call lowers the music, like the stream ducking.
-  const talking = isAnyoneTalking(participants, speakingIds, true, participantMutes);
+  // Talking in the call lowers the music, respecting the shared Voice & Video
+  // call-media attenuation settings (enabled, strength, and "also when I speak").
+  const talking = isAnyoneTalking(participants, speakingIds, streamAttenuationOnSelf, participantMutes);
   const heldTalking = useHeldTalking(talking);
-  const targetVolume = radio.volume * (radio.duckInCalls && heldTalking ? RADIO_DUCK_FACTOR : 1);
+  const duckFactor = duckPlayerMultiplier(
+    streamAttenuationEnabled && radio.duckInCalls,
+    heldTalking,
+    streamAttenuationStrength,
+  );
+  const outputScale = isDeafened ? 0 : Math.max(0, Math.min(1, outputVolume / 100));
+  const scaledRadioVolume = outputScale === 0 ? 0 : Math.round(radio.volume * outputScale);
+  const targetVolume = duckedPlayerVolume(scaledRadioVolume, duckFactor);
   const targetRef = useRef(targetVolume);
   targetRef.current = targetVolume;
 

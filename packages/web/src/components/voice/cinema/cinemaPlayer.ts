@@ -1,3 +1,4 @@
+import { perceptualPercentToLinear } from '../../../audio/streamDucking';
 import { YouTubePlayerState, type YouTubePlayer } from '../../../utils/youtubeIframeApi';
 
 /**
@@ -232,7 +233,7 @@ export function htmlVideoCinemaPlayer(video: HTMLVideoElement, isAlive?: () => b
     },
     setVolume: (volume, muted) => {
       if (!alive()) return;
-      video.volume = Math.min(1, Math.max(0, volume / 100));
+      video.volume = perceptualPercentToLinear(volume);
       video.muted = muted || volume === 0;
     },
     isMuted: () => alive() && (video.muted || video.volume === 0),

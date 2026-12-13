@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} está transmitiendo",
     "ducking": "Atenuado mientras hablan",
     "hasSound": "Esta transmisión tiene sonido — haz clic para ver",
-    "soundOffAction": "El sonido de esta transmisión está apagado — activar"
+    "soundOffAction": "El sonido de esta transmisión está apagado — activar",
+    "unmute": "Activar sonido de la transmisión",
+    "localVolume": "Tu volumen local",
+    "localMute": "Silenciar para ti",
+    "localUnmute": "Activar sonido para ti",
+    "attenuationOnSelf": "También cuando hablo",
+    "localAudioUnavailableBrowser": "En el navegador, el volumen local y la atenuación funcionan al compartir una pestaña (o usa Axon Desktop para ventanas y pantalla completa)."
   },
   "streamDiagnostics": {
     "publisherNetwork": "La red de quien transmite es inestable",

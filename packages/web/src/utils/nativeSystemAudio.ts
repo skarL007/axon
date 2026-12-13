@@ -19,6 +19,37 @@ import { getElectronAPI } from '../platform/platform';
 /** How often a track stopped behind our back (a prototype `stop` call) is noticed. */
 const ORPHAN_CHECK_MS = 2_000;
 
+/** Active native helper capture id for each live MediaStreamTrack created here. */
+const trackCaptureIds = new WeakMap<MediaStreamTrack, number>();
+
+/** Returns the active native capture id backing `track`, or null if none. */
+export function getNativeSystemAudioCaptureId(track: MediaStreamTrack | null | undefined): number | null {
+  if (!track || track.readyState !== 'live') return null;
+  return trackCaptureIds.get(track) ?? null;
+}
+
+/** Whether this desktop build can modulate local Windows session volume on a native capture. */
+export function nativeSystemAudioLocalGainSupported(): boolean {
+  const api = getElectronAPI();
+  return nativeSystemAudioSupported() && typeof api?.setNativeSystemAudioLocalGain === 'function';
+}
+
+/**
+ * Sets the sharer's local Windows audio session scale (0..1) for a live native
+ * capture track. Returns true when forwarded to the desktop helper.
+ */
+export function setNativeSystemAudioLocalGain(
+  track: MediaStreamTrack | null | undefined,
+  gain: number,
+): boolean {
+  const id = getNativeSystemAudioCaptureId(track);
+  if (id === null || !Number.isFinite(gain)) return false;
+  const fn = getElectronAPI()?.setNativeSystemAudioLocalGain;
+  if (typeof fn !== 'function') return false;
+  fn(id, Math.max(0, Math.min(1, gain)));
+  return true;
+}
+
 /** Whether this desktop build can capture system audio natively. */
 export function nativeSystemAudioSupported(): boolean {
   const api = getElectronAPI();
@@ -42,6 +73,7 @@ export async function captureNativeSystemAudio(options?: { sourceId?: string | n
 
   const ctx = new AudioContext({ sampleRate: 48_000, latencyHint: 'interactive' });
   let captureId: number | null = null;
+  let activeTrack: MediaStreamTrack | null = null;
   let unsubscribeData: (() => void) | null = null;
   let unsubscribeEnded: (() => void) | null = null;
   let orphanTimer: ReturnType<typeof setInterval> | null = null;
@@ -50,7 +82,14 @@ export async function captureNativeSystemAudio(options?: { sourceId?: string | n
   const teardown = (): void => {
     if (torn) return;
     torn = true;
-    if (captureId !== null) api.stopNativeSystemAudio?.(captureId);
+    if (activeTrack) {
+      trackCaptureIds.delete(activeTrack);
+      activeTrack = null;
+    }
+    if (captureId !== null) {
+      api.setNativeSystemAudioLocalGain?.(captureId, 1);
+      api.stopNativeSystemAudio?.(captureId);
+    }
     unsubscribeData?.();
     unsubscribeEnded?.();
     if (orphanTimer !== null) clearInterval(orphanTimer);
@@ -93,6 +132,8 @@ export async function captureNativeSystemAudio(options?: { sourceId?: string | n
     const track = destination.stream.getAudioTracks()[0];
     if (!track) throw new DOMException('The audio graph produced no track', 'NotReadableError');
     track.contentHint = 'music';
+    activeTrack = track;
+    trackCaptureIds.set(track, captureId);
 
     const stopTrack = track.stop.bind(track);
     track.stop = () => {

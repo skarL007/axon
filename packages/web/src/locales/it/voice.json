@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} sta trasmettendo",
     "ducking": "Abbassato mentre si parla",
     "hasSound": "Questo stream ha l'audio — fai clic per guardare",
-    "soundOffAction": "L'audio di questo stream è spento — attiva"
+    "soundOffAction": "L'audio di questo stream è spento — attiva",
+    "unmute": "Riattiva audio dello stream",
+    "localVolume": "Tuo volume locale",
+    "localMute": "Disattiva audio per te",
+    "localUnmute": "Riattiva audio per te",
+    "attenuationOnSelf": "Anche quando parlo",
+    "localAudioUnavailableBrowser": "Nel browser, volume locale e attenuazione funzionano condividendo una scheda (oppure usa Axon Desktop per finestre e schermo intero)."
   },
   "streamDiagnostics": {
     "publisherNetwork": "La rete di chi trasmette è instabile",

@@ -19,6 +19,22 @@ export const DUCK_ATTACK_TAU = 0.06;
 /** Time constant of the recovery after the voice stops (~95% in ~1 s). */
 export const DUCK_RELEASE_TAU = 0.33;
 
+function anchorAudioParam(param: AudioParam, now: number): number {
+  const withHold = param as AudioParam & { cancelAndHoldAtTime?: (cancelTime: number) => AudioParam };
+  if (typeof withHold.cancelAndHoldAtTime === 'function') {
+    try {
+      withHold.cancelAndHoldAtTime(now);
+      return param.value;
+    } catch {
+      // Fall through to cancelScheduledValues + setValueAtTime.
+    }
+  }
+  const current = param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(current, now);
+  return current;
+}
+
 /**
  * Hybrid audio pipeline for a single remote audio track.
  *
@@ -131,8 +147,13 @@ export function useAudioTrackPlayer(
     if (!gainRef.current) return;
 
     const ctx = AudioManager.getInstance().ensureContext();
+    if (!muted && volume > 0 && ctx.state === 'suspended') {
+      void ctx.resume();
+    }
     const targetGain = muted ? 0 : volume;
-    gainRef.current.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.015);
+    const now = ctx.currentTime;
+    anchorAudioParam(gainRef.current.gain, now);
+    gainRef.current.gain.setTargetAtTime(targetGain, now, 0.015);
   }, [volume, muted]);
 
   // Effect 3: Ducking, on its own stage so a volume change never fights it.
@@ -142,11 +163,11 @@ export function useAudioTrackPlayer(
     const ctx = AudioManager.getInstance().ensureContext();
     const target = Math.max(0, Math.min(1, duck));
     const param = duckGain.gain;
+    const now = ctx.currentTime;
     // Anchor the ramp at the value heard right now, so reversing mid-ramp
     // continues from where it is instead of jumping.
-    param.cancelScheduledValues(ctx.currentTime);
-    param.setValueAtTime(param.value, ctx.currentTime);
-    param.setTargetAtTime(target, ctx.currentTime, target < param.value ? DUCK_ATTACK_TAU : DUCK_RELEASE_TAU);
+    const current = anchorAudioParam(param, now);
+    param.setTargetAtTime(target, now, target < current ? DUCK_ATTACK_TAU : DUCK_RELEASE_TAU);
   }, [duck]);
 
   return audioRef;

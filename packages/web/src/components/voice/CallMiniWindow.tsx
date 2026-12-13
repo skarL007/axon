@@ -24,6 +24,7 @@ import {
 import { useVoiceParticipantMeta } from '../../hooks/useVoiceParticipantMeta';
 import { Avatar } from '../ui/Avatar';
 import { EMPTY_PARTICIPANT, selectPipStream } from './PictureInPicture';
+import { StreamAudioControls } from './StreamAudioControls';
 import { StudyMiniStrip, StudyMiniView } from '../study/StudyMiniView';
 
 const btnBase = 'control-btn control-btn-solid w-9 h-9';
@@ -398,6 +399,15 @@ function CallMiniWindowView() {
                 {!isCameraOn && <line x1="2" y1="2" x2="22" y2="22" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />}
               </svg>
             </button>
+          )}
+
+          {selectedStream?.type === 'screen' && (
+            <StreamAudioControls
+              participant={selectedStream.participant}
+              compact
+              showAttenuation={false}
+              className="pr-1 border-r border-white/10"
+            />
           )}
 
           <button

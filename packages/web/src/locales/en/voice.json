@@ -216,7 +216,13 @@
     "isStreaming": "{{name}} is streaming",
     "ducking": "Lowered while people talk",
     "hasSound": "This stream has sound — click to watch",
-    "soundOffAction": "This stream's sound is off — turn on"
+    "soundOffAction": "This stream's sound is off — turn on",
+    "unmute": "Unmute Stream",
+    "localVolume": "Your local volume",
+    "localMute": "Mute for you",
+    "localUnmute": "Unmute for you",
+    "attenuationOnSelf": "Also when I speak",
+    "localAudioUnavailableBrowser": "In the browser, local volume and ducking work when sharing a Tab (or use Axon Desktop for windows and entire screens)."
   },
   "streamDiagnostics": {
     "publisherNetwork": "The streamer's network is unstable",

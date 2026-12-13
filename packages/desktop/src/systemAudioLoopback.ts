@@ -226,12 +226,36 @@ export class SystemAudioLoopback {
     });
   }
 
-  /** Ends one capture: closes the helper's stdin, then kills it if it lingers. */
+  /**
+   * Adjusts the local Windows session volume multiplier (0..1) for the target
+   * app / non-Axon apps being captured, while keeping captured PCM compensated.
+   */
+  setLocalGain(id: number, gain: number): boolean {
+    const capture = this.captures.get(id);
+    if (!capture || !capture.started || capture.stopping || !Number.isFinite(gain)) return false;
+    const clamped = Math.max(0, Math.min(1, gain));
+    try {
+      if (!capture.child.stdin || capture.child.stdin.destroyed || !capture.child.stdin.writable) return false;
+      capture.child.stdin.write(`gain ${clamped.toFixed(4)}\n`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Ends one capture: sends stop and closes stdin so Windows volumes restore cleanly, then kills if it lingers. */
   stop(id: number): void {
     const capture = this.captures.get(id);
     if (!capture || capture.stopping) return;
     capture.stopping = true;
-    capture.child.stdin?.end();
+    try {
+      if (capture.child.stdin && !capture.child.stdin.destroyed && capture.child.stdin.writable) {
+        capture.child.stdin.write('stop\n');
+      }
+      capture.child.stdin?.end();
+    } catch {
+      // Pipe already closed.
+    }
     capture.killTimer = this.deps.setTimeout(() => {
       if (capture.child.exitCode === null && capture.child.signalCode === null) capture.child.kill();
     }, SYSTEM_AUDIO_STOP_GRACE_MS);
@@ -246,6 +270,14 @@ export class SystemAudioLoopback {
   killAll(): void {
     for (const capture of this.captures.values()) {
       capture.stopping = true;
+      try {
+        if (capture.child.stdin && !capture.child.stdin.destroyed && capture.child.stdin.writable) {
+          capture.child.stdin.write('stop\n');
+          capture.child.stdin.end();
+        }
+      } catch {
+        // Ignore pipe errors during shutdown.
+      }
       capture.child.kill();
     }
     this.captures.clear();

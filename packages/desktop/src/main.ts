@@ -1347,6 +1347,12 @@ function registerIpcHandlers(): void {
     if (typeof id !== 'number' || !Number.isInteger(id)) return;
     systemAudioLoopback.stop(id);
   });
+  ipcMain.on('system-audio-loopback-set-gain', (event, id: unknown, gain: unknown) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    if (typeof id !== 'number' || !Number.isInteger(id)) return;
+    if (typeof gain !== 'number' || !Number.isFinite(gain)) return;
+    systemAudioLoopback.setLocalGain(id, gain);
+  });
 
   // Auto-launch settings
   ipcMain.handle('get-auto-launch-settings', (): { openAtLogin: boolean; startMinimized: boolean } => {

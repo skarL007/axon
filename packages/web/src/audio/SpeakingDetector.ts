@@ -185,12 +185,17 @@ export class SpeakingDetector {
         }
       }
 
-      if (effectiveMuted || effectiveDeafened) {
-        // Muted or deafened → never speaking, reset hold counter
+      if (effectiveMuted || effectiveDeafened || store.inputVolume <= 0) {
+        // Muted, deafened, or input silenced → never speaking, reset hold counter
         this.holdCounters.delete(this.localIdentity);
       } else {
         const analyser = AudioManager.getInstance().getAnalyserNode();
-        const rms = this.computeRMS(analyser);
+        const rawRms = this.computeRMS(analyser);
+        // The local analyser sits downstream of inputGain, so lowering mic
+        // volume below 100% shrinks rawRms linearly. Compensate gently so
+        // self-speaking detection and "also when I speak" ducking stay reliable.
+        const gainScale = store.inputVolume < 100 ? Math.max(0.15, store.inputVolume / 100) : 1;
+        const rms = rawRms / gainScale;
         if (this.applyHysteresis(this.localIdentity, rms)) {
           speakingIds.add(this.localIdentity);
         }

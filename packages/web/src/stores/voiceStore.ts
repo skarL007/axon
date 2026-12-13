@@ -138,8 +138,16 @@ interface VoiceState {
   participantMutes: Map<string, boolean>;
   setParticipantMute: (userId: string, muted: boolean) => void;
   // Stream widget state
-  streamVolumes: Map<string, number>;       // userId → 0-200 (100 default)
+  streamVolumes: Map<string, number>;       // userId → 0-200 (100 default, persisted)
   streamMutes: Map<string, boolean>;        // userId → muted?
+  localStreamVolume: number;                // 0-100 (100 default, persisted) — sharer's own monitor / desktop app volume
+  localStreamMuted: boolean;                // in-memory: sharer muted local playback of their own shared tab/app
+  localStreamAudioMode: 'none' | 'browser-tab' | 'desktop-native'; // in-memory: active local control capability
+  localStreamDuckingActive: boolean;        // in-memory: sharer's own stream audio is ducked right now
+  setLocalStreamVolume: (volume: number) => void;
+  setLocalStreamMuted: (muted: boolean) => void;
+  setLocalStreamAudioMode: (mode: 'none' | 'browser-tab' | 'desktop-native') => void;
+  setLocalStreamDuckingActive: (active: boolean) => void;
   watchingStreams: Set<string>;             // userIds we're watching
   unwatchedCameras: Set<string>;           // userIds whose cameras we've opted out of
   streamWatchers: Map<string, Set<string>>;  // streamerUserId → set of watcher LiveKit identities (in-memory only)
@@ -356,6 +364,10 @@ export const useVoiceStore = create<VoiceState>()(
       // Stream widget state
       streamVolumes: new Map(),
       streamMutes: new Map(),
+      localStreamVolume: 100,
+      localStreamMuted: false,
+      localStreamAudioMode: 'none',
+      localStreamDuckingActive: false,
       watchingStreams: new Set(),
       unwatchedCameras: new Set(),
       streamWatchers: new Map(),
@@ -404,10 +416,14 @@ export const useVoiceStore = create<VoiceState>()(
       setStreamVolume: (userId, volume) => {
         set((state) => {
           const newMap = new Map(state.streamVolumes);
-          newMap.set(userId, volume);
+          newMap.set(userId, Math.max(0, Math.min(200, Math.round(volume))));
           return { streamVolumes: newMap };
         });
       },
+      setLocalStreamVolume: (volume) => set({ localStreamVolume: Math.max(0, Math.min(100, Math.round(volume))) }),
+      setLocalStreamMuted: (muted) => set({ localStreamMuted: muted }),
+      setLocalStreamAudioMode: (mode) => set((state) => (state.localStreamAudioMode === mode ? state : { localStreamAudioMode: mode })),
+      setLocalStreamDuckingActive: (active) => set((state) => (state.localStreamDuckingActive === active ? state : { localStreamDuckingActive: active })),
       setStreamMute: (userId, muted) => {
         set((state) => {
           const newMap = new Map(state.streamMutes);
@@ -728,8 +744,10 @@ export const useVoiceStore = create<VoiceState>()(
         isCameraOn: false,
         isScreenSharing: false,
         deafenedUserIds: new Set(),
-        streamVolumes: new Map(),
         streamMutes: new Map(),
+        localStreamMuted: false,
+        localStreamAudioMode: 'none',
+        localStreamDuckingActive: false,
         watchingStreams: new Set(),
         unwatchedCameras: new Set(),
         streamWatchers: new Map(),
@@ -796,8 +814,10 @@ export const useVoiceStore = create<VoiceState>()(
             callOrigin: null,
             deafenedUserIds: new Set(),
             participantMutes: new Map(),
-            streamVolumes: new Map(),
             streamMutes: new Map(),
+            localStreamMuted: false,
+            localStreamAudioMode: 'none',
+            localStreamDuckingActive: false,
             watchingStreams: new Set(),
             unwatchedCameras: new Set(),
             streamWatchers: new Map(),
@@ -845,8 +865,10 @@ export const useVoiceStore = create<VoiceState>()(
           callOrigin: null,
           deafenedUserIds: new Set(),
           participantMutes: new Map(),
-          streamVolumes: new Map(),
           streamMutes: new Map(),
+          localStreamMuted: false,
+          localStreamAudioMode: 'none',
+          localStreamDuckingActive: false,
           watchingStreams: new Set(),
           unwatchedCameras: new Set(),
           streamWatchers: new Map(),
@@ -889,6 +911,10 @@ export const useVoiceStore = create<VoiceState>()(
         voiceUserStates: new Map(),
         streamVolumes: new Map(),
         streamMutes: new Map(),
+        localStreamVolume: 100,
+        localStreamMuted: false,
+        localStreamAudioMode: 'none',
+        localStreamDuckingActive: false,
         watchingStreams: new Set(),
         unwatchedCameras: new Set(),
         streamWatchers: new Map(),
@@ -1022,9 +1048,11 @@ export const useVoiceStore = create<VoiceState>()(
         streamAttenuationEnabled: state.streamAttenuationEnabled,
         streamAttenuationStrength: state.streamAttenuationStrength,
         streamAttenuationOnSelf: state.streamAttenuationOnSelf,
+        localStreamVolume: state.localStreamVolume,
         // Per-user preferences (Map → plain object for JSON)
         participantVolumes: Object.fromEntries(state.participantVolumes),
         participantMutes: Object.fromEntries(state.participantMutes),
+        streamVolumes: Object.fromEntries(state.streamVolumes),
       }),
       merge: (persistedState: any, currentState: VoiceState) => {
         const merged = { ...currentState, ...persistedState };
@@ -1046,8 +1074,13 @@ export const useVoiceStore = create<VoiceState>()(
         merged.participantMutes = persistedState?.participantMutes
           ? new Map(Object.entries(persistedState.participantMutes))
           : currentState.participantMutes;
-        merged.streamVolumes = currentState.streamVolumes;
+        merged.streamVolumes = persistedState?.streamVolumes
+          ? new Map(Object.entries(persistedState.streamVolumes))
+          : currentState.streamVolumes;
         merged.streamMutes = currentState.streamMutes;
+        merged.localStreamMuted = currentState.localStreamMuted;
+        merged.localStreamAudioMode = currentState.localStreamAudioMode;
+        merged.localStreamDuckingActive = currentState.localStreamDuckingActive;
         merged.watchingStreams = currentState.watchingStreams;
         merged.unwatchedCameras = currentState.unwatchedCameras;
         return merged;

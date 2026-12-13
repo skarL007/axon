@@ -450,6 +450,34 @@ async function attachNativeSystemAudio(stream: MediaStream, sourceId?: string | 
   }
 }
 
+/**
+ * Whether this browser exposes `suppressLocalAudioPlayback` on display audio
+ * captures (Chrome/Edge 109+ on secure contexts). When enabled, a shared
+ * browser tab silences its direct OS playback so Axon can monitor it locally
+ * with its own volume slider and auto-ducking without doubling the sound.
+ */
+export function supportsSuppressLocalAudioPlayback(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const supported = navigator.mediaDevices?.getSupportedConstraints?.() as
+    | (MediaTrackSupportedConstraints & { suppressLocalAudioPlayback?: boolean })
+    | undefined;
+  return supported?.suppressLocalAudioPlayback === true;
+}
+
+/**
+ * True when Chromium confirmed that local playback of the captured browser tab
+ * is suppressed (so Axon should monitor the track locally for the sharer).
+ */
+export function isLocalTabAudioSuppressed(
+  audioTrack: MediaStreamTrack | null | undefined,
+): boolean {
+  if (!audioTrack || audioTrack.readyState !== 'live') return false;
+  const settings = audioTrack.getSettings?.() as
+    | (MediaTrackSettings & { suppressLocalAudioPlayback?: boolean })
+    | undefined;
+  return settings?.suppressLocalAudioPlayback === true;
+}
+
 function buildCaptureConstraints(
   config: ScreenShareConfig,
   opts: ScreenShareBuildResult,
@@ -464,25 +492,30 @@ function buildCaptureConstraints(
   }
   // The user chose a tab with its sound: open the picker on its Tabs pane.
   if (displaySurface) video.displaySurface = displaySurface;
+  const suppressLocal = audioScope !== 'none' && !isElectron() && supportsSuppressLocalAudioPlayback();
+  const audioConstraints: MediaTrackConstraints & { suppressLocalAudioPlayback?: boolean } = {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    channelCount: 2,
+    ...(suppressLocal ? { suppressLocalAudioPlayback: true } : {}),
+  };
   return {
     video,
     // Unprocessed stereo. A bare `true` gets the voice pipeline: Edge 155 hands
     // a tab's audio back mono, with echo cancellation, noise suppression and
     // gain control on, a third quieter than the source (measured on a test tone).
-    audio: audioScope === 'none' ? false : {
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-      channelCount: 2,
-    },
+    audio: audioScope === 'none' ? false : audioConstraints,
     // systemAudio / selfBrowserSurface / surfaceSwitching are Chromium
     // extensions to the Screen Capture spec and not yet in the lib.dom types.
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- they exist on every Chromium release the app ships (Electron 43+/Chrome 110+)
     // @ts-ignore
     systemAudio: audioScope === 'system' ? 'include' : 'exclude',
+    // When suppressing local tab playback for Axon-side monitoring/ducking,
+    // exclude Axon's own tab from the picker to guarantee zero feedback loop.
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
-    selfBrowserSurface: 'include',
+    selfBrowserSurface: suppressLocal ? 'exclude' : 'include',
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     surfaceSwitching: 'include',
@@ -985,6 +1018,11 @@ function setAsideScreenShareAudio(track: MediaStreamTrack): void {
     track.stop();
     return;
   }
+  // Restore the tab's direct OS playback while its audio is set aside so the
+  // sharer does not lose their own tab audio after toggling System Audio off.
+  if (isLocalTabAudioSuppressed(track) && typeof track.applyConstraints === 'function') {
+    void track.applyConstraints({ suppressLocalAudioPlayback: false } as MediaTrackConstraints).catch(() => undefined);
+  }
   if (_heldAudio && _heldAudio !== track) _heldAudio.stop();
   _heldAudio = track;
 }
@@ -1015,6 +1053,12 @@ function endScreenShareAudio(room: Room): void {
 }
 
 async function publishScreenShareAudioTrack(room: Room, track: MediaStreamTrack): Promise<void> {
+  if (!isElectron() && supportsSuppressLocalAudioPlayback() && typeof track.applyConstraints === 'function') {
+    const settings = track.getSettings?.() as (MediaTrackSettings & { suppressLocalAudioPlayback?: boolean }) | undefined;
+    if (settings?.suppressLocalAudioPlayback === false) {
+      await track.applyConstraints({ suppressLocalAudioPlayback: true } as MediaTrackConstraints).catch(() => undefined);
+    }
+  }
   const opts = buildScreenShareOptions(useVoiceStore.getState().screenShareConfig);
   try {
     await room.localParticipant.publishTrack(track, {

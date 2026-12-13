@@ -28,20 +28,75 @@ export function isAnyoneTalking(
 }
 
 /**
- * The quietest ducking ever makes call media: 8% of the volume the user chose.
- * Ducking only keeps the conversation on top; it must never read as "the sound
- * is gone". Silence stays the user's own act (mute, volume 0, deafen).
+ * The quietest ducking ever makes perceptual 0-100 players (YouTube): 8% of
+ * the volume the user chose. Ducking only keeps the conversation on top; it
+ * must never read as "the sound is gone". Silence stays the user's own act.
  */
 export const DUCK_FLOOR = 0.08;
 
 /**
- * The gain multiplier for stream audio: 1 untouched, lower while ducked, and
- * never below `DUCK_FLOOR` whatever the strength.
+ * Maximum attenuation (dB) applied to linear-amplitude audio stages (Web Audio
+ * GainNodes, HTML5 <video>, and Windows Core Audio session volumes) at 100%
+ * strength. 28 dB (~0.04 linear) keeps the stream faintly audible as a cue
+ * while overcoming the master bus +3 dB boost and limiter so every step of the
+ * 0–100% Settings slider is clearly audible with zero dead zone.
+ */
+export const DUCK_MAX_ATTENUATION_DB = 28;
+export const DUCK_LINEAR_FLOOR = 0.04;
+
+/** Exponent used to map perceptual 0–100% sliders to linear amplitude (0–1). */
+export const PERCEPTUAL_VOLUME_EXPONENT = 1.8;
+
+function clampPercent(value: number, max = 100): number {
+  return Math.max(0, Math.min(max, Number.isFinite(value) ? value : 0));
+}
+
+/**
+ * Maps a stream volume slider (0–200%) to a linear Web Audio gain multiplier.
+ * Below 100% uses a perceptual power taper so 50% sounds roughly half as loud
+ * (~-10.8 dB) instead of barely changing; above 100% boosts linearly up to 2.0 (+6 dB).
+ */
+export function streamVolumeToGain(percent: number): number {
+  const clamped = clampPercent(percent, 200);
+  if (clamped <= 0) return 0;
+  if (clamped <= 100) return Math.pow(clamped / 100, PERCEPTUAL_VOLUME_EXPONENT);
+  return 1 + (clamped - 100) / 100;
+}
+
+/**
+ * Maps a 0–100% perceptual volume to linear 0–1 amplitude for HTMLMediaElement
+ * (which interprets `.volume` linearly, unlike YouTube's logarithmic scale).
+ */
+export function perceptualPercentToLinear(percent: number): number {
+  const clamped = clampPercent(percent, 100);
+  if (clamped <= 0) return 0;
+  if (clamped >= 100) return 1;
+  return Math.pow(clamped / 100, PERCEPTUAL_VOLUME_EXPONENT);
+}
+
+/**
+ * Linear-amplitude gain multiplier for Web Audio stream audio and native
+ * Windows session ducking: 1 untouched, perceptually attenuated in dB while
+ * ducked across the entire 0–100% range without a dead zone.
  */
 export function duckMultiplier(enabled: boolean, ducked: boolean, strength: number): number {
   if (!enabled || !ducked) return 1;
-  const clamped = Math.max(0, Math.min(100, Number.isFinite(strength) ? strength : 0));
-  return Math.max(DUCK_FLOOR, 1 - clamped / 100);
+  const clamped = clampPercent(strength, 100);
+  if (clamped <= 0) return 1;
+  const db = -(clamped / 100) * DUCK_MAX_ATTENUATION_DB;
+  return Math.max(DUCK_LINEAR_FLOOR, Math.pow(10, db / 20));
+}
+
+/**
+ * Perceptual multiplier (0.08..1) for players whose own 0–100 volume API is
+ * already logarithmic (YouTube embeds in Watch Party and Study Radio) or mapped
+ * via `perceptualPercentToLinear`. Monotonic across the entire 0–100% range.
+ */
+export function duckPlayerMultiplier(enabled: boolean, ducked: boolean, strength: number): number {
+  if (!enabled || !ducked) return 1;
+  const clamped = clampPercent(strength, 100);
+  if (clamped <= 0) return 1;
+  return Math.max(DUCK_FLOOR, 1 - (clamped / 100) * (1 - DUCK_FLOOR));
 }
 
 /**
