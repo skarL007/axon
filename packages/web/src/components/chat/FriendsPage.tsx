@@ -13,6 +13,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { useFederationStore } from '../../stores/federationStore';
 import { Avatar } from '../ui/Avatar';
 import { MemberListToggleButton } from '../layout/MemberListToggleButton';
+import { CompactSidebarToggleButton } from '../layout/CompactSidebarToggleButton';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { getAvatarGradient } from '../../utils/gradients';
@@ -566,24 +567,30 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
     <div className="flex-1 flex flex-col bg-surface-chat h-full">
       {/* Header */}
       {mobile ? (
-        <div className="h-12 px-3 flex items-center gap-2 border-b border-border-soft flex-shrink-0 z-10 bg-surface-base">
-          <button onClick={popMobileScreen} className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <div className="min-h-12 px-2 flex items-center gap-2 border-b border-border-soft flex-shrink-0 z-10 bg-surface-base">
+          <button
+            type="button"
+            onClick={popMobileScreen}
+            aria-label={t('common:actions.back')}
+            className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
           </button>
           <span className="font-semibold text-sm text-txt-primary">{t('common:labels.friends')}</span>
         </div>
       ) : (
-        <div className="h-12 px-4 flex items-center border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
-          <div className="flex items-center gap-2 mr-4">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+        <div className="h-12 px-3 wide:px-4 flex items-center gap-2 border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
+          <div className="flex items-center gap-2 shrink-0">
+            <CompactSidebarToggleButton />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary shrink-0">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
             </svg>
             <span className="font-bold text-txt-primary">{t('common:labels.friends')}</span>
           </div>
-          <div className="w-[1px] h-6 bg-surface-elevated mx-2" />
-          <div className="flex items-center gap-4 ml-2">
+          <div className="w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
+          <div className="flex items-center gap-2 wide:gap-4 flex-1 min-w-0 overflow-x-auto no-scrollbar">
             <TabButton active={activeTab === 'online'} onClick={() => setActiveTab('online')}>{t('common:states.online')}</TabButton>
             <TabButton active={activeTab === 'all'} onClick={() => setActiveTab('all')}>{t('social:tabs.all')}</TabButton>
             <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')}>
@@ -595,15 +602,16 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
               )}
             </TabButton>
             <button
+              type="button"
               onClick={() => setActiveTab('add')}
-              className={`px-2 py-0.5 rounded text-[14px] font-medium transition-all ${
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded text-[14px] font-medium transition-all ${
                 activeTab === 'add' ? 'text-status-online bg-transparent' : 'bg-status-online text-surface-base hover:bg-status-online/90'
               }`}
             >
               {t('social:tabs.add')}
             </button>
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1 shrink-0">
             <MemberListToggleButton />
           </div>
         </div>
@@ -611,12 +619,13 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
 
       {/* Mobile tab bar */}
       {mobile && (
-        <div className="flex border-b border-border-soft">
+        <div className="flex border-b border-border-soft overflow-x-auto no-scrollbar">
           {(['online', 'all', 'pending', 'add', 'activity'] as Tab[]).map((tab) => (
             <button
               key={tab}
+              type="button"
               onClick={() => setActiveTab(tab)}
-              className={`flex-1 py-2.5 text-sm font-medium text-center border-b-2 transition-colors ${
+              className={`flex-1 shrink-0 whitespace-nowrap min-h-[44px] px-3 py-2.5 text-sm font-medium text-center border-b-2 transition-colors ${
                 activeTab === tab
                   ? 'border-accent-primary text-txt-primary'
                   : 'border-transparent text-txt-secondary hover:text-txt-primary'

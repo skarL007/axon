@@ -24,6 +24,7 @@ import { MobileMembersScreen } from './MobileMembersScreen';
 import { MobileGroupDmInfo } from './MobileGroupDmInfo';
 import { FriendsPage } from '../chat/FriendsPage';
 import { ProjectHubPage } from '../projectHub/ProjectHubPage';
+import { StudyPage } from '../study/StudyPage';
 import type { ProjectLinks } from '../../utils/projectLinks';
 import { ExplorePage } from '../chat/ExplorePage';
 import { UserProfileModal } from '../modals/UserProfileModal';
@@ -72,6 +73,16 @@ export function MobileBackspaceScreen({ links }: { links?: ProjectLinks }) {
           is h-full, which as a direct flex item would floor its height at the
           whole screen and push its last 48px under the stack's clip. */}
       <div className="flex-1 min-h-0 flex flex-col"><ProjectHubPage links={links} showTopBar={false} /></div>
+    </div>
+  );
+}
+
+export function MobileStudyScreen() {
+  const { t } = useTranslation('study');
+  return (
+    <div className="flex flex-col h-full bg-surface-base">
+      <MobileScreenHeader title={t('title')} rightActions={<TransferIndicator />} />
+      <div className="flex-1 min-h-0 flex flex-col"><StudyPage showHeader={false} /></div>
     </div>
   );
 }
@@ -136,6 +147,7 @@ export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, s
   'voice-full': () => <MobileVoiceFullScreen />,
   'explore': () => <ExplorePage />,
   'backspace': () => <MobileBackspaceScreen />,
+  'study': () => <MobileStudyScreen />,
   'user-profile': (params) => {
     // Open the user profile modal with the userId from params
     if (params?.userId) {
@@ -199,7 +211,10 @@ export function MobileShell() {
   const shellHeight = keyboardOpen && vvHeight !== null ? `${vvHeight}px` : 'calc(100*var(--app-dvh))';
 
   return (
-    <div className="flex flex-col" style={{ height: shellHeight }}>
+    <div
+      className="flex flex-col bg-surface-base"
+      style={{ height: shellHeight, paddingTop: 'var(--safe-top)' }}
+    >
       <MobileScreenStack
         rootScreen={rootScreens[mobileScreen]}
         screenMap={mobileScreenMap}

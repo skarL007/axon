@@ -56,7 +56,7 @@ export function StudyTimerCard() {
   return (
     <section className="study-panel study-hud rounded-2xl bg-surface-channel border border-white/[0.05] p-5" aria-labelledby="study-timer-title">
       <h2 id="study-timer-title" className="sr-only">{t('timer.title')}</h2>
-      <div role="tablist" aria-label={t('timer.modes')} className="flex rounded-xl bg-surface-base p-1 mb-5">
+      <div role="tablist" aria-label={t('timer.modes')} className="flex gap-1 rounded-xl bg-surface-base p-1 mb-5">
         {MODES.map((mode) => (
           <button
             key={mode}
@@ -66,7 +66,7 @@ export function StudyTimerCard() {
             onClick={() => timer.mode !== mode && setMode(mode)}
             disabled={roomActive && mode !== 'pomodoro'}
             title={roomActive && mode !== 'pomodoro' ? t('room.modeLocked') : undefined}
-            className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+            className={`flex-1 min-w-0 truncate rounded-lg px-2 py-2 min-h-[40px] text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
               timer.mode === mode ? 'bg-accent-primary text-white' : 'text-txt-secondary hover:text-txt-primary'
             }`}
           >
@@ -76,7 +76,7 @@ export function StudyTimerCard() {
       </div>
 
       <div className="flex flex-col items-center">
-        <div className="relative w-[248px] h-[248px] max-w-full" role="timer" aria-live="off" aria-label={`${phaseLabel}: ${clock}`}>
+        <div className="relative w-[min(248px,100%)] aspect-square" role="timer" aria-live="off" aria-label={`${phaseLabel}: ${clock}`}>
           <svg viewBox="0 0 248 248" className="w-full h-full -rotate-90" aria-hidden="true">
             <circle cx="124" cy="124" r={RING_R} fill="none" stroke="rgb(var(--interactive-muted))" strokeWidth="10" opacity="0.35" pathLength={100} className="study-ring-track" />
             <circle
@@ -144,7 +144,7 @@ export function StudyTimerCard() {
           <button
             type="button"
             onClick={() => toggleStudyTimer()}
-            className={`h-14 min-w-[140px] px-6 rounded-full text-base font-bold text-surface-base shadow-lg transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-channel focus-visible:ring-focus ${
+            className={`h-14 min-w-[124px] px-5 rounded-full text-base font-bold text-surface-base shadow-lg transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-channel focus-visible:ring-focus ${
               focus ? 'bg-study-focus hover:brightness-110' : 'bg-study-break hover:brightness-110'
             }`}
             aria-keyshortcuts="Space"
@@ -193,7 +193,7 @@ export function StudyTimerCard() {
       {timer.mode === 'pomodoro' && (
         <div className="mt-5">
           <div className="label-caps text-txt-tertiary mb-2">{t('timer.presets')}</div>
-          <div className="grid grid-cols-2 desktop:grid-cols-4 gap-2">
+          <div className="grid grid-cols-2 wide:grid-cols-4 gap-2">
             {STUDY_PRESETS.map((preset) => {
               const active = settings.focusMinutes === preset.focus && settings.shortBreakMinutes === preset.short
                 && settings.longBreakMinutes === preset.long && settings.roundsBeforeLongBreak === preset.rounds;
@@ -203,12 +203,12 @@ export function StudyTimerCard() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => applyPreset(preset.id)}
-                  className={`rounded-xl px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
+                  className={`min-w-0 min-h-[44px] rounded-xl px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary ${
                     active ? 'bg-accent-primary/20 ring-1 ring-accent-primary/60' : 'bg-surface-base hover:bg-interactive-hover'
                   }`}
                 >
-                  <div className="text-sm font-semibold text-txt-primary">{t(`preset.${preset.id}`)}</div>
-                  <div className="text-[11px] text-txt-tertiary tabular-nums">{t('preset.detail', { focus: preset.focus, short: preset.short })}</div>
+                  <div className="text-sm font-semibold text-txt-primary truncate">{t(`preset.${preset.id}`)}</div>
+                  <div className="text-[11px] text-txt-tertiary tabular-nums truncate">{t('preset.detail', { focus: preset.focus, short: preset.short })}</div>
                 </button>
               );
             })}

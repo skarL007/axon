@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "Mitgliederliste ein- oder ausblenden",
-    "closeSettings": "Einstellungen schließen"
+    "closeSettings": "Einstellungen schließen",
+    "toggleSidebar": "Seitenleiste umschalten",
+    "primaryNavigation": "Hauptnavigation"
   },
   "sourceCode": {
     "label": "Quellcode (AGPL)",

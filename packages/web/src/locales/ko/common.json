@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "멤버 목록 전환",
-    "closeSettings": "설정 닫기"
+    "closeSettings": "설정 닫기",
+    "toggleSidebar": "사이드바 전환",
+    "primaryNavigation": "기본 탐색"
   },
   "sourceCode": {
     "label": "소스 코드 (AGPL)",

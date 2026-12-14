@@ -54,8 +54,9 @@ export function TransferIndicator() {
   return (
     <div className="relative" ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className={`relative w-8 h-8 flex items-center justify-center rounded-[6px] transition-colors ${
+        className={`relative w-10 h-10 desktop:w-9 desktop:h-9 wide:w-8 wide:h-8 flex items-center justify-center rounded-[6px] transition-colors ${
           idle
             ? 'text-txt-tertiary hover:text-txt-tertiary hover:bg-interactive-hover'
             : 'text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover'

@@ -41,8 +41,9 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md',
           <div className="flex items-center justify-between gap-4 px-5 pt-5 flex-shrink-0" style={{ paddingTop: 'calc(16px + var(--safe-top))' }}>
             {title ? <h2 className="font-display text-title font-semibold text-txt-primary">{title}</h2> : <div />}
             <button
+              type="button"
               onClick={onClose}
-              className="-mr-1.5 rounded-full p-1.5 text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+              className="-mr-1.5 w-10 h-10 flex items-center justify-center rounded-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
               aria-label={closeLabel}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -97,11 +98,12 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md',
           className="absolute inset-0 bg-black/50"
           onClick={onClose}
         />
-        <div className="relative w-[calc(90*var(--app-vw))] max-w-6xl h-[calc(85*var(--app-vh))] flex flex-col glass-modal rounded-xl animate-slide-up overflow-hidden">
+        <div className="relative w-[calc(94*var(--app-vw))] wide:w-[calc(90*var(--app-vw))] max-w-6xl h-[calc(88*var(--app-vh))] wide:h-[calc(85*var(--app-vh))] flex flex-col glass-modal rounded-xl animate-slide-up overflow-hidden">
           {/* Floating close button */}
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 z-10 p-1.5 rounded-full bg-surface-elevated/50 backdrop-blur-sm text-txt-tertiary hover:text-txt-primary transition-colors"
+            className="absolute top-3 right-3 z-10 w-10 h-10 flex items-center justify-center rounded-full bg-surface-elevated/60 backdrop-blur-sm text-txt-tertiary hover:text-txt-primary transition-colors"
             aria-label={closeLabel}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -126,8 +128,9 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md',
           <div className="flex items-center justify-between gap-4 px-5 pt-5 flex-shrink-0">
             <h2 className="font-display text-title font-semibold text-txt-primary">{title}</h2>
             <button
+              type="button"
               onClick={onClose}
-              className="-mr-1.5 rounded-full p-1.5 text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+              className="-mr-1.5 w-10 h-10 flex items-center justify-center rounded-full text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
               aria-label={closeLabel}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

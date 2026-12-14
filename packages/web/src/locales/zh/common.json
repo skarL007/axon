@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "切换成员列表显示",
-    "closeSettings": "关闭设置"
+    "closeSettings": "关闭设置",
+    "toggleSidebar": "切换侧边栏",
+    "primaryNavigation": "主导航"
   },
   "sourceCode": {
     "label": "源代码 (AGPL)",

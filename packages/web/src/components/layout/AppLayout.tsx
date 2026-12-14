@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { isMobileViewport } from '../../platform/interfaceScale';
+import { isCompactDesktopViewport, isMobileViewport } from '../../platform/interfaceScale';
 import { useParams, useNavigate } from 'react-router-dom';
 import i18n from '../../i18n';
 import { useAuthStore } from '../../stores/authStore';
@@ -374,9 +374,13 @@ export function AppLayout() {
   const setShowDms = useUIStore((s) => s.setShowDms);
 
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
+  const memberListOpen = useUIStore((s) => s.memberListOpen);
+  const toggleMemberList = useUIStore((s) => s.toggleMemberList);
   // Call focus mode: both side columns step aside for the call stage.
   const { active: voiceFocus } = useVoiceFocusMode();
   const isMobile = useUIStore((s) => s.isMobile);
+  const [compactDesktop, setCompactDesktop] = useState<boolean>(() => isCompactDesktopViewport());
+  const prevCompactRef = useRef<boolean | null>(null);
   const userProfilePopout = useUIStore((s) => s.userProfilePopout);
   const closeUserProfile = useUIStore((s) => s.closeUserProfile);
   
@@ -419,10 +423,23 @@ export function AppLayout() {
 
   // Responsive detection
   useEffect(() => {
-    const checkMobile = () => setIsMobile(isMobileViewport());
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    const checkViewport = () => {
+      const mobile = isMobileViewport();
+      const compact = !mobile && isCompactDesktopViewport();
+      setIsMobile(mobile);
+      setCompactDesktop(compact);
+      if (compact && prevCompactRef.current !== true) {
+        // On tablet / compact desktop (<1120px), start with the right overlay
+        // drawer closed so MainContent is never crushed by 3 simultaneous panes.
+        if (useUIStore.getState().memberListOpen) {
+          useUIStore.setState({ memberListOpen: false });
+        }
+      }
+      prevCompactRef.current = compact;
+    };
+    checkViewport();
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
   }, [setIsMobile]);
 
   // Handle route params
@@ -555,14 +572,14 @@ export function AppLayout() {
     </>
   ) : (
     <div
-      className={`h-full flex flex-col desktop:grid ${voiceFocus ? 'desktop:grid-cols-[0px_1fr]' : 'desktop:grid-cols-[312px_1fr]'} desktop:grid-rows-[minmax(0,1fr)] desktop:transition-[grid-template-columns] desktop:duration-300 desktop:ease-out motion-reduce:transition-none bg-surface-base overflow-hidden`}
+      className={`h-full flex flex-col desktop:grid ${voiceFocus || (compactDesktop && !sidebarOpen) ? 'desktop:grid-cols-[0px_1fr]' : 'desktop:grid-cols-[312px_1fr]'} desktop:grid-rows-[minmax(0,1fr)] desktop:transition-[grid-template-columns] desktop:duration-300 desktop:ease-out motion-reduce:transition-none bg-surface-base overflow-hidden`}
       data-voice-focus={voiceFocus ? '' : undefined}
     >
-      {/* Space sidebar - always visible on desktop, except in call focus mode */}
+      {/* Space sidebar - visible on desktop, collapsible on compact tablet widths and in call focus mode */}
       <div
-        className={`dark-room-recede fixed inset-y-0 left-0 z-40 flex w-[312px] transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full desktop:translate-x-0'} desktop:static desktop:z-auto desktop:w-auto desktop:transform-none desktop:min-w-0 desktop:overflow-hidden ${voiceFocus ? 'desktop:opacity-0 desktop:pointer-events-none' : 'desktop:opacity-100'} desktop:transition-opacity desktop:duration-200`}
-        aria-hidden={voiceFocus || undefined}
-        {...(voiceFocus ? { inert: '' } : {})}
+        className={`dark-room-recede fixed inset-y-0 left-0 z-40 flex w-[312px] transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full wide:translate-x-0'} desktop:static desktop:z-auto desktop:w-auto desktop:transform-none desktop:min-w-0 desktop:overflow-hidden ${voiceFocus || (compactDesktop && !sidebarOpen) ? 'desktop:opacity-0 desktop:pointer-events-none' : 'desktop:opacity-100'} desktop:transition-opacity desktop:duration-200`}
+        aria-hidden={voiceFocus || (compactDesktop && !sidebarOpen) || undefined}
+        {...(voiceFocus || (compactDesktop && !sidebarOpen) ? { inert: '' } : {})}
       >
         <SpaceSidebar />
         <ChannelSidebar />
@@ -571,13 +588,28 @@ export function AppLayout() {
       {/* Main content area */}
       <div className="flex-1 flex min-w-0 min-h-0 bg-surface-chat relative">
         <MainContent />
-        <div
-          className={`dark-room-recede flex min-h-0 overflow-hidden transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none ${voiceFocus ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[480px] opacity-100'}`}
-          aria-hidden={voiceFocus || undefined}
-          {...(voiceFocus ? { inert: '' } : {})}
-        >
-          <RightPanel />
-        </div>
+        {compactDesktop ? (
+          memberListOpen && !voiceFocus && (
+            <>
+              <div
+                className="absolute top-12 inset-x-0 bottom-0 z-[120] bg-black/45 animate-fade-in"
+                onClick={toggleMemberList}
+                aria-hidden="true"
+              />
+              <div className="dark-room-recede absolute top-12 bottom-0 right-0 z-[130] flex min-h-0 max-w-[min(280px,calc(calc(100*var(--app-vw))-3rem))] shadow-elevation-high">
+                <RightPanel />
+              </div>
+            </>
+          )
+        ) : (
+          <div
+            className={`dark-room-recede flex min-h-0 overflow-hidden transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none ${voiceFocus ? 'max-w-0 opacity-0 pointer-events-none' : 'max-w-[480px] opacity-100'}`}
+            aria-hidden={voiceFocus || undefined}
+            {...(voiceFocus ? { inert: '' } : {})}
+          >
+            <RightPanel />
+          </div>
+        )}
       </div>
 
       {/* Modals */}

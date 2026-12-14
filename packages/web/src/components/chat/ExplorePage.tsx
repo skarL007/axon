@@ -11,6 +11,7 @@ import { useUIStore } from '../../stores/uiStore';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { Mascot } from '../ui/Mascot';
 import { MemberListToggleButton } from '../layout/MemberListToggleButton';
+import { CompactSidebarToggleButton } from '../layout/CompactSidebarToggleButton';
 import { useFormatters } from '../../i18n/formatters';
 import { describeError } from '../../i18n/errors';
 import { deliveringHost } from '../../utils/identity';
@@ -233,17 +234,18 @@ export function ExplorePage() {
   return (
     <div className="flex-1 flex flex-col bg-surface-chat h-full">
       {/* Header */}
-      <div className="h-12 px-4 flex items-center shadow-header flex-shrink-0 z-10 bg-surface-chat">
-        <div className="flex items-center gap-2 mr-4">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+      <div className="h-12 px-3 wide:px-4 flex items-center gap-2 shadow-header flex-shrink-0 z-10 bg-surface-chat">
+        <div className="flex items-center gap-2 shrink-0">
+          <CompactSidebarToggleButton />
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary shrink-0">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z" />
           </svg>
           <span className="font-bold text-txt-primary">{t('spaces:explore.title')}</span>
         </div>
 
-        <div className="w-[1px] h-6 bg-surface-elevated mx-2" />
+        <div className="w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
 
-        <div className="relative flex-1 max-w-xs ml-2">
+        <div className="relative flex-1 min-w-0 max-w-xs">
           <input
             type="text"
             placeholder={t('spaces:explore.searchPlaceholder')}

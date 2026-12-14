@@ -393,7 +393,7 @@ export function ServerOwnerPanelModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex flex-col desktop:flex-row w-full max-w-[1060px] h-[min(calc(86*var(--app-vh)),740px)] rounded-2xl border border-white/[0.10] bg-[#090d16] text-slate-100 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] overflow-hidden">
+      <div className="relative flex flex-col desktop:flex-row w-full max-w-[1060px] h-[min(calc(92*var(--app-vh)),760px)] desktop:h-[min(calc(86*var(--app-vh)),740px)] rounded-2xl border border-white/[0.10] bg-[#090d16] text-slate-100 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] overflow-hidden">
         {/* Top glowing hairline */}
         <span
           aria-hidden="true"
@@ -422,7 +422,7 @@ export function ServerOwnerPanelModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="desktop:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08]"
+                className="desktop:hidden w-10 h-10 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08] shrink-0"
                 aria-label={t('common:actions.close')}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -457,7 +457,7 @@ export function ServerOwnerPanelModal({
                     type="button"
                     data-panel-tab={item.id}
                     onClick={() => setTab(item.id)}
-                    className={`shrink-0 text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                    className={`shrink-0 text-left px-3 py-2 min-h-[40px] rounded-lg text-xs font-medium transition-colors ${
                       active
                         ? 'bg-cyan-500/15 text-cyan-200 border border-cyan-400/30'
                         : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] border border-transparent'

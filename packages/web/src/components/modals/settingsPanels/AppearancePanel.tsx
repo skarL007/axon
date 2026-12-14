@@ -35,7 +35,11 @@ export function AppearancePanel() {
                 {t('settings:monitor.settings.browserDescription')}
               </div>
             </div>
-            <Toggle enabled={monitorEnabled} onChange={setMonitorEnabled} />
+            <Toggle
+              enabled={monitorEnabled}
+              onChange={setMonitorEnabled}
+              ariaLabel={t('settings:monitor.settings.label')}
+            />
           </div>
         </div>
       )}

@@ -99,7 +99,11 @@ function OverviewTab({
               </div>
             </div>
             <div className={`flex-shrink-0 ml-4 ${(isLoading || isFetching) ? 'opacity-50 pointer-events-none' : ''}`}>
-              <Toggle enabled={isPrivate} onChange={onTogglePrivate} />
+              <Toggle
+                enabled={isPrivate}
+                onChange={onTogglePrivate}
+                ariaLabel={t('spaces:category.settings.private.label')}
+              />
             </div>
           </div>
         </div>

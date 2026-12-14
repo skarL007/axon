@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "Afficher/masquer la liste des membres",
-    "closeSettings": "Fermer les paramètres"
+    "closeSettings": "Fermer les paramètres",
+    "toggleSidebar": "Afficher/masquer la barre latérale",
+    "primaryNavigation": "Navigation principale"
   },
   "sourceCode": {
     "label": "Code source (AGPL)",

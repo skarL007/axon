@@ -851,15 +851,15 @@ export function MobileSpacesScreen() {
       <div className="flex-1 flex flex-col min-w-0 bg-surface-channel">
         {/* Space header */}
         {selectedSpace && (
-          <header className="h-12 flex items-center gap-1.5 px-3 border-b border-border-soft shrink-0">
-            <h1 className="flex-1 text-sm font-semibold text-txt-primary truncate">
+          <header className="min-h-12 flex items-center gap-0.5 pl-3 pr-1.5 border-b border-border-soft shrink-0">
+            <h1 className="flex-1 min-w-0 text-sm font-semibold text-txt-primary truncate">
               {selectedSpace.name}
             </h1>
-            <SpaceEventsButton spaceId={selectedSpace.id} className="w-8 h-8 text-txt-secondary" />
+            <SpaceEventsButton spaceId={selectedSpace.id} className="w-10 h-10 text-txt-secondary shrink-0" />
             <button
               type="button"
               onClick={() => openModal('spaceSettings', { tab: 'profile' })}
-              className="w-8 h-8 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
               aria-label={t('spaces:sidebar.space.editProfile')}
               title={t('spaces:sidebar.space.editProfile')}
             >
@@ -871,7 +871,7 @@ export function MobileSpacesScreen() {
               <button
                 type="button"
                 onClick={() => openModal('invite', { spaceId: selectedSpaceId })}
-                className="w-8 h-8 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+                className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
                 aria-label={t('common:actions.invitePeople')}
                 title={t('common:actions.invitePeople')}
               >
@@ -884,7 +884,7 @@ export function MobileSpacesScreen() {
               <button
                 type="button"
                 onClick={() => openModal('spaceSettings', { spaceId: selectedSpaceId })}
-                className="w-8 h-8 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
+                className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
                 aria-label={t('spaces:sidebar.space.settings')}
                 title={t('spaces:sidebar.space.settings')}
               >

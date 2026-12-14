@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useUIStore } from '../../stores/uiStore';
 import { useChatStore } from '../../stores/chatStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -9,6 +10,7 @@ import { useInstanceUpdateBadge } from '../../hooks/useInstanceUpdateBadge';
 import { useHubUpdateState } from '../../hooks/useHubUpdateState';
 
 export function MobileBottomNav() {
+  const { t } = useTranslation('common');
   const mobileScreen = useUIStore((s) => s.mobileScreen);
   const mobileStack = useUIStore((s) => s.mobileStack);
   const setMobileTab = useUIStore((s) => s.setMobileTab);
@@ -95,6 +97,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
+      aria-label={t('chrome.primaryNavigation')}
       className="glass-bubble flex items-center justify-around shrink-0"
       style={{
         paddingBottom: 'var(--safe-bottom)',
@@ -104,8 +107,10 @@ export function MobileBottomNav() {
       {tabs.map((tab) => (
         <button
           key={tab.id}
+          type="button"
           onClick={() => handleTab(tab.id)}
-          className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-2 relative transition-colors ${
+          aria-current={mobileScreen === tab.id ? 'page' : undefined}
+          className={`flex flex-col items-center justify-center gap-0.5 flex-1 min-h-[48px] py-1.5 relative transition-colors ${
             mobileScreen === tab.id ? 'text-txt-link' : 'text-txt-secondary'
           }`}
         >
@@ -120,7 +125,7 @@ export function MobileBottomNav() {
               </span>
             )}
           </div>
-          <span className="text-[10px] font-medium">{tab.label}</span>
+          <span className="text-[11px] font-medium">{tab.label}</span>
         </button>
       ))}
     </nav>

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { initializeInterfaceScale, isMobileViewport, layoutPixels, visualPixels } from './interfaceScale';
+import { initializeInterfaceScale, isCompactDesktopViewport, isMobileViewport, layoutPixels, visualPixels } from './interfaceScale';
 import { INTERFACE_SCALES, normalizeInterfaceScale, useInterfaceScaleStore } from '../stores/interfaceScaleStore';
 import { computeFloatingPosition, pointAnchor } from '../hooks/useFloatingPosition';
 import { InterfaceScaleSection } from '../components/modals/settingsPanels/InterfaceScaleSection';
@@ -29,6 +29,7 @@ afterEach(() => {
   document.documentElement.style.removeProperty('--titlebar-inset');
   delete window.backspace;
   delete document.documentElement.dataset.viewport;
+  delete document.documentElement.dataset.layout;
   vi.restoreAllMocks();
   useUIStore.setState({ isMobile: false, activeModal: null, mobileStack: [] });
 });
@@ -156,5 +157,29 @@ describe('interface scale', () => {
     expect(useInterfaceScaleStore.getState().scale).toBe(100);
     expect(document.documentElement.dataset.viewport).toBe('mobile');
     expect(useUIStore.getState().mobileStack.at(-1)?.screen).toBe('settings-appearance');
+  });
+
+  it('keeps physically short landscape phones in the mobile shell', () => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(844);
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(390);
+    startInterfaceScale();
+    expect(document.documentElement.dataset.viewport).toBe('mobile');
+    expect(isMobileViewport()).toBe(true);
+  });
+
+  it.each([
+    [768, 100, 'compact'],
+    [820, 100, 'compact'],
+    [1024, 100, 'compact'],
+    [1120, 100, 'wide'],
+    [1280, 100, 'wide'],
+    [1280, 125, 'compact'],
+  ])('sets data-layout=%s at width %i and scale %i', (width, scale, expected) => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(Number(width));
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(1024);
+    useInterfaceScaleStore.getState().setScale(Number(scale));
+    startInterfaceScale();
+    expect(document.documentElement.dataset.layout).toBe(expected);
+    expect(isCompactDesktopViewport()).toBe(expected === 'compact');
   });
 });

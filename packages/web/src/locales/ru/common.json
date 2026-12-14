@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "Показать или скрыть список участников",
-    "closeSettings": "Закрыть настройки"
+    "closeSettings": "Закрыть настройки",
+    "toggleSidebar": "Переключить боковую панель",
+    "primaryNavigation": "Основная навигация"
   },
   "sourceCode": {
     "label": "Исходный код (AGPL)",

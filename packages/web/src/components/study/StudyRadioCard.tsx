@@ -39,12 +39,12 @@ export function StudyRadioCard() {
 
   return (
     <section className="study-panel study-hud rounded-2xl bg-surface-channel border border-white/[0.05] p-5" aria-labelledby="study-radio-title">
-      <div className="flex items-center justify-between mb-3">
-        <h2 id="study-radio-title" className="text-base font-semibold text-txt-primary">{t('radio.title')}</h2>
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <h2 id="study-radio-title" className="text-base font-semibold text-txt-primary truncate">{t('radio.title')}</h2>
         <button
           type="button"
           onClick={() => changeRadio({ playing: !radio.playing })}
-          className={`h-9 px-4 rounded-full text-sm font-semibold transition-colors ${radio.playing ? 'bg-accent-primary text-white' : 'bg-surface-base text-txt-primary hover:bg-interactive-hover'}`}
+          className={`shrink-0 h-10 px-4 rounded-full text-sm font-semibold transition-colors ${radio.playing ? 'bg-accent-primary text-white' : 'bg-surface-base text-txt-primary hover:bg-interactive-hover'}`}
           aria-pressed={radio.playing}
         >
           {radio.playing ? t('radio.pause') : t('radio.play')}

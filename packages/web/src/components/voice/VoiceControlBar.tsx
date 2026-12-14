@@ -86,10 +86,10 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
     ? 'opacity-100'
     : 'opacity-0 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100';
   const containerClassName = voiceFullscreen
-    ? `pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 flex items-end justify-center pb-6 transition-opacity duration-300 ease-out ${fullscreenVisibility}`
+    ? `pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 flex items-end justify-center px-3 pb-6 transition-opacity duration-300 ease-out ${fullscreenVisibility}`
     : idleChrome
-      ? `absolute bottom-6 left-1/2 -translate-x-1/2 z-20 transition-opacity duration-300 ease-out motion-reduce:transition-none ${revealed || shareMenuOpen || recordOpen ? 'opacity-100' : 'opacity-0 pointer-events-none focus-within:opacity-100 focus-within:pointer-events-auto'}`
-      : 'absolute bottom-6 left-1/2 -translate-x-1/2 z-20 opacity-0 translate-y-4 group-hover/voice:opacity-100 group-hover/voice:translate-y-0 transition-all duration-300 ease-out';
+      ? `absolute bottom-4 inset-x-3 z-20 flex justify-center pointer-events-none transition-opacity duration-300 ease-out motion-reduce:transition-none ${revealed || shareMenuOpen || recordOpen ? 'opacity-100' : 'opacity-0 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100'}`
+      : 'absolute bottom-4 inset-x-3 z-20 flex justify-center pointer-events-none opacity-0 translate-y-4 group-hover/voice:opacity-100 group-hover/voice:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 [@media(any-pointer:coarse)]:opacity-100 [@media(any-pointer:coarse)]:translate-y-0 transition-all duration-300 ease-out';
 
   const handleMute = React.useCallback(() => {
     handleMuteAction(isSpaceMuted, isSpaceDeafened);
@@ -147,7 +147,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
       className={containerClassName}
       {...(voiceFullscreen || idleChrome ? { [VOICE_CHROME_ATTR]: '' } : {})}
     >
-      <div className="pointer-events-auto flex items-center gap-1.5 rounded-full px-3 py-2 glass-bubble">
+      <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-full rounded-2xl wide:rounded-full px-3 py-2 glass-bubble">
         {/* Mute */}
         <button
           onClick={handleMute}

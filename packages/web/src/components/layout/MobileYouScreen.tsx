@@ -24,7 +24,7 @@ interface ActionRow {
 }
 
 export function MobileYouScreen() {
-  const { t } = useTranslation(['mobile', 'settings', 'common', 'admin', 'project']);
+  const { t } = useTranslation(['mobile', 'settings', 'common', 'admin', 'project', 'study']);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -75,6 +75,15 @@ export function MobileYouScreen() {
       action: () => pushMobileScreen('settings-voice'),
     },
     {
+      label: t('study:title'),
+      icon: (
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
+        </svg>
+      ),
+      action: () => pushMobileScreen('study'),
+    },
+    {
       label: t('project:nav.label'),
       icon: <BackspaceMark size={20} className="w-5 h-5" />,
       action: () => pushMobileScreen('backspace'),
@@ -85,10 +94,11 @@ export function MobileYouScreen() {
   return (
     <div className="flex flex-col h-full bg-surface-base overflow-y-auto">
       {/* Header with settings gear */}
-      <header className="h-12 flex items-center justify-end px-3 shrink-0">
+      <header className="min-h-12 flex items-center justify-end px-2 shrink-0">
         <button
+          type="button"
           onClick={() => pushMobileScreen('settings')}
-          className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary relative"
+          className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors relative"
           aria-label={updateBadge ? t('admin:updates.badge.settingsAriaLabel') : t('common:labels.settings')}
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -102,7 +112,7 @@ export function MobileYouScreen() {
       </header>
 
       {/* Profile card */}
-      <div className="mx-4 rounded-xl overflow-hidden bg-surface-channel">
+      <div className="mx-4 rounded-xl overflow-hidden bg-surface-channel shrink-0">
         {/* Banner or accent background */}
         <div
           className="h-24 relative"
@@ -146,7 +156,7 @@ export function MobileYouScreen() {
       </div>
 
       {/* Action rows */}
-      <div className="mt-4 mx-4 rounded-xl bg-surface-channel overflow-hidden">
+      <div className="mt-4 mx-4 rounded-xl bg-surface-channel overflow-hidden shrink-0">
         {actionRows.map((row, i) => (
           <button
             key={row.label}
@@ -166,7 +176,7 @@ export function MobileYouScreen() {
       </div>
 
       {/* Log out */}
-      <div className="mt-4 mx-4 mb-8 rounded-xl bg-surface-channel overflow-hidden">
+      <div className="mt-4 mx-4 mb-8 rounded-xl bg-surface-channel overflow-hidden shrink-0">
         <button
           onClick={() => setShowLogoutConfirm(true)}
           className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-interactive-hover text-left transition-colors"

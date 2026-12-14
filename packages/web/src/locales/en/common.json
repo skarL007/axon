@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "Toggle Member List",
-    "closeSettings": "Close settings"
+    "closeSettings": "Close settings",
+    "toggleSidebar": "Toggle sidebar",
+    "primaryNavigation": "Primary navigation"
   },
   "sourceCode": {
     "label": "Source code (AGPL)",

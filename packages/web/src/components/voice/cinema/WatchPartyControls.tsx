@@ -124,7 +124,7 @@ export function WatchPartyControls({
           </span>
         </div>
 
-        <div className="mt-1 flex items-center gap-1.5 min-w-0">
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 min-w-0">
           {queueLength > 1 && (
             <button
               type="button"

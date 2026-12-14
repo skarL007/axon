@@ -118,6 +118,7 @@ export default {
   plugins: [
     ({ addVariant }) => {
       addVariant('desktop', 'html[data-viewport="desktop"] &');
+      addVariant('wide', 'html[data-viewport="desktop"][data-layout="wide"] &');
     },
   ],
 };

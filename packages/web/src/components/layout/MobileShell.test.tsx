@@ -56,3 +56,18 @@ describe('MobileShell: backspace screen', () => {
     expect(pageRoot?.parentElement).toHaveClass('flex-1', 'min-h-0', 'flex', 'flex-col');
   });
 });
+
+describe('MobileShell: study screen', () => {
+  it('renders Study Mode under the mobile screen header with a labelled back button', () => {
+    const renderScreen = mobileScreenMap['study'];
+    expect(renderScreen).toBeDefined();
+
+    render(<MemoryRouter>{renderScreen?.()}</MemoryRouter>);
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    const header = heading.closest('header');
+    expect(header).not.toBeNull();
+    expect(header?.querySelector('button[aria-label="Back"]')).not.toBeNull();
+    expect(screen.getByRole('tablist')).toBeInTheDocument();
+  });
+});

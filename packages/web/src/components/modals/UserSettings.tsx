@@ -141,9 +141,9 @@ export function UserSettingsModal() {
       <SettingsSectionsProvider>
       <div className="flex h-full">
         {/* Desktop Sidebar */}
-        <div className="hidden desktop:flex w-52 flex-shrink-0 flex-col p-4 gap-3">
+        <div className="hidden desktop:flex w-44 wide:w-52 flex-shrink-0 flex-col p-3 wide:p-4 gap-3 min-h-0">
           {/* User card */}
-          <div className="glass-bubble rounded-lg p-3 flex items-center gap-3">
+          <div className="glass-bubble rounded-lg p-3 flex items-center gap-3 shrink-0">
             <Avatar
               src={user?.avatar}
               name={user?.displayName || user?.username || ''}
@@ -158,46 +158,48 @@ export function UserSettingsModal() {
           </div>
 
           {/* Nav list */}
-          <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col min-w-0 overflow-hidden">
-            <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.userSettings')}</div>
-            <button onClick={() => handleTabClick('account')} className={tabClass('account')}>{t('settings:nav.tabs.account')}</button>
-            <button onClick={() => handleTabClick('appearance')} className={tabClass('appearance')}>{t('settings:nav.tabs.appearance')}</button>
-            <button onClick={() => handleTabClick('voice')} className={tabClass('voice')}>{t('settings:nav.tabs.voice')}</button>
-            <button onClick={() => handleTabClick('privacy')} className={tabClass('privacy')}>{t('settings:nav.tabs.privacy')}</button>
+          <div className="glass-bubble rounded-lg p-2 flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+            <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin">
+              <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.userSettings')}</div>
+              <button type="button" onClick={() => handleTabClick('account')} className={tabClass('account')}>{t('settings:nav.tabs.account')}</button>
+              <button type="button" onClick={() => handleTabClick('appearance')} className={tabClass('appearance')}>{t('settings:nav.tabs.appearance')}</button>
+              <button type="button" onClick={() => handleTabClick('voice')} className={tabClass('voice')}>{t('settings:nav.tabs.voice')}</button>
+              <button type="button" onClick={() => handleTabClick('privacy')} className={tabClass('privacy')}>{t('settings:nav.tabs.privacy')}</button>
 
-            <div className="border-t border-beam/[0.06] my-2 mx-2" />
-            <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.appSettings')}</div>
-            <button onClick={() => handleTabClick('connections')} className={tabClass('connections')}>{t('settings:nav.tabs.connections')}</button>
-            <button onClick={() => handleTabClick('keybinds')} className={tabClass('keybinds')}>{t('settings:nav.tabs.keybinds')}</button>
-            <button onClick={() => handleTabClick('desktop')} className={tabClass('desktop')}>{t('settings:nav.tabs.desktop')}</button>
+              <div className="border-t border-beam/[0.06] my-2 mx-2" />
+              <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.appSettings')}</div>
+              <button type="button" onClick={() => handleTabClick('connections')} className={tabClass('connections')}>{t('settings:nav.tabs.connections')}</button>
+              <button type="button" onClick={() => handleTabClick('keybinds')} className={tabClass('keybinds')}>{t('settings:nav.tabs.keybinds')}</button>
+              <button type="button" onClick={() => handleTabClick('desktop')} className={tabClass('desktop')}>{t('settings:nav.tabs.desktop')}</button>
 
-            {isAdmin && (
-              <>
-                <div className="border-t border-beam/[0.06] my-2 mx-2" />
-                <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.administration')}</div>
-                <button
-                  onClick={() => handleTabClick('instance')}
-                  className={`${tabClass('instance')} flex items-center gap-1.5`}
-                >
-                  <span className="flex-1 min-w-0 truncate">{t('settings:nav.tabs.instance')}</span>
-                  {updateBadge && <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-accent-amber" />}
-                </button>
-                {tab === 'instance' && <SidebarSubLinks />}
-              </>
-            )}
+              {isAdmin && (
+                <>
+                  <div className="border-t border-beam/[0.06] my-2 mx-2" />
+                  <div className="label-caps text-txt-tertiary px-3 py-1">{t('settings:nav.administration')}</div>
+                  <button
+                    type="button"
+                    onClick={() => handleTabClick('instance')}
+                    className={`${tabClass('instance')} flex items-center gap-1.5`}
+                  >
+                    <span className="flex-1 min-w-0 truncate">{t('settings:nav.tabs.instance')}</span>
+                    {updateBadge && <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-accent-amber" />}
+                  </button>
+                  {tab === 'instance' && <SidebarSubLinks />}
+                </>
+              )}
+            </div>
 
-            <div className="flex-1" />
-
-            <div className="border-t border-beam/[0.06] my-2 mx-2" />
+            <div className="border-t border-beam/[0.06] my-2 mx-2 shrink-0" />
             <button
+              type="button"
               onClick={handleLogout}
-              className="w-full text-left px-3 py-2 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors"
+              className="w-full text-left px-3 py-2 rounded-md text-sm text-txt-danger hover:bg-accent-rose/10 transition-colors shrink-0"
             >
               {t('settings:nav.logOut')}
             </button>
 
             {instanceInfo && (
-              <div className="px-3 pt-2 min-w-0">
+              <div className="px-3 pt-2 min-w-0 shrink-0">
                 <SourceCodeLink
                   sourceCodeUrl={instanceInfo.sourceCodeUrl}
                   version={instanceInfo.version}

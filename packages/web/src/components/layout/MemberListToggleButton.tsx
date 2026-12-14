@@ -9,8 +9,9 @@ export function MemberListToggleButton() {
 
   return (
     <button
+      type="button"
       onClick={toggleMemberList}
-      className={`w-8 h-8 flex items-center justify-center transition-colors rounded-[4px] hover:bg-interactive-hover ${
+      className={`w-9 h-9 wide:w-8 wide:h-8 flex items-center justify-center transition-colors rounded-[6px] hover:bg-interactive-hover ${
         memberListOpen ? 'text-txt-primary' : 'text-txt-tertiary hover:text-txt-secondary'
       }`}
       title={t('chrome.toggleMemberList')}

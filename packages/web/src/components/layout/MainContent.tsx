@@ -21,6 +21,7 @@ import { AvatarStack } from '../ui/AvatarStack';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { wsSend } from '../../hooks/useWebSocket';
 import { MemberListToggleButton } from './MemberListToggleButton';
+import { CompactSidebarToggleButton } from './CompactSidebarToggleButton';
 import { TransferIndicator } from './TransferIndicator';
 import { isSelf, isFederationGlobeApplicable, userDisplayName } from '../../utils/identity';
 import { formatDmHeaderName, formatDmInputLabel, isDeletedPartnerDm } from '../../utils/dmFormatters';
@@ -49,7 +50,7 @@ import { useDarkRoomActive } from '../../stores/cinemaStore';
  * recedes like the rest of the room until input reveals it.
  */
 function voiceHeaderClassName(fullscreen: boolean, revealed: boolean, darkRoom = false): string {
-  const base = 'h-12 px-5 flex items-center justify-between bg-surface-base transition-opacity duration-300';
+  const base = 'h-12 px-3 wide:px-5 flex items-center justify-between gap-2 bg-surface-base transition-opacity duration-300';
   if (!fullscreen) {
     const recede = darkRoom && !revealed ? ' opacity-20 focus-within:opacity-100 motion-reduce:transition-none' : '';
     return `${base} border-b border-border-hard flex-shrink-0${recede}`;
@@ -269,11 +270,12 @@ export function MainContent() {
             className={voiceHeaderClassName(voiceFullscreen, chromeRevealed, darkRoomActive)}
             {...(voiceFullscreen ? { [VOICE_CHROME_ATTR]: '' } : {})}
           >
-            <div className="flex items-center gap-[10px]">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+            <div className="flex items-center gap-[10px] min-w-0">
+              {!voiceFullscreen && <CompactSidebarToggleButton />}
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary flex-shrink-0">
                 <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
               </svg>
-              <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary">{dmName}</span>
+              <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate">{dmName}</span>
               {connectionError ? (
                 <span className="text-xs text-txt-danger font-medium ml-2">{t('spaces:main.voice.connectionFailed')}</span>
               ) : isLiveKitConnected ? (
@@ -324,8 +326,9 @@ export function MainContent() {
             </button>
           </div>
         )}
-        <div className="h-12 px-5 flex items-center justify-between border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
+        <div className="h-12 px-3 wide:px-5 flex items-center justify-between gap-2 border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
           <div className="flex items-center gap-[10px] min-w-0">
+            <CompactSidebarToggleButton />
             {isGroupDm ? (
               <div
                 onClick={() => openModal('groupDmSettings', { dmChannelId: currentChannelId, initialTab: 'overview' })}
@@ -451,8 +454,11 @@ export function MainContent() {
   if (!currentChannelId || !channel) {
     return (
       <div className="flex-1 flex flex-col bg-surface-chat relative">
-        <div className="h-12 px-5 flex items-center justify-between border-b border-border-hard">
-          <span className="text-txt-tertiary">{t('spaces:main.selectChannel')}</span>
+        <div className="h-12 px-3 wide:px-5 flex items-center justify-between gap-2 border-b border-border-hard">
+          <div className="flex items-center gap-2 min-w-0">
+            <CompactSidebarToggleButton />
+            <span className="text-txt-tertiary truncate">{t('spaces:main.selectChannel')}</span>
+          </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             <TransferIndicator />
             <MemberListToggleButton />
@@ -471,12 +477,13 @@ export function MainContent() {
     if (!isInThisChannel) {
       return (
         <div className="flex-1 flex flex-col bg-surface-base">
-          <div className="h-12 px-5 flex items-center justify-between border-b border-border-hard flex-shrink-0 bg-surface-base">
-            <div className="flex items-center gap-[10px]">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+          <div className="h-12 px-3 wide:px-5 flex items-center justify-between gap-2 border-b border-border-hard flex-shrink-0 bg-surface-base">
+            <div className="flex items-center gap-[10px] min-w-0">
+              <CompactSidebarToggleButton />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary flex-shrink-0">
                 <path d="M11 5L6 9H2V15H6L11 19V5ZM15.54 8.46C16.48 9.4 17 10.67 17 12S16.48 14.6 15.54 15.54L14.12 14.12C14.69 13.55 15 12.79 15 12S14.69 10.45 14.12 9.88L15.54 8.46Z" />
               </svg>
-              <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary">{channel.name}</span>
+              <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate">{channel.name}</span>
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
               <TransferIndicator />
@@ -510,11 +517,12 @@ export function MainContent() {
           className={voiceHeaderClassName(voiceFullscreen, chromeRevealed, darkRoomActive)}
           {...(voiceFullscreen ? { [VOICE_CHROME_ATTR]: '' } : {})}
         >
-          <div className="flex items-center gap-[10px]">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary">
+          <div className="flex items-center gap-[10px] min-w-0">
+            {!voiceFullscreen && <CompactSidebarToggleButton />}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary flex-shrink-0">
               <path d="M11 5L6 9H2V15H6L11 19V5ZM15.54 8.46C16.48 9.4 17 10.67 17 12S16.48 14.6 15.54 15.54L14.12 14.12C14.69 13.55 15 12.79 15 12S14.69 10.45 14.12 9.88L15.54 8.46Z" />
             </svg>
-            <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary">{channel.name}</span>
+            <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate">{channel.name}</span>
             {connectionError ? (
               <span className="text-xs text-txt-danger font-medium ml-2">{t('spaces:main.voice.connectionFailed')}</span>
             ) : isLiveKitConnected ? (
@@ -549,8 +557,9 @@ export function MainContent() {
 
   return (
     <div className="flex-1 flex flex-col bg-surface-chat min-w-0 relative">
-      <div className="h-12 px-5 flex items-center justify-between border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
+      <div className="h-12 px-3 wide:px-5 flex items-center justify-between gap-2 border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
         <div className="flex items-center gap-[10px] min-w-0">
+          <CompactSidebarToggleButton />
           <span className="text-[20px] font-medium text-txt-tertiary flex-shrink-0 leading-none">#</span>
           <span className="font-bold text-[15px] tracking-[-0.02em] text-txt-primary truncate leading-tight">{channel.name}</span>
           {channel.topic && (

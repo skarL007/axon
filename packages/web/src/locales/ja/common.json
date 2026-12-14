@@ -132,7 +132,9 @@
   },
   "chrome": {
     "toggleMemberList": "メンバー一覧を表示/非表示",
-    "closeSettings": "設定を閉じる"
+    "closeSettings": "設定を閉じる",
+    "toggleSidebar": "サイドバーを切り替え",
+    "primaryNavigation": "メインナビゲーション"
   },
   "sourceCode": {
     "label": "ソースコード（AGPL）",

@@ -74,7 +74,7 @@ export function StreamAudioControls({
     if (!attenuationOpen && !browserLimitOpen) return;
     const ownerDoc = rootRef.current?.ownerDocument ?? document;
     const ownerWin = ownerDoc.defaultView ?? window;
-    const onPointerDown = (e: MouseEvent) => {
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
       const inRoot = rootRef.current?.contains(target) ?? false;
       const inBrowserPopover = browserLimitPopoverRef.current?.contains(target) ?? false;
@@ -90,9 +90,11 @@ export function StreamAudioControls({
       }
     };
     ownerWin.addEventListener('mousedown', onPointerDown);
+    ownerWin.addEventListener('touchstart', onPointerDown, { passive: true });
     ownerWin.addEventListener('keydown', onKeyDown);
     return () => {
       ownerWin.removeEventListener('mousedown', onPointerDown);
+      ownerWin.removeEventListener('touchstart', onPointerDown);
       ownerWin.removeEventListener('keydown', onKeyDown);
     };
   }, [attenuationOpen, browserLimitOpen]);
@@ -307,7 +309,7 @@ export function StreamAudioControls({
       {showAttenuation && attenuationOpen && (
         <div
           data-testid="stream-audio-attenuation-popover"
-          className="absolute bottom-full right-0 mb-2 w-64 rounded-xl glass-bubble border border-white/10 p-3 shadow-2xl z-30 text-left"
+          className="absolute bottom-full right-0 mb-2 w-64 max-w-[calc(calc(100*var(--app-vw))-1rem)] rounded-xl glass-bubble border border-white/10 p-3 shadow-2xl z-30 text-left"
         >
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <span className="text-xs font-semibold text-white">

@@ -37,4 +37,12 @@ describe('mobile route reconstruction', () => {
     rerender({ path: '/channels/@me/dm' });
     expect(useUIStore.getState().mobileStack.at(-1)?.screen).toBe('user-profile');
   });
+  it('pushes study mode once when navigating to /study on mobile', () => {
+    const { rerender } = renderHook(({ path }) => useMobileRouteSync(path), {
+      initialProps: { path: '/study' }, wrapper: StrictMode,
+    });
+    expect(useUIStore.getState().mobileStack).toEqual([{ screen: 'study' }]);
+    rerender({ path: '/study' });
+    expect(useUIStore.getState().mobileStack).toEqual([{ screen: 'study' }]);
+  });
 });
