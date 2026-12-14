@@ -1,6 +1,6 @@
 {
   "name": "@backspace/shared",
-  "version": "1.8.11",
+  "version": "1.8.12",
   "private": true,
   "license": "AGPL-3.0-only",
   "author": "Jannis Braun",
@@ -35,6 +35,6 @@
   },
   "devDependencies": {
     "typescript": "^5.4.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

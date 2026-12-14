@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
 import { Avatar } from '../ui/Avatar';
 import { useVoiceStore } from '../../stores/voiceStore';
+import { useUIStore } from '../../stores/uiStore';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { getActiveRoom, setStreamSubscription } from '../../hooks/useLiveKit';
 import { stopScreenShare, changeScreenShare, effectiveScreenShareConfig } from '../../utils/screenShare';
@@ -481,20 +482,33 @@ export function StreamTile({ tile, large, stats, inCinemaStage = false }: Stream
             type: 'custom',
             render: () => React.createElement(StreamAttenuationItem),
           });
-        } else if (tileHasAudio && !isElectron() && browserCanCaptureDisplayAudio()) {
+        } else if (tileHasAudio && !isElectron()) {
           items.push({ key: 'local-audio-tab-sep', type: 'separator' });
+          if (browserCanCaptureDisplayAudio()) {
+            items.push({
+              key: 'switch-to-tab-audio',
+              type: 'action',
+              label: t('voice:stream.switchToTabShare'),
+              icon: React.createElement('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'currentColor', className: 'flex-shrink-0' },
+                React.createElement('path', { d: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z' }),
+              ),
+              onClick: async () => {
+                const room = getActiveRoom();
+                if (room) await stopScreenShare(room);
+                useVoiceStore.getState().setScreenShareConfig({ shareAudio: true });
+                openScreenShareSetup('tab-audio');
+              },
+            });
+          }
           items.push({
-            key: 'switch-to-tab-audio',
+            key: 'get-axon-desktop',
             type: 'action',
-            label: t('voice:stream.switchToTabShare'),
+            label: t('voice:stream.useDesktopApp'),
             icon: React.createElement('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'currentColor', className: 'flex-shrink-0' },
-              React.createElement('path', { d: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z' }),
+              React.createElement('path', { d: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z' }),
             ),
-            onClick: async () => {
-              const room = getActiveRoom();
-              if (room) await stopScreenShare(room);
-              useVoiceStore.getState().setScreenShareConfig({ shareAudio: true });
-              openScreenShareSetup('tab-audio');
+            onClick: () => {
+              useUIStore.getState().openModal('userSettings', { tab: 'desktop' });
             },
           });
         }

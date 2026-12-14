@@ -2223,14 +2223,24 @@ if (!gotTheLock) {
     }
   });
 
-  app.on('before-quit', () => {
+  let loopbackQuitDrained = false;
+
+  app.on('before-quit', (event) => {
     isQuitting = true;
     resourceMonitor.dispose();
     closeSplashWindow();
     stopActivityDetection();
     keybindManager.stop();
-    // Send graceful stop first so system-audio-loopback.exe restores Windows
-    // ISimpleAudioVolume before the process exits; will-quit is the hard kill fallback.
+    // Wait briefly for system-audio-loopback.exe to restore Windows
+    // ISimpleAudioVolume and exit cleanly before will-quit hard-kills it.
+    if (!loopbackQuitDrained && systemAudioLoopback.activeCount > 0) {
+      event.preventDefault();
+      loopbackQuitDrained = true;
+      void systemAudioLoopback.stopAllAndWait(600).finally(() => {
+        app.quit();
+      });
+      return;
+    }
     systemAudioLoopback.stopAll();
     // Mirror NSIS `autoInstallOnAppQuit` for portable builds: if a verified
     // update is already staged on disk and wasn't already dispatched by

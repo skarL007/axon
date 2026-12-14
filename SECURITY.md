@@ -20,17 +20,17 @@ We will acknowledge your report, investigate, coordinate remediation, and credit
 - **Local-Only Owner Admin Panel:** Binds exclusively to `127.0.0.1`, enforces constant-time token checks (`hmac.compare_digest`), CSRF/Origin validation, brute-force lockout, strict SHA-256 Content-Security-Policy (no `'unsafe-inline'`), and automatic secret redaction in logs and diagnostics.
 - **Verified Atomic Updates:** Portable server auto-updates require HTTPS on official GitHub Releases hosts (`github.com`, `*.githubusercontent.com`), validate redirect targets against the allowlist, enforce strict byte limits and exact SHA-256 checksums, create integrity-checked SQLite backups (`PRAGMA integrity_check`), and automatically roll back image, scripts, and database on healthcheck failure.
 - **Build & Bundle Invariants:** Automated checks enforce prompt-mode service worker updates (no unconditional `skipWaiting()`), strict cache exclusion of sensitive paths, and manifest integrity across releases.
-- **Public Multiplatform Builds, Checksums & Attestations:** Official Desktop releases for Windows, macOS, and Linux are built publicly via GitHub Actions (`.github/workflows/release.yml`) with Electron Security Fuses enabled (`RunAsNode=off`, `EnableNodeCliInspectArguments=off`, `OnlyLoadAppFromAsar=on`), unified `SHA256SUMS.txt` digests, and SLSA Build Provenance Attestations (`actions/attest-build-provenance`).
+- **Hardened Desktop Builds, Checksums & CI Provenance:** Official Desktop releases ship with verified Electron Security Fuses (`RunAsNode=off`, `EnableNodeCliInspectArguments=off`, `OnlyLoadAppFromAsar=on`) and unified `SHA256SUMS.txt` digests. Multiplatform CI builds via `.github/workflows/release.yml` additionally attach SLSA Build Provenance Attestations (`actions/attest-build-provenance`).
 
 ## Verifying Downloads (SmartScreen & Gatekeeper)
 
 Axon is an independent open-source project and currently ships community builds without a paid Windows EV Authenticode certificate or Apple Developer ID notarization:
 
-- **Windows SmartScreen:** Windows may display *"Windows protected your PC"* on first run. Before clicking **More info → Run anyway**, verify the downloaded file against `SHA256SUMS.txt` (`Get-FileHash <file> -Algorithm SHA256`) and/or verify its GitHub Build Provenance attestation:
+- **Windows SmartScreen:** Windows may display *"Windows protected your PC"* on first run. Before clicking **More info → Run anyway**, verify the downloaded file's SHA-256 hash against `SHA256SUMS.txt` (`Get-FileHash <file> -Algorithm SHA256`), and for CI-built releases you can additionally verify GitHub Build Provenance:
   ```powershell
-  gh attestation verify .\Axon-1.8.11-win-x64.exe --repo skarL007/axon
+  gh attestation verify .\Axon-1.8.12-win-x64.exe --repo skarL007/axon
   ```
-- **macOS Gatekeeper:** macOS bundles are ad-hoc signed after Electron Security Fuses are flipped. Verify the DMG checksum against `SHA256SUMS.txt` (or `gh attestation verify`), then approve opening via **System Settings → Privacy & Security → Open Anyway** if prompted.
+- **macOS Gatekeeper:** macOS bundles are ad-hoc signed after Electron Security Fuses are flipped. Verify the DMG checksum against `SHA256SUMS.txt` (or `gh attestation verify` on CI-built releases), then approve opening via **System Settings → Privacy & Security → Open Anyway** if prompted.
 
 ## Supported Versions
 

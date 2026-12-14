@@ -100,15 +100,7 @@ jobs:
 
       - name: Verify packaged Electron security fuses
         shell: bash
-        run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const dist = path.resolve("packages/desktop/dist-electron");
-            const files = fs.readdirSync(dist).filter((f) => /\.(exe|dmg|AppImage|deb|blockmap|yml)$/i.test(f));
-            console.log("Built artifacts:", files);
-            if (files.length === 0) throw new Error("No artifacts produced");
-          '
+        run: node packages/desktop/scripts/verifyFuses.mjs
 
       - name: Collect release artifacts
         shell: bash
@@ -116,7 +108,7 @@ jobs:
           mkdir -p release-staging
           shopt -s nullglob
           for f in packages/desktop/dist-electron/Axon-*.exe \
-                   packages/desktop/dist-electron/Axon-*.exe.blockmap \
+                   packages/desktop/dist-electron/Axon-*.blockmap \
                    packages/desktop/dist-electron/Axon-*.dmg \
                    packages/desktop/dist-electron/Axon-*.AppImage \
                    packages/desktop/dist-electron/Axon-*.deb \

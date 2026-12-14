@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../../../audio/AudioManager', () => ({ AudioManager: { getInstance: () => ({}) } }));
 import { pickStageTile } from '../stageSpeaker';
 import { gridTileAspect, resolveVideoFit, resolveVoiceFocus, VOICE_FOCUS_AUTO_MAX_WIDTH } from '../../../stores/voiceViewStore';
-import { DUCK_FLOOR, duckedPlayerVolume, duckMultiplier, isAnyoneTalking, useRampedValue } from '../../../audio/streamDucking';
+import { DUCK_FLOOR, DUCK_LINEAR_FLOOR, DUCK_MAX_ATTENUATION_DB, duckedPlayerVolume, duckMultiplier, duckPlayerMultiplier, isAnyoneTalking, useRampedValue } from '../../../audio/streamDucking';
 import { act, renderHook } from '@testing-library/react';
 import type { GridTile, ParticipantInfo } from '../../../hooks/useLiveKit';
 
@@ -58,14 +58,17 @@ describe('stream ducking', () => {
   });
 
   it('turns the strength into a gain multiplier', () => {
-    expect(duckMultiplier(true, true, 60)).toBeCloseTo(0.4);
+    const expected60 = Math.pow(10, -(0.6 * DUCK_MAX_ATTENUATION_DB) / 20);
+    expect(duckMultiplier(true, true, 60)).toBeCloseTo(expected60, 4);
     expect(duckMultiplier(true, false, 60)).toBe(1);
     expect(duckMultiplier(false, true, 60)).toBe(1);
-    expect(duckMultiplier(true, true, 150)).toBe(DUCK_FLOOR);
-    expect(duckMultiplier(true, true, 100)).toBe(DUCK_FLOOR);
-    expect(duckMultiplier(true, true, 95)).toBe(DUCK_FLOOR);
+    expect(duckMultiplier(true, true, 150)).toBe(DUCK_LINEAR_FLOOR);
+    expect(duckMultiplier(true, true, 100)).toBe(DUCK_LINEAR_FLOOR);
+    expect(duckMultiplier(true, true, 95)).toBeCloseTo(Math.pow(10, -(0.95 * DUCK_MAX_ATTENUATION_DB) / 20), 4);
     expect(duckMultiplier(true, true, Number.NaN)).toBe(1);
+    expect(DUCK_LINEAR_FLOOR).toBe(0.04);
     expect(DUCK_FLOOR).toBe(0.08);
+    expect(duckPlayerMultiplier(true, true, 100)).toBe(DUCK_FLOOR);
   });
 });
 

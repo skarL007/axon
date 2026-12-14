@@ -266,6 +266,39 @@ export class SystemAudioLoopback {
     for (const id of [...this.captures.keys()]) this.stop(id);
   }
 
+  /**
+   * Gracefully stops every active capture and waits (up to `timeoutMs`) for the
+   * helper processes to restore Windows ISimpleAudioVolume and exit before the
+   * Electron main process tears down.
+   */
+  stopAllAndWait(timeoutMs = 600): Promise<void> {
+    const active = [...this.captures.values()].map((c) => c.child);
+    if (active.length === 0) return Promise.resolve();
+    this.stopAll();
+    return new Promise<void>((resolve) => {
+      let remaining = active.filter((child) => child.exitCode === null && child.signalCode === null).length;
+      if (remaining === 0) {
+        resolve();
+        return;
+      }
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        this.deps.clearTimeout(timer);
+        resolve();
+      };
+      const timer = this.deps.setTimeout(done, timeoutMs);
+      for (const child of active) {
+        if (child.exitCode !== null || child.signalCode !== null) continue;
+        child.once('exit', () => {
+          remaining -= 1;
+          if (remaining <= 0) done();
+        });
+      }
+    });
+  }
+
   /** Synchronous last resort for app quit, when no timer will fire. */
   killAll(): void {
     for (const capture of this.captures.values()) {

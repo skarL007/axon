@@ -20,6 +20,7 @@ describe('serverHardening — [S-C3] empty-body POST parser', () => {
 
     app.post('/api/empty-action', async (request) => ({ ok: true, hasBody: request.body !== undefined }));
     app.post('/api/json-action', async (request) => ({ ok: true, body: request.body }));
+    app.delete('/api/empty-delete', async (request) => ({ ok: true, hasBody: request.body !== undefined }));
 
     const addr = await app.listen({ port: 0, host: '127.0.0.1' });
     const parsedUrl = new URL(addr);
@@ -83,6 +84,23 @@ describe('serverHardening — [S-C3] empty-body POST parser', () => {
       });
       expect(jsonOk.statusCode).toBe(200);
       expect(jsonOk.json()).toEqual({ ok: true, body: { hello: 'world' } });
+
+      // 6. Bodyless DELETE with Content-Type: application/json is accepted (Fastify 4 parity),
+      // while empty POST with Content-Type: application/json still fails with 400.
+      const emptyDelete = await app.inject({
+        method: 'DELETE',
+        url: '/api/empty-delete',
+        headers: { 'content-type': 'application/json' },
+      });
+      expect(emptyDelete.statusCode).toBe(200);
+      expect(emptyDelete.json()).toEqual({ ok: true, hasBody: false });
+
+      const emptyJsonPost = await app.inject({
+        method: 'POST',
+        url: '/api/json-action',
+        headers: { 'content-type': 'application/json' },
+      });
+      expect(emptyJsonPost.statusCode).toBe(400);
     } finally {
       await app.close();
     }

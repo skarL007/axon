@@ -385,7 +385,7 @@ export function ServerOwnerPanelModal({
   const modalContent = (
     <div
       data-testid="server-owner-panel-modal"
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6"
+      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 desktop:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={t('admin:serverPanelModal.title')}
@@ -393,7 +393,7 @@ export function ServerOwnerPanelModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex flex-col md:flex-row w-full max-w-[1060px] h-[min(86vh,740px)] rounded-2xl border border-white/[0.10] bg-[#090d16] text-slate-100 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] overflow-hidden">
+      <div className="relative flex flex-col desktop:flex-row w-full max-w-[1060px] h-[min(calc(86*var(--app-vh)),740px)] rounded-2xl border border-white/[0.10] bg-[#090d16] text-slate-100 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] overflow-hidden">
         {/* Top glowing hairline */}
         <span
           aria-hidden="true"
@@ -401,9 +401,9 @@ export function ServerOwnerPanelModal({
         />
 
         {/* Sidebar */}
-        <aside className="w-full md:w-[236px] shrink-0 border-b md:border-b-0 md:border-r border-white/[0.08] bg-[#070a12] p-4 flex flex-col justify-between gap-4">
+        <aside className="w-full desktop:w-[236px] shrink-0 border-b desktop:border-b-0 desktop:border-r border-white/[0.08] bg-[#070a12] p-4 flex flex-col justify-between gap-4">
           <div className="space-y-4">
-            <div className="flex items-center justify-between md:justify-start gap-2.5">
+            <div className="flex items-center justify-between desktop:justify-start gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
                   src="/brand/axon-emblem.webp?v=1"
@@ -422,7 +422,7 @@ export function ServerOwnerPanelModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08]"
+                className="desktop:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.08]"
                 aria-label={t('common:actions.close')}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -448,7 +448,7 @@ export function ServerOwnerPanelModal({
               )}
             </div>
 
-            <nav className="flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-1 md:pb-0">
+            <nav className="flex desktop:flex-col gap-1 overflow-x-auto desktop:overflow-visible pb-1 desktop:pb-0">
               {navItems.map((item) => {
                 const active = tab === item.id;
                 return (
@@ -470,7 +470,7 @@ export function ServerOwnerPanelModal({
             </nav>
           </div>
 
-          <div className="hidden md:flex flex-col gap-2 pt-3 border-t border-white/[0.06]">
+          <div className="hidden desktop:flex flex-col gap-2 pt-3 border-t border-white/[0.06]">
             {localHostDetected && onOpenLocalHost && (
               <button
                 type="button"
@@ -508,7 +508,7 @@ export function ServerOwnerPanelModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-white/[0.10] bg-white/[0.04] hover:bg-white/[0.10] text-slate-300 hover:text-white transition-colors"
+                className="hidden desktop:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-white/[0.10] bg-white/[0.04] hover:bg-white/[0.10] text-slate-300 hover:text-white transition-colors"
                 aria-label={t('common:actions.close')}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -532,7 +532,7 @@ export function ServerOwnerPanelModal({
                 {tab === 'overview' && (
                   <div className="space-y-4">
                     {/* Public link & call activity hero */}
-                    <div className="rounded-xl border border-cyan-400/20 bg-gradient-to-br from-[#0f172a] to-[#0b1220] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="rounded-xl border border-cyan-400/20 bg-gradient-to-br from-[#0f172a] to-[#0b1220] p-4 flex flex-col desktop:flex-row desktop:items-center justify-between gap-4">
                       <div className="space-y-1 min-w-0">
                         <div className="text-[11px] uppercase tracking-wider font-semibold text-cyan-300/90">
                           {t('admin:serverPanelModal.overview.serverAddress')}
@@ -570,7 +570,7 @@ export function ServerOwnerPanelModal({
                     </div>
 
                     {/* 4 live telemetry cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 desktop:grid-cols-4 gap-3">
                       <div className="rounded-xl border border-white/[0.08] bg-[#0e1525] p-3.5 space-y-2">
                         <div className="flex items-center justify-between text-xs text-slate-400">
                           <span>{t('admin:serverPanelModal.overview.memory')}</span>
@@ -661,7 +661,7 @@ export function ServerOwnerPanelModal({
                     </div>
 
                     {/* Quick jump cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 desktop:grid-cols-3 gap-3">
                       <button
                         type="button"
                         onClick={() => setTab('people')}
@@ -701,7 +701,7 @@ export function ServerOwnerPanelModal({
                         <span className="text-[11px] text-slate-400">{t('admin:serverPanelModal.people.worksEvenClosed')}</span>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 desktop:grid-cols-3 gap-3">
                         <label className="space-y-1">
                           <span className="text-[11px] text-slate-400">{t('admin:serverPanelModal.people.inviteName')}</span>
                           <input
@@ -838,7 +838,7 @@ export function ServerOwnerPanelModal({
                           guests: snapshot.activity.guestUsers,
                         })}
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 desktop:grid-cols-2 gap-2">
                         {users.slice(0, 8).map((u) => (
                           <div
                             key={u.id}
@@ -864,7 +864,7 @@ export function ServerOwnerPanelModal({
                   <div className="space-y-4">
                     <div className="rounded-xl border border-white/[0.08] bg-[#0e1525] p-4 space-y-3">
                       <div className="text-sm font-bold text-white">{t('admin:serverPanelModal.network.connectivityTitle')}</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="grid grid-cols-1 desktop:grid-cols-2 gap-3 text-xs">
                         <div className="rounded-lg border border-white/[0.06] bg-[#090e1a] p-3 space-y-1">
                           <div className="text-slate-400">{t('admin:serverPanelModal.overview.serverAddress')}</div>
                           <div className="font-mono text-white truncate">{publicUrl}</div>
@@ -917,7 +917,7 @@ export function ServerOwnerPanelModal({
                         <div className="text-sm font-bold text-white">{t('admin:serverPanelModal.network.qualityTitle')}</div>
                         <div className="text-xs text-slate-400 mt-0.5">{t('admin:serverPanelModal.network.qualityDesc')}</div>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 desktop:grid-cols-3 gap-3">
                         {QUALITY_PRESETS.map((preset) => {
                           const selected = activePresetId === preset.id;
                           return (
@@ -1046,7 +1046,7 @@ export function ServerOwnerPanelModal({
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                      <div className="grid grid-cols-1 desktop:grid-cols-2 gap-2.5 text-xs">
                         {[
                           { label: t('admin:serverPanelModal.diagnostics.api'), ok: snapshot.services.api === 'ok' },
                           { label: t('admin:serverPanelModal.diagnostics.database'), ok: snapshot.services.database === 'ok' },
@@ -1076,7 +1076,7 @@ export function ServerOwnerPanelModal({
 
                     <div className="rounded-xl border border-white/[0.08] bg-[#0e1525] p-4 space-y-2 text-xs">
                       <div className="text-sm font-bold text-white mb-2">{t('admin:serverPanelModal.diagnostics.runtimeTitle')}</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300">
+                      <div className="grid grid-cols-1 desktop:grid-cols-2 gap-2 text-slate-300">
                         <div>
                           <span className="text-slate-500">{t('admin:serverPanelModal.diagnostics.version')}: </span>
                           <span className="font-mono">{`v${snapshot.version}`}</span>

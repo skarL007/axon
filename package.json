@@ -1,6 +1,6 @@
 {
   "name": "axon",
-  "version": "1.8.11",
+  "version": "1.8.12",
   "private": true,
   "description": "Axon — Open, self-hosted communication platform (text, voice, video, watch party, and federation)",
   "license": "AGPL-3.0-only",
@@ -72,7 +72,8 @@
       "picomatch@^2": "^2.3.2",
       "picomatch@^4": "^4.0.4",
       "postcss-selector-parser@^6": "^6.1.5",
-      "sharp@^0.35": "^0.35.5"
+      "sharp@^0.35": "^0.35.5",
+      "zod@^4": "^4.6.6"
     },
     "onlyBuiltDependencies": [
       "esbuild",

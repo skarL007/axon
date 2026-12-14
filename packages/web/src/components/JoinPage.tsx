@@ -399,7 +399,7 @@ export function JoinPage() {
                             onChange={(e) => setGuestNickname(e.target.value)}
                             maxLength={GUEST_NICKNAME_MAX}
                             placeholder={t('auth:guest.nicknamePlaceholder')}
-                            className="input-standard flex-1 py-2.5 rounded-lg text-base md:text-sm"
+                            className="input-standard flex-1 py-2.5 rounded-lg text-base desktop:text-sm"
                             disabled={isGuestJoining}
                             autoComplete="nickname"
                           />
@@ -419,7 +419,7 @@ export function JoinPage() {
                               <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
                               <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
                             </svg>
-                            <span className="hidden sm:inline">{t('auth:guest.randomShort')}</span>
+                            <span className="hidden desktop:inline">{t('auth:guest.randomShort')}</span>
                           </button>
                         </div>
                         <p className="text-[11.5px] text-txt-tertiary mt-1.5">

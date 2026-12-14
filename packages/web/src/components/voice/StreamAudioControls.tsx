@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
 import { useVoiceStore } from '../../stores/voiceStore';
 import { useUIStore } from '../../stores/uiStore';
 import { openScreenShareSetup } from '../../stores/screenShareSetupStore';
+import { useFloatingPosition } from '../../hooks/useFloatingPosition';
 import { getActiveRoom, type ParticipantInfo } from '../../hooks/useLiveKit';
 import { stopScreenShare } from '../../utils/screenShare';
 import { isElectron } from '../../platform/platform';
@@ -35,6 +37,13 @@ export function StreamAudioControls({
   const [attenuationOpen, setAttenuationOpen] = useState(false);
   const [browserLimitOpen, setBrowserLimitOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const browserLimitTriggerRef = useRef<HTMLButtonElement>(null);
+  const browserLimitPopoverRef = useRef<HTMLDivElement>(null);
+  const { style: browserLimitStyle } = useFloatingPosition(
+    browserLimitTriggerRef,
+    browserLimitPopoverRef,
+    { placement: 'top', offset: 8, enabled: browserLimitOpen },
+  );
 
   const isLocal = participant.isLocal;
   const userId = participant.userId;
@@ -63,8 +72,13 @@ export function StreamAudioControls({
 
   useEffect(() => {
     if (!attenuationOpen && !browserLimitOpen) return;
+    const ownerDoc = rootRef.current?.ownerDocument ?? document;
+    const ownerWin = ownerDoc.defaultView ?? window;
     const onPointerDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inRoot = rootRef.current?.contains(target) ?? false;
+      const inBrowserPopover = browserLimitPopoverRef.current?.contains(target) ?? false;
+      if (!inRoot && !inBrowserPopover) {
         setAttenuationOpen(false);
         setBrowserLimitOpen(false);
       }
@@ -75,11 +89,11 @@ export function StreamAudioControls({
         setBrowserLimitOpen(false);
       }
     };
-    window.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
+    ownerWin.addEventListener('mousedown', onPointerDown);
+    ownerWin.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
+      ownerWin.removeEventListener('mousedown', onPointerDown);
+      ownerWin.removeEventListener('keydown', onKeyDown);
     };
   }, [attenuationOpen, browserLimitOpen]);
 
@@ -90,8 +104,10 @@ export function StreamAudioControls({
   // Browser sharing an OS window or full screen cannot suppress OS playback.
   // Surface an interactive guidance popover with 1-click switch to Tab share
   // or direct link to download Axon Desktop (which uses native WASAPI control).
+  // On Electron (e.g. macOS/Linux without native mixer hook), omit browser-only guidance.
   if (isLocal && localAudioMode === 'none') {
-    const canSwitchToTab = !isElectron() && browserCanCaptureDisplayAudio();
+    if (isElectron()) return null;
+    const canSwitchToTab = browserCanCaptureDisplayAudio();
     const handleSwitchToTab = async () => {
       setBrowserLimitOpen(false);
       const room = getActiveRoom();
@@ -105,6 +121,7 @@ export function StreamAudioControls({
       setBrowserLimitOpen(false);
       useUIStore.getState().openModal('userSettings', { tab: 'desktop' });
     };
+    const portalTarget = rootRef.current?.ownerDocument.body ?? document.body;
 
     return (
       <div
@@ -115,6 +132,7 @@ export function StreamAudioControls({
         className={`relative flex items-center ${className}`}
       >
         <button
+          ref={browserLimitTriggerRef}
           type="button"
           data-testid="stream-audio-controls-unavailable"
           onClick={() => setBrowserLimitOpen((open) => !open)}
@@ -133,12 +151,16 @@ export function StreamAudioControls({
           )}
         </button>
 
-        {browserLimitOpen && (
+        {browserLimitOpen && createPortal(
           <div
+            ref={browserLimitPopoverRef}
             data-testid="stream-audio-browser-limit-popover"
             role="dialog"
             aria-label={t('voice:stream.browserLimitTitle')}
-            className="absolute bottom-full right-0 mb-2 w-72 rounded-xl glass-bubble border border-white/10 p-3 shadow-2xl z-30 text-left space-y-2.5"
+            style={browserLimitStyle}
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="w-72 rounded-xl glass-bubble border border-white/10 p-3 shadow-2xl z-[220] text-left space-y-2.5"
           >
             <div className="text-xs font-semibold text-white">
               {t('voice:stream.browserLimitTitle')}
@@ -157,18 +179,17 @@ export function StreamAudioControls({
                   {t('voice:stream.switchToTabShare')}
                 </button>
               )}
-              {!isElectron() && (
-                <button
-                  type="button"
-                  data-testid="stream-audio-get-desktop-btn"
-                  onClick={handleOpenDesktopDownload}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white/90 text-xs font-medium transition-colors text-center"
-                >
-                  {t('voice:stream.useDesktopApp')}
-                </button>
-              )}
+              <button
+                type="button"
+                data-testid="stream-audio-get-desktop-btn"
+                onClick={handleOpenDesktopDownload}
+                className="w-full px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white/90 text-xs font-medium transition-colors text-center"
+              >
+                {t('voice:stream.useDesktopApp')}
+              </button>
             </div>
-          </div>
+          </div>,
+          portalTarget,
         )}
       </div>
     );

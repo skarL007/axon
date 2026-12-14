@@ -267,4 +267,42 @@ describe('SystemAudioLoopback', () => {
 
     expect(received.join('')).toBe('gain 0.1450\ngain 0.0000\ngain 1.0000\nstop\n');
   });
+
+  it('stopAllAndWait waits for helpers to exit cleanly on stop and bounds hanging helpers by timeout', async () => {
+    const loopback = new SystemAudioLoopback(deps());
+    // Empty resolves immediately
+    await loopback.stopAllAndWait(500);
+
+    const s1 = loopback.start(sink(), { sourceId: 'window:11:0', excludePid: 1 });
+    const c1 = children[0]!;
+    c1.status('ready mode=include-pid targetPid=11 mixChannels=2 mixRate=48000');
+    await s1;
+
+    let drained = false;
+    const waitPromise = loopback.stopAllAndWait(500).then(() => { drained = true; });
+    await flush();
+    expect(drained).toBe(false);
+    expect(c1.kill).not.toHaveBeenCalled();
+
+    c1.exit(0);
+    await waitPromise;
+    expect(drained).toBe(true);
+    expect(loopback.activeCount).toBe(0);
+
+    // Now test timeout bound when a helper refuses to exit
+    const s2 = loopback.start(sink(), { sourceId: 'window:22:0', excludePid: 1 });
+    const c2 = children[1]!;
+    c2.status('ready mode=include-pid targetPid=22 mixChannels=2 mixRate=48000');
+    await s2;
+
+    let timedOut = false;
+    const bounded = loopback.stopAllAndWait(600).then(() => { timedOut = true; });
+    await flush();
+    expect(timedOut).toBe(false);
+    const waitTimer = timers.find((t) => !t.cleared && t.ms === 600);
+    expect(waitTimer).toBeDefined();
+    waitTimer!.fn();
+    await bounded;
+    expect(timedOut).toBe(true);
+  });
 });

@@ -514,20 +514,20 @@ export function ResourceMonitorWidget({
                 <span>
                   <span className="text-txt-tertiary">CPU</span>{' '}
                   <span className="text-txt-primary">{Math.round(snapshot.cpu.systemPercent)}%</span>
-                  <span className="text-sky-300/90 hidden md:inline">/{formatCompactPct(snapshot.cpu.axonPercent)}</span>
+                  <span className="text-sky-300/90 hidden desktop:inline">/{formatCompactPct(snapshot.cpu.axonPercent)}</span>
                 </span>
                 <span className="text-white/20" aria-hidden="true">·</span>
                 <span>
                   <span className="text-txt-tertiary">RAM</span>{' '}
                   <span className="text-txt-primary">{Math.round(snapshot.ram.systemPercent)}%</span>
-                  <span className="text-sky-300/90 hidden sm:inline">/{formatCompactPct(snapshot.ram.axonPercent)}</span>
+                  <span className="text-sky-300/90 hidden desktop:inline">/{formatCompactPct(snapshot.ram.axonPercent)}</span>
                 </span>
-                <span className="text-white/20 hidden sm:inline" aria-hidden="true">·</span>
-                <span className="hidden sm:inline">
+                <span className="text-white/20 hidden desktop:inline" aria-hidden="true">·</span>
+                <span className="hidden desktop:inline">
                   <span className="text-txt-tertiary">GPU</span>{' '}
                   <span className="text-txt-primary">{gpuDisplayPct}</span>
                   {snapshot.gpu.available && (
-                    <span className="text-emerald-300/90 hidden md:inline">/{gpuAxonPct}</span>
+                    <span className="text-emerald-300/90 hidden desktop:inline">/{gpuAxonPct}</span>
                   )}
                 </span>
               </span>
@@ -582,7 +582,7 @@ export function ResourceMonitorWidget({
           role="dialog"
           aria-label={t('settings:monitor.title')}
           data-resource-monitor-popover="true"
-          className={`absolute ${popoverPositionClass} w-[336px] max-w-[calc(100vw-24px)] rounded-xl border border-white/[0.1] bg-[#0c0e18]/95 backdrop-blur-xl shadow-[0_24px_60px_-14px_rgba(0,0,0,0.88),0_0_28px_-12px_rgba(56,189,248,0.28)] p-3.5 z-[300] space-y-3 text-left`}
+          className={`absolute ${popoverPositionClass} w-[336px] max-w-[calc(100*var(--app-vw)-24px)] rounded-xl border border-white/[0.1] bg-[#0c0e18]/95 backdrop-blur-xl shadow-[0_24px_60px_-14px_rgba(0,0,0,0.88),0_0_28px_-12px_rgba(56,189,248,0.28)] p-3.5 z-[300] space-y-3 text-left`}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">

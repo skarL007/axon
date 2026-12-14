@@ -33,8 +33,10 @@ jobs:
       - name: Check i18n parity across all 10 locales
         run: node scripts/check-i18n.mjs
 
-      - name: Build shared package
-        run: pnpm --filter @backspace/shared build
+      - name: Build & test shared package
+        run: |
+          pnpm --filter @backspace/shared build
+          pnpm --filter @backspace/shared test
 
       - name: Typecheck server, web, and desktop
         run: |
@@ -55,6 +57,7 @@ jobs:
         run: |
           pnpm --filter @backspace/web build
           node scripts/check-build-invariants.mjs
+          node scripts/check-precache-size.mjs
 
       - name: Test Portable Server updater and Owner Admin Panel v2
         run: |
@@ -71,8 +74,16 @@ jobs:
         with:
           node-version: 24
 
-      - name: Compile SystemAudioLoopback.cs (C# 5 / .NET 4.x)
-        run: node packages/desktop/scripts/buildWinLoopback.js
+      - name: Compile SystemAudioLoopback.cs & TestToneHelper.cs (C# 5 / .NET 4.x)
+        shell: pwsh
+        run: |
+          node packages/desktop/scripts/buildWinLoopback.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          & $csc /nologo /warnaserror /target:exe /optimize+ /platform:anycpu `
+            "/out:$env:RUNNER_TEMP\TestToneHelper-ci.exe" `
+            packages/desktop/native/win-loopback/TestToneHelper.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Compile AxonServidor.cs launcher (/warnaserror)
         shell: pwsh

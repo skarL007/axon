@@ -9,9 +9,14 @@ import type { ParticipantInfo } from '../../hooks/useLiveKit';
 const mockStopScreenShare = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockGetActiveRoom = vi.hoisted(() => vi.fn(() => ({ id: 'room-1' })));
 const mockBrowserCanCaptureDisplayAudio = vi.hoisted(() => vi.fn(() => true));
+const mockIsElectron = vi.hoisted(() => vi.fn(() => false));
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({ setInputVolume: vi.fn() }) },
+}));
+
+vi.mock('../../platform/platform', () => ({
+  isElectron: () => mockIsElectron(),
 }));
 
 vi.mock('../../utils/screenShare', () => ({
@@ -53,6 +58,7 @@ beforeEach(() => {
   mockStopScreenShare.mockClear();
   mockGetActiveRoom.mockClear();
   mockBrowserCanCaptureDisplayAudio.mockReturnValue(true);
+  mockIsElectron.mockReturnValue(false);
   useScreenShareSetupStore.setState({ isOpen: false, intent: null });
   useUIStore.setState({ activeModal: null, modalData: {} });
   useVoiceStore.setState({
@@ -126,12 +132,26 @@ describe('StreamAudioControls', () => {
     expect(useUIStore.getState().modalData).toEqual({ tab: 'desktop' });
   });
 
-  it('also exposes the browser limitation guidance button in compact grid tiles', () => {
+  it('also exposes the browser limitation guidance button in compact grid tiles via portal (escapes overflow-hidden)', () => {
     useVoiceStore.setState({ localStreamAudioMode: 'none' });
-    render(<StreamAudioControls participant={makeParticipant({ isLocal: true })} compact />);
+    const { container } = render(<StreamAudioControls participant={makeParticipant({ isLocal: true })} compact />);
     const trigger = screen.getByTestId('stream-audio-controls-unavailable');
     expect(trigger).toBeInTheDocument();
     fireEvent.click(trigger);
-    expect(screen.getByTestId('stream-audio-browser-limit-popover')).toBeInTheDocument();
+    const popover = screen.getByTestId('stream-audio-browser-limit-popover');
+    expect(popover).toBeInTheDocument();
+    // Portaled directly under document.body so StreamTile overflow-hidden never clips it
+    expect(container.contains(popover)).toBe(false);
+    expect(document.body.contains(popover)).toBe(true);
+    // Escape closes it cleanly
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByTestId('stream-audio-browser-limit-popover')).not.toBeInTheDocument();
+  });
+
+  it('omits browser-only limitation UI when running inside Axon Desktop (Electron) with localAudioMode=none', () => {
+    mockIsElectron.mockReturnValue(true);
+    useVoiceStore.setState({ localStreamAudioMode: 'none' });
+    const { container } = render(<StreamAudioControls participant={makeParticipant({ isLocal: true })} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

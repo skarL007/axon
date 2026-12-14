@@ -64,10 +64,21 @@ export function createLoggerConfig() {
 /**
  * Accept strictly 0-byte bodies when `Content-Type` is omitted (e.g. bodyless
  * `POST` requests forwarded with `Transfer-Encoding: chunked` by HTTP/2-to-HTTP/1.1
- * proxies such as cloudflared), while preserving Fastify's 415 response for any
- * non-empty payload lacking a `Content-Type` or any unregistered `Content-Type`.
+ * proxies such as cloudflared), and preserve Fastify 4 compatibility for bodyless
+ * `DELETE` requests carrying `Content-Type: application/json`, while preserving
+ * Fastify's 415 response for any non-empty payload lacking a `Content-Type` or any
+ * unregistered `Content-Type` and 400 for empty `POST`/`PUT`/`PATCH` JSON bodies.
  */
 export function registerEmptyBodyParser(app: FastifyInstance): void {
+  const defaultJsonParser = app.getDefaultJsonParser('error', 'ignore');
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body, done) => {
+    if (request.method === 'DELETE' && body.length === 0) {
+      done(null, undefined);
+      return;
+    }
+    defaultJsonParser(request, body as string, done);
+  });
+
   const create415 = (mediaType: string): Error & { statusCode: number; code: string } => {
     const err = new Error(`Unsupported Media Type: ${mediaType}`) as Error & {
       statusCode: number;

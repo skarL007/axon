@@ -710,6 +710,8 @@ public static class SystemAudioLoopback
 
         public float Tick(IMMDeviceEnumerator en, float desiredGain)
         {
+            if (stopping) return 1.0f;
+
             long nowMs = rampClock.ElapsedMilliseconds;
             float dtSec = lastTickMs > 0 ? Math.Max(0.001f, Math.Min(0.100f, (nowMs - lastTickMs) / 1000.0f)) : 0.015f;
             lastTickMs = nowMs;
@@ -734,7 +736,7 @@ public static class SystemAudioLoopback
 
             if (!active)
             {
-                if (tracked.Count > 0) RestoreAll(en);
+                RestoreAll(en);
                 lastAppliedScale = 1.0f;
                 lastScaledCount = 0;
                 pollsSinceRefresh = SESSION_REFRESH_POLLS;
@@ -760,6 +762,7 @@ public static class SystemAudioLoopback
         {
             lock (volumeLock)
             {
+                if (stopping) return;
                 IMMDevice dev = null;
                 IAudioSessionManager2 mgr = null;
                 IAudioSessionEnumerator sessEnum = null;
