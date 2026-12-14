@@ -381,6 +381,7 @@ export function AppLayout() {
   const isMobile = useUIStore((s) => s.isMobile);
   const [compactDesktop, setCompactDesktop] = useState<boolean>(() => isCompactDesktopViewport());
   const prevCompactRef = useRef<boolean | null>(null);
+  const savedWideMemberListRef = useRef<boolean | null>(null);
   const userProfilePopout = useUIStore((s) => s.userProfilePopout);
   const closeUserProfile = useUIStore((s) => s.closeUserProfile);
   
@@ -430,10 +431,20 @@ export function AppLayout() {
       setCompactDesktop(compact);
       if (compact && prevCompactRef.current !== true) {
         // On tablet / compact desktop (<1120px), start with the right overlay
-        // drawer closed so MainContent is never crushed by 3 simultaneous panes.
-        if (useUIStore.getState().memberListOpen) {
+        // drawer closed so MainContent is never crushed by 3 simultaneous panes,
+        // while remembering the wide-desktop preference to restore on expansion.
+        const currentOpen = useUIStore.getState().memberListOpen;
+        if (prevCompactRef.current === false) {
+          savedWideMemberListRef.current = currentOpen;
+        }
+        if (currentOpen) {
           useUIStore.setState({ memberListOpen: false });
         }
+      } else if (!compact && !mobile && prevCompactRef.current === true) {
+        if (savedWideMemberListRef.current === true) {
+          useUIStore.setState({ memberListOpen: true });
+        }
+        savedWideMemberListRef.current = null;
       }
       prevCompactRef.current = compact;
     };
@@ -573,6 +584,7 @@ export function AppLayout() {
   ) : (
     <div
       className={`h-full flex flex-col desktop:grid ${voiceFocus || (compactDesktop && !sidebarOpen) ? 'desktop:grid-cols-[0px_1fr]' : 'desktop:grid-cols-[312px_1fr]'} desktop:grid-rows-[minmax(0,1fr)] desktop:transition-[grid-template-columns] desktop:duration-300 desktop:ease-out motion-reduce:transition-none bg-surface-base overflow-hidden`}
+      style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
       data-voice-focus={voiceFocus ? '' : undefined}
     >
       {/* Space sidebar - visible on desktop, collapsible on compact tablet widths and in call focus mode */}

@@ -45,4 +45,12 @@ describe('mobile route reconstruction', () => {
     rerender({ path: '/study' });
     expect(useUIStore.getState().mobileStack).toEqual([{ screen: 'study' }]);
   });
+  it('pushes explore once when navigating to /explore on mobile', () => {
+    const { rerender } = renderHook(({ path }) => useMobileRouteSync(path), {
+      initialProps: { path: '/explore' }, wrapper: StrictMode,
+    });
+    expect(useUIStore.getState().mobileStack).toEqual([{ screen: 'explore' }]);
+    rerender({ path: '/explore' });
+    expect(useUIStore.getState().mobileStack).toEqual([{ screen: 'explore' }]);
+  });
 });

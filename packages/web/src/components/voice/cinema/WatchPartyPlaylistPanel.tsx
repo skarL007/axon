@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WatchPartyQueueItem } from '@backspace/shared';
 import {
@@ -175,7 +175,7 @@ function PlaylistRow({
               onClick={() => reorderWatchPartyQueue(item.id, index - 1)}
               aria-label={t('cinema.playlist.moveUp')}
               title={t('cinema.playlist.moveUp')}
-              className="w-6 h-6 rounded-md flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-25 disabled:pointer-events-none transition-colors"
+              className="w-8 h-8 wide:w-6 wide:h-6 rounded-md flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-25 disabled:pointer-events-none transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
@@ -187,7 +187,7 @@ function PlaylistRow({
               onClick={() => reorderWatchPartyQueue(item.id, index + 1)}
               aria-label={t('cinema.playlist.moveDown')}
               title={t('cinema.playlist.moveDown')}
-              className="w-6 h-6 rounded-md flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-25 disabled:pointer-events-none transition-colors"
+              className="w-8 h-8 wide:w-6 wide:h-6 rounded-md flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-25 disabled:pointer-events-none transition-colors"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
@@ -200,7 +200,7 @@ function PlaylistRow({
           onClick={() => removeFromWatchPartyQueue(item.id)}
           aria-label={t('cinema.playlist.remove')}
           title={t('cinema.playlist.remove')}
-          className="w-6 h-6 rounded-md flex items-center justify-center text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors"
+          className="w-8 h-8 wide:w-6 wide:h-6 rounded-md flex items-center justify-center text-txt-tertiary hover:text-txt-danger hover:bg-accent-rose/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
@@ -242,9 +242,12 @@ export function WatchPartyPlaylistPanel({
 
   const selfId = useSelfIdInChannel(channelId);
   const authUser = useAuthStore((s) => s.user);
-  const isItemMine = (addedBy: string): boolean => Boolean(
-    (selfId && addedBy === selfId)
-    || (authUser && (addedBy === authUser.id || addedBy === authUser.homeUserId)),
+  const isItemMine = useCallback(
+    (addedBy: string): boolean => Boolean(
+      (selfId && addedBy === selfId)
+      || (authUser && (addedBy === authUser.id || addedBy === authUser.homeUserId)),
+    ),
+    [selfId, authUser],
   );
 
   useEffect(() => {
@@ -284,14 +287,14 @@ export function WatchPartyPlaylistPanel({
 
   const mineCount = useMemo(
     () => items.filter((item) => isItemMine(item.addedBy)).length,
-    [items, selfId, authUser],
+    [items, isItemMine],
   );
 
   const visibleEntries = useMemo(
     () => items
       .map((item, idx) => ({ item, idx }))
       .filter(({ item }) => effectiveFilter === 'all' || isItemMine(item.addedBy)),
-    [items, effectiveFilter, selfId, authUser],
+    [items, effectiveFilter, isItemMine],
   );
 
   const submitting = pendingQueueAdd !== null;
@@ -475,7 +478,7 @@ export function WatchPartyPlaylistPanel({
           type="button"
           onClick={onClose}
           aria-label={t('common:actions.close')}
-          className="w-7 h-7 rounded-full flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors"
+          className="w-9 h-9 wide:w-7 wide:h-7 rounded-full flex items-center justify-center text-txt-tertiary hover:text-txt-primary hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus transition-colors shrink-0"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />

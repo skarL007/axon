@@ -9,6 +9,11 @@ export function useMobileRouteSync(pathname: string): void {
       if (stack.at(-1)?.screen !== 'study') pushMobileScreen('study');
       return;
     }
+    if (pathname === '/explore') {
+      const { mobileStack: stack, pushMobileScreen } = useUIStore.getState();
+      if (stack.at(-1)?.screen !== 'explore') pushMobileScreen('explore');
+      return;
+    }
     const match = pathname.match(/^\/channels\/([^/]+)\/([^/]+)$/);
     if (!match) return;
     const params = { spaceId: match[1]!, channelId: match[2]! };

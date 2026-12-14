@@ -32,7 +32,7 @@ function connectedOriginsKey(instances: { origin: string; status: string }[]): s
   return instances.filter((i) => i.status === 'connected').map((i) => i.origin).sort().join('\n');
 }
 
-export function ExplorePage() {
+export function ExplorePage({ showHeader = true }: { showHeader?: boolean } = {}) {
   const { t } = useTranslation(['spaces', 'common']);
   const f = useFormatters();
   const navigate = useNavigate();
@@ -232,44 +232,71 @@ export function ExplorePage() {
   const hasJoined = joinedSpaces.length > 0;
 
   return (
-    <div className="flex-1 flex flex-col bg-surface-chat h-full">
+    <div className="flex-1 min-w-0 min-h-0 flex flex-col bg-surface-chat h-full">
       {/* Header */}
-      <div className="h-12 px-3 wide:px-4 flex items-center gap-2 shadow-header flex-shrink-0 z-10 bg-surface-chat">
-        <div className="flex items-center gap-2 shrink-0">
-          <CompactSidebarToggleButton />
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary shrink-0">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z" />
-          </svg>
-          <span className="font-bold text-txt-primary">{t('spaces:explore.title')}</span>
-        </div>
+      {showHeader ? (
+        <div className="h-12 px-3 wide:px-4 flex items-center gap-2 shadow-header flex-shrink-0 z-10 bg-surface-chat">
+          <div className="flex items-center gap-2 shrink-0">
+            <CompactSidebarToggleButton />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary shrink-0" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z" />
+            </svg>
+            <span className="font-bold text-txt-primary">{t('spaces:explore.title')}</span>
+          </div>
 
-        <div className="w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
+          <div className="w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
 
-        <div className="relative flex-1 min-w-0 max-w-xs">
-          <input
-            type="text"
-            placeholder={t('spaces:explore.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="input-search w-full"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => handleSearchChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-txt-tertiary hover:text-txt-secondary"
-              aria-label={t('common:actions.clear')}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-              </svg>
-            </button>
-          )}
-        </div>
+          <div className="relative flex-1 min-w-0 max-w-xs">
+            <input
+              type="text"
+              placeholder={t('spaces:explore.searchPlaceholder')}
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="input-search w-full"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-txt-tertiary hover:text-txt-secondary"
+                aria-label={t('common:actions.clear')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+              </button>
+            )}
+          </div>
 
-        <div className="ml-auto flex items-center gap-1">
-          <MemberListToggleButton />
+          <div className="ml-auto flex items-center gap-1 shrink-0">
+            <MemberListToggleButton />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="px-4 pt-3 pb-1 flex-shrink-0 bg-surface-chat">
+          <div className="relative w-full">
+            <input
+              type="text"
+              placeholder={t('spaces:explore.searchPlaceholder')}
+              value={searchQuery}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="input-search w-full min-h-[40px]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange('')}
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-txt-tertiary hover:text-txt-secondary"
+                aria-label={t('common:actions.clear')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Content: Inner Space on top, Outer Space below it, in that order whatever either holds */}
       <div className="flex-1 overflow-y-auto">

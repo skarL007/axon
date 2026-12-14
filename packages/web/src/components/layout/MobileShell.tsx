@@ -87,6 +87,16 @@ export function MobileStudyScreen() {
   );
 }
 
+export function MobileExploreScreen() {
+  const { t } = useTranslation('spaces');
+  return (
+    <div className="flex flex-col h-full bg-surface-base">
+      <MobileScreenHeader title={t('explore.title')} rightActions={<TransferIndicator />} />
+      <div className="flex-1 min-h-0 flex flex-col"><ExplorePage showHeader={false} /></div>
+    </div>
+  );
+}
+
 export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, string>) => React.ReactNode>> = {
   'channel-chat': (params) => <MobileChatScreen params={params} />,
   'friends': () => <FriendsPage mobile />,
@@ -145,7 +155,7 @@ export const mobileScreenMap: Readonly<Record<string, (params?: Record<string, s
   'members': (params) => <MobileMembersScreen params={params} />,
   'group-dm-info': (params) => <MobileGroupDmInfo params={params} />,
   'voice-full': () => <MobileVoiceFullScreen />,
-  'explore': () => <ExplorePage />,
+  'explore': () => <MobileExploreScreen />,
   'backspace': () => <MobileBackspaceScreen />,
   'study': () => <MobileStudyScreen />,
   'user-profile': (params) => {

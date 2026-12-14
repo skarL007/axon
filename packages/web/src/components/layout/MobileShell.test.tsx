@@ -17,6 +17,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { api } from '../../api/client';
 import { __resetHomeInstanceInfoForTests } from '../../hooks/useHomeInstanceInfo';
 import { mobileScreenMap } from './MobileShell';
+import { MobileScreenStack } from './MobileScreenStack';
+import { useUIStore } from '../../stores/uiStore';
 
 beforeEach(() => {
   __resetHomeInstanceInfoForTests();
@@ -69,5 +71,53 @@ describe('MobileShell: study screen', () => {
     expect(header).not.toBeNull();
     expect(header?.querySelector('button[aria-label="Back"]')).not.toBeNull();
     expect(screen.getByRole('tablist')).toBeInTheDocument();
+  });
+});
+
+describe('MobileShell: explore screen', () => {
+  it('renders Explore under the mobile screen header with a labelled back button and no desktop member-list toggle', () => {
+    const renderScreen = mobileScreenMap['explore'];
+    expect(renderScreen).toBeDefined();
+
+    render(<MemoryRouter>{renderScreen?.()}</MemoryRouter>);
+
+    const heading = screen.getByRole('heading', { level: 1, name: 'Explore' });
+    const header = heading.closest('header');
+    expect(header).not.toBeNull();
+    expect(header?.querySelector('button[aria-label="Back"]')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Toggle Member List' })).toBeNull();
+  });
+});
+
+describe('MobileScreenStack accessibility', () => {
+  afterEach(() => {
+    useUIStore.setState({ mobileStack: [] });
+  });
+
+  it('marks obscured root and non-top stacked screens as aria-hidden and inert', () => {
+    useUIStore.setState({
+      mobileStack: [
+        { screen: 'first' },
+        { screen: 'second' },
+      ],
+    });
+
+    const { container } = render(
+      <MobileScreenStack
+        rootScreen={<button type="button">Root Action</button>}
+        screenMap={{
+          first: () => <button type="button">First Action</button>,
+          second: () => <button type="button">Top Action</button>,
+        }}
+      />,
+    );
+
+    const rootBtn = container.querySelector('button')!;
+    expect(rootBtn.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(rootBtn.closest('[inert]')).not.toBeNull();
+
+    const visibleButtons = screen.getAllByRole('button');
+    expect(visibleButtons).toHaveLength(1);
+    expect(visibleButtons[0]).toHaveTextContent('Top Action');
   });
 });

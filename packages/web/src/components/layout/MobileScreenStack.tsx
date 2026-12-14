@@ -48,10 +48,12 @@ export function MobileScreenStack({ rootScreen, screenMap }: MobileScreenStackPr
 
   return (
     <div className="relative flex-1 overflow-hidden">
-      {/* Root screen — always rendered underneath, invisible when covered by stack */}
+      {/* Root screen — always rendered underneath, invisible and inert when covered by stack */}
       <div
         className="flex flex-col h-full"
         style={{ visibility: renderStack.length > 0 ? 'hidden' : 'visible' }}
+        aria-hidden={renderStack.length > 0 || undefined}
+        {...(renderStack.length > 0 ? { inert: '' } : {})}
       >
         {rootScreen}
       </div>
@@ -78,7 +80,13 @@ export function MobileScreenStack({ rootScreen, screenMap }: MobileScreenStackPr
         }
 
         return (
-          <div key={`${entry.screen}-${index}`} className={className} style={style}>
+          <div
+            key={`${entry.screen}-${index}`}
+            className={className}
+            style={style}
+            aria-hidden={!isTop || undefined}
+            {...(!isTop ? { inert: '' } : {})}
+          >
             {renderer(entry.params)}
           </div>
         );

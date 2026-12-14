@@ -169,8 +169,9 @@ export function MobileVoiceFullScreen() {
     if (!anchorBtn) return;
     const update = () => {
       const r = layoutRect(anchorBtn.getBoundingClientRect());
+      const maxLeft = Math.max(8, layoutPixels(window.innerWidth) - 268);
       setCameraPickerRect({
-        left: r.left,
+        left: Math.max(8, Math.min(r.left, maxLeft)),
         bottom: layoutPixels(window.innerHeight) - r.top + 6,
       });
     };
@@ -328,10 +329,11 @@ export function MobileVoiceFullScreen() {
   return (
     <div className="flex flex-col h-full bg-surface-base">
       {/* Header */}
-      <header className="h-12 flex items-center gap-2 px-3 border-b border-border-soft shrink-0">
+      <header className="min-h-12 flex items-center gap-1.5 px-2 border-b border-border-soft shrink-0">
         <button
+          type="button"
           onClick={popMobileScreen}
-          className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+          className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
           aria-label={t('voice:mobileCall.collapse')}
         >
           <svg
@@ -340,6 +342,7 @@ export function MobileVoiceFullScreen() {
             viewBox="0 0 24 24"
             stroke="currentColor"
             strokeWidth={2}
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
@@ -356,13 +359,14 @@ export function MobileVoiceFullScreen() {
             <p className="text-[11px] text-txt-tertiary truncate">{spaceName}</p>
           )}
         </div>
-        <span className="text-xs text-txt-tertiary">
+        <span className="text-xs text-txt-tertiary shrink-0">
           {t('voice:mobileCall.connectedCount', { count: participants.length })}
         </span>
         {!isDmCall && (
           <button
+            type="button"
             onClick={() => pushMobileScreen('members')}
-            className="w-8 h-8 flex items-center justify-center text-txt-secondary hover:text-txt-primary"
+            className="w-10 h-10 flex items-center justify-center rounded-md text-txt-secondary hover:text-txt-primary hover:bg-interactive-hover transition-colors shrink-0"
             aria-label={t('voice:mobileCall.viewMembers')}
           >
             <svg
@@ -371,6 +375,7 @@ export function MobileVoiceFullScreen() {
               viewBox="0 0 24 24"
               stroke="currentColor"
               strokeWidth={1.5}
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -439,6 +444,7 @@ export function MobileVoiceFullScreen() {
       >
         {/* Mute */}
         <button
+          type="button"
           onClick={toggleMute}
           className={isMuted ? ctlAlert : ctl}
           aria-label={isMuted ? t('voice:controls.unmute') : t('voice:controls.mute')}
@@ -467,6 +473,7 @@ export function MobileVoiceFullScreen() {
 
         {/* Deafen */}
         <button
+          type="button"
           onClick={toggleDeafen}
           className={isDeafened ? ctlAlert : ctl}
           aria-label={isDeafened ? t('voice:controls.undeafen') : t('voice:controls.deafen')}
@@ -499,6 +506,7 @@ export function MobileVoiceFullScreen() {
             visible only when relevant so single-camera devices are unaffected. */}
         <div className="relative w-12 min-w-10 shrink" ref={cameraPickerAnchorRef}>
           <button
+            type="button"
             onClick={handleCameraAction}
             className={`control-btn control-btn-solid w-full aspect-square ${isCameraOn ? 'control-btn-on' : ''}`}
             aria-label={isCameraOn ? t('voice:camera.turnOff') : t('voice:camera.turnOn')}
@@ -557,6 +565,7 @@ export function MobileVoiceFullScreen() {
             voiceActions). The previous voiceStore.toggleScreenShare flipped
             only the boolean and never started capture. */}
         <button
+          type="button"
           onClick={handleScreenShareAction}
           className={isScreenSharing ? ctlOn : ctl}
           aria-label={
@@ -598,6 +607,7 @@ export function MobileVoiceFullScreen() {
 
         {/* Disconnect */}
         <button
+          type="button"
           onClick={handleDisconnect}
           className={`control-btn control-btn-leave ${ctlSize}`}
           aria-label={t('voice:mobileCall.disconnect')}

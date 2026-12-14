@@ -88,7 +88,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
   const containerClassName = voiceFullscreen
     ? `pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 flex items-end justify-center px-3 pb-6 transition-opacity duration-300 ease-out ${fullscreenVisibility}`
     : idleChrome
-      ? `absolute bottom-4 inset-x-3 z-20 flex justify-center pointer-events-none transition-opacity duration-300 ease-out motion-reduce:transition-none ${revealed || shareMenuOpen || recordOpen ? 'opacity-100' : 'opacity-0 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100'}`
+      ? `absolute bottom-4 inset-x-3 z-20 flex justify-center pointer-events-none transition-opacity duration-300 ease-out motion-reduce:transition-none ${revealed || shareMenuOpen || soundboardOpen || recordOpen ? 'opacity-100' : 'opacity-0 focus-within:opacity-100 [@media(hover:none)]:opacity-100 [@media(any-pointer:coarse)]:opacity-100'}`
       : 'absolute bottom-4 inset-x-3 z-20 flex justify-center pointer-events-none opacity-0 translate-y-4 group-hover/voice:opacity-100 group-hover/voice:translate-y-0 focus-within:opacity-100 focus-within:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0 [@media(any-pointer:coarse)]:opacity-100 [@media(any-pointer:coarse)]:translate-y-0 transition-all duration-300 ease-out';
 
   const handleMute = React.useCallback(() => {
@@ -150,6 +150,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
       <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-full rounded-2xl wide:rounded-full px-3 py-2 glass-bubble">
         {/* Mute */}
         <button
+          type="button"
           onClick={handleMute}
           className={(isSpaceMuted || isSpaceDeafened)
             ? btnHeld
@@ -157,6 +158,9 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
               ? btnAlert
               : btnDefault
           }
+          aria-label={(isSpaceMuted || isSpaceDeafened)
+            ? (isMuted ? t('voice:controls.spaceMutedSelfMuted') : t('voice:badges.spaceMuted'))
+            : isMuted ? t('voice:controls.unmuteShortcut') : t('voice:controls.muteShortcut')}
           title={(isSpaceMuted || isSpaceDeafened)
             ? (isMuted ? t('voice:controls.spaceMutedSelfMuted') : t('voice:badges.spaceMuted'))
             : isMuted ? t('voice:controls.unmuteShortcut') : t('voice:controls.muteShortcut')}
@@ -170,6 +174,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
 
         {/* Deafen */}
         <button
+          type="button"
           onClick={handleDeafen}
           className={isSpaceDeafened
             ? btnHeld
@@ -177,6 +182,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
               ? btnAlert
               : btnDefault
           }
+          aria-label={isSpaceDeafened ? t('voice:badges.spaceDeafened') : isDeafened ? t('voice:controls.undeafenShortcut') : t('voice:controls.deafenShortcut')}
           title={isSpaceDeafened ? t('voice:badges.spaceDeafened') : isDeafened ? t('voice:controls.undeafenShortcut') : t('voice:controls.deafenShortcut')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -188,8 +194,10 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
         {/* Camera */}
         {canSpeak && (
           <button
+            type="button"
             onClick={handleCamera}
             className={isCameraOn ? btnOn : btnDefault}
+            aria-label={isCameraOn ? t('voice:controls.cameraOff') : t('voice:controls.cameraOn')}
             title={isCameraOn ? t('voice:controls.cameraOff') : t('voice:controls.cameraOn')}
           >
             {isCameraOn ? (
@@ -209,6 +217,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
         {canStream && (
           <>
             <button
+              type="button"
               ref={shareBtnRef}
               onClick={handleScreenShare}
               // Idle the button starts a share; live it toggles a menu, so it
@@ -216,6 +225,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
               aria-haspopup={isScreenSharing ? 'dialog' : undefined}
               aria-expanded={isScreenSharing ? shareMenuOpen : undefined}
               className={isScreenSharing ? btnOn : btnDefault}
+              aria-label={isScreenSharing ? t('voice:controls.shareOptions') : t('voice:controls.shareScreen')}
               title={isScreenSharing ? t('voice:controls.shareOptions') : t('voice:controls.shareScreen')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -234,11 +244,13 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
 
         {/* Record screen — saved locally, nothing is uploaded */}
         <button
+          type="button"
           ref={recordBtnRef}
           onClick={() => setRecordOpen((open) => !open)}
           aria-haspopup="dialog"
           aria-expanded={recordOpen}
           className={isRecording ? btnAlert : recordOpen ? btnOpen : btnDefault}
+          aria-label={isRecording ? t('voice:recording.recordingTitle') : t('voice:recording.open')}
           title={isRecording ? t('voice:recording.recordingTitle') : t('voice:recording.open')}
           data-testid="record-button"
         >
@@ -253,11 +265,13 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
         {soundboard && (
           <>
             <button
+              type="button"
               ref={soundboardBtnRef}
               onClick={() => setSoundboardOpen((open) => !open)}
               aria-haspopup="dialog"
               aria-expanded={soundboardOpen}
               className={soundboardOpen ? btnOpen : btnDefault}
+              aria-label={t('voice:soundboard.open')}
               title={t('voice:soundboard.open')}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -286,8 +300,10 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
 
         {/* Chat Toggle */}
         <button
+          type="button"
           onClick={toggleVoiceChat}
           className={voiceChatOpen ? btnOpen : btnDefault}
+          aria-label={t('voice:controls.toggleChat')}
           title={t('voice:controls.toggleChat')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -298,11 +314,13 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
         {/* Call mini window: pops the call out into an always-on-top window */}
         {miniWindowSupported && (
           <button
+            type="button"
             onClick={() => {
               if (miniWindowOpen) closeCallMiniWindow();
               else void openCallMiniWindow('manual');
             }}
             className={miniWindowOpen ? btnOpen : btnDefault}
+            aria-label={miniWindowOpen ? t('voice:miniWindow.close') : t('voice:miniWindow.open')}
             title={miniWindowOpen ? t('voice:miniWindow.close') : t('voice:miniWindow.open')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -313,8 +331,10 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
 
         {/* Fullscreen Toggle */}
         <button
+          type="button"
           onClick={handleFullscreen}
           className={voiceFullscreen ? btnOpen : btnDefault}
+          aria-label={voiceFullscreen ? t('voice:controls.exitFullscreen') : t('voice:controls.fullscreen')}
           title={voiceFullscreen ? t('voice:controls.exitFullscreen') : t('voice:controls.fullscreen')}
         >
           {voiceFullscreen ? (
@@ -333,8 +353,10 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
 
         {/* Disconnect */}
         <button
+          type="button"
           onClick={handleDisconnect}
           className="control-btn control-btn-leave w-10 h-10"
+          aria-label={t('voice:controls.disconnect')}
           title={t('voice:controls.disconnect')}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">

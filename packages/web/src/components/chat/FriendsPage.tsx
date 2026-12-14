@@ -564,7 +564,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const popMobileScreen = useUIStore((s) => s.popMobileScreen);
 
   return (
-    <div className="flex-1 flex flex-col bg-surface-chat h-full">
+    <div className="flex-1 min-w-0 flex flex-col bg-surface-chat h-full">
       {/* Header */}
       {mobile ? (
         <div className="min-h-12 px-2 flex items-center gap-2 border-b border-border-soft flex-shrink-0 z-10 bg-surface-base">
@@ -581,16 +581,16 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
           <span className="font-semibold text-sm text-txt-primary">{t('common:labels.friends')}</span>
         </div>
       ) : (
-        <div className="h-12 px-3 wide:px-4 flex items-center gap-2 border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
-          <div className="flex items-center gap-2 shrink-0">
+        <div className="h-12 px-2.5 wide:px-4 flex items-center gap-1.5 wide:gap-2 border-b border-border-hard flex-shrink-0 z-10 bg-surface-chat">
+          <div className="flex items-center gap-1.5 wide:gap-2 shrink-0">
             <CompactSidebarToggleButton />
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-txt-tertiary shrink-0">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="hidden wide:block text-txt-tertiary shrink-0" aria-hidden="true">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
             </svg>
-            <span className="font-bold text-txt-primary">{t('common:labels.friends')}</span>
+            <span className="font-bold text-sm wide:text-base text-txt-primary">{t('common:labels.friends')}</span>
           </div>
-          <div className="w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
-          <div className="flex items-center gap-2 wide:gap-4 flex-1 min-w-0 overflow-x-auto no-scrollbar">
+          <div className="hidden wide:block w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
+          <div className="flex items-center gap-1.5 wide:gap-4 flex-1 min-w-0 overflow-x-auto no-scrollbar">
             <TabButton active={activeTab === 'online'} onClick={() => setActiveTab('online')}>{t('common:states.online')}</TabButton>
             <TabButton active={activeTab === 'all'} onClick={() => setActiveTab('all')}>{t('social:tabs.all')}</TabButton>
             <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')}>
@@ -604,7 +604,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
             <button
               type="button"
               onClick={() => setActiveTab('add')}
-              className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded text-[14px] font-medium transition-all ${
+              className={`shrink-0 whitespace-nowrap min-h-[36px] wide:min-h-0 px-2.5 py-1 rounded text-[14px] font-medium transition-all ${
                 activeTab === 'add' ? 'text-status-online bg-transparent' : 'bg-status-online text-surface-base hover:bg-status-online/90'
               }`}
             >
@@ -1132,8 +1132,9 @@ function UserDiscoverCard({
 function TabButton({ children, active, onClick }: { children: React.ReactNode, active: boolean, onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`px-2 py-0.5 rounded-[4px] text-[16px] font-medium transition-colors ${
+      className={`shrink-0 whitespace-nowrap min-h-[36px] wide:min-h-0 px-2.5 py-1 wide:px-2 wide:py-0.5 rounded-[4px] text-[15px] wide:text-[16px] font-medium transition-colors ${
         active ? 'bg-interactive-selected text-white' : 'text-txt-tertiary hover:bg-interactive-hover hover:text-txt-secondary'
       }`}
     >

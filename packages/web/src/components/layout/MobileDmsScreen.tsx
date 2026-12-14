@@ -84,7 +84,7 @@ function MobileDmRow({
   onContextMenu: (e: React.MouseEvent, id: string, isGroup: boolean) => void;
   formatTimestamp: (ts: number) => string;
 }) {
-  const { t } = useTranslation(['dm', 'common']);
+  const { t } = useTranslation(['dm', 'common', 'spaces']);
   const otherMembers = dm.members.filter(m => authUser ? !isSelf(m, authUser) : m.id !== authUser);
   const isGroup = !!dm.ownerId;
   const rawMainUser = otherMembers[0] ?? null;
@@ -184,7 +184,7 @@ function MobileDmRow({
 }
 
 export function MobileDmsScreen() {
-  const { t } = useTranslation(['dm', 'common']);
+  const { t } = useTranslation(['dm', 'common', 'spaces']);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
   const openModal = useUIStore((s) => s.openModal);
 
@@ -253,14 +253,15 @@ export function MobileDmsScreen() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-surface-base">
+    <div className="relative flex flex-col h-full bg-surface-base">
       {/* Header */}
-      <header className="h-12 flex items-center justify-between px-4 border-b border-border-soft shrink-0">
+      <header className="min-h-12 flex items-center justify-between px-4 border-b border-border-soft shrink-0">
         <h1 className="text-base font-semibold text-txt-primary">{t('dm:list.title')}</h1>
         <div className="flex items-center gap-1">
           <button
+            type="button"
             onClick={() => pushMobileScreen('friends')}
-            className="h-8 px-3 rounded-lg text-xs font-medium text-txt-link hover:bg-interactive-hover transition-colors"
+            className="min-h-[40px] px-3 rounded-lg text-xs font-medium text-txt-link hover:bg-interactive-hover transition-colors"
           >
             {t('common:labels.friends')}
           </button>
@@ -305,12 +306,15 @@ export function MobileDmsScreen() {
         )}
       </div>
 
-      {/* FAB — New DM */}
+      {/* FAB — New DM (positioned inside the root screen above MobileVoiceMiniBar & MobileBottomNav) */}
       <button
+        type="button"
         onClick={() => openModal('newDm')}
-        className="btn-primary fixed bottom-20 right-4 w-14 h-14 rounded-full shadow-elevation-high flex items-center justify-center z-20 active:bg-accent-primary-active"
+        aria-label={t('spaces:sidebar.dmList.newDm')}
+        title={t('spaces:sidebar.dmList.newDm')}
+        className="btn-primary absolute bottom-4 right-4 w-14 h-14 rounded-full shadow-elevation-high flex items-center justify-center z-20 active:bg-accent-primary-active"
       >
-        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
         </svg>
       </button>

@@ -175,13 +175,22 @@ export function AuthShell(props: {
       <CyberpunkBackdrop />
       <div className="auth-orbit" aria-hidden="true" />
       {!bare && (
-        <div className="fixed top-4 right-4 z-40">
+        <div
+          className="fixed right-4 z-40"
+          style={{ top: 'calc(1rem + var(--safe-top))' }}
+        >
           <LanguageQuickSelector />
         </div>
       )}
 
       <AuthStagePulseContext.Provider value={pulseContextValue}>
-        <main className="min-h-full flex flex-col items-center justify-center px-4 pt-14 pb-10 md:py-14">
+        <main
+          className="min-h-full flex flex-col items-center justify-center px-4 md:py-14"
+          style={{
+            paddingTop: 'calc(3.5rem + var(--safe-top))',
+            paddingBottom: 'calc(2.5rem + var(--safe-bottom))',
+          }}
+        >
           <header className="mb-7">
             <AxonBrandLockup
               size="hero"

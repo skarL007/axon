@@ -31,7 +31,7 @@ interface WatchPartyControlsProps {
 
 // The shared stage control (.control-btn), so the player bar matches the
 // voice bar and the audience toggles.
-const iconBtn = 'control-btn w-9 h-9';
+const iconBtn = 'control-btn w-10 h-10 wide:w-9 wide:h-9';
 
 /**
  * The watch party's own controls. Everything that changes what the group sees
@@ -97,11 +97,11 @@ export function WatchPartyControls({
       }`}
     >
       {reactionsOpen && (
-        <div className="self-center glass-pill rounded-full px-1.5 py-1 pointer-events-auto">
+        <div className={`self-center glass-pill rounded-full px-1.5 py-1 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
           <CinemaReactionBar />
         </div>
       )}
-      <div className="glass-bubble rounded-2xl px-3 py-2 pointer-events-auto">
+      <div className={`glass-bubble rounded-2xl px-3 py-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
         <div className="flex items-center gap-3">
           <span className="text-[11px] tabular-nums text-txt-secondary w-14 text-right flex-shrink-0">{formatDuration(shownTime)}</span>
           <input
@@ -124,7 +124,7 @@ export function WatchPartyControls({
           </span>
         </div>
 
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 min-w-0">
+        <div className="mt-1 flex flex-wrap items-center justify-between wide:justify-start gap-1.5 min-w-0">
           {queueLength > 1 && (
             <button
               type="button"
@@ -208,7 +208,7 @@ export function WatchPartyControls({
             className="cinema-range w-20 hidden desktop:block"
           />
 
-          <div className="flex-1" />
+          <div className="hidden wide:block flex-1" />
 
           <button
             type="button"
@@ -247,7 +247,7 @@ export function WatchPartyControls({
               value={playbackRate}
               onChange={(e) => onRate(Number(e.target.value))}
               title={t('voice:cinema.player.rate')}
-              className="input-embedded h-8 rounded-full px-2 text-xs text-txt-secondary hover:bg-interactive-hover cursor-pointer"
+              className="input-embedded min-h-[36px] wide:min-h-0 h-9 wide:h-8 rounded-full px-2 text-xs text-txt-secondary hover:bg-interactive-hover cursor-pointer"
             >
               {WATCH_PARTY_RATES.map((rate) => (
                 <option key={rate} value={rate}>{t('voice:cinema.player.rateValue', { rate: formatNumber(rate) })}</option>

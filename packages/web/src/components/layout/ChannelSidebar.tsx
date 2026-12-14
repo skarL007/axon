@@ -554,11 +554,13 @@ export function ChannelSidebar() {
           <div className="mt-[18px] px-2 mb-1 flex items-center justify-between group">
             <span className="label-caps text-txt-category">{t('spaces:sidebar.directMessages')}</span>
             <button
+              type="button"
               onClick={() => openModal('newDm')}
-              className="text-txt-tertiary hover:text-txt-primary transition-colors"
+              className="w-9 h-9 wide:w-7 wide:h-7 -mr-1.5 flex items-center justify-center rounded-[6px] text-txt-tertiary hover:text-txt-primary hover:bg-interactive-hover transition-colors"
               title={t('spaces:sidebar.dmList.newDm')}
+              aria-label={t('spaces:sidebar.dmList.newDm')}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z" />
               </svg>
             </button>

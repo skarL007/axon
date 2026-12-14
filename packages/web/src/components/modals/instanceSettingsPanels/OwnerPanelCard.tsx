@@ -73,8 +73,8 @@ export function OwnerPanelCard({ compact = false }: OwnerPanelCardProps) {
       onClick={() => setPanelOpen(true)}
       className={
         compact
-          ? 'inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-txt-primary transition-colors'
-          : 'btn-primary px-3.5 py-1.5 text-sm inline-flex items-center gap-1.5'
+          ? 'inline-flex items-center gap-1.5 mt-2 min-h-[36px] px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-txt-primary transition-colors'
+          : 'btn-primary min-h-[38px] px-3.5 py-2 text-sm inline-flex items-center gap-1.5'
       }
     >
       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
