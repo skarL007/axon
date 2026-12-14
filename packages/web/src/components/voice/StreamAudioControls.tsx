@@ -2,7 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormatters } from '../../i18n/formatters';
 import { useVoiceStore } from '../../stores/voiceStore';
-import type { ParticipantInfo } from '../../hooks/useLiveKit';
+import { useUIStore } from '../../stores/uiStore';
+import { openScreenShareSetup } from '../../stores/screenShareSetupStore';
+import { getActiveRoom, type ParticipantInfo } from '../../hooks/useLiveKit';
+import { stopScreenShare } from '../../utils/screenShare';
+import { isElectron } from '../../platform/platform';
+import { browserCanCaptureDisplayAudio } from '../../utils/systemAudioLoopback';
 
 export interface StreamAudioControlsProps {
   participant: ParticipantInfo;
@@ -28,6 +33,7 @@ export function StreamAudioControls({
   const { t } = useTranslation(['voice', 'common']);
   const f = useFormatters();
   const [attenuationOpen, setAttenuationOpen] = useState(false);
+  const [browserLimitOpen, setBrowserLimitOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const isLocal = participant.isLocal;
@@ -56,14 +62,18 @@ export function StreamAudioControls({
   const localDucking = useVoiceStore((s) => s.localStreamDuckingActive);
 
   useEffect(() => {
-    if (!attenuationOpen) return;
+    if (!attenuationOpen && !browserLimitOpen) return;
     const onPointerDown = (e: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
         setAttenuationOpen(false);
+        setBrowserLimitOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAttenuationOpen(false);
+      if (e.key === 'Escape') {
+        setAttenuationOpen(false);
+        setBrowserLimitOpen(false);
+      }
     };
     window.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -71,29 +81,95 @@ export function StreamAudioControls({
       window.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [attenuationOpen]);
+  }, [attenuationOpen, browserLimitOpen]);
 
   const hasAudio = participant.hasScreenAudioPublication === true || participant.screenAudioTrack !== null;
   if (!hasAudio) return null;
   if (!isLocal && !isWatching) return null;
 
   // Browser sharing an OS window or full screen cannot suppress OS playback.
+  // Surface an interactive guidance popover with 1-click switch to Tab share
+  // or direct link to download Axon Desktop (which uses native WASAPI control).
   if (isLocal && localAudioMode === 'none') {
-    if (compact) return null;
+    const canSwitchToTab = !isElectron() && browserCanCaptureDisplayAudio();
+    const handleSwitchToTab = async () => {
+      setBrowserLimitOpen(false);
+      const room = getActiveRoom();
+      if (room) {
+        await stopScreenShare(room);
+      }
+      useVoiceStore.getState().setScreenShareConfig({ shareAudio: true });
+      openScreenShareSetup('tab-audio');
+    };
+    const handleOpenDesktopDownload = () => {
+      setBrowserLimitOpen(false);
+      useUIStore.getState().openModal('userSettings', { tab: 'desktop' });
+    };
+
     return (
       <div
         ref={rootRef}
         data-pip-action="audio"
-        data-testid="stream-audio-controls-unavailable"
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
-        title={t('voice:stream.localAudioUnavailableBrowser')}
-        className={`flex items-center gap-1.5 rounded-full px-2.5 h-9 glass-bubble text-[11px] text-white/70 ${className}`}
+        className={`relative flex items-center ${className}`}
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="flex-shrink-0 text-white/60">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
-        </svg>
-        <span className="max-w-[200px] truncate">{t('voice:stream.localVolume')}</span>
+        <button
+          type="button"
+          data-testid="stream-audio-controls-unavailable"
+          onClick={() => setBrowserLimitOpen((open) => !open)}
+          aria-expanded={browserLimitOpen}
+          aria-label={t('voice:stream.browserLimitTitle')}
+          title={t('voice:stream.localAudioUnavailableBrowser')}
+          className={`flex items-center gap-1.5 rounded-full transition-colors text-accent-amber/90 hover:text-accent-amber ${
+            compact ? 'justify-center w-7 h-7' : 'px-2.5 h-8 text-[11px] font-medium'
+          }`}
+        >
+          <svg width={compact ? 14 : 15} height={compact ? 14 : 15} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="flex-shrink-0">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+          </svg>
+          {!compact && (
+            <span className="max-w-[160px] truncate">{t('voice:stream.browserLimitBadge')}</span>
+          )}
+        </button>
+
+        {browserLimitOpen && (
+          <div
+            data-testid="stream-audio-browser-limit-popover"
+            role="dialog"
+            aria-label={t('voice:stream.browserLimitTitle')}
+            className="absolute bottom-full right-0 mb-2 w-72 rounded-xl glass-bubble border border-white/10 p-3 shadow-2xl z-30 text-left space-y-2.5"
+          >
+            <div className="text-xs font-semibold text-white">
+              {t('voice:stream.browserLimitTitle')}
+            </div>
+            <p className="text-[11px] leading-relaxed text-white/75">
+              {t('voice:stream.localAudioUnavailableBrowser')}
+            </p>
+            <div className="flex flex-col gap-1.5 pt-0.5">
+              {canSwitchToTab && (
+                <button
+                  type="button"
+                  data-testid="stream-audio-switch-tab-btn"
+                  onClick={() => void handleSwitchToTab()}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-accent-primary hover:bg-accent-primary/85 text-white text-xs font-medium transition-colors text-center"
+                >
+                  {t('voice:stream.switchToTabShare')}
+                </button>
+              )}
+              {!isElectron() && (
+                <button
+                  type="button"
+                  data-testid="stream-audio-get-desktop-btn"
+                  onClick={handleOpenDesktopDownload}
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white/90 text-xs font-medium transition-colors text-center"
+                >
+                  {t('voice:stream.useDesktopApp')}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }

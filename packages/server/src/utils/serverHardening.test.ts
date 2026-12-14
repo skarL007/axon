@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import Fastify from 'fastify';
 import http from 'node:http';
 import {
+  buildTrustProxyOption,
   scrubSensitiveQuery,
   createLoggerConfig,
   registerEmptyBodyParser,
@@ -154,7 +155,7 @@ describe('serverHardening — [S-A4] log scrubbing & global error handler', () =
 
 describe('serverHardening — HTTPS redirect (308) & HSTS behind trusted proxy', () => {
   it('redirects x-forwarded-proto: http and cf-visitor http with 308 and blocks open redirects', async () => {
-    const app = Fastify({ logger: false, trustProxy: 1 });
+    const app = Fastify({ logger: false, trustProxy: buildTrustProxyOption(1) });
     registerHttpsHardening(app, { trustedProxyHops: 1, domain: 'chat.axon.example' });
     app.get('/api/health', async () => ({ status: 'ok' }));
     app.get('/*', async () => ({ ok: true }));
@@ -217,7 +218,7 @@ describe('serverHardening — HTTPS redirect (308) & HSTS behind trusted proxy',
     registerHttpsHardening(appNoProxy, { trustedProxyHops: 0, domain: 'chat.axon.example' });
     appNoProxy.get('/api/health', async () => ({ status: 'ok' }));
 
-    const appLocalDomain = Fastify({ logger: false, trustProxy: 1 });
+    const appLocalDomain = Fastify({ logger: false, trustProxy: buildTrustProxyOption(1) });
     registerHttpsHardening(appLocalDomain, { trustedProxyHops: 1, domain: 'localhost' });
     appLocalDomain.get('/api/health', async () => ({ status: 'ok' }));
 
@@ -250,7 +251,7 @@ describe('serverHardening — HTTPS redirect (308) & HSTS behind trusted proxy',
   });
 
   it('never runs route handlers after authenticate 401 when registerHttpsHardening and additional onSend hooks are active', async () => {
-    const app = Fastify({ logger: false, trustProxy: 1 });
+    const app = Fastify({ logger: false, trustProxy: buildTrustProxyOption(1) });
     registerEmptyBodyParser(app);
     registerGlobalErrorHandler(app);
     registerHttpsHardening(app, { trustedProxyHops: 1, domain: 'chat.axon.example' });

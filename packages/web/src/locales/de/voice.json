@@ -222,7 +222,11 @@
     "localMute": "Für dich stummschalten",
     "localUnmute": "Ton für dich aktivieren",
     "attenuationOnSelf": "Auch wenn ich spreche",
-    "localAudioUnavailableBrowser": "Im Browser funktionieren lokale Lautstärke und Absenkung beim Teilen eines Tabs (oder nutze Axon Desktop für Fenster und ganze Bildschirme)."
+    "localAudioUnavailableBrowser": "Im Browser funktionieren lokale Lautstärke und Absenkung beim Teilen eines Tabs (oder nutze Axon Desktop für Fenster und ganze Bildschirme).",
+    "browserLimitTitle": "Browser-Audio-Einschränkung",
+    "browserLimitBadge": "Browser-Limit",
+    "switchToTabShare": "Stattdessen Tab teilen",
+    "useDesktopApp": "Axon Desktop herunterladen"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Das Netzwerk des Streamers ist instabil",

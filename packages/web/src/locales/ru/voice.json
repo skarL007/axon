@@ -222,7 +222,11 @@
     "localMute": "Отключить звук для себя",
     "localUnmute": "Включить звук для себя",
     "attenuationOnSelf": "Также когда я говорю",
-    "localAudioUnavailableBrowser": "В браузере локальная громкость и приглушение работают при показе вкладки (для окон и всего экрана используйте Axon Desktop)."
+    "localAudioUnavailableBrowser": "В браузере локальная громкость и приглушение работают при показе вкладки (для окон и всего экрана используйте Axon Desktop).",
+    "browserLimitTitle": "Ограничение звука браузера",
+    "browserLimitBadge": "Лимит браузера",
+    "switchToTabShare": "Выбрать вкладку",
+    "useDesktopApp": "Скачать Axon Desktop"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Нестабильная сеть у транслирующего",

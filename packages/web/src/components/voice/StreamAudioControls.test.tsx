@@ -1,11 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StreamAudioControls } from './StreamAudioControls';
 import { useVoiceStore } from '../../stores/voiceStore';
+import { useUIStore } from '../../stores/uiStore';
+import { useScreenShareSetupStore } from '../../stores/screenShareSetupStore';
 import type { ParticipantInfo } from '../../hooks/useLiveKit';
+
+const mockStopScreenShare = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mockGetActiveRoom = vi.hoisted(() => vi.fn(() => ({ id: 'room-1' })));
+const mockBrowserCanCaptureDisplayAudio = vi.hoisted(() => vi.fn(() => true));
 
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: { getInstance: () => ({ setInputVolume: vi.fn() }) },
+}));
+
+vi.mock('../../utils/screenShare', () => ({
+  stopScreenShare: (...args: unknown[]) => mockStopScreenShare(...args),
+}));
+
+vi.mock('../../hooks/useLiveKit', () => ({
+  getActiveRoom: () => mockGetActiveRoom(),
+}));
+
+vi.mock('../../utils/systemAudioLoopback', () => ({
+  browserCanCaptureDisplayAudio: () => mockBrowserCanCaptureDisplayAudio(),
 }));
 
 function makeParticipant(overrides: Partial<ParticipantInfo> = {}): ParticipantInfo {
@@ -32,6 +50,11 @@ function makeParticipant(overrides: Partial<ParticipantInfo> = {}): ParticipantI
 }
 
 beforeEach(() => {
+  mockStopScreenShare.mockClear();
+  mockGetActiveRoom.mockClear();
+  mockBrowserCanCaptureDisplayAudio.mockReturnValue(true);
+  useScreenShareSetupStore.setState({ isOpen: false, intent: null });
+  useUIStore.setState({ activeModal: null, modalData: {} });
   useVoiceStore.setState({
     ...useVoiceStore.getInitialState(),
     watchingStreams: new Set(['streamer-1']),
@@ -79,9 +102,36 @@ describe('StreamAudioControls', () => {
     expect(useVoiceStore.getState().localStreamMuted).toBe(true);
   });
 
-  it('shows browser limitation hint when local stream has no local control capability', () => {
+  it('offers interactive guidance with 1-click switch to Tab share and Desktop download when browser sandbox blocks local audio', async () => {
     useVoiceStore.setState({ localStreamAudioMode: 'none' });
     render(<StreamAudioControls participant={makeParticipant({ isLocal: true })} />);
-    expect(screen.getByTestId('stream-audio-controls-unavailable')).toBeInTheDocument();
+
+    const trigger = screen.getByTestId('stream-audio-controls-unavailable');
+    expect(trigger).toBeInTheDocument();
+    fireEvent.click(trigger);
+
+    expect(screen.getByTestId('stream-audio-browser-limit-popover')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('stream-audio-switch-tab-btn'));
+    await waitFor(() => {
+      expect(mockStopScreenShare).toHaveBeenCalledTimes(1);
+      expect(useScreenShareSetupStore.getState().isOpen).toBe(true);
+      expect(useScreenShareSetupStore.getState().intent).toBe('tab-audio');
+    });
+
+    // Re-open and test Desktop download deep link
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId('stream-audio-get-desktop-btn'));
+    expect(useUIStore.getState().activeModal).toBe('userSettings');
+    expect(useUIStore.getState().modalData).toEqual({ tab: 'desktop' });
+  });
+
+  it('also exposes the browser limitation guidance button in compact grid tiles', () => {
+    useVoiceStore.setState({ localStreamAudioMode: 'none' });
+    render(<StreamAudioControls participant={makeParticipant({ isLocal: true })} compact />);
+    const trigger = screen.getByTestId('stream-audio-controls-unavailable');
+    expect(trigger).toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(screen.getByTestId('stream-audio-browser-limit-popover')).toBeInTheDocument();
   });
 });

@@ -23,6 +23,7 @@
 // Built by scripts/buildWinLoopback.js with .NET Framework 4.x csc.exe (strict C# 5).
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -667,6 +668,7 @@ public static class SystemAudioLoopback
         sealed class TrackedSession
         {
             public string InstanceId;
+            public uint ProcessId;
             public float OriginalVolume;
             public float LastWrittenVolume;
         }
@@ -676,6 +678,8 @@ public static class SystemAudioLoopback
         readonly uint excludePid;
         readonly float minSessionScale;
         readonly Dictionary<string, TrackedSession> tracked = new Dictionary<string, TrackedSession>();
+        readonly Stopwatch rampClock = Stopwatch.StartNew();
+        long lastTickMs;
         float currentGain = 1.0f;
         float lastAppliedScale = 1.0f;
         int pollsSinceRefresh = SESSION_REFRESH_POLLS;
@@ -706,6 +710,10 @@ public static class SystemAudioLoopback
 
         public float Tick(IMMDeviceEnumerator en, float desiredGain)
         {
+            long nowMs = rampClock.ElapsedMilliseconds;
+            float dtSec = lastTickMs > 0 ? Math.Max(0.001f, Math.Min(0.100f, (nowMs - lastTickMs) / 1000.0f)) : 0.015f;
+            lastTickMs = nowMs;
+
             float clampedTarget = desiredGain < 0.0f ? 0.0f : (desiredGain > 1.0f ? 1.0f : desiredGain);
             float diff = clampedTarget - currentGain;
             if (Math.Abs(diff) < 0.002f)
@@ -714,8 +722,10 @@ public static class SystemAudioLoopback
             }
             else
             {
-                // Fast dip (~60 ms), gentle recovery (~300 ms).
-                float alpha = diff < 0.0f ? 0.28f : 0.06f;
+                // Wall-clock exponential smoothing so attack (~45 ms tau) and
+                // recovery (~220 ms tau) stay consistent on both 1 ms and 15.6 ms Windows timers.
+                float tauSec = diff < 0.0f ? 0.045f : 0.220f;
+                float alpha = 1.0f - (float)Math.Exp(-dtSec / tauSec);
                 currentGain += diff * alpha;
             }
 
@@ -804,6 +814,7 @@ public static class SystemAudioLoopback
                             {
                                 ts = new TrackedSession();
                                 ts.InstanceId = instId;
+                                ts.ProcessId = pid;
                                 ts.OriginalVolume = curVol;
                                 ts.LastWrittenVolume = curVol;
                                 tracked[instId] = ts;
@@ -892,9 +903,29 @@ public static class SystemAudioLoopback
                             ISimpleAudioVolume vol = ctrl as ISimpleAudioVolume;
                             if (ctrl2 == null || vol == null) continue;
                             string instId;
-                            if (ctrl2.GetSessionInstanceIdentifier(out instId) < 0 || string.IsNullOrEmpty(instId)) continue;
+                            if (ctrl2.GetSessionInstanceIdentifier(out instId) < 0 || string.IsNullOrEmpty(instId))
+                            {
+                                uint fallbackPid;
+                                if (ctrl2.GetProcessId(out fallbackPid) < 0) continue;
+                                instId = "pid:" + fallbackPid.ToString(CultureInfo.InvariantCulture) + ":" + i.ToString(CultureInfo.InvariantCulture);
+                            }
                             TrackedSession ts;
-                            if (!tracked.TryGetValue(instId, out ts)) continue;
+                            if (!tracked.TryGetValue(instId, out ts))
+                            {
+                                uint fallbackPid;
+                                if (ctrl2.GetProcessId(out fallbackPid) >= 0 && fallbackPid > 0)
+                                {
+                                    foreach (TrackedSession candidate in tracked.Values)
+                                    {
+                                        if (candidate.ProcessId == fallbackPid && candidate.InstanceId.StartsWith("pid:", StringComparison.Ordinal))
+                                        {
+                                            ts = candidate;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (ts == null) continue;
+                            }
                             vol.SetMasterVolume(Math.Max(0.0f, Math.Min(1.0f, ts.OriginalVolume)), ref ctx);
                         }
                         catch { }
@@ -954,6 +985,7 @@ public static class SystemAudioLoopback
                         {
                             targetLocalGain = 1.0f;
                             stopping = true;
+                            RestoreActiveVolumesSafe();
                             break;
                         }
                         if (line.StartsWith("gain ", StringComparison.Ordinal))
@@ -971,6 +1003,7 @@ public static class SystemAudioLoopback
             catch (IOException) { }
             targetLocalGain = 1.0f;
             stopping = true;
+            RestoreActiveVolumesSafe();
         });
         watchStdin.IsBackground = true;
         watchStdin.Start();

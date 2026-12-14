@@ -222,7 +222,11 @@
     "localMute": "Mute for you",
     "localUnmute": "Unmute for you",
     "attenuationOnSelf": "Also when I speak",
-    "localAudioUnavailableBrowser": "In the browser, local volume and ducking work when sharing a Tab (or use Axon Desktop for windows and entire screens)."
+    "localAudioUnavailableBrowser": "In the browser, local volume and ducking work when sharing a Tab (or use Axon Desktop for windows and entire screens).",
+    "browserLimitTitle": "Browser audio limitation",
+    "browserLimitBadge": "Browser limit",
+    "switchToTabShare": "Share a Tab instead",
+    "useDesktopApp": "Get Axon Desktop"
   },
   "streamDiagnostics": {
     "publisherNetwork": "The streamer's network is unstable",

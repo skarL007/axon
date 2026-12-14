@@ -222,7 +222,11 @@
     "localMute": "Couper le son pour vous",
     "localUnmute": "Rétablir le son pour vous",
     "attenuationOnSelf": "Aussi quand je parle",
-    "localAudioUnavailableBrowser": "Dans le navigateur, le volume local et l’atténuation fonctionnent lors du partage d’un onglet (ou utilisez Axon Desktop pour les fenêtres et écrans entiers)."
+    "localAudioUnavailableBrowser": "Dans le navigateur, le volume local et l’atténuation fonctionnent lors du partage d’un onglet (ou utilisez Axon Desktop pour les fenêtres et écrans entiers).",
+    "browserLimitTitle": "Limite audio du navigateur",
+    "browserLimitBadge": "Limite du navigateur",
+    "switchToTabShare": "Partager un onglet",
+    "useDesktopApp": "Obtenir Axon Desktop"
   },
   "streamDiagnostics": {
     "publisherNetwork": "Le réseau du diffuseur est instable",

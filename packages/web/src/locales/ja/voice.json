@@ -222,7 +222,11 @@
     "localMute": "自分だけミュート",
     "localUnmute": "自分のミュートを解除",
     "attenuationOnSelf": "自分が話すときも下げる",
-    "localAudioUnavailableBrowser": "ブラウザではタブ共有時にローカル音量とダッキングが機能します（ウィンドウや画面全体はAxonデスクトップアプリをご利用ください）。"
+    "localAudioUnavailableBrowser": "ブラウザではタブ共有時にローカル音量とダッキングが機能します（ウィンドウや画面全体はAxonデスクトップアプリをご利用ください）。",
+    "browserLimitTitle": "ブラウザ音声の制限",
+    "browserLimitBadge": "ブラウザ制限",
+    "switchToTabShare": "タブ共有に切り替える",
+    "useDesktopApp": "Axon デスクトップを入手"
   },
   "streamDiagnostics": {
     "publisherNetwork": "配信者の回線が不安定です",

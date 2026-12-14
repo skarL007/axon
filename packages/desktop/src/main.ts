@@ -2229,7 +2229,9 @@ if (!gotTheLock) {
     closeSplashWindow();
     stopActivityDetection();
     keybindManager.stop();
-    systemAudioLoopback.killAll();
+    // Send graceful stop first so system-audio-loopback.exe restores Windows
+    // ISimpleAudioVolume before the process exits; will-quit is the hard kill fallback.
+    systemAudioLoopback.stopAll();
     // Mirror NSIS `autoInstallOnAppQuit` for portable builds: if a verified
     // update is already staged on disk and wasn't already dispatched by
     // "Restart now", swap it cleanly as the app exits.
@@ -2241,5 +2243,9 @@ if (!gotTheLock) {
         console.warn('[update] Portable apply-on-quit skipped:', err);
       }
     }
+  });
+
+  app.on('will-quit', () => {
+    systemAudioLoopback.killAll();
   });
 }

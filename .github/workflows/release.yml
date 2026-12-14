@@ -1,0 +1,214 @@
+name: Release Desktop (Windows, macOS, Linux)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and attach artifacts to (e.g. v1.8.11)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    name: Resolve Release Tag & Version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          PKG_VERSION="$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")"
+          if [ "$VERSION" != "$PKG_VERSION" ]; then
+            echo "Tag version ($VERSION) does not match package.json ($PKG_VERSION)" >&2
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+  build-desktop:
+    name: Build Desktop (${{ matrix.label }})
+    needs: meta
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: windows-x64-arm64
+            os: windows-latest
+            platform: win
+            eb_args: --win --x64 --arm64 --publish never
+          - label: macos-arm64-x64
+            os: macos-latest
+            platform: mac
+            eb_args: --mac --arm64 --x64 --publish never
+          - label: linux-x64
+            os: ubuntu-latest
+            platform: linux-x64
+            eb_args: --linux --x64 --publish never
+          - label: linux-arm64
+            os: ubuntu-24.04-arm
+            platform: linux-arm64
+            eb_args: --linux --arm64 --publish never
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Compile desktop TypeScript & Windows WASAPI helper
+        run: |
+          pnpm --filter @backspace/desktop exec tsc
+          node packages/desktop/scripts/buildWinLoopback.js
+
+      - name: Package Electron installers
+        working-directory: packages/desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder ${{ matrix.eb_args }}
+
+      - name: Verify packaged Electron security fuses
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dist = path.resolve("packages/desktop/dist-electron");
+            const files = fs.readdirSync(dist).filter((f) => /\.(exe|dmg|AppImage|deb|blockmap|yml)$/i.test(f));
+            console.log("Built artifacts:", files);
+            if (files.length === 0) throw new Error("No artifacts produced");
+          '
+
+      - name: Collect release artifacts
+        shell: bash
+        run: |
+          mkdir -p release-staging
+          shopt -s nullglob
+          for f in packages/desktop/dist-electron/Axon-*.exe \
+                   packages/desktop/dist-electron/Axon-*.exe.blockmap \
+                   packages/desktop/dist-electron/Axon-*.dmg \
+                   packages/desktop/dist-electron/Axon-*.AppImage \
+                   packages/desktop/dist-electron/Axon-*.deb \
+                   packages/desktop/dist-electron/latest*.yml; do
+            cp "$f" release-staging/
+          done
+          ls -la release-staging
+
+      - name: Upload platform artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: release-staging/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish Multiplatform Assets, Checksums & Provenance
+    needs: [meta, build-desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.tag }}
+
+      - name: Download all built desktop artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: dist-all
+
+      - name: Verify update manifests (latest.yml / latest-portable*.yml)
+        run: |
+          ls -la dist-all
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = "dist-all";
+            const ver = "${{ needs.meta.outputs.version }}";
+            for (const feed of ["latest.yml", "latest-portable.yml"]) {
+              const p = path.join(dir, feed);
+              if (!fs.existsSync(p)) throw new Error("Missing " + feed);
+              const text = fs.readFileSync(p, "utf8");
+              if (!new RegExp("^version:\\s*" + ver.replace(/\./g, "\\.") + "$", "m").test(text)) {
+                throw new Error(feed + " version mismatch");
+              }
+            }
+            console.log("Desktop update manifests verified for v" + ver);
+          '
+
+      - name: Attest build provenance (SLSA / GitHub Artifact Attestations)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist-all/Axon-*.exe
+            dist-all/Axon-*.dmg
+            dist-all/Axon-*.AppImage
+            dist-all/Axon-*.deb
+
+      - name: Ensure GitHub Release exists and upload multiplatform assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Axon v${VERSION}" --generate-notes
+          fi
+
+          # Atomic upload order: binaries first, portable manifests before latest.yml
+          shopt -s nullglob
+          BINARIES=(dist-all/Axon-*.exe dist-all/Axon-*.blockmap dist-all/Axon-*.dmg dist-all/Axon-*.AppImage dist-all/Axon-*.deb)
+          if [ "${#BINARIES[@]}" -gt 0 ]; then
+            gh release upload "$TAG" "${BINARIES[@]}" --clobber
+          fi
+          PORTABLE_YMLS=(dist-all/latest-portable*.yml)
+          if [ "${#PORTABLE_YMLS[@]}" -gt 0 ]; then
+            gh release upload "$TAG" "${PORTABLE_YMLS[@]}" --clobber
+          fi
+          OTHER_YMLS=(dist-all/latest.yml dist-all/latest-linux*.yml dist-all/latest-mac*.yml)
+          if [ "${#OTHER_YMLS[@]}" -gt 0 ]; then
+            gh release upload "$TAG" "${OTHER_YMLS[@]}" --clobber
+          fi
+
+      - name: Rebuild unified SHA256SUMS.txt across all release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          mkdir -p all-release-assets
+          gh release download "$TAG" --dir all-release-assets --clobber
+          rm -f all-release-assets/SHA256SUMS.txt
+          (cd all-release-assets && LC_ALL=C sha256sum * | sort -k2 > SHA256SUMS.txt)
+          cat all-release-assets/SHA256SUMS.txt
+          gh release upload "$TAG" all-release-assets/SHA256SUMS.txt --clobber

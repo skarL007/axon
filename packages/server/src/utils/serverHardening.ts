@@ -1,6 +1,19 @@
 import type { FastifyError, FastifyInstance, FastifyRequest } from 'fastify';
 
 /**
+ * Converts a configured trusted proxy hop count into a Fastify 5 `trustProxy`
+ * option. Fastify 5.12+ fails closed on bare numeric `trustProxy` values, so
+ * positive hop counts are expressed as an explicit hop-bounded predicate and
+ * zero returns `false`.
+ */
+export function buildTrustProxyOption(
+  hops: number,
+): false | ((address: string, hop: number) => boolean) {
+  if (!Number.isInteger(hops) || hops <= 0) return false;
+  return (_address: string, hop: number) => hop < hops;
+}
+
+/**
  * Scrub query parameters that carry short-lived access tickets (e.g. `?token=...`)
  * so they never appear in request logs.
  */

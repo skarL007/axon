@@ -222,7 +222,11 @@
     "localMute": "仅为自己静音",
     "localUnmute": "取消本地静音",
     "attenuationOnSelf": "我说话时也降低音量",
-    "localAudioUnavailableBrowser": "在浏览器中，共享标签页时可使用本地音量和自动压低（共享窗口或整个屏幕请使用 Axon 桌面版）。"
+    "localAudioUnavailableBrowser": "在浏览器中，共享标签页时可使用本地音量和自动压低（共享窗口或整个屏幕请使用 Axon 桌面版）。",
+    "browserLimitTitle": "浏览器音频限制",
+    "browserLimitBadge": "浏览器限制",
+    "switchToTabShare": "改用标签页共享",
+    "useDesktopApp": "获取 Axon 桌面版"
   },
   "streamDiagnostics": {
     "publisherNetwork": "推流端网络不稳定",

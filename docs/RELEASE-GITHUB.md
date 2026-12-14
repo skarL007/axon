@@ -63,9 +63,9 @@ rm -rf "$BUILD_DIR/tmp/dist"
 
 ---
 
-## 3. Compile `Axon Servidor.exe`, Assemble `Axon-Servidor.zip` & `Migrar-Axon-Servidor.zip`
+## 3. Compile `Axon Servidor.exe`, Assemble `Axon-Servidor.zip`, `Axon-Servidor-Setup.exe` & `Migrar-Axon-Servidor.zip`
 
-On Windows (PowerShell, .NET Framework 4 `csc.exe` + Python 3):
+On Windows (PowerShell, .NET Framework 4 `csc.exe`, NSIS `makensis.exe`, and Python 3):
 
 ```powershell
 # Compile Axon Servidor.exe (strict C# 5, /warnaserror) and build Axon-Servidor.zip
@@ -74,10 +74,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File server-portable\instalador\m
   -Fonte .\build-portatil\codigo-fonte\axon-portatil-codigo-fonte.tar.gz `
   -Saida .\build-portatil\saida
 
-# Copy versioned portable server archive
-Copy-Item .\build-portatil\saida\Axon-Servidor.zip .\release-assets\Axon-Servidor-1.8.3.zip
+# Copy versioned portable server archive & standalone launcher
+Copy-Item .\build-portatil\saida\Axon-Servidor.zip ".\release-assets\Axon-Servidor-$VERSION.zip"
+Copy-Item ".\build-portatil\saida\Axon-Servidor\Axon Servidor.exe" .\release-assets\Axon-Servidor.exe
 
-# Build lightweight legacy migration updater (~190 KB)
+# Build 1-click Windows Setup installer (.exe) via NSIS
+makensis /DVERSION=$VERSION `
+  /DPAYLOAD_DIR=..\..\build-portatil\saida\Axon-Servidor `
+  /DICON_FILE=..\..\assets\brand\axon.ico `
+  /DOUT_FILE=..\..\release-assets\Axon-Servidor-$VERSION-Setup.exe `
+  server-portable\instalador\axon-servidor-setup.nsi
+
+# Build lightweight legacy migration updater (~212 KB)
 python server-portable\migracao\montar-migracao.py `
   --require-exe `
   --exe ".\build-portatil\saida\Axon-Servidor\Axon Servidor.exe" `
@@ -140,7 +148,7 @@ gh release create "v${VERSION}" \
   --generate-notes
 ```
 
-> **Note:** Add Desktop client binaries (`Axon-<ver>-win-x64.exe`, `Axon-<ver>-win-x64-portable.exe`, `Axon-<ver>-mac-*.dmg/.zip`, `latest.yml`, `latest-portable.yml`, `latest-mac.yml`) to the same release when publishing Desktop builds alongside the Portable Server.
+> **Automated Multiplatform Desktop Builds (`.github/workflows/release.yml`):** Pushing tag `v<VERSION>` automatically triggers GitHub Actions to build and attest Desktop packages for **Windows (x64 & ARM64 NSIS + Portable)**, **macOS (ARM64 & x64 DMG, ad-hoc signed after Electron Security Fuses)**, and **Linux (x64 & ARM64 AppImage + deb)**, upload them in atomic manifest order (`latest-portable*.yml` before `latest.yml`), generate SLSA build provenance attestations (`actions/attest-build-provenance`), and regenerate the unified `SHA256SUMS.txt` covering all release assets.
 
 ---
 

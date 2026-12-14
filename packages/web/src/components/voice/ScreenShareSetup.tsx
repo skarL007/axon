@@ -817,8 +817,37 @@ export function ScreenShareSetup() {
                               <span>{t(stagedTabAudio ? 'voice:screenPicker.audioTabIncluded' : 'voice:screenPicker.audioIncluded')}</span>
                             </div>
                             {!electron && !stagedTabAudio && (
-                              <div role="note" className="text-[11px] text-accent-amber mt-1 max-w-md leading-snug">
-                                {t('voice:screenPicker.browserSystemAudioEchoHint')}
+                              <div role="note" className="mt-1.5 max-w-md space-y-1.5">
+                                <div className="text-[11px] text-accent-amber leading-snug">
+                                  {t('voice:screenPicker.browserSystemAudioEchoHint')}
+                                </div>
+                                <div className="text-[11px] text-white/75 leading-snug">
+                                  {t('voice:stream.localAudioUnavailableBrowser')}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                  {audioCapable && (
+                                    <button
+                                      type="button"
+                                      data-testid="setup-switch-tab-btn"
+                                      disabled={staging}
+                                      onClick={() => void stage(undefined, undefined, true)}
+                                      className="px-2.5 py-1 rounded-md bg-accent-primary/90 hover:bg-accent-primary text-white text-[11px] font-medium transition-colors disabled:opacity-40"
+                                    >
+                                      {t('voice:stream.switchToTabShare')}
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    data-testid="setup-get-desktop-btn"
+                                    onClick={() => {
+                                      handleClose();
+                                      useUIStore.getState().openModal('userSettings', { tab: 'desktop' });
+                                    }}
+                                    className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/15 text-white/90 text-[11px] font-medium transition-colors"
+                                  >
+                                    {t('voice:stream.useDesktopApp')}
+                                  </button>
+                                </div>
                               </div>
                             )}
                           </>

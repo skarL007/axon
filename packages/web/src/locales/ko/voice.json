@@ -222,7 +222,11 @@
     "localMute": "나에게만 음소거",
     "localUnmute": "내 음소거 해제",
     "attenuationOnSelf": "내가 말할 때도 낮추기",
-    "localAudioUnavailableBrowser": "브라우저에서는 탭 공유 시 로컬 볼륨과 자동 낮춤이 작동합니다(창 및 전체 화면은 Axon 데스크톱 앱을 사용하세요)."
+    "localAudioUnavailableBrowser": "브라우저에서는 탭 공유 시 로컬 볼륨과 자동 낮춤이 작동합니다(창 및 전체 화면은 Axon 데스크톱 앱을 사용하세요).",
+    "browserLimitTitle": "브라우저 오디오 제한",
+    "browserLimitBadge": "브라우저 제한",
+    "switchToTabShare": "탭 공유로 전환",
+    "useDesktopApp": "Axon 데스크톱 받기"
   },
   "streamDiagnostics": {
     "publisherNetwork": "방송자의 네트워크가 불안정합니다",

@@ -1,6 +1,6 @@
 {
   "name": "@backspace/desktop",
-  "version": "1.8.10",
+  "version": "1.8.11",
   "private": true,
   "license": "AGPL-3.0-only",
   "description": "Axon",
@@ -16,6 +16,7 @@
     "build:all": "tsc && node scripts/buildWinLoopback.js && electron-builder --mac --win --linux --arm64 --x64",
     "clean": "rm -rf dist dist-electron",
     "test": "vitest run",
+    "test:win-loopback-real": "node scripts/testWinLoopbackReal.mjs",
     "test:watch": "vitest",
     "postinstall": "electron-rebuild -f -w uiohook-napi || node -e \"console.warn('[desktop] uiohook-napi native rebuild skipped - needs build tools (make, g++, python3). Only required to RUN the desktop app; the server, web client, and Docker image are unaffected.')\""
   },
@@ -27,9 +28,9 @@
   "devDependencies": {
     "@electron/fuses": "^2.1.3",
     "@electron/rebuild": "^4.2.0",
-    "electron": "^43.7.5",
-    "electron-builder": "^26.15.3",
+    "electron": "^43.8.1",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.7.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

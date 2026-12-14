@@ -36,6 +36,7 @@ import { soundboardRoutes } from './routes/soundboard.js';
 import { emojiRoutes } from './routes/emojis.js';
 import { buildCspHeaderValue, CSP_REPORT_GROUP, CSP_REPORT_PATH } from './utils/csp.js';
 import {
+  buildTrustProxyOption,
   createLoggerConfig,
   registerEmptyBodyParser,
   registerGlobalErrorHandler,
@@ -63,7 +64,7 @@ async function main(): Promise<void> {
     // `X-Forwarded-For`, so a client cannot pick the address its rate limits
     // are counted under. `TRUSTED_PROXY_HOPS` in config.ts carries what the
     // number means and when an operator changes it.
-    trustProxy: config.trustedProxyHops,
+    trustProxy: buildTrustProxyOption(config.trustedProxyHops),
     logger: createLoggerConfig(),
   });
 
@@ -249,11 +250,11 @@ async function main(): Promise<void> {
           file === 'version.json' ||
           file.startsWith('workbox-')
         ) {
-          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-          res.setHeader('Pragma', 'no-cache');
-          res.setHeader('Expires', '0');
+          res.header('Cache-Control', 'no-cache, no-store, must-revalidate');
+          res.header('Pragma', 'no-cache');
+          res.header('Expires', '0');
         } else if (normalized.includes('/assets/')) {
-          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.header('Cache-Control', 'public, max-age=31536000, immutable');
         }
       },
     });
@@ -284,9 +285,9 @@ async function main(): Promise<void> {
       setHeaders: (res, pathName) => {
         const lower = path.basename(pathName).toLowerCase();
         if (lower.endsWith('.yml') || lower.endsWith('.json') || lower.endsWith('.zip')) {
-          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-          res.setHeader('Pragma', 'no-cache');
-          res.setHeader('Expires', '0');
+          res.header('Cache-Control', 'no-cache, no-store, must-revalidate');
+          res.header('Pragma', 'no-cache');
+          res.header('Expires', '0');
         }
       },
     });

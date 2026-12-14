@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { buildTrustProxyOption } from './utils/serverHardening.js';
 
 /**
  * Two things are under test here, and they are two halves of one value.
@@ -22,7 +23,7 @@ async function loadHops(): Promise<number> {
 }
 
 async function clientAddress(headers: Record<string, string>, hops: number): Promise<string> {
-  const app: FastifyInstance = Fastify({ trustProxy: hops });
+  const app: FastifyInstance = Fastify({ trustProxy: buildTrustProxyOption(hops) });
   app.get('/whoami', async (request) => ({ ip: request.ip }));
   try {
     const response = await app.inject({ method: 'GET', url: '/whoami', headers });

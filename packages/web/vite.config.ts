@@ -72,6 +72,21 @@ function emitVersionManifest(): Plugin {
 }
 
 export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-livekit', test: /node_modules[\\/](?:livekit-client|@livekit)[\\/]/ },
+            { name: 'vendor-react', test: /node_modules[\\/](?:react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+            { name: 'vendor-emoji', test: /node_modules[\\/](?:@emoji-mart|emoji-mart)[\\/]/ },
+            { name: 'vendor-i18n', test: /node_modules[\\/](?:i18next|react-i18next)[\\/]/ },
+            { name: 'vendor-markdown', test: /node_modules[\\/](?:react-markdown|remark-gfm|micromark|mdast|hast|unist|prism-react-renderer)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     devCspPreamble(),
     react(),

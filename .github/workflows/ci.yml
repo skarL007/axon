@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Tests & Build Invariants
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check i18n parity across all 10 locales
+        run: node scripts/check-i18n.mjs
+
+      - name: Build shared package
+        run: pnpm --filter @backspace/shared build
+
+      - name: Typecheck server, web, and desktop
+        run: |
+          pnpm --filter @backspace/server exec tsc --noEmit
+          pnpm --filter @backspace/web exec tsc --noEmit
+          pnpm --filter @backspace/desktop exec tsc --noEmit
+
+      - name: Run server unit tests
+        run: pnpm --filter @backspace/server test
+
+      - name: Run web unit tests
+        run: pnpm --filter @backspace/web test
+
+      - name: Run desktop unit tests
+        run: pnpm --filter @backspace/desktop test
+
+      - name: Build web bundle & check build invariants
+        run: |
+          pnpm --filter @backspace/web build
+          node scripts/check-build-invariants.mjs
+
+      - name: Test Portable Server updater and Owner Admin Panel v2
+        run: |
+          bash server-portable/teste/teste-axon-update.sh
+          python3 -m unittest -v server-portable/teste/teste_painel.py
+
+  windows-native-helper:
+    name: Windows WASAPI Loopback Helper Build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Compile SystemAudioLoopback.cs (C# 5 / .NET 4.x)
+        run: node packages/desktop/scripts/buildWinLoopback.js
+
+      - name: Compile AxonServidor.cs launcher (/warnaserror)
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          & $csc /nologo /warnaserror /target:winexe /optimize+ /codepage:65001 `
+            "/win32icon:assets/brand/axon.ico" `
+            /r:System.Windows.Forms.dll /r:System.Drawing.dll `
+            "/out:$env:RUNNER_TEMP\AxonServidor-ci.exe" `
+            server-portable/instalador/AxonServidor.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

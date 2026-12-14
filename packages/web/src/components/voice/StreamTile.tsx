@@ -7,6 +7,9 @@ import { useVoiceStore } from '../../stores/voiceStore';
 import { useContextMenuStore, type ContextMenuItem } from '../../stores/contextMenuStore';
 import { getActiveRoom, setStreamSubscription } from '../../hooks/useLiveKit';
 import { stopScreenShare, changeScreenShare, effectiveScreenShareConfig } from '../../utils/screenShare';
+import { openScreenShareSetup } from '../../stores/screenShareSetupStore';
+import { isElectron } from '../../platform/platform';
+import { browserCanCaptureDisplayAudio } from '../../utils/systemAudioLoopback';
 import { useStreamHostLimits } from '../../utils/streamHostLimits';
 import { DEFAULT_STREAMING_LIMITS } from '../../stores/settingsStore';
 import { encodeStreamWatch } from '../../utils/streamWatchProtocol';
@@ -477,6 +480,22 @@ export function StreamTile({ tile, large, stats, inCinemaStage = false }: Stream
             key: 'local-stream-attenuation',
             type: 'custom',
             render: () => React.createElement(StreamAttenuationItem),
+          });
+        } else if (tileHasAudio && !isElectron() && browserCanCaptureDisplayAudio()) {
+          items.push({ key: 'local-audio-tab-sep', type: 'separator' });
+          items.push({
+            key: 'switch-to-tab-audio',
+            type: 'action',
+            label: t('voice:stream.switchToTabShare'),
+            icon: React.createElement('svg', { width: 14, height: 14, viewBox: '0 0 24 24', fill: 'currentColor', className: 'flex-shrink-0' },
+              React.createElement('path', { d: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z' }),
+            ),
+            onClick: async () => {
+              const room = getActiveRoom();
+              if (room) await stopScreenShare(room);
+              useVoiceStore.getState().setScreenShareConfig({ shareAudio: true });
+              openScreenShareSetup('tab-audio');
+            },
           });
         }
       } else {
