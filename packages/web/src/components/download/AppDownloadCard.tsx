@@ -172,8 +172,7 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
   };
 
   let blocks: JSX.Element[] = [];
-  const hasAnyLocalFeed = state.phase === 'ready' && Boolean(state.windows || state.mac || state.server);
-  const githubFallback = state.phase === 'ready' && !hasAnyLocalFeed
+  const githubFallback = state.phase === 'ready' && (!state.windows || !state.server)
     ? buildGitHubReleaseFallback(instanceInfo?.version)
     : null;
   const hasLocalDesktop = state.phase === 'ready' && Boolean(state.windows || state.mac);
@@ -181,7 +180,8 @@ export function AppDownloadCard(props: { headingLevel?: 'h1' | 'h2' }): JSX.Elem
 
   if (state.phase === 'ready' && hasLocalDesktop) {
     const onMac = state.platform.os === 'mac';
-    const windows = state.windows ? windowsBlock(state.windows, !onMac) : null;
+    const windowsRelease = state.windows ?? githubFallback?.windows;
+    const windows = windowsRelease ? windowsBlock(windowsRelease, !onMac) : null;
     // Off a Mac the visitor's own CPU says nothing about the Mac they mean, so
     // the Apple silicon build, what nearly every Mac sold now runs, leads.
     const mac = macBlock(state.mac, onMac, onMac ? state.platform.arch : 'arm64');

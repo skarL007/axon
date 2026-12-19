@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { getSpaceGradient } from '../../utils/gradients';
 import { hasPermissionBit, PermissionBits } from '../../utils/permissions';
 import type { Channel } from '@backspace/shared';
+import { FirstSpace } from './FirstSpace';
 import { AxonMark } from '../ui/AxonMark';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { TransferOwnershipModal } from '../modals/TransferOwnershipModal';
@@ -116,7 +117,7 @@ export function MobileSpacesScreen() {
 
   // Auto-select first space if none selected
   useEffect(() => {
-    if (!selectedSpaceId && spaces.length > 0 && spaces[0]) {
+    if (spaces[0] && !spaces.some(s => s.id === selectedSpaceId)) {
       setSelectedSpaceId(spaces[0].id);
     }
   }, [selectedSpaceId, spaces]);
@@ -898,6 +899,7 @@ export function MobileSpacesScreen() {
         )}
 
         {/* Channel list */}
+        {spaces.length === 0 ? <FirstSpace /> : (
         <div className="flex-1 overflow-y-auto px-2 py-2">
           {showChannelSkeleton ? (
             <div className="px-1 pt-1" role="status" aria-label={t('spaces:channels.loading')}>
@@ -1015,6 +1017,7 @@ export function MobileSpacesScreen() {
             </>
           )}
         </div>
+        )}
       </div>
 
       {/* Add Space bottom sheet */}

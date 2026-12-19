@@ -121,7 +121,7 @@ describe('ResourceMonitorWidget', () => {
     expect(pill).toBeTruthy();
     expect(pill.textContent).toContain('2.4%');
     expect(pill.textContent).toContain('4.7%');
-    expect(pill.textContent).toContain('60 fps');
+    expect(pill.textContent).toContain('FPS 60');
 
     fireEvent.click(pill);
     const popover = container.querySelector('[data-resource-monitor-popover="true"]') as HTMLElement;

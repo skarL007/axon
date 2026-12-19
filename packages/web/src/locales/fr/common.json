@@ -126,9 +126,19 @@
       "authDone": "Auth. prête",
       "serversPending": "Synchronisation des serveurs…",
       "serversDone": "Serveurs prêts",
-      "voicePending": "Préparation de LiveKit…",
-      "voiceDone": "LiveKit prêt"
+      "voicePending": "Ouverture d’Axon…",
+      "voiceDone": "Prêt"
     }
+  },
+  "firstSpace": {
+    "spaces": "Espaces",
+    "messages": "Messages",
+    "you": "Vous",
+    "title": "On se retrouve ici ?",
+    "hint": "Utilisez votre invitation ou créez un espace pour vos amis.",
+    "join": "Rejoindre sur invitation",
+    "create": "Créer mon espace",
+    "error": "Impossible de charger vos espaces."
   },
   "chrome": {
     "toggleMemberList": "Afficher/masquer la liste des membres",

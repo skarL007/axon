@@ -18,6 +18,7 @@ import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { getAvatarGradient } from '../../utils/gradients';
 import { api } from '../../api/client';
+import { FirstSpace } from '../layout/FirstSpace';
 import { Mascot } from '../ui/Mascot';
 import { emitAxonEnvEvent, type AxonAccentKey } from '../ui/axonEnvironmentBus';
 import { CyberpunkBackdrop } from '../auth/CyberpunkBackdrop';
@@ -149,6 +150,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
   const userActivities = useActivityStore((s) => s.userActivities);
   const pushMobileScreen = useUIStore((s) => s.pushMobileScreen);
 
+  const noSpaces = useSpaceStore(s => s.spaces.length === 0);
   const onlineFriends = friends.filter(f => f.status !== 'offline');
   const pendingIncoming = requests.filter(r => r.status === 'pending' && r.user?.id === r.fromId);
   const pendingOutgoing = requests.filter(r => r.status === 'pending' && r.user?.id === r.toId);
@@ -269,6 +271,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
 
     switch (activeTab) {
       case 'online':
+        if (!mobile && noSpaces && !friends.length && !requests.length) return <FirstSpace />;
         if (onlineFriends.length === 0) {
           return (
             <div
@@ -587,7 +590,7 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="hidden wide:block text-txt-tertiary shrink-0" aria-hidden="true">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
             </svg>
-            <span className="font-bold text-sm wide:text-base text-txt-primary">{t('common:labels.friends')}</span>
+            <span className="hidden wide:inline font-bold text-sm wide:text-base text-txt-primary">{t('common:labels.friends')}</span>
           </div>
           <div className="hidden wide:block w-[1px] h-6 bg-surface-elevated mx-1 shrink-0" />
           <div className="flex items-center gap-1.5 wide:gap-4 flex-1 min-w-0 overflow-x-auto no-scrollbar">
@@ -601,18 +604,20 @@ export function FriendsPage({ mobile }: FriendsPageProps) {
                 </span>
               )}
             </TabButton>
+          </div>
+          <div className="shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('add')}
               className={`shrink-0 whitespace-nowrap min-h-[36px] wide:min-h-0 px-2.5 py-1 rounded text-[14px] font-medium transition-all ${
-                activeTab === 'add' ? 'text-status-online bg-transparent' : 'bg-status-online text-surface-base hover:bg-status-online/90'
+                activeTab === 'add' ? 'text-status-online bg-transparent' : 'bg-surface-elevated text-txt-link hover:bg-interactive-hover'
               }`}
             >
               {t('social:tabs.add')}
             </button>
           </div>
           <div className="ml-auto flex items-center gap-1 shrink-0">
-            <MemberListToggleButton />
+            {friends.length > 0 && <MemberListToggleButton />}
           </div>
         </div>
       )}

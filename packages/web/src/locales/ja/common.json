@@ -126,9 +126,19 @@
       "authDone": "認証OK",
       "serversPending": "サーバーを同期中...",
       "serversDone": "サーバーOK",
-      "voicePending": "LiveKitを準備中...",
-      "voiceDone": "LiveKit準備完了"
+      "voicePending": "Axon を開いています…",
+      "voiceDone": "準備完了"
     }
+  },
+  "firstSpace": {
+    "spaces": "スペース",
+    "messages": "メッセージ",
+    "you": "自分",
+    "title": "仲間と集まろう",
+    "hint": "招待を使うか、友達と過ごすスペースを作りましょう。",
+    "join": "招待で参加",
+    "create": "スペースを作成",
+    "error": "スペースを読み込めませんでした。"
   },
   "chrome": {
     "toggleMemberList": "メンバー一覧を表示/非表示",

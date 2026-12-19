@@ -126,9 +126,19 @@
       "authDone": "Autenticação OK",
       "serversPending": "Sincronizando servidores...",
       "serversDone": "Servidores OK",
-      "voicePending": "Preparando LiveKit...",
-      "voiceDone": "LiveKit pronto"
+      "voicePending": "Abrindo o Axon…",
+      "voiceDone": "Tudo pronto"
     }
+  },
+  "firstSpace": {
+    "spaces": "Espaços",
+    "messages": "Conversas",
+    "you": "Você",
+    "title": "Vamos reunir a turma?",
+    "hint": "Use o convite que recebeu ou crie um espaço para seus amigos.",
+    "join": "Entrar com convite",
+    "create": "Criar meu espaço",
+    "error": "Não foi possível carregar seus espaços."
   },
   "chrome": {
     "toggleMemberList": "Mostrar/ocultar lista de membros",

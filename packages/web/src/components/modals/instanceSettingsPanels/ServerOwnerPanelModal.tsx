@@ -165,7 +165,10 @@ export function ServerOwnerPanelModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose, qrModal]);
 
+  const fetching = useRef(false);
   const fetchSnapshot = useCallback(async (silent = false) => {
+    if (fetching.current || (silent && document.hidden)) return;
+    fetching.current = true;
     if (!silent) setLoading(true);
     try {
       const data = await api.admin.serverPanel();
@@ -178,6 +181,7 @@ export function ServerOwnerPanelModal({
       if (!mountedRef.current) return;
       setError(t('admin:serverPanelModal.loadFailed'));
     } finally {
+      fetching.current = false;
       if (mountedRef.current && !silent) setLoading(false);
     }
   }, [t]);
@@ -493,7 +497,7 @@ export function ServerOwnerPanelModal({
                 {t('admin:ownerPanel.openLocalHostButton', { port: localHostPort })}
               </button>
             )}
-            <div className="text-[11px] text-slate-500 truncate">
+            <div className="text-[11px] text-slate-400 truncate">
               {publicUrl || t('admin:serverPanelModal.integratedBadge')}
             </div>
           </div>
@@ -1091,19 +1095,19 @@ export function ServerOwnerPanelModal({
                       <div className="text-sm font-bold text-white mb-2">{t('admin:serverPanelModal.diagnostics.runtimeTitle')}</div>
                       <div className="grid grid-cols-1 desktop:grid-cols-2 gap-2 text-slate-300">
                         <div>
-                          <span className="text-slate-500">{t('admin:serverPanelModal.diagnostics.version')}: </span>
+                          <span className="text-slate-400">{t('admin:serverPanelModal.diagnostics.version')}: </span>
                           <span className="font-mono">{`v${snapshot.version}`}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500">{t('admin:serverPanelModal.diagnostics.commit')}: </span>
+                          <span className="text-slate-400">{t('admin:serverPanelModal.diagnostics.commit')}: </span>
                           <span className="font-mono">{snapshot.commit ? snapshot.commit.slice(0, 10) : '—'}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500">{t('admin:serverPanelModal.diagnostics.platform')}: </span>
+                          <span className="text-slate-400">{t('admin:serverPanelModal.diagnostics.platform')}: </span>
                           <span className="font-mono">{snapshot.platform}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500">{t('admin:serverPanelModal.diagnostics.runtime')}: </span>
+                          <span className="text-slate-400">{t('admin:serverPanelModal.diagnostics.runtime')}: </span>
                           <span className="font-mono">{`Node.js ${snapshot.nodeVersion}`}</span>
                         </div>
                       </div>

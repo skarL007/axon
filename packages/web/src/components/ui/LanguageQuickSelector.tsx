@@ -85,7 +85,7 @@ export function LanguageQuickSelector({ className = '', noDrag = false }: Langua
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-label={t('common:language.label')}
+        aria-label={[t('common:language.label'), currentMeta.nativeName].join(' · ')}
         title={t('common:language.label')}
         className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-[#0c1120]/85 hover:bg-[#131a30]/95 backdrop-blur-md border border-white/[0.12] hover:border-sky-400/50 text-xs font-medium text-txt-primary shadow-[0_10px_24px_-12px_rgba(0,0,0,0.8)] transition-all cursor-pointer disabled:opacity-60"
       >

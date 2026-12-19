@@ -126,9 +126,19 @@
       "authDone": "Auth OK",
       "serversPending": "Syncing servers...",
       "serversDone": "Servers OK",
-      "voicePending": "Preparing LiveKit...",
-      "voiceDone": "LiveKit ready"
+      "voicePending": "Opening Axon…",
+      "voiceDone": "Ready"
     }
+  },
+  "firstSpace": {
+    "spaces": "Spaces",
+    "messages": "DMs",
+    "you": "You",
+    "title": "Bring your people together",
+    "hint": "Use an invitation or create a space for your friends.",
+    "join": "Join with an invite",
+    "create": "Create my space",
+    "error": "Could not load your spaces."
   },
   "chrome": {
     "toggleMemberList": "Toggle Member List",

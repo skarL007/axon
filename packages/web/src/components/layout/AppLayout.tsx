@@ -3,7 +3,7 @@ import { isCompactDesktopViewport, isMobileViewport } from '../../platform/inter
 import { useParams, useNavigate } from 'react-router-dom';
 import i18n from '../../i18n';
 import { useAuthStore } from '../../stores/authStore';
-import { useMotionStore } from '../../stores/motionStore';
+import { useMotionReduced } from '../../utils/motion';
 import { SpaceSidebar } from './SpaceSidebar';
 import { ChannelSidebar } from './ChannelSidebar';
 import { MainContent } from './MainContent';
@@ -62,9 +62,9 @@ import { useSocialStore } from '../../stores/socialStore';
 type BootCeremonyStep = 'auth' | 'servers' | 'voice' | 'ready' | 'exiting' | 'done';
 
 const WEB_BOOT_STAGE_MIN_MS = {
-  servers: 720,
-  voice: 1500,
-  ready: 2240,
+  servers: 80,
+  voice: 180,
+  ready: 350,
 } as const;
 
 // Desktop already plays the cold-boot ceremony in splash.html; keep post-splash reveal crisp.
@@ -74,8 +74,8 @@ const ELECTRON_BOOT_STAGE_MIN_MS = {
   ready: 680,
 } as const;
 
-const BOOT_READY_DWELL_MS = 540;
-const BOOT_EXIT_DWELL_MS = 320;
+const BOOT_READY_DWELL_MS = 100;
+const BOOT_EXIT_DWELL_MS = 160;
 const ELECTRON_READY_DWELL_MS = 260;
 const ELECTRON_EXIT_DWELL_MS = 220;
 
@@ -265,7 +265,7 @@ export function AppLayout() {
   const { user, isLoading } = useAuth();
   const token = useAuthStore((s) => s.token);
   const socialLoading = useSocialStore((s) => s.isLoading);
-  const reducedMotion = useMotionStore((s) => s.reducedMotion);
+  const reducedMotion = useMotionReduced();
   const showBootSkeleton = useDelayedLoading(isLoading);
 
   const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);

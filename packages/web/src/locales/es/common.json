@@ -126,9 +126,19 @@
       "authDone": "Autenticación lista",
       "serversPending": "Sincronizando servidores...",
       "serversDone": "Servidores listos",
-      "voicePending": "Preparando LiveKit...",
-      "voiceDone": "LiveKit listo"
+      "voicePending": "Abriendo Axon…",
+      "voiceDone": "Listo"
     }
+  },
+  "firstSpace": {
+    "spaces": "Espacios",
+    "messages": "Chats",
+    "you": "Tú",
+    "title": "¿Reunimos al grupo?",
+    "hint": "Usa tu invitación o crea un espacio para tus amigos.",
+    "join": "Usar invitación",
+    "create": "Crear mi espacio",
+    "error": "No se pudieron cargar tus espacios."
   },
   "chrome": {
     "toggleMemberList": "Mostrar u ocultar lista de miembros",

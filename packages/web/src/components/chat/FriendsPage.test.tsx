@@ -585,7 +585,7 @@ describe('FriendsPage', () => {
 
   describe('Empty state mascot messages', () => {
     it('shows "No one\'s online right now." in online tab when no friends online', () => {
-      useSocialStore.setState({ friends: [], requests: [] });
+      useSocialStore.setState({ friends: [makeFriend({ status: 'offline' })], requests: [] });
       renderFriendsPage();
 
       expect(screen.getByText("Everyone's off watching something else.")).toBeInTheDocument();
@@ -616,6 +616,7 @@ describe('FriendsPage', () => {
 
     it('switches to Add Friend tab when clicking the empty-state "Add a friend" pill', async () => {
       const user = userEvent.setup();
+      useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any] });
       useSocialStore.setState({ friends: [], requests: [] });
       renderFriendsPage();
 
@@ -643,11 +644,12 @@ describe('FriendsPage', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/channels/space-1/voice-1');
     });
 
-    it('opens createSpace modal when quick voice pill is clicked with no spaces joined', async () => {
+    it('waits for READY before offering join and create to a new member', async () => {
       const user = userEvent.setup();
       const openModal = vi.fn();
       useSocialStore.setState({ friends: [], requests: [] });
       useSpaceStore.setState({
+        homeSpacesReady: false,
         spaces: [],
         channels: [],
         voiceChannelIds: new Set(),
@@ -657,11 +659,16 @@ describe('FriendsPage', () => {
       useUIStore.setState({ openModal });
       renderFriendsPage();
 
-      await user.click(screen.getByRole('button', { name: 'Join a voice room' }));
+      expect(screen.queryByRole('button', { name: 'Join with an invite' })).toBeNull();
+      useSpaceStore.setState({ homeSpacesReady: true });
+      await user.click(await screen.findByRole('button', { name: 'Join with an invite' }));
+      expect(openModal).toHaveBeenCalledWith('joinSpace');
+      await user.click(screen.getByRole('button', { name: 'Create my space' }));
       expect(openModal).toHaveBeenCalledWith('createSpace');
     });
 
     it('renders clean 08/12 lounge stage without SynapticField, video, or aura blobs, with live25d hero Axo (w-72 desktop / w-56 mobile)', () => {
+      useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any] });
       useSocialStore.setState({ friends: [], requests: [] });
       const { container, unmount } = renderFriendsPage();
 

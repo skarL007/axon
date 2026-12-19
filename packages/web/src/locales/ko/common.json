@@ -126,9 +126,19 @@
       "authDone": "인증 완료",
       "serversPending": "서버 동기화 중...",
       "serversDone": "서버 준비됨",
-      "voicePending": "LiveKit 준비 중...",
-      "voiceDone": "LiveKit 준비됨"
+      "voicePending": "Axon 여는 중…",
+      "voiceDone": "준비 완료"
     }
+  },
+  "firstSpace": {
+    "spaces": "스페이스",
+    "messages": "메시지",
+    "you": "나",
+    "title": "친구들과 함께해요",
+    "hint": "초대 링크를 사용하거나 친구들을 위한 스페이스를 만드세요.",
+    "join": "초대로 참여",
+    "create": "스페이스 만들기",
+    "error": "스페이스를 불러올 수 없습니다."
   },
   "chrome": {
     "toggleMemberList": "멤버 목록 전환",

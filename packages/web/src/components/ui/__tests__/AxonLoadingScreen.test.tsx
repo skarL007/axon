@@ -38,7 +38,7 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
 
     expect(screen.getByText('Autenticação OK')).toBeInTheDocument();
     expect(screen.getByText('Sincronizando servidores...')).toBeInTheDocument();
-    expect(screen.getByText('Preparando LiveKit...')).toBeInTheDocument();
+    expect(screen.getByText('Abrindo o Axon…')).toBeInTheDocument();
   });
 
   it('renders completed progress, English stage labels, and exiting transition cleanly', async () => {
@@ -54,7 +54,7 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
     expect(container.querySelector('[data-loading-percent="true"]')?.textContent).toBe('100%');
     expect(screen.getByText('Auth OK')).toBeInTheDocument();
     expect(screen.getByText('Servers OK')).toBeInTheDocument();
-    expect(screen.getByText('LiveKit ready')).toBeInTheDocument();
+    expect(screen.getByText('Ready')).toBeInTheDocument();
     expect(container.querySelector('[data-loading-stage="voice"]')?.getAttribute('data-loading-done')).toBe('true');
 
     rerender(<AxonLoadingScreen authReady serversReady voiceReady exiting />);

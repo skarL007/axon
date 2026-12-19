@@ -1,3 +1,4 @@
+import { createUploadMeter } from '../utils/uploadMeter.js';
 import type { FastifyInstance } from 'fastify';
 import crypto from 'crypto';
 import fs from 'node:fs';
@@ -86,7 +87,7 @@ function readMemoryMetrics(): {
 }
 
 function readCpuMetrics(): { cpuCores: number; loadAvg1m: number; cpuPercent: number } {
-  const cpuCores = Math.max(1, os.cpus().length);
+  const cpuCores = Math.max(1, os.availableParallelism());
   const loadAvg1m = Math.round((os.loadavg()[0] ?? 0) * 100) / 100;
   const now = Date.now();
   let procPct = 0;
@@ -97,8 +98,8 @@ function readCpuMetrics(): { cpuCores: number; loadAvg1m: number; cpuPercent: nu
   }
   lastCpuUsage = process.cpuUsage();
   lastCpuSampleMs = now;
-  const loadPct = process.platform !== 'win32' ? (loadAvg1m / cpuCores) * 100 : 0;
-  const cpuPercent = Math.min(100, Math.max(0, Math.round(Math.max(loadPct, procPct) * 10) / 10));
+  // Host load includes neighbours. The process reading uses our own CPU budget.
+  const cpuPercent = Math.min(100, Math.max(0, Math.round(procPct * 10) / 10));
   return { cpuCores, loadAvg1m, cpuPercent };
 }
 
@@ -189,6 +190,10 @@ function publishProfileChange(userId: string): typeof schema.users.$inferSelect 
 export async function adminRoutes(app: FastifyInstance): Promise<void> {
   // ─── Integrated Server Owner Panel (works on VPS, Docker, and portable) ───
 
+  // Share one non-blocking scan across dashboards. The janitor's full orphan
+  // analysis stays behind the dedicated storage endpoint.
+  const uploadTotals = createUploadMeter(config.uploadDir);
+
   // GET /api/admin/server-panel — live server telemetry, activity, services & backups
   app.get('/api/admin/server-panel', { preHandler: [authenticate, requireAdmin] }, async (request, reply) => {
     try {
@@ -228,7 +233,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       const mem = readMemoryMetrics();
       const cpu = readCpuMetrics();
       const disk = readDiskStats(path.dirname(config.dbPath));
-      const storage = getStorageStats();
+      const storage = await uploadTotals();
       const livekitConfigured = Boolean(config.livekit.url && config.livekit.apiKey && config.livekit.apiSecret);
 
       const snapshot: AdminServerPanelSnapshot = {

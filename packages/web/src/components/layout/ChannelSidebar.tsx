@@ -1261,7 +1261,7 @@ function UserAreaPanel({
           {/* Input chevron */}
           <button
             onClick={() => togglePanel('input')}
-            className={`w-[18px] h-8 flex items-center justify-center hover:bg-interactive-hover rounded-r-md transition-colors ${
+            className={`w-7 h-8 flex items-center justify-center hover:bg-interactive-hover rounded-r-md transition-colors ${
               openPanel === 'input' ? 'text-txt-primary bg-interactive-hover' : 'text-txt-tertiary hover:text-txt-primary'
             }`}
             title={t('spaces:sidebar.userArea.inputDevices')}
@@ -1288,7 +1288,7 @@ function UserAreaPanel({
           {/* Output chevron */}
           <button
             onClick={() => togglePanel('output')}
-            className={`w-[18px] h-8 flex items-center justify-center hover:bg-interactive-hover rounded-r-md transition-colors ${
+            className={`w-7 h-8 flex items-center justify-center hover:bg-interactive-hover rounded-r-md transition-colors ${
               openPanel === 'output' ? 'text-txt-primary bg-interactive-hover' : 'text-txt-tertiary hover:text-txt-primary'
             }`}
             title={t('spaces:sidebar.userArea.outputDevices')}

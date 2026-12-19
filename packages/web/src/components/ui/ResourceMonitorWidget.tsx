@@ -500,12 +500,12 @@ export function ResourceMonitorWidget({
         type="button"
         onClick={togglePopover}
         aria-expanded={popoverOpen}
-        aria-label={t('settings:monitor.title')}
         data-resource-monitor-pill="true"
         className={`px-2.5 rounded-full bg-white/[0.045] hover:bg-white/[0.085] border border-white/[0.08] transition-colors flex items-center gap-2 text-[10.5px] font-mono tabular-nums text-txt-secondary cursor-pointer ${
           variant === 'sidebar' ? 'w-full h-6 justify-between' : 'h-[22px]'
         }`}
       >
+        <span className="sr-only">{t('settings:monitor.title')}</span>
         <span className="flex items-center gap-2 min-w-0">
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} aria-hidden="true" />
           {hasDesktopTelemetry ? (
@@ -537,14 +537,14 @@ export function ResourceMonitorWidget({
           ) : (
             <span className="flex items-center gap-1.5 whitespace-nowrap truncate">
               <span>
-                <span className="text-txt-tertiary">CPU</span>{' '}
+                <span className="text-txt-tertiary">UI</span>{' '}
                 <span className="text-sky-300">{formatCompactPct(browserThreadLoadPercent)}</span>
               </span>
               {browserHeapUsedBytes !== null && (
                 <>
                   <span className="text-white/20" aria-hidden="true">·</span>
                   <span>
-                    <span className="text-txt-tertiary">RAM</span>{' '}
+                    <span className="text-txt-tertiary">JS</span>{' '}
                     <span className="text-txt-primary">
                       {browserHeapPct !== null
                         ? formatCompactPct(browserHeapPct)
@@ -555,8 +555,8 @@ export function ResourceMonitorWidget({
               )}
               <span className="text-white/20" aria-hidden="true">·</span>
               <span>
-                <span className="text-txt-tertiary">GPU</span>{' '}
-                <span className="text-emerald-300">{browserFps !== null ? `${browserFps} fps` : '—'}</span>
+                <span className="text-txt-tertiary">FPS</span>{' '}
+                <span className="text-emerald-300">{browserFps !== null ? `${browserFps}` : '—'}</span>
               </span>
             </span>
           )}

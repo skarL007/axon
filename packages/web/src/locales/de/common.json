@@ -126,9 +126,19 @@
       "authDone": "Anmeldung OK",
       "serversPending": "Server synchronisieren...",
       "serversDone": "Server OK",
-      "voicePending": "LiveKit vorbereiten...",
-      "voiceDone": "LiveKit bereit"
+      "voicePending": "Axon wird geöffnet…",
+      "voiceDone": "Bereit"
     }
+  },
+  "firstSpace": {
+    "spaces": "Räume",
+    "messages": "Chats",
+    "you": "Du",
+    "title": "Hol deine Leute zusammen",
+    "hint": "Nutze eine Einladung oder erstelle einen Raum für deine Freunde.",
+    "join": "Mit Einladung beitreten",
+    "create": "Raum erstellen",
+    "error": "Deine Räume konnten nicht geladen werden."
   },
   "chrome": {
     "toggleMemberList": "Mitgliederliste ein- oder ausblenden",

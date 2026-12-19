@@ -650,6 +650,7 @@ export function AccountPanel() {
           <div>
             <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.details.status.label')}</label>
             <select
+              aria-label={t('settings:account.details.status.label')}
               value={status}
               onChange={(e) => setStatus(e.target.value as ChosenUserStatus)}
               className="input-standard w-full appearance-none"
@@ -664,6 +665,7 @@ export function AccountPanel() {
             <label className="block text-xs text-txt-secondary mb-1.5">{t('common:labels.displayName')}</label>
             <input
               type="text"
+              aria-label={t('common:labels.displayName')}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               className="input-standard w-full"
@@ -687,7 +689,7 @@ export function AccountPanel() {
       <div>
         <div className="label-caps text-txt-tertiary mb-1.5">{t('common:labels.password')}</div>
         <form onSubmit={(e) => { e.preventDefault(); handleChangePassword(); }} className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-3">
-          <input type="text" autoComplete="username" value={user.username} readOnly tabIndex={-1} className="sr-only" />
+          <input type="text" autoComplete="username" aria-label={t('common:labels.username')} value={user.username} readOnly tabIndex={-1} className="sr-only" />
           <div>
             <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.password.current.label')}</label>
             <div className="relative">

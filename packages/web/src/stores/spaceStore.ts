@@ -242,6 +242,7 @@ interface SpaceState {
    * even when the carrying channel was deduped away.
    */
   userViews: Map<string, UserViewEntry>;
+  homeSpacesReady: boolean;
   loadingSpaceId: string | null; // non-null while loadSpaceDetail is fetching
   /**
    * Set of spaceIds whose `loadSpaceDetail` has completed at least once this
@@ -404,6 +405,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
   categoryOriginMap: new Map(),
   dmAlternatives: new Map(),
   userViews: new Map(),
+  homeSpacesReady: false,
   loadingSpaceId: null,
   loadedSpaceIds: new Set(),
   _layoutUpdatedAt: 0,
@@ -431,6 +433,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
       categoryOriginMap: new Map(),
       dmAlternatives: new Map(),
       userViews: new Map(),
+      homeSpacesReady: false,
       loadingSpaceId: null,
       loadedSpaceIds: new Set(),
       _layoutUpdatedAt: 0,
@@ -1197,6 +1200,7 @@ export const useSpaceStore = create<SpaceState>((set, get) => ({
 
     const update: Partial<SpaceState> = {
       ...dmView,
+      ...(isHome ? { homeSpacesReady: true } : {}),
       spaces: mergedSpaces,
       channelToSpaceMap,
       spacePermissions,

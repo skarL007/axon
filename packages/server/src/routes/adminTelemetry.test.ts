@@ -63,6 +63,7 @@ const utcToday = (): string => new Date().toISOString().slice(0, 10);
 
 beforeEach(async () => {
   callerIsAdmin = true;
+  Object.assign(config.telemetry, { endpoint: 'https://telemetry.example.invalid' });
   sqlite = new Database(':memory:');
   applyMigrations(sqlite);
   ensureDefaults(sqlite);
@@ -89,6 +90,13 @@ describe('admin telemetry routes', () => {
   it('requires authentication', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/admin/telemetry' });
     expect(res.statusCode).toBe(401);
+  });
+
+  it('keeps consent unset and suppresses the prompt without an endpoint', async () => {
+    Object.assign(config.telemetry, { endpoint: '' });
+    const res = await app.inject({ method: 'GET', url: '/api/admin/telemetry', headers: AUTH });
+    expect(res.json()).toMatchObject({ enabled: null, askDue: false });
+    expect(stateRow().telemetry_enabled).toBeNull();
   });
 
   it('reads the never-asked state', async () => {

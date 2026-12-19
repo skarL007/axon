@@ -126,9 +126,19 @@
       "authDone": "验证完成",
       "serversPending": "同步服务器...",
       "serversDone": "服务器就绪",
-      "voicePending": "准备 LiveKit...",
-      "voiceDone": "LiveKit 就绪"
+      "voicePending": "正在打开 Axon…",
+      "voiceDone": "已就绪"
     }
+  },
+  "firstSpace": {
+    "spaces": "空间",
+    "messages": "私信",
+    "you": "我的",
+    "title": "和朋友聚一聚吧",
+    "hint": "使用收到的邀请，或为朋友创建一个空间。",
+    "join": "通过邀请加入",
+    "create": "创建我的空间",
+    "error": "无法加载空间。"
   },
   "chrome": {
     "toggleMemberList": "切换成员列表显示",

@@ -22,7 +22,10 @@ export async function adminTelemetryRoutes(app: FastifyInstance): Promise<void> 
   app.get(
     '/api/admin/telemetry',
     { preHandler: [authenticate, requireAdmin] },
-    async (): Promise<TelemetryStatus> => readTelemetryState(getRawDb(), config.version),
+    async (): Promise<TelemetryStatus> => {
+      const state = readTelemetryState(getRawDb(), config.version);
+      return config.telemetry.endpoint ? state : { ...state, askDue: false };
+    },
   );
 
   // PUT /api/admin/telemetry: the on/off transition. Enabling an instance

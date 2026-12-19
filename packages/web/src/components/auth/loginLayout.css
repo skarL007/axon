@@ -1,0 +1,22 @@
+/* Keep credentials ahead of the QR on compact screens, including with a keyboard. */
+@media (max-width: 767px) {
+  .login-web > :last-child { padding: 12px; }
+  .login-web > :last-child > div > :first-child { display: none; }
+  .login-web > :last-child > div > :last-child { margin-top: 0; }
+}
+@media (max-height: 500px) {
+  .auth-stage:has(.login-web) main { padding-block: max(12px, var(--safe-top)) max(12px, var(--safe-bottom)) !important; }
+  .auth-stage:has(.login-web) main > header { display: none; }
+  .auth-stage:has(.login-web) .auth-card { width: min(100%, 468px); }
+  .login-web { display: block; }
+  .login-web > div:first-child { padding: 16px 24px; }
+  .login-web > div:not(:first-child), .login-web h1 + p { display: none; }
+  .login-web h1 { font-size: 20px; line-height: 1.3; }
+  .login-web div:has(> h1), .login-web form > div { margin-block: 0 8px; }
+  .login-web form > div:last-child { margin-block: 8px 0; }
+  .login-web label { margin-bottom: 4px; }
+}
+@media (max-height: 500px) and (max-width: 840px) {
+  .auth-stage:has(.login-web) > .fixed { position: relative; display: flex; justify-content: flex-end; inset: auto !important; margin: 8px 16px 0; }
+  .auth-stage:has(.login-web) main { min-height: 0; }
+}

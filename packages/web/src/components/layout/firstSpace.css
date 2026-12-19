@@ -1,0 +1,46 @@
+/* This region may be a phone pane or the centre of a multi-column workspace. */
+.first-space {
+  container: welcome / size;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  color: rgb(var(--text-primary));
+  background: radial-gradient(ellipse at 50% 32%, rgb(var(--accent-mint) / .09), transparent 60%),
+    linear-gradient(rgb(var(--accent-mint) / .035) 1px, transparent 1px) center / 48px 48px,
+    linear-gradient(90deg, rgb(var(--accent-mint) / .035) 1px, transparent 1px) center / 48px 48px,
+    rgb(var(--bg-chat));
+}
+.first-space-scene, .first-space-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  text-align: center;
+  width: 100%;
+}
+.first-space-scene { padding: 24px 16px; gap: 16px; }
+.first-space-copy { max-width: 368px; gap: 12px; }
+.first-space-art { width: min(80cqw, 40cqh, 300px); aspect-ratio: 4/3; position: relative; color: rgb(var(--accent-mint)); }
+.first-space-art > svg { position: absolute; inset: 0; pointer-events: none; }
+.first-space-art > img { width: 100%; height: 100%; object-fit: contain; }
+.first-space h2 { font-size: clamp(24px, 6cqw, 34px); letter-spacing: -.035em; line-height: 1.12; font-weight: 700; text-wrap: balance; }
+.first-space p { color: rgb(var(--text-secondary)); line-height: 1.5; text-wrap: balance; font-size: 15px; margin-bottom: 12px; }
+.first-space button {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 10px 12px; width: 100%; max-width: 312px; border-radius: 12px;
+  font-size: 15px; font-weight: 600; border: 1px solid rgb(var(--accent-mint) / .3);
+  background: rgb(var(--bg-elevated)); cursor: pointer;
+}
+.first-space button:first-of-type { background: rgb(var(--accent-mint)); color: #061a1a; }
+.first-space button:hover { border-color: currentColor; }
+.first-space button:focus-visible { outline: 3px solid rgb(var(--text-link)); outline-offset: 3px; }
+.first-space button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@container welcome (height < 400px) and (width > 480px) {
+  .first-space-scene { flex-direction: row; justify-content: center; padding: 12px 24px; }
+  .first-space-art { width: min(32cqw, 65cqh); }
+  .first-space-copy { margin: 0; gap: 8px; }
+  .first-space h2 { font-size: 24px; }
+  .first-space p { margin-bottom: 4px; font-size: 14px; }
+}

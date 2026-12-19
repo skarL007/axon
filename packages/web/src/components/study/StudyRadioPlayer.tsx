@@ -326,6 +326,7 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
   return (
     <div
       className={`fixed z-[60] transition-[top,bottom,left,right] duration-300 ease-out motion-reduce:transition-none ${cornerClass} ${visible ? '' : 'pointer-events-none'}`}
+      {...(!visible ? { inert: '' } : {})}
       aria-hidden={!visible || undefined}
       style={dragStyle}
     >

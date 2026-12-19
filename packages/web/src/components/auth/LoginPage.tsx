@@ -1,3 +1,4 @@
+import './loginLayout.css';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -149,7 +150,7 @@ export function LoginPage() {
         className={
           inLauncher
             ? 'min-h-full flex-1 grid grid-cols-1 md:grid-cols-[1.16fr_1px_0.84fr] items-stretch'
-            : 'grid grid-cols-1 md:grid-cols-[1.35fr_auto_1fr] items-stretch'
+            : 'login-web grid grid-cols-1 md:grid-cols-[1.35fr_auto_1fr] items-stretch'
         }
       >
         {/* Left column: Credentials form */}
@@ -278,7 +279,7 @@ export function LoginPage() {
                 onFocus={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
                 onPointerLeave={clearControlIntent}
                 onBlur={clearControlIntent}
-                className="w-full h-11 px-4 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-sky-500 via-cyan-500 to-violet-600 hover:brightness-110 active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_12px_28px_-10px_rgba(56,189,248,0.52)] cursor-pointer"
+                className="w-full h-11 px-4 rounded-xl font-semibold text-sm text-white bg-accent-primary hover:bg-accent-primary-hover active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_12px_28px_-10px_rgba(56,189,248,0.52)] cursor-pointer"
               >
                 {retryAfter > 0
                   ? t('auth:login.rateLimited.retryIn', { seconds: retryAfter })
@@ -375,6 +376,7 @@ export function LoginPage() {
           <div className={inLauncher ? 'my-auto flex flex-col items-center' : 'flex flex-col items-center'}>
             <LoginAxoCompanion formMood={mascotFormMood} compact={inLauncher} />
 
+            <div className={inLauncher ? 'flex flex-col items-center' : 'hidden md:flex flex-col items-center'}>
             {/* Crisp elevated QR card with quiet-zone padding for instant phone scan */}
             <div
               onPointerEnter={(e) => emitControlIntent(e.currentTarget, 'sky', 'curious')}
@@ -400,6 +402,7 @@ export function LoginPage() {
               {t('auth:login.mobileQr.subtitle')}
             </p>
 
+            </div>
             {/* Discreet live instance status pill anchored to the companion column */}
             <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.09] text-[11px] font-medium text-txt-secondary">
               <span className="w-1.5 h-1.5 rounded-full bg-status-online shadow-[0_0_8px_rgba(94,234,180,0.85)]" aria-hidden="true" />

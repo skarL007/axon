@@ -126,9 +126,19 @@
       "authDone": "Вход OK",
       "serversPending": "Серверы...",
       "serversDone": "Серверы OK",
-      "voicePending": "Подготовка LiveKit...",
-      "voiceDone": "LiveKit готов"
+      "voicePending": "Открываем Axon…",
+      "voiceDone": "Готово"
     }
+  },
+  "firstSpace": {
+    "spaces": "Пространства",
+    "messages": "Чаты",
+    "you": "Вы",
+    "title": "Соберём друзей?",
+    "hint": "Примите приглашение или создайте пространство для друзей.",
+    "join": "Войти по приглашению",
+    "create": "Создать пространство",
+    "error": "Не удалось загрузить пространства."
   },
   "chrome": {
     "toggleMemberList": "Показать или скрыть список участников",

@@ -98,7 +98,7 @@ export function ActivityPanel() {
     return { activeFriends: active, onlineFriends: online, offlineFriends: offline };
   }, [friends, userActivities]);
 
-  if (!memberListOpen) return null;
+  if (!memberListOpen || !friends.length) return null;
 
   const handleFriendClick = (e: React.MouseEvent, friend: Friend) => {
     e.stopPropagation();
