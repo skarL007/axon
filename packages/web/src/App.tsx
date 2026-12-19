@@ -90,7 +90,7 @@ export function App() {
         >
           <div className="pointer-events-none flex items-center gap-1.5 opacity-65">
             <img
-              src="/brand/axon-emblem.webp?v=1"
+              src="/brand/axon-emblem.webp?v=2"
               alt=""
               aria-hidden="true"
               className="w-3.5 h-3.5 object-contain"

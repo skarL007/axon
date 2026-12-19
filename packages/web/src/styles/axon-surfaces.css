@@ -1,0 +1,173 @@
+/* Axo signature. The live text supplies the accessible name. */
+.axo-wordmark {
+  display: inline-block;
+  width: 4.53em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 110%;
+  mask: url('/brand/wordmark.svg') center / contain no-repeat;
+  background: rgb(var(--text-primary)) !important;
+}
+.auth-mark [data-axon-emblem] { width: 3.75rem; height: 3.75rem; filter: none; }
+.auth-mark { gap: 10px; }
+.channel-opening {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 20px;
+  background: linear-gradient(104deg, rgb(var(--accent-mint) / .075), transparent 76%);
+  border-bottom: 1px solid rgb(var(--border-hard) / .5);
+}
+.channel-greeting {
+  position: relative;
+  width: 64px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: rgb(var(--accent-mint) / .11);
+}
+.channel-greeting::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 9px;
+  left: 12px;
+  top: 100%;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: inherit;
+}
+.channel-opening h3 { color: rgb(var(--text-primary)); font-size: clamp(18px, 2vw, 24px); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.channel-opening p { font-size: 14px; line-height: 1.4; margin-top: 4px; color: rgb(var(--text-secondary)); }
+.composer-tools { padding-block: 4px; }
+.composer-pill.glass-bubble { background: rgb(var(--bg-elevated) / .97); border: 1px solid rgb(var(--border-soft)); }
+.composer-pill.glass-bubble:focus-within { border-color: rgb(var(--accent-mint) / .75); box-shadow: 0 0 0 3px rgb(var(--accent-mint) / .09); }
+.composer-tools button:hover { color: rgb(var(--accent-mint)); }
+.composer-tools .composer-send, .film-dock .film-play {
+  background: rgb(var(--accent-mint));
+  color: rgb(var(--bg-base));
+  border-radius: 50%;
+}
+.composer-tools .composer-send:hover, .film-dock .film-play:hover { background: rgb(var(--text-primary)); color: rgb(var(--bg-base)); }
+.composer-tools .composer-send:disabled { opacity: .5; }
+
+/* Portraits retain the user's avatar and the layout of the video feed. */
+.call-tile { container-type: size; }
+.call-portrait {
+  background: radial-gradient(ellipse at center, rgb(var(--beam) / .10), transparent 72%), rgb(var(--bg-channel));
+}
+.call-tile[data-speaking] .call-portrait {
+  background: radial-gradient(ellipse at center, rgb(var(--accent-mint) / .19), transparent 75%), rgb(var(--bg-channel));
+}
+.call-halo { box-shadow: 0 0 0 3px rgb(var(--accent-mint)), 0 0 0 12px rgb(var(--accent-mint) / .08), 0 0 0 24px rgb(var(--accent-mint) / .035); }
+.call-identity {
+  border-radius: 10px;
+  background: rgb(0 0 0 / .64);
+  padding: 6px 10px;
+  max-width: 100%;
+}
+.call-tile[data-camera="off"] .call-caption { background: none; }
+.call-wave { color: rgb(var(--accent-mint)); flex: none; }
+.call-dock.glass-bubble, .film-dock.glass-bubble {
+  background: rgb(var(--bg-channel) / .97);
+  border: 1px solid rgb(var(--border-soft));
+  box-shadow: 0 8px 24px rgb(0 0 0 / .20);
+  padding: 8px 12px;
+}
+.call-dock .control-btn { width: 44px; height: 44px; border-radius: 14px; }
+.call-dock .control-btn-solid:not(.control-btn-on,.control-btn-alert,.control-btn-held,.control-btn-open) { background: rgb(var(--text-primary) / .08); }
+.call-dock .control-btn-solid:not(.control-btn-on,.control-btn-alert,.control-btn-held,.control-btn-open):hover { background: rgb(var(--text-primary) / .16); }
+.call-dock .control-btn-leave { width: 60px; border-radius: 24px; }
+@container (max-height: 154px) {
+  .call-portrait > div { scale: .65; margin-bottom: 22px; }
+  .call-tile .call-caption { padding: 4px; }
+  .call-identity { padding: 2px 6px; }
+}
+@container (max-width: 135px) {
+  .call-wave { width: 12px; }
+  .call-identity { padding: 4px; gap: 4px; }
+  .call-tile .call-caption { padding-inline: 4px; }
+}
+.film-dock .cinema-range {
+  height: 24px;
+  border-radius: 5px;
+  background-color: transparent;
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(rgb(var(--accent-mint)),rgb(var(--accent-mint))),linear-gradient(rgb(var(--text-primary)/.27),rgb(var(--text-primary)/.27));
+}
+.film-dock .cinema-range::-webkit-slider-thumb { background: rgb(var(--accent-mint)); box-shadow: 0 0 0 4px rgb(var(--accent-mint) / .15); }
+.film-dock .cinema-range::-moz-range-thumb { background: rgb(var(--accent-mint)); }
+.film-dock .film-play { width: 40px; height: 40px; }
+.film-dock input[type=range]:disabled { filter: grayscale(1); }
+.film-dock span.tabular-nums { font-size: 12px; color: rgb(var(--text-primary)); }
+.film-dock .control-btn:disabled { opacity: .4; }
+.film-dock select { background: rgb(var(--bg-elevated)); color: rgb(var(--text-primary)); }
+:is(.film-dock, .call-dock, .composer-tools, .account-sections) button:focus-visible { outline: 2px solid rgb(var(--focus-ring)); outline-offset: 2px; }
+
+/* Profile edits stay mounted when changing sections. */
+.account-sections { display: flex; align-items: stretch; gap: 4px; border-bottom: 1px solid rgb(var(--border-hard)); }
+.account-sections button {
+  color: rgb(var(--text-secondary));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-bottom: 2px solid transparent;
+  overflow-wrap: anywhere;
+}
+.account-sections button:hover { color: rgb(var(--text-primary)); background: var(--interactive-hover); }
+.account-sections button[aria-pressed=true] { border-color: rgb(var(--accent-mint)); color: rgb(var(--accent-mint)); }
+.account-preview .profile-banner[data-custom=no] { position: relative; overflow: hidden; }
+.account-preview .profile-banner[data-custom=no]::after {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 112px;
+  top: 10px;
+  right: -30px;
+  transform: rotate(-16deg);
+  border: 1px solid rgb(255 255 255 / .3);
+  border-radius: 50%;
+  box-shadow: 0 0 0 15px rgb(255 255 255 / .09),0 0 0 32px rgb(255 255 255 / .08),0 0 0 52px rgb(255 255 255 / .05);
+}
+.account-person { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; padding: 12px 20px 16px; }
+.account-face { grid-row: 1 / 3; align-self: center; margin-top: -20px; }
+.account-person > :nth-child(4) { grid-column: 2; }
+.account-fields { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+.account-fields > div { min-width: 0; }
+.account-fields > div:nth-child(n+3) { grid-column: 1 / -1; }
+.account-fields label { font-size: 14px; font-weight: 600; }
+.account-fields select { appearance: auto; }
+.account-fields textarea { padding-bottom: 24px; }
+.profile-choices { grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr)); }
+.profile-choices label { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
+.profile-choices label:focus-within { outline: 2px solid rgb(var(--focus-ring)); }
+.profile-choices input { accent-color: rgb(var(--accent-mint)); }
+@media (max-width: 640px) {
+  .channel-opening { padding: 16px; gap: 12px; }
+  .channel-greeting { width: 48px; height: 40px; border-radius: 14px; }
+  .channel-greeting img { width: 40px; }
+  .channel-opening p { font-size: 13px; }
+  .call-dock.glass-bubble, .film-dock.glass-bubble { border-radius: 20px; padding: 8px; }
+  .call-dock .control-btn { width: 40px; height: 40px; }
+  .call-dock .control-btn-leave { width: 52px; }
+  .call-dock { gap: 6px; }
+  .film-dock .control-btn { width: 36px; height: 36px; }
+  .film-dock .film-play { width: 40px; height: 40px; }
+  .account-sections button { padding: 6px 8px; font-size: 13px; }
+  .account-fields { grid-template-columns: minmax(0, 1fr); }
+  .account-person { padding: 12px; }
+  .account-preview .profile-banner { height: 68px; }
+}
+
+.login-web form a { min-height: 24px; align-items: center; display: inline-flex; }
+.login-web form .input-standard:focus { border-color: rgb(var(--accent-mint)); box-shadow: 0 0 0 2px rgb(var(--accent-mint) / .20); outline-color: rgb(var(--accent-mint)); }
+.login-web form .field-label { color: rgb(var(--text-secondary)); }
+.login-web form a[href^="/register"] { color: rgb(var(--accent-mint)); }
+@media (max-height: 500px) {
+  .login-web form > div:last-child { gap: 0; }
+}

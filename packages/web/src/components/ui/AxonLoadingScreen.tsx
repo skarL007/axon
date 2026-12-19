@@ -316,7 +316,7 @@ export function AxonLoadingScreen({
 
         <div className="flex items-center justify-center gap-2.5">
           <img
-            src="/brand/axon-emblem.webp?v=1"
+            src="/brand/axon-emblem.webp?v=2"
             alt=""
             aria-hidden="true"
             decoding="sync"

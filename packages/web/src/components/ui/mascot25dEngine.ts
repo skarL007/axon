@@ -1346,7 +1346,7 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
   return sh;
 }
 
-function linkProgram(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string): WebGLProgram {
+export function linkProgram(gl: WebGLRenderingContext, vsSrc: string, fsSrc: string): WebGLProgram {
   const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
   const prog = gl.createProgram();
@@ -1399,10 +1399,100 @@ function createTexture(gl: WebGLRenderingContext, img: HTMLImageElement, unit: n
   return tex;
 }
 
+export class AxoEffects {
+  private fxProg: WebGLProgram;
+  private fxBuffer: WebGLBuffer;
+  private fxScratch = new Float32Array(64 * 6);
+  private fxAttrPos: number;
+  private fxAttrColor: number;
+  private fxUnifPointScale: WebGLUniformLocation | null;
+
+  constructor(private gl: WebGLRenderingContext) {
+    this.fxProg = linkProgram(gl, FX_VERTEX_SHADER, FX_FRAGMENT_SHADER);
+    const fxBuf = gl.createBuffer();
+    if (!fxBuf) throw new Error('Unable to create FX buffer');
+    this.fxBuffer = fxBuf;
+    this.fxAttrPos = gl.getAttribLocation(this.fxProg, 'aPos');
+    this.fxAttrColor = gl.getAttribLocation(this.fxProg, 'aColor');
+    this.fxUnifPointScale = gl.getUniformLocation(this.fxProg, 'uPointScale');
+  }
+
+  render(canvasWidth: number, sparks: SparkParticle[], rings: RingPulse[]) {
+    const gl = this.gl;
+    // Optional ephemeral click sparkles / soft ring points pass (0 work when empty)
+    if (sparks.length > 0 || rings.length > 0) {
+      let ptCount = 0;
+      const writePoint = (nx: number, ny: number, r: number, g: number, b: number, a: number) => {
+        if (ptCount >= 64) return;
+        const base = ptCount * 6;
+        this.fxScratch[base] = nx;
+        this.fxScratch[base + 1] = 1 - ny;
+        this.fxScratch[base + 2] = r;
+        this.fxScratch[base + 3] = g;
+        this.fxScratch[base + 4] = b;
+        this.fxScratch[base + 5] = a;
+        ptCount += 1;
+      };
+
+      for (let i = 0; i < sparks.length; i++) {
+        const sp = sparks[i]!;
+        const p = sp.age / sp.life;
+        const alpha = clamp(Math.sin(p * Math.PI) * 0.92, 0, 1);
+        writePoint(sp.x, sp.y, sp.color[0], sp.color[1], sp.color[2], alpha);
+      }
+
+      for (let i = 0; i < rings.length; i++) {
+        const ring = rings[i]!;
+        if (ring.age < 0) continue;
+        const p = ring.age / ring.life;
+        const eased = 1 - Math.pow(1 - p, 3);
+        const radNorm = 0.17 + eased * 0.26;
+        const ptsInRing = 20;
+        const ringAlpha = clamp((1 - p) * 0.48, 0, 1);
+        for (let k = 0; k < ptsInRing; k++) {
+          const a = (k / ptsInRing) * Math.PI * 2;
+          writePoint(
+            0.5 + Math.cos(a) * radNorm,
+            0.5 + Math.sin(a) * radNorm,
+            ring.color[0],
+            ring.color[1],
+            ring.color[2],
+            ringAlpha,
+          );
+        }
+      }
+
+      if (ptCount > 0) {
+        gl.useProgram(this.fxProg);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.fxBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, this.fxScratch.subarray(0, ptCount * 6), gl.DYNAMIC_DRAW);
+        if (this.fxAttrPos >= 0) {
+          gl.enableVertexAttribArray(this.fxAttrPos);
+          gl.vertexAttribPointer(this.fxAttrPos, 2, gl.FLOAT, false, 24, 0);
+        }
+        if (this.fxAttrColor >= 0) {
+          gl.enableVertexAttribArray(this.fxAttrColor);
+          gl.vertexAttribPointer(this.fxAttrColor, 4, gl.FLOAT, false, 24, 8);
+        }
+        gl.uniform1f(this.fxUnifPointScale, (canvasWidth / 512) * 14.0);
+        gl.drawArrays(gl.POINTS, 0, ptCount);
+        if (this.fxAttrPos >= 0) gl.disableVertexAttribArray(this.fxAttrPos);
+        if (this.fxAttrColor >= 0) gl.disableVertexAttribArray(this.fxAttrColor);
+      }
+    }
+  }
+
+  dispose() {
+    this.gl.deleteBuffer(this.fxBuffer);
+    this.gl.deleteProgram(this.fxProg);
+  }
+}
+
 export class Live25DRenderer {
   private gl: WebGLRenderingContext;
   private mainProg: WebGLProgram;
-  private fxProg: WebGLProgram;
+  private fx: AxoEffects;
   private indexCount: number;
   private restHierarchy: BoneRestData[];
   private worldMatsScratch: Float32Array[];
@@ -1412,8 +1502,6 @@ export class Live25DRenderer {
   private buffers: WebGLBuffer[] = [];
   private textures: WebGLTexture[] = [];
   private indexBuffer: WebGLBuffer;
-  private fxBuffer: WebGLBuffer;
-  private fxScratch = new Float32Array(64 * 6);
 
   private attrLocs: {
     pos: number;
@@ -1424,9 +1512,6 @@ export class Live25DRenderer {
     morphDelta: number;
     morphSlot: number;
   };
-  private fxAttrPos: number;
-  private fxAttrColor: number;
-  private fxUnifPointScale: WebGLUniformLocation | null;
 
   private unif: {
     viewProj: WebGLUniformLocation | null;
@@ -1470,7 +1555,7 @@ export class Live25DRenderer {
       createVertexShader(manifest.landmarks),
       createFragmentShader(manifest.landmarks),
     );
-    this.fxProg = linkProgram(gl, FX_VERTEX_SHADER, FX_FRAGMENT_SHADER);
+    this.fx = new AxoEffects(gl);
 
     // Upload mesh sections from aligned ArrayBuffer
     const s = manifest.sections;
@@ -1501,9 +1586,6 @@ export class Live25DRenderer {
       gl.STATIC_DRAW,
     );
 
-    const fxBuf = gl.createBuffer();
-    if (!fxBuf) throw new Error('Unable to create FX buffer');
-    this.fxBuffer = fxBuf;
 
     // Upload all 5 Pixar textures into texture units 0..4
     this.textures.push(createTexture(gl, textures.albedo, 0));
@@ -1542,9 +1624,6 @@ export class Live25DRenderer {
       lightBias: gl.getUniformLocation(this.mainProg, 'uLightBias'),
     };
 
-    this.fxAttrPos = gl.getAttribLocation(this.fxProg, 'aPos');
-    this.fxAttrColor = gl.getAttribLocation(this.fxProg, 'aColor');
-    this.fxUnifPointScale = gl.getUniformLocation(this.fxProg, 'uPointScale');
   }
 
   public render(
@@ -1641,68 +1720,7 @@ export class Live25DRenderer {
       if (loc >= 0) gl.disableVertexAttribArray(loc);
     }
 
-    // Optional ephemeral click sparkles / soft ring points pass (0 work when empty)
-    if (sparks.length > 0 || rings.length > 0) {
-      let ptCount = 0;
-      const writePoint = (nx: number, ny: number, r: number, g: number, b: number, a: number) => {
-        if (ptCount >= 64) return;
-        const base = ptCount * 6;
-        this.fxScratch[base] = nx;
-        this.fxScratch[base + 1] = 1 - ny;
-        this.fxScratch[base + 2] = r;
-        this.fxScratch[base + 3] = g;
-        this.fxScratch[base + 4] = b;
-        this.fxScratch[base + 5] = a;
-        ptCount += 1;
-      };
-
-      for (let i = 0; i < sparks.length; i++) {
-        const sp = sparks[i]!;
-        const p = sp.age / sp.life;
-        const alpha = clamp(Math.sin(p * Math.PI) * 0.92, 0, 1);
-        writePoint(sp.x, sp.y, sp.color[0], sp.color[1], sp.color[2], alpha);
-      }
-
-      for (let i = 0; i < rings.length; i++) {
-        const ring = rings[i]!;
-        if (ring.age < 0) continue;
-        const p = ring.age / ring.life;
-        const eased = 1 - Math.pow(1 - p, 3);
-        const radNorm = 0.17 + eased * 0.26;
-        const ptsInRing = 20;
-        const ringAlpha = clamp((1 - p) * 0.48, 0, 1);
-        for (let k = 0; k < ptsInRing; k++) {
-          const a = (k / ptsInRing) * Math.PI * 2;
-          writePoint(
-            0.5 + Math.cos(a) * radNorm,
-            0.5 + Math.sin(a) * radNorm,
-            ring.color[0],
-            ring.color[1],
-            ring.color[2],
-            ringAlpha,
-          );
-        }
-      }
-
-      if (ptCount > 0) {
-        gl.useProgram(this.fxProg);
-        gl.blendFunc(gl.ONE, gl.ONE);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.fxBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, this.fxScratch.subarray(0, ptCount * 6), gl.DYNAMIC_DRAW);
-        if (this.fxAttrPos >= 0) {
-          gl.enableVertexAttribArray(this.fxAttrPos);
-          gl.vertexAttribPointer(this.fxAttrPos, 2, gl.FLOAT, false, 24, 0);
-        }
-        if (this.fxAttrColor >= 0) {
-          gl.enableVertexAttribArray(this.fxAttrColor);
-          gl.vertexAttribPointer(this.fxAttrColor, 4, gl.FLOAT, false, 24, 8);
-        }
-        gl.uniform1f(this.fxUnifPointScale, (canvasWidth / 512) * 14.0);
-        gl.drawArrays(gl.POINTS, 0, ptCount);
-        if (this.fxAttrPos >= 0) gl.disableVertexAttribArray(this.fxAttrPos);
-        if (this.fxAttrColor >= 0) gl.disableVertexAttribArray(this.fxAttrColor);
-      }
-    }
+    this.fx.render(canvasWidth, sparks, rings);
 
     return evaluated;
   }
@@ -1714,11 +1732,10 @@ export class Live25DRenderer {
     for (const b of this.buffers) gl.deleteBuffer(b);
     this.buffers = [];
     gl.deleteBuffer(this.indexBuffer);
-    gl.deleteBuffer(this.fxBuffer);
     for (const t of this.textures) gl.deleteTexture(t);
     this.textures = [];
     gl.deleteProgram(this.mainProg);
-    gl.deleteProgram(this.fxProg);
+    this.fx.dispose();
   }
 }
 

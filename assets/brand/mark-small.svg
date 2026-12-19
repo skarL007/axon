@@ -1,10 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
-<path fill-rule="evenodd" d="M48 128a36 36 0 1 0 72 0a36 36 0 1 0 -72 0ZM73 128a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z" fill="#7fe0f5"/>
-<g stroke="#7fe0f5" stroke-width="18" stroke-linecap="round" fill="none">
-<path d="M62 100C52 88 44 76 38 58"/><path d="M50 128H20"/><path d="M62 156C52 168 44 180 38 198"/>
-<path d="M184 128C200 128 208 104 222 92"/><path d="M184 128H232"/><path d="M184 128C200 128 208 152 222 164"/>
-</g>
-<rect x="116" y="114" width="72" height="28" rx="14" fill="#7fe0f5"/>
-<circle cx="38" cy="58" r="13" fill="#7fe0f5"/><circle cx="18" cy="128" r="12" fill="#7fe0f5"/><circle cx="38" cy="198" r="13" fill="#7fe0f5"/>
-<circle cx="224" cy="90" r="14" fill="#7fe0f5"/><circle cx="236" cy="128" r="14" fill="#7fe0f5"/><circle cx="224" cy="166" r="14" fill="#7fe0f5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs><mask id="face"><path d="M47 145C47 101 83 73 128 73S209 101 209 145C209 181 176 199 128 199S47 181 47 145Z" fill="white"/><path d="M88 135v8M168 135v8" stroke="black" stroke-linecap="round" stroke-width="26"/></mask></defs>
+<path fill="#64efc4" d="M86 93C62 87 48 68 49 48Q50 40 58 43C83 51 91 66 86 93ZM60 129C31 129 13 116 8 92Q7 85 15 85Q52 85 60 129ZM58 151Q47 179 16 177Q8 177 11 169Q20 143 54 139Z"/><g transform="translate(256 0) scale(-1 1)"><path fill="#64efc4" d="M86 93C62 87 48 68 49 48Q50 40 58 43C83 51 91 66 86 93ZM60 129C31 129 13 116 8 92Q7 85 15 85Q52 85 60 129ZM58 151Q47 179 16 177Q8 177 11 169Q20 143 54 139Z"/></g>
+<path d="M47 145C47 101 83 73 128 73S209 101 209 145C209 181 176 199 128 199S47 181 47 145Z" mask="url(#face)" fill="#64efc4"/></svg>

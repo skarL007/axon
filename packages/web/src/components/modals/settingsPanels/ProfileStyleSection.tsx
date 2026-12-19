@@ -12,7 +12,7 @@ export function ProfileStyleSection({ value, onChange, user }: {
     <fieldset>
       <legend className="label-caps text-txt-category mb-2">{t('profileStyle.label')}</legend>
       <p className="text-xs text-txt-secondary mb-3">{t('profileStyle.description')}</p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="profile-choices grid grid-cols-2 gap-3">
         {PROFILE_STYLES.map(style => (
           <label key={style} className={`relative rounded-lg p-4 cursor-pointer border ${style === value ? 'border-focus bg-interactive-selected' : 'border-border-hard bg-surface-channel'}`}>
             <input type="radio" name="profile-style" aria-label={t(`profileStyle.options.${style}`)} value={style} checked={style === value} onChange={() => onChange(style)} className="absolute top-3 right-3 accent-accent-primary" />

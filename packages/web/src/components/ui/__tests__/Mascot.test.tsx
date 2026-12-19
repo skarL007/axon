@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+import { AXO_REACTIONS, decodeAxo } from '../axoBlender';
 import { Mascot, MASCOT_PALETTES } from '../Mascot';
 import {
   buildBoneRestHierarchy,
@@ -20,7 +21,7 @@ import {
 } from '../axonEnvironmentBus';
 import { useMotionStore } from '../../../stores/motionStore';
 
-describe('Mascot (Axo Live25D v13 — real-time 60-144fps 34-bone WebGL engine)', () => {
+describe('Mascot (Axo 3D and legacy rig compatibility)', () => {
   beforeEach(() => {
     useMotionStore.setState({ reducedMotion: false });
   });
@@ -32,16 +33,32 @@ describe('Mascot (Axo Live25D v13 — real-time 60-144fps 34-bone WebGL engine)'
     vi.restoreAllMocks();
   });
 
+  it('loads 24 distinct 90-frame Blender reactions with matching endpoints', () => {
+    const data = readFileSync(path.resolve(process.cwd(), 'public/mascot/axo-mint-v2.bin'));
+    const buffer = Uint8Array.from(data).buffer;
+    const { meshes, fps, frames, duration, poses } = decodeAxo(buffer);
+    expect([meshes.length, fps, frames, duration]).toEqual([12, 60, 300, 90]);
+    const stride = meshes.length * 12;
+    const clips = AXO_REACTIONS.map((_, i) => {
+      const offset = (frames + duration * i) * stride;
+      const clip = poses.subarray(offset, offset + duration * stride);
+      expect(clip.slice(0, stride)).toEqual(clip.slice(-stride));
+      return Buffer.from(clip.buffer, clip.byteOffset, clip.byteLength).toString('base64');
+    });
+    expect(new Set(clips).size).toBe(24);
+    expect(() => decodeAxo(buffer.slice(0, -4))).toThrow();
+  });
+
   it('exports MASCOT_PALETTES for all four mascot states', () => {
     expect(Object.keys(MASCOT_PALETTES).sort()).toEqual(['excited', 'idle', 'lonely', 'sleeping']);
   });
 
-  it('renders live25d 512x512 canvas with zero <video>, zero aura/rim blobs, and zero flat CSS 3D warp', () => {
+  it('renders blender3d 512x512 canvas with zero <video>, zero aura/rim blobs, and zero flat CSS 3D warp', () => {
     const { container } = render(<Mascot state="idle" />);
     const wrapper = container.firstElementChild as HTMLElement;
 
-    expect(wrapper.getAttribute('role')).toBe('presentation');
-    expect(wrapper.getAttribute('data-mascot-engine')).toBe('live25d');
+    expect(wrapper.getAttribute('role')).toBe('button');
+    expect(wrapper.getAttribute('data-mascot-engine')).toBe('blender3d');
     expect(wrapper.getAttribute('data-mascot-state')).toBe('idle');
     expect(wrapper.getAttribute('data-mascot-focus')).toBe('idle');
     expect(wrapper.getAttribute('data-mascot-pose-col')).toBe('4');
@@ -72,7 +89,7 @@ describe('Mascot (Axo Live25D v13 — real-time 60-144fps 34-bone WebGL engine)'
     expect(container.querySelector('video')).toBeNull();
     const img = container.querySelector('img[data-mascot="poster"]') as HTMLImageElement | null;
     expect(img).toBeTruthy();
-    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=13');
+    expect(img!.getAttribute('src')).toBe('/mascot/axo-poster.webp?v=14');
     expect(img!.getAttribute('aria-hidden')).toBe('true');
   });
 

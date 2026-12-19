@@ -24,11 +24,8 @@ export interface AxonMarkProps {
 }
 
 /**
- * The Axon mark (a neuron: soma and nucleus, branching dendrites, a
- * myelinated axon and its terminal boutons) as an inline icon that takes the
- * text colour. Geometry is `assets/brand/mark.svg`, cropped to the artwork so
- * the mark sits on the text baseline in a lockup. Decorative: the wordmark or
- * label next to it names the product.
+ * Static surfaces use the Axo silhouette. Keep the neural animation for
+ * existing interactive uses, and switch to Axo under reduced motion.
  */
 export function AxonMark(props: AxonMarkProps): JSX.Element {
   const { height = 24, className, animated = false, surgeId = 0 } = props;
@@ -96,6 +93,18 @@ export function AxonMark(props: AxonMarkProps): JSX.Element {
   ]
     .filter(Boolean)
     .join(' ') || undefined;
+
+  if (!isAnimated) return (
+    <svg width={width} height={height} viewBox="0 42 256 158" aria-hidden="true"
+      data-axon-animated="false" data-axon-surging="false" className={svgClassName}>
+      <defs>
+        <mask id={`axo-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+          <image href="/icons/logo-mark.svg" width="256" height="256" />
+        </mask>
+      </defs>
+      <rect width="256" height="256" fill="currentColor" mask={`url(#axo-${uid})`} />
+    </svg>
+  );
 
   const somaGlowId = `axon-soma-glow-${uid}`;
   const impulseGradId = `axon-impulse-grad-${uid}`;

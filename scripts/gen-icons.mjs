@@ -1,48 +1,8 @@
 #!/usr/bin/env node
-/**
- * Axon icon generator
- *
- * Reads from assets/brand/{app-icon.svg, app-icon-small.svg, mark-icon.svg,
- * mark-small.svg, mark-mono-light.svg, mark-tray.svg} and writes the
- * entire desktop + web icon set:
- *   - macOS .icns (10-rep iconset)
- *   - Windows .ico (multi-size)
- *   - Linux per-size PNGs (electron-builder dir mode)
- *   - macOS menu-bar template + @2x (18x22 / 36x44)
- *   - Windows tray .ico (multi-size, DPI-auto, glyph inset per frame)
- *   - Linux tray PNG (22x22, 18px glyph)
- *   - Web favicons, PWA, in-app brand logo, PWA maskable
- *   - assets/brand/app-icon-1024.png, a reference export of the app icon
- *
- * Run via `pnpm gen-icons` after artwork changes; commit the diff.
- *
- * FLAT VS DIMENSIONAL: the split is by surface, not by file type. UI
- * surfaces (the in-app sidebar tile, web favicons, desktop/menu-bar tray
- * icons) stay the flat two-colour mark. The app-icon family, meaning
- * everywhere an OS shows this app as a single launchable icon (dock,
- * taskbar, Start menu, Alt-Tab, PWA install, iOS home screen), is the
- * contributor's original dimensional composition recoloured to the
- * lavender system: a badge (a rounded rectangle at Apple's own 22.37%
- * template corner radius) on a `#2a2740`-to-`#12101d` plum gradient,
- * drop shadow, inner shadow and a soft-light stroke overlay, with the
- * glyph itself a white-to-`#7c6cf6` gradient. See
- * `docs/systems/design-system.md`'s Brand section for the full rule.
- *
- * APP-ICON RENDERING: every app-icon output renders straight from vector.
- * `app-icon.svg` already carries its own badge, drop shadow and
- * inner shadow, so there is no raster source and no post-render masking —
- * sharp/librsvg renders the SVG at the target size and that's the pixel
- * output. Sizes 16 and 32 render from `app-icon-small.svg` instead: at
- * that size the standard mark's inset strokes and shadow read as noise,
- * so the small variant carries a bolder, simplified mark inside the same
- * badge geometry. See APP_ICON_SMALL_MAX.
- *
- * DETERMINISM: byte-stable for a given lockfile only. After bumping
- * sharp / png-to-ico / png2icons, expect a follow-up regen+commit in
- * the dep-bump PR — that diff isn't an artwork change, just upstream
- * encoder differences.
+/** Generate the web, desktop, tray and portable icons from the Axo vectors.
+ * The small master favours silhouette over detail at 16 and 32 px. The
+ * maskable icon keeps the face inside the safe zone on a solid ink ground.
  */
-
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
@@ -67,21 +27,10 @@ const DESKTOP_RES   = join(ROOT, 'packages/desktop/resources');
 const WEB_ICONS      = join(ROOT, 'packages/web/public/icons');
 const BRAND          = join(ROOT, 'assets/brand');
 
-// app-icon.svg's badge ground: a vertical gradient from plum to
-// near-black, matching the badge's own `paint0_linear` gradient exactly.
-// Reused here as an opaque background for outputs that must carry zero
-// transparent pixels: the apple-touch-icon (iOS paints transparent
-// corners black) and the maskable PWA icon (Android launcher masks crop
-// past the mark's own bounding box, so anything outside it must already
-// look like the badge). Kept as hex constants rather than re-parsing
-// app-icon.svg's gradient stops: the two files sharing these literal
-// values is the intended coupling; if the badge gradient ever changes,
-// both need editing together regardless.
-const PLUM_GRADIENT_TOP = '#1a1630';
-const PLUM_GRADIENT_BOTTOM = '#07060e';
+const BADGE_INK = '#0b1b2b';
 
 // SVG render density. app-icon(-small).svg's viewBox is 256; mark(-small)
-// is 133x180. At density 1200, the 256 box pre-renders to ~3200px and the
+// is 256x256. At density 1200, the 256 box pre-renders to ~3200px and the
 // 180-tall box to ~2250px — comfortably above every target here (largest
 // is the 1024 reference export), so every output is a downscale. Sharp/
 // libvips downscales with Lanczos, so over-rendering then resizing is
@@ -197,7 +146,7 @@ function plumGradientSvg(size) {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">` +
       `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="${size}" gradientUnits="userSpaceOnUse">` +
-      `<stop stop-color="${PLUM_GRADIENT_TOP}"/><stop offset="1" stop-color="${PLUM_GRADIENT_BOTTOM}"/>` +
+      `<stop stop-color="${BADGE_INK}"/><stop offset="1" stop-color="${BADGE_INK}"/>` +
       `</linearGradient></defs><rect width="${size}" height="${size}" fill="url(#g)"/></svg>`,
   );
 }
@@ -343,7 +292,7 @@ async function writeMaskableIcon(path, markSvg, canvas, heightScale) {
   // heightScale × canvas height. Scaling by height (not by fitting a
   // square) keeps the mark's proportions identical to every other
   // rendering of it. `markSvg` is mark-icon.svg, the same white-to-
-  // lavender gradient glyph as the app icon's own badge, transparent
+  // Axo silhouette as the app icon's own badge, transparent
   // outside the glyph itself so the plum ground shows through.
   const innerHeight = Math.round(canvas * heightScale);
   const inner = await sharp(markSvg, { density: SVG_DENSITY })
@@ -494,22 +443,18 @@ async function main() {
   await trace('pwa-512', join(WEB_ICONS, 'icon-512.png'), '512 (app-icon)');
 
   await writeMaskableIcon(join(WEB_ICONS, 'icon-maskable-512.png'), markIcon, 512, 0.6);
-  await trace('pwa-maskable', join(WEB_ICONS, 'icon-maskable-512.png'), '512 (plum ground, 60% gradient mark)');
+  await trace('pwa-maskable', join(WEB_ICONS, 'icon-maskable-512.png'), '512 (ink ground, 60% Axo)');
 
-  // In-app logo for the SpaceSidebar home tile: same app-icon render as
-  // every other ≥128px consumer (dock, launcher, homescreen), just sized
-  // for the sidebar slot. The badge's own rounded corners and flat
-  // lavender fill read cleanly against the sidebar's `#1a1a23` surface
-  // without any extra masking here.
+  // Home tile and transparent header art use lossless exports of the same master.
+  const webBrand = join(ROOT, 'packages/web/public/brand');
+  mkdirSync(webBrand, { recursive: true });
+  await sharp(await renderPng(markIcon, 256)).webp({ lossless: true }).toFile(join(webBrand, 'axon-emblem.webp'));
+  await sharp(await renderPng(appIcon, 256)).webp({ lossless: true }).toFile(join(webBrand, 'axon-home-icon.webp'));
+  copyFileSync(join(BRAND, 'wordmark.svg'), join(webBrand, 'wordmark.svg'));
+  copyFileSync(join(DESKTOP_BUILD, 'icon.ico'), join(BRAND, 'axon.ico'));
   await writeAppIconPng(join(WEB_ICONS, 'logo.png'), icons, 256);
   await trace('in-app-logo', join(WEB_ICONS, 'logo.png'), '256 (app-icon, sidebar tile)');
 
-  // logo-mark.svg is a byte copy of mark-mono-light.svg: the SpaceSidebar
-  // home tile renders it on the same lavender tile as the app icon's own
-  // badge, so the mark needs the white mono fill, not the flat-lavender
-  // mark.svg fill. Task 1 measured the arrow channel at a 25px sidebar
-  // render as ~1.95 device px, clearing the 1.5px small-size legibility
-  // rule, so no bolder variant is needed here.
   copyFileSync(SRC.markMonoLight, join(WEB_ICONS, 'logo-mark.svg'));
   await trace('logo-mark-svg', join(WEB_ICONS, 'logo-mark.svg'), 'copy of mark-mono-light.svg');
 

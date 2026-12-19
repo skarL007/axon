@@ -100,7 +100,7 @@ describe('AxonBrandLockup', () => {
 
     const emblem = container.querySelector('img[data-axon-emblem="true"]') as HTMLImageElement | null;
     expect(emblem).toBeTruthy();
-    expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=1');
+    expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=2');
     expect(emblem!.classList.contains('w-11')).toBe(true);
     expect(emblem!.classList.contains('axon-mark-animated')).toBe(true);
     expect(screen.getByText('Axon')).toHaveClass('axon-wordmark-shimmer');

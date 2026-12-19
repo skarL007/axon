@@ -269,7 +269,9 @@ export function VoiceUser({ tile, large, fit = 'auto' }: VoiceUserProps) {
     <div
       ref={boxRef}
       data-context-menu
-      className={`relative bg-surface-base rounded-xl overflow-hidden flex items-center justify-center group transition-all duration-200 ${
+      data-speaking={isSpeaking || undefined}
+      data-camera={hasVideo ? 'on' : 'off'}
+      className={`call-tile relative bg-surface-base rounded-xl overflow-hidden flex items-center justify-center group transition-all duration-200 ${
         isSpeaking
           ? 'speaking-ring'
           : 'ring-1 ring-beam/[0.07] hover:ring-beam/[0.14]'
@@ -288,7 +290,7 @@ export function VoiceUser({ tile, large, fit = 'auto' }: VoiceUserProps) {
           className={`w-full h-full ${objectFit === 'contain' ? 'object-contain bg-black' : 'object-cover'}`}
         />
       ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-surface-channel">
+        <div className="call-portrait w-full h-full flex flex-col items-center justify-center gap-3 bg-surface-channel">
           <div className="relative flex">
             <ProfileAvatar
               src={avatar}
@@ -298,7 +300,7 @@ export function VoiceUser({ tile, large, fit = 'auto' }: VoiceUserProps) {
               user={user ?? undefined}
             />
             {isSpeaking && (
-              <div className="absolute -inset-1.5 rounded-full ring-[3px] ring-status-online animate-pulse" />
+              <div aria-hidden="true" className="call-halo absolute -inset-1.5 rounded-full ring-[3px] ring-status-online" />
             )}
           </div>
         </div>
@@ -333,16 +335,21 @@ export function VoiceUser({ tile, large, fit = 'auto' }: VoiceUserProps) {
         </button>
       )}
 
-      <div className="absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
+      <div className="call-caption absolute bottom-0 left-0 right-0 px-3 py-2 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="call-identity flex items-center gap-1.5 min-w-0">
+            {isSpeaking && (
+              <svg className="call-wave" aria-hidden="true" viewBox="0 0 20 16" width="20" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M2 7v2m4-5v8m4-10v12m4-9v6m4-4v2" />
+              </svg>
+            )}
             <span
               className={`font-semibold text-white truncate ${large ? 'text-base' : 'text-[13px]'}`}
             >
               {displayName}
             </span>
             {isLocal && (
-              <span className="text-[10px] text-white/40 font-medium">
+              <span className="text-[11px] text-white/80 font-medium shrink-0">
                 {t('voice:badges.you')}
               </span>
             )}

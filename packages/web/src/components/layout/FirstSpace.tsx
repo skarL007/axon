@@ -49,7 +49,7 @@ export function FirstSpace() {
             </g>
             <path d="M62 39l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM231 142l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="currentColor" />
           </svg>
-          {reduce ? <img alt="" src="/mascot/axo-poster.webp" /> :
+          {reduce ? <img alt="" src="/mascot/axo-poster.webp?v=14" /> :
             <Mascot state="idle" interactive className="h-full w-full" />}
         </div>
         <div className="first-space-copy">

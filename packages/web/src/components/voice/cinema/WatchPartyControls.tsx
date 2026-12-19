@@ -84,6 +84,7 @@ export function WatchPartyControls({
     onSeek(scrubSec);
     setScrubSec(null);
   };
+  const elapsed = canSeek && durationSec ? Math.max(0, Math.min(100, 100 * shownTime / durationSec)) : 0;
   const silent = muted || volume === 0;
   const playLabel = isPlaying ? t('voice:cinema.player.pause') : t('voice:cinema.player.play');
 
@@ -101,7 +102,7 @@ export function WatchPartyControls({
           <CinemaReactionBar />
         </div>
       )}
-      <div className={`glass-bubble rounded-2xl px-3 py-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
+      <div className={`film-dock glass-bubble rounded-2xl px-3 py-2 ${visible ? 'pointer-events-auto' : 'pointer-events-none'}`}>
         <div className="flex items-center gap-3">
           <span className="text-[11px] tabular-nums text-txt-secondary w-14 text-right flex-shrink-0">{formatDuration(shownTime)}</span>
           <input
@@ -118,6 +119,7 @@ export function WatchPartyControls({
             onKeyUp={commitScrub}
             onBlur={commitScrub}
             className="cinema-range flex-1 min-w-0"
+            style={{ backgroundSize: `${elapsed}% 4px, 100% 4px` }}
           />
           <span className="text-[11px] tabular-nums text-txt-tertiary w-14 flex-shrink-0">
             {durationSec !== null ? formatDuration(durationSec) : ''}
@@ -140,7 +142,7 @@ export function WatchPartyControls({
             </button>
           )}
 
-          <button type="button" onClick={onTogglePlay} className={`${iconBtn} text-txt-primary`} aria-label={ended ? t('voice:cinema.player.replay') : playLabel} title={ended ? t('voice:cinema.player.replay') : playLabel}>
+          <button type="button" onClick={onTogglePlay} className={`film-play ${iconBtn} text-txt-primary`} aria-label={ended ? t('voice:cinema.player.replay') : playLabel} title={ended ? t('voice:cinema.player.replay') : playLabel}>
             {ended ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
@@ -206,6 +208,7 @@ export function WatchPartyControls({
               if (next > 0 && muted) setMuted(false);
             }}
             className="cinema-range w-20 hidden desktop:block"
+            style={{ backgroundSize: `${silent ? 0 : volume}% 4px, 100% 4px` }}
           />
 
           <div className="hidden wide:block flex-1" />
@@ -215,7 +218,7 @@ export function WatchPartyControls({
             onClick={onTogglePlaylist}
             aria-expanded={playlistOpen}
             className={`relative ${iconBtn} ${playlistOpen ? 'control-btn-open' : ''}`}
-            aria-label={t('voice:cinema.playlist.open')}
+            aria-label={queueLength > 1 ? [t('voice:cinema.playlist.open'), formatNumber(queueLength)].join(' · ') : t('voice:cinema.playlist.open')}
             title={t('voice:cinema.playlist.open')}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -223,7 +226,7 @@ export function WatchPartyControls({
             </svg>
             {queueLength > 1 && (
               <span className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-accent-amber text-[10px] font-bold leading-4 text-black tabular-nums">
-                {queueLength}
+                {formatNumber(queueLength)}
               </span>
             )}
           </button>

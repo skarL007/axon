@@ -667,14 +667,14 @@ describe('FriendsPage', () => {
       expect(openModal).toHaveBeenCalledWith('createSpace');
     });
 
-    it('renders clean 08/12 lounge stage without SynapticField, video, or aura blobs, with live25d hero Axo (w-72 desktop / w-56 mobile)', () => {
+    it('renders clean 08/12 lounge stage without SynapticField, video, or aura blobs, with blender3d hero Axo (w-72 desktop / w-56 mobile)', () => {
       useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any] });
       useSocialStore.setState({ friends: [], requests: [] });
       const { container, unmount } = renderFriendsPage();
 
       const stage = container.querySelector('[data-lounge-stage="true"]') as HTMLElement;
       const mascotAnchor = container.querySelector('[data-lounge-mascot-anchor="true"]') as HTMLElement;
-      const mascot = container.querySelector('[data-mascot-engine="live25d"]') as HTMLElement;
+      const mascot = container.querySelector('[data-mascot-engine="blender3d"]') as HTMLElement;
 
       expect(stage).toBeTruthy();
       expect(stage.className).toContain('lounge-stage-0812');
@@ -689,7 +689,7 @@ describe('FriendsPage', () => {
       expect(mascot.className).toContain('w-72');
       expect(mascot.className).toContain('h-72');
 
-      // Moving pointer updates live25d telemetry directly without throwing
+      // Moving pointer updates blender3d telemetry directly without throwing
       fireEvent(window, new MouseEvent('pointermove', { clientX: 1100, clientY: 120 }));
       expect(Number(mascot.getAttribute('data-mascot-pose-col'))).toBeGreaterThanOrEqual(6);
 
@@ -700,7 +700,7 @@ describe('FriendsPage', () => {
           <FriendsPage mobile />
         </MemoryRouter>,
       );
-      const mobileMascot = mobileContainer.querySelector('[data-mascot-engine="live25d"]') as HTMLElement;
+      const mobileMascot = mobileContainer.querySelector('[data-mascot-engine="blender3d"]') as HTMLElement;
       expect(mobileMascot.className).toContain('w-56');
       expect(mobileMascot.className).toContain('h-56');
     });

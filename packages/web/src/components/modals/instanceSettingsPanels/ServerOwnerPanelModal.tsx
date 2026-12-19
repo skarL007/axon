@@ -414,7 +414,7 @@ export function ServerOwnerPanelModal({
             <div className="flex items-center justify-between desktop:justify-start gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
-                  src="/brand/axon-emblem.webp?v=1"
+                  src="/brand/axon-emblem.webp?v=2"
                   alt=""
                   className="w-7 h-7 desktop:w-8 desktop:h-8 rounded-lg object-contain shrink-0 drop-shadow-[0_0_10px_rgba(56,189,248,0.4)]"
                 />

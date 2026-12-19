@@ -166,7 +166,7 @@ export function LoginPage() {
               <div className="flex items-center gap-3 mb-5">
                 <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-10px_rgba(56,189,248,0.35)] flex items-center justify-center shrink-0">
                   <img
-                    src="/brand/axon-emblem.webp?v=1"
+                    src="/brand/axon-emblem.webp?v=2"
                     alt=""
                     aria-hidden="true"
                     data-axon-emblem="true"
@@ -279,7 +279,7 @@ export function LoginPage() {
                 onFocus={(e) => emitControlIntent(e.currentTarget, 'mint', 'excited')}
                 onPointerLeave={clearControlIntent}
                 onBlur={clearControlIntent}
-                className="w-full h-11 px-4 rounded-xl font-semibold text-sm text-white bg-accent-primary hover:bg-accent-primary-hover active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_12px_28px_-10px_rgba(56,189,248,0.52)] cursor-pointer"
+                className="w-full h-11 px-4 rounded-xl font-semibold text-sm text-surface-base bg-accent-mint hover:brightness-110 active:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {retryAfter > 0
                   ? t('auth:login.rateLimited.retryIn', { seconds: retryAfter })
@@ -390,7 +390,7 @@ export function LoginPage() {
                 ariaLabel={t('auth:login.mobileQr.ariaLabel')}
               />
               <div className="mt-1.5 flex items-center gap-1 text-[10px] font-display font-bold tracking-wider uppercase text-slate-700">
-                <AxonMark height={11} className="text-sky-600" />
+                <AxonMark height={11} className="text-sky-800" />
                 <span>{t('common:appName')}</span>
               </div>
             </div>

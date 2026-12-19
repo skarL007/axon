@@ -1055,7 +1055,7 @@ export function MessageInput({ channelId, channelName, placeholder }: MessageInp
           </div>
         )}
 
-        <div className="flex items-center gap-1 desktop:gap-0 pl-2 desktop:pl-[10px] pr-2 desktop:pr-1">
+        <div className="composer-tools flex items-center gap-1 desktop:gap-0 pl-2 desktop:pl-[10px] pr-2 desktop:pr-1">
           {/* File attach button */}
           {canAttachFiles && (
             <button
@@ -1102,7 +1102,7 @@ export function MessageInput({ channelId, channelName, placeholder }: MessageInp
                 ? t('chat:composer.placeholder.dm', { name: channelName.slice(1) })
                 : t('chat:composer.placeholder.channel', { name: channelName }))
             }
-            className="input-embedded flex-1 py-[10px] px-1 resize-none text-[15px] leading-[1.375rem] max-h-[calc(50*var(--app-vh))] scrollbar-thin"
+            className="input-embedded min-w-0 flex-1 py-[10px] px-1 resize-none text-[15px] leading-[1.375rem] max-h-[calc(50*var(--app-vh))] scrollbar-thin"
             rows={1}
           />
 
@@ -1170,7 +1170,7 @@ export function MessageInput({ channelId, channelName, placeholder }: MessageInp
             <button
               onClick={() => void handleSubmit()}
               disabled={anyUnshippable}
-              className="btn-primary w-10 h-10 desktop:w-[34px] desktop:h-[34px] flex items-center justify-center rounded-[6px] flex-shrink-0"
+              className="composer-send btn-primary w-10 h-10 desktop:w-[34px] desktop:h-[34px] flex items-center justify-center rounded-[6px] flex-shrink-0"
               aria-label={t('chat:composer.sendMessage')}
               title={t('chat:composer.send')}
             >

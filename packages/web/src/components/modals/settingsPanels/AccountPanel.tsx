@@ -28,6 +28,7 @@ export function AccountPanel() {
   const savedStatus: ChosenUserStatus = useAuthStore(selectMyChosenStatus) ?? 'online';
   const updateProfile = useAuthStore((s) => s.updateProfile);
 
+  const [section, setSection] = useState<'details' | 'look' | 'password'>('details');
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [customStatus, setCustomStatus] = useState(user?.customStatus ?? '');
   const [status, setStatus] = useState<ChosenUserStatus>(savedStatus);
@@ -358,17 +359,21 @@ export function AccountPanel() {
           )}
         </div>
       )}
-      {/* ── Profile Customization ── */}
-      <div>
-        <div className="label-caps text-txt-tertiary mb-1.5">
-          {t('settings:account.profile.sectionTitle')}
-        </div>
+      <div className="account-sections">
+        {([
+          ['details', t('settings:account.details.sectionTitle')],
+          ['look', t('settings:account.profile.sectionTitle')],
+          ['password', t('common:labels.password')],
+        ] as const).map(([id, title]) => (
+          <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}>{title}</button>
+        ))}
+      </div>
 
-        {/* Live Preview Card */}
-        <div className="rounded-lg overflow-hidden border border-white/[0.06] mb-4 bg-surface-channel">
+      {section !== 'password' && (
+        <div className="account-preview rounded-xl overflow-hidden border border-border-hard bg-surface-channel">
           {/* Banner area */}
           <div
-            className="profile-banner h-[80px]"
+            className="profile-banner h-[88px]" data-custom={displayBannerSrc ? "yes" : "no"}
             data-profile-style={profileStyle}
             style={displayBannerSrc
               ? { backgroundImage: `url(${displayBannerSrc})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -376,7 +381,7 @@ export function AccountPanel() {
             }
           />
           {/* Avatar + info */}
-          <div className="px-4 pb-3">
+          <div className="account-person px-4 pb-3">
             <Avatar
               src={avatarPreview ?? (avatarFilename === '' ? null : user.avatar)}
               name={effectiveDisplayName}
@@ -384,15 +389,15 @@ export function AccountPanel() {
               userId={user.homeUserId ?? user.id}
               user={{ ...user, avatarColor: effectiveAvatarColor, profileStyle, avatarDecoration } as User}
               ring={{ width: 4, color: 'var(--color-surface-channel, #1e1e2a)' }}
-              className="mt-[-32px] mb-2"
+              className="account-face"
               decoration="always"
             />
             <div
-              className="font-semibold text-[15px] leading-tight text-txt-primary"
+              className="font-semibold text-lg leading-tight text-txt-primary truncate"
             >
               {effectiveDisplayName}
             </div>
-            <div className="text-[12px] text-txt-tertiary">@{user.username}</div>
+            <div className="text-sm text-txt-tertiary truncate">@{user.username}</div>
             {bio.trim() && (
               <div className="text-[12px] text-txt-secondary mt-1.5 whitespace-pre-wrap break-words line-clamp-3">
                 {bio.trim()}
@@ -400,7 +405,71 @@ export function AccountPanel() {
             )}
           </div>
         </div>
+      )}
 
+      {/* ── Account ── */}
+      <section hidden={section !== 'details'}>
+        <div className="account-fields">
+          <div>
+            <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.details.status.label')}</label>
+            <select
+              aria-label={t('settings:account.details.status.label')}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as ChosenUserStatus)}
+              className="input-standard w-full appearance-none"
+            >
+              <option value="online">{t('common:states.online')}</option>
+              <option value="idle">{t('common:states.idle')}</option>
+              <option value="dnd">{t('common:states.doNotDisturb')}</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs text-txt-secondary mb-1.5">{t('common:labels.displayName')}</label>
+            <input
+              type="text"
+              aria-label={t('common:labels.displayName')}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className="input-standard w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.details.customStatus.label')}</label>
+            <input
+              type="text"
+              aria-label={t('settings:account.details.customStatus.label')}
+              value={customStatus}
+              onChange={(e) => setCustomStatus(e.target.value)}
+              className="input-standard w-full"
+              placeholder={t('settings:account.details.customStatus.placeholder')}
+            />
+          </div>
+          {/* Bio */}
+          <div>
+            <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.profile.bio.label')}</label>
+            <div className="relative">
+              <textarea
+                aria-label={t('settings:account.profile.bio.label')}
+                value={bio}
+                onChange={(e) => {
+                  if (e.target.value.length <= BIO_MAX_LENGTH) setBio(e.target.value);
+                }}
+                rows={3}
+                placeholder={t('settings:account.profile.bio.placeholder')}
+                className="input-standard w-full resize-none"
+                maxLength={BIO_MAX_LENGTH}
+              />
+              <span className="absolute bottom-2 right-2 text-[10px] text-txt-tertiary">
+                {t('settings:account.profile.bio.counter', { used: bio.length, max: BIO_MAX_LENGTH })}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section hidden={section !== 'look'} className="account-styles space-y-5">
         <ProfileStyleSection value={profileStyle} onChange={setProfileStyle} user={user} />
         <AvatarDecorationSection
           value={avatarDecoration}
@@ -483,6 +552,7 @@ export function AccountPanel() {
               type="button"
               onClick={() => bannerInputRef.current?.click()}
               disabled={uploadingBanner}
+              aria-label={t('settings:account.profile.banner.change')}
               className="relative group w-full h-[72px] rounded-lg overflow-hidden border border-white/[0.06]"
             >
               <div
@@ -621,70 +691,10 @@ export function AccountPanel() {
             </div>
           </div>
 
-          {/* Bio */}
-          <div>
-            <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.profile.bio.label')}</label>
-            <div className="relative">
-              <textarea
-                value={bio}
-                onChange={(e) => {
-                  if (e.target.value.length <= BIO_MAX_LENGTH) setBio(e.target.value);
-                }}
-                rows={3}
-                placeholder={t('settings:account.profile.bio.placeholder')}
-                className="input-standard w-full resize-none"
-                maxLength={BIO_MAX_LENGTH}
-              />
-              <span className="absolute bottom-2 right-2 text-[10px] text-txt-tertiary">
-                {t('settings:account.profile.bio.counter', { used: bio.length, max: BIO_MAX_LENGTH })}
-              </span>
-            </div>
-          </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── Account ── */}
-      <div>
-        <div className="label-caps text-txt-tertiary mb-1.5">{t('settings:account.details.sectionTitle')}</div>
-        <div className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-3.5 space-y-4">
-          <div>
-            <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.details.status.label')}</label>
-            <select
-              aria-label={t('settings:account.details.status.label')}
-              value={status}
-              onChange={(e) => setStatus(e.target.value as ChosenUserStatus)}
-              className="input-standard w-full appearance-none"
-            >
-              <option value="online">{t('common:states.online')}</option>
-              <option value="idle">{t('common:states.idle')}</option>
-              <option value="dnd">{t('common:states.doNotDisturb')}</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs text-txt-secondary mb-1.5">{t('common:labels.displayName')}</label>
-            <input
-              type="text"
-              aria-label={t('common:labels.displayName')}
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              className="input-standard w-full"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.details.customStatus.label')}</label>
-            <input
-              type="text"
-              value={customStatus}
-              onChange={(e) => setCustomStatus(e.target.value)}
-              className="input-standard w-full"
-              placeholder={t('settings:account.details.customStatus.placeholder')}
-            />
-          </div>
-        </div>
-      </div>
-
+      <section hidden={section !== 'password'} className="space-y-5">
       {/* ── Password ── */}
       <div>
         <div className="label-caps text-txt-tertiary mb-1.5">{t('common:labels.password')}</div>
@@ -695,6 +705,7 @@ export function AccountPanel() {
             <div className="relative">
               <input
                 type={showCurrentPassword ? 'text' : 'password'}
+                aria-label={t('settings:account.password.current.label')}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 className="input-standard w-full pr-10"
@@ -705,7 +716,7 @@ export function AccountPanel() {
                 type="button"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                 aria-label={showCurrentPassword ? t('settings:account.password.hide') : t('settings:account.password.show')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 grid place-items-center text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   {showCurrentPassword ? (
@@ -725,6 +736,7 @@ export function AccountPanel() {
             <div className="relative">
               <input
                 type={showNewPassword ? 'text' : 'password'}
+                aria-label={t('settings:account.password.new.label')}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 className="input-standard w-full pr-10"
@@ -735,7 +747,7 @@ export function AccountPanel() {
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 aria-label={showNewPassword ? t('settings:account.password.hide') : t('settings:account.password.show')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-txt-tertiary hover:text-txt-secondary transition-colors"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 grid place-items-center text-txt-tertiary hover:text-txt-secondary transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   {showNewPassword ? (
@@ -754,7 +766,8 @@ export function AccountPanel() {
             <label className="block text-xs text-txt-secondary mb-1.5">{t('settings:account.password.confirm.label')}</label>
             <input
               type="password"
-              value={confirmNewPassword}
+              aria-label={t('settings:account.password.confirm.label')}
+                value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
               className="input-standard w-full"
               placeholder={t('settings:account.password.confirm.placeholder')}
@@ -784,13 +797,14 @@ export function AccountPanel() {
           </p>
           <button
             onClick={() => setShowDeleteModal(true)}
-            className="px-4 py-2 bg-accent-rose hover:bg-accent-rose/80 text-white text-sm font-medium rounded-lg transition-colors"
+            className="px-4 py-2 bg-accent-rose hover:brightness-110 text-surface-base text-sm font-semibold rounded-lg transition-colors"
           >
             {t('settings:account.danger.deleteButton')}
           </button>
         </div>
       </div>
 
+      </section>
       {error && (
         <div className="p-2 bg-accent-rose/10 border border-accent-rose/30 rounded text-txt-danger text-sm">{error}</div>
       )}

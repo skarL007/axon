@@ -21,15 +21,13 @@ export interface AxonBrandLockupProps {
   className?: string;
 }
 
-const AXON_EMBLEM_SRC = '/brand/axon-emblem.webp?v=1';
+const AXON_EMBLEM_SRC = '/brand/axon-emblem.webp?v=2';
 const BRAND_SURGE_MS = 680;
 const HOVER_COOLDOWN_MS = 420;
 
 /**
- * Animated Axon brand signature (Logo Option 1 — Emblema Neural Axo): combines
- * the circular Pixar Axo synaptic medallion emblem, synchronized geometric
- * wordmark (`common:appName`), optional sliding-spark synaptic filament, and
- * optional hero tagline. Respects reduced motion cleanly.
+ * Axo and the AXON wordmark. Keep the text in the accessibility tree
+ * and preserve the original reduced-motion and pulse behaviour.
  */
 export function AxonBrandLockup({
   size = 'hero',
@@ -137,7 +135,7 @@ export function AxonBrandLockup({
         />
         <span
           className={[
-            'font-display leading-none font-bold uppercase',
+            'axo-wordmark font-display leading-none font-bold uppercase',
             isHero
               ? 'text-[1.7rem] tracking-[0.14em]'
               : 'text-[13px] tracking-[0.12em]',

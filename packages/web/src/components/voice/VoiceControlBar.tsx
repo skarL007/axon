@@ -147,11 +147,12 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
       className={containerClassName}
       {...(voiceFullscreen || idleChrome ? { [VOICE_CHROME_ATTR]: '' } : {})}
     >
-      <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-full rounded-2xl wide:rounded-full px-3 py-2 glass-bubble">
+      <div className="call-dock pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 max-w-full rounded-2xl wide:rounded-full px-3 py-2 glass-bubble">
         {/* Mute */}
         <button
           type="button"
           onClick={handleMute}
+          aria-pressed={isMuted || isDeafened || isSpaceMuted || isSpaceDeafened}
           className={(isSpaceMuted || isSpaceDeafened)
             ? btnHeld
             : isMuted || isDeafened
@@ -176,6 +177,7 @@ export function VoiceControlBar({ revealed = false, idleChrome = false }: { reve
         <button
           type="button"
           onClick={handleDeafen}
+          aria-pressed={isDeafened || isSpaceDeafened}
           className={isSpaceDeafened
             ? btnHeld
             : isDeafened

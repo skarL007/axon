@@ -3,13 +3,11 @@ import { useMotionStore } from '../../stores/motionStore';
 import {
   createWebGLContext,
   evaluatePixarBlinkEnvelope,
-  getCachedLive25DAssets,
-  Live25DRenderer,
-  preloadLive25DAssets,
   type Live25DIdleAction,
   type RingPulse,
   type SparkParticle,
 } from './mascot25dEngine';
+import { AXO_REACTIONS, AxoRenderer, type AxoReaction, getCachedAxo, preloadAxo } from './axoBlender';
 import {
   accentToRgbTuple,
   emitAxonEnvEvent,
@@ -58,7 +56,7 @@ export interface MascotProps {
   onPulse?: (meta: MascotPulseMeta) => void;
 }
 
-const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=13';
+const MASCOT_POSTER_SRC = '/mascot/axo-poster.webp?v=14';
 const MASCOT_BASE_CANVAS_SIZE = 512;
 const MASCOT_MAX_CANVAS_SIZE = 1024;
 
@@ -235,7 +233,7 @@ export function Mascot({
   const reducedMotion = storeReducedMotion || systemReducedMotion;
   const palette = MASCOT_PALETTES[state];
 
-  // Main Live25D 60-144fps WebGL skeletal engine (zero React setState on pointermove or frame tick)
+  // Blender animation with real-time WebGL interaction (zero React setState on pointermove or frame tick)
   useEffect(() => {
     const wrapper = containerRef.current;
     if (!wrapper) return;
@@ -256,7 +254,7 @@ export function Mascot({
 
     const inJsdom = isJsdomEnv();
     const gl = !inJsdom ? createWebGLContext(canvas) : null;
-    let renderer: Live25DRenderer | null = null;
+    let renderer: AxoRenderer | null = null;
     let disposed = false;
 
     const showFallbackPoster = () => {
@@ -337,20 +335,20 @@ export function Mascot({
 
     const initRendererWithAssets = () => {
       if (!gl || disposed) return;
-      const cached = getCachedLive25DAssets();
+      const cached = getCachedAxo();
       if (cached) {
         try {
-          renderer = new Live25DRenderer(gl, cached);
+          renderer = new AxoRenderer(gl, cached);
         } catch {
           wrapper.dataset.mascotWebgl = 'fallback';
           showFallbackPoster();
         }
         return;
       }
-      void preloadLive25DAssets()
+      void preloadAxo()
         .then((assets) => {
           if (disposed || !gl || gl.isContextLost()) return;
-          renderer = new Live25DRenderer(gl, assets);
+          renderer = new AxoRenderer(gl, assets);
         })
         .catch(() => {
           if (disposed) return;
@@ -390,6 +388,11 @@ export function Mascot({
     let lastIdleRotationIdx = -1;
     let dozeTriggeredThisIdle = false;
 
+    let tapIndex = 0;
+    let lastPetReaction = -Infinity;
+    const react = (name: AxoReaction, priority = false) => {
+      if (formMoodRef.current !== 'privacy') renderer?.play(name, priority);
+    };
     let clickCombo = 0;
     let lastWaveStartedAt = -Infinity;
     let keystrokeImpulse = 0;
@@ -628,6 +631,7 @@ export function Mascot({
       if (disposed || !interactiveRef.current) return;
       wakeFromDoze();
       const now = performance.now();
+      if (formMoodRef.current === 'watching' && now - lastKeyPulseEmittedAt > 1600) react('yes');
       keystrokeImpulse = Math.min(1, keystrokeImpulse + 0.52);
       if (now - lastKeyPulseEmittedAt >= 260) {
         lastKeyPulseEmittedAt = now;
@@ -664,6 +668,12 @@ export function Mascot({
       if (privacyPhase === 'exiting') {
         privacyPhase = 'none';
         privacyBlend = 0;
+      }
+      if (emitPulse) {
+        if (isCombo) react('doubleJump', true);
+        else react(AXO_REACTIONS[tapIndex++ % AXO_REACTIONS.length]!, true);
+      } else {
+        react(formMoodRef.current === 'success' || readyCelebratedForLoad ? 'victory' : 'hello', true);
       }
       waveActive = true;
       waveElapsed = 0;
@@ -777,6 +787,10 @@ export function Mascot({
         if (distPx > 12) {
           petEnergy = Math.min(1, petEnergy + Math.min(0.24, distPx * 0.0045));
           const now = performance.now();
+          if (petEnergy > 0.42 && now - lastPetReaction > 1600) {
+            react(petEnergy > 0.8 ? 'tickle' : 'pet');
+            lastPetReaction = now;
+          }
           if (now - lastPetFxAt >= 145) {
             lastPetFxAt = now;
             const c = accentToRgbTuple('violet');
@@ -830,6 +844,7 @@ export function Mascot({
         dragPointerId = null;
         dragMoved = false;
         if (wasDrag) {
+          if (emitClickIfStationary) react(Math.abs(targetX) > Math.abs(targetY) ? 'orbit' : 'jump', true);
           dragSuppressClickRef.current = true;
           if (suppressClickTimerRef.current !== null) clearTimeout(suppressClickTimerRef.current);
           suppressClickTimerRef.current = setTimeout(() => {
@@ -1174,6 +1189,8 @@ export function Mascot({
           sparks,
           rings,
         );
+        const reaction = renderer.reaction ?? 'idle';
+        if (wrapper.dataset.mascotReaction !== reaction) wrapper.dataset.mascotReaction = reaction;
         if (!hasPaintedFirstWebGL) {
           hasPaintedFirstWebGL = true;
           showLiveWebGL();
@@ -1230,7 +1247,9 @@ export function Mascot({
           uiAccentKey = ev.accent;
           uiAccentStrength = Math.max(uiAccentStrength, 0.75);
         }
+        if (ev.mood === 'excited') react(formMoodRef.current === 'idle' ? 'listen' : 'wink');
         if (ev.mood === 'alert') {
+          react('no', true);
           alertImpulse = Math.max(alertImpulse, 0.92);
           if (blinkTimer <= 0 && doubleBlinkGap <= 0) {
             blinkDuration = BLINK_SINGLE_DURATION_SEC;
@@ -1392,8 +1411,15 @@ export function Mascot({
   return (
     <div
       ref={containerRef}
-      role="presentation"
-      data-mascot-engine="live25d"
+      role={interactive && !reducedMotion ? 'button' : 'presentation'}
+      aria-label={interactive && !reducedMotion ? 'Axo' : undefined}
+      tabIndex={interactive && !reducedMotion ? 0 : undefined}
+      onKeyDown={interactive && !reducedMotion ? (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) handleClick();
+      } : undefined}
+      data-mascot-engine="blender3d"
       data-mascot-webgl={reducedMotion ? 'reduced-motion' : 'pending'}
       data-mascot-state={state}
       data-mascot-focus={formMood}
@@ -1412,7 +1438,7 @@ export function Mascot({
         interactive ? 'cursor-pointer' : ''
       } ${className ?? 'w-32 h-32'}`}
     >
-      {/* Subtle ground shadow beneath Axo's feet — zero CSS aura/rim blobs polluting 08/12 backdrop */}
+      {/* Soft shadow under the floating head */}
       <div
         aria-hidden="true"
         data-mascot="shadow"

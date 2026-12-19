@@ -24,9 +24,9 @@ describe('AxonLoadingScreen (Variation C — Glass Capsule)', () => {
 
     const emblem = container.querySelector('img[data-axon-emblem="true"]') as HTMLImageElement | null;
     expect(emblem).toBeTruthy();
-    expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=1');
+    expect(emblem!.getAttribute('src')).toBe('/brand/axon-emblem.webp?v=2');
 
-    const mascot = container.querySelector('[data-mascot-engine="live25d"]');
+    const mascot = container.querySelector('[data-mascot-engine="blender3d"]');
     expect(mascot).toBeTruthy();
     expect(mascot!.getAttribute('data-mascot-focus')).toBe('loading');
     expect(mascot!.getAttribute('data-mascot-clip')).toBe('loading');
