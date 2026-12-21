@@ -820,6 +820,17 @@ describe('backup parsing', () => {
   it('answers zero files and no age for empty output', () => {
     expect(parseBackupTimes('', 1_800_000_000_000)).toEqual({ count: 0, newestAgeHours: null });
   });
+
+  it('handles very large backup lists without overflowing the call stack (L-01)', () => {
+    const now = 1_800_000_000_000;
+    const newest = now / 1000 - 3600;
+    const lines = new Array<string>(200_000);
+    for (let i = 0; i < lines.length; i += 1) {
+      lines[i] = String(newest - (lines.length - i));
+    }
+    const info = parseBackupTimes(lines.join('\n'), now);
+    expect(info).toEqual({ count: 200_000, newestAgeHours: 1 });
+  });
 });
 
 describe('TelemetryHistory', () => {

@@ -233,19 +233,24 @@ const MAX_TRUSTED_ORIGINS = 16;
  * swap happen together, so nothing can change the file in between). Positional
  * parameters: $1 the file, then the three values. It refuses a symlink (a
  * `.env` that points elsewhere would let the rename replace the link), builds
- * the new file with `mktemp` in the same directory (an unpredictable name; the
- * old file is copied first so its mode, usually 0600, survives), drops every
- * old occurrence of the three keys and appends the new values.
+ * the new file with `mktemp` in the same directory (preserving the mode via
+ * `chmod --reference` or falling back to `0600`), drops every old occurrence
+ * of the three keys (aborting on `grep` I/O errors `rc > 1` so `.env` secrets
+ * are never wiped), and appends the new values.
  */
-const WRITE_ENV_SCRIPT = [
+export const WRITE_ENV_SCRIPT = [
   'set -e',
   'f="$1"',
   'if [ -L "$f" ]; then echo "refusing a symlink" >&2; exit 3; fi',
   't=$(mktemp "$(dirname "$f")/.env.XXXXXX")',
   'trap \'rm -f "$t"\' EXIT',
   'if [ -f "$f" ]; then',
-  '  cp -p "$f" "$t"',
-  `  grep -v -E '^[[:space:]]*(export[[:space:]]+)?(${ENV_MEMORY_KEY}|${ENV_CPUS_KEY}|${ENV_MEMSWAP_KEY})[[:space:]]*=' "$f" > "$t" || true`,
+  '  chmod --reference="$f" "$t" 2>/dev/null || chmod 600 "$t"',
+  '  rc=0',
+  `  grep -v -E '^[[:space:]]*(export[[:space:]]+)?(${ENV_MEMORY_KEY}|${ENV_CPUS_KEY}|${ENV_MEMSWAP_KEY})[[:space:]]*=' "$f" > "$t" || rc=$?`,
+  '  [ "$rc" -le 1 ] || exit "$rc"',
+  'else',
+  '  chmod 600 "$t"',
   'fi',
   `printf '%s\\n' "${ENV_MEMORY_KEY}=$2" "${ENV_CPUS_KEY}=$3" "${ENV_MEMSWAP_KEY}=$4" >> "$t"`,
   'mv -f "$t" "$f"',
@@ -556,16 +561,18 @@ export function parseWatchdogJournal(stdout: string): WatchdogEvent[] {
 
 /** Parses the `%T@` lines printed by `find -printf` (epoch seconds) into the backup figures. */
 export function parseBackupTimes(stdout: string, nowMs: number): BackupInfo {
-  const times: number[] = [];
+  let count = 0;
+  let newest = -Infinity;
   for (const line of stdout.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!/^[0-9]+(?:\.[0-9]+)?$/.test(trimmed)) continue;
-    times.push(Number(trimmed));
+    const t = Number(trimmed);
+    if (t > newest) newest = t;
+    count += 1;
   }
-  if (times.length === 0) return { count: 0, newestAgeHours: null };
-  const newest = Math.max(...times);
+  if (count === 0) return { count: 0, newestAgeHours: null };
   const ageHours = Math.max(0, (nowMs / 1000 - newest) / 3600);
-  return { count: times.length, newestAgeHours: Math.round(ageHours * 10) / 10 };
+  return { count, newestAgeHours: Math.round(ageHours * 10) / 10 };
 }
 
 /** Fixed-size history of readings: the oldest is dropped once the limit is reached. */

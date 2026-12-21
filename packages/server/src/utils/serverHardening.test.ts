@@ -209,14 +209,24 @@ describe('serverHardening — HTTPS redirect (308) & HSTS behind trusted proxy',
       expect(sanitizeRedirectPath('///evil.com')).toBe('/evil.com');
       expect(sanitizeRedirectPath('/\\evil.com/a')).toBe('/evil.com/a');
 
-      // 4. x-forwarded-proto: https -> 200 + Strict-Transport-Security: max-age=31536000
+      // 4a. Right-most X-Forwarded-Proto is https (even if client prepended http) -> 200 + HSTS
       const httpsRes = await app.inject({
+        method: 'GET',
+        url: '/api/health',
+        headers: { 'x-forwarded-proto': 'http, https' },
+      });
+      expect(httpsRes.statusCode).toBe(200);
+      expect(httpsRes.headers['strict-transport-security']).toBe('max-age=31536000');
+
+      // 4b. Client spoofing leading https over plain http (proxy appends ", http") -> 308 redirect
+      const spoofedHttpsPrefixRes = await app.inject({
         method: 'GET',
         url: '/api/health',
         headers: { 'x-forwarded-proto': 'https, http' },
       });
-      expect(httpsRes.statusCode).toBe(200);
-      expect(httpsRes.headers['strict-transport-security']).toBe('max-age=31536000');
+      expect(spoofedHttpsPrefixRes.statusCode).toBe(308);
+      expect(spoofedHttpsPrefixRes.headers['location']).toBe('https://chat.axon.example/api/health');
+      expect(spoofedHttpsPrefixRes.headers['strict-transport-security']).toBeUndefined();
 
       // 5. Loopback request without x-forwarded-proto -> 200 without redirect and without HSTS
       const loopbackRes = await app.inject({

@@ -201,6 +201,7 @@ export async function probeMediaMeta(
         try {
           const { stdout } = await execFile('ffprobe', [
             '-v', 'error',
+            '-protocol_whitelist', 'file',
             '-select_streams', 'v:0',
             '-show_entries', 'stream=width,height,codec_name',
             '-of', 'json',
@@ -223,6 +224,7 @@ export async function probeMediaMeta(
       try {
         const { stdout } = await execFile('ffprobe', [
           '-v', 'error',
+          '-protocol_whitelist', 'file',
           '-show_entries', 'format=duration',
           '-of', 'json',
           '-i', filepath,
@@ -263,6 +265,7 @@ export async function generateVideoThumbnail(
         try {
           const { stdout } = await execFile('ffmpeg', [
             '-ss', seekTime,
+            '-protocol_whitelist', 'file',
             '-i', filepath,
             '-frames:v', '1',
             '-vf', "scale='min(800,iw)':-2",

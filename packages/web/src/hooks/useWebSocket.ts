@@ -77,6 +77,7 @@ export function onFederationPeerResetDetected(cb: (origin: string) => void): () 
 interface ConnectionState {
   ws: WebSocket | null;
   heartbeatWorker: Worker | null;
+  heartbeatWorkerUrl: string | null;
   reconnectAttempts: number;
   reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   token: string;
@@ -90,7 +91,7 @@ let homeInitialized = false;
 
 // ─── Heartbeat (Web Worker) ───────────────────────────────────────────────────
 
-function createHeartbeatWorker(): Worker {
+function createHeartbeatWorker(): { worker: Worker; url: string } {
   const blob = new Blob([`
     let timerId = null;
     self.onmessage = function(e) {
@@ -102,12 +103,20 @@ function createHeartbeatWorker(): Worker {
       }
     };
   `], { type: 'application/javascript' });
-  return new Worker(URL.createObjectURL(blob));
+  const url = URL.createObjectURL(blob);
+  try {
+    return { worker: new Worker(url), url };
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    throw err;
+  }
 }
 
 function startHeartbeat(conn: ConnectionState): void {
   stopHeartbeat(conn);
-  conn.heartbeatWorker = createHeartbeatWorker();
+  const { worker, url } = createHeartbeatWorker();
+  conn.heartbeatWorker = worker;
+  conn.heartbeatWorkerUrl = url;
   conn.heartbeatWorker.onmessage = () => {
     if (conn.ws && conn.ws.readyState === WebSocket.OPEN) {
       conn.ws.send(JSON.stringify({ type: 'ping' }));
@@ -121,6 +130,10 @@ function stopHeartbeat(conn: ConnectionState): void {
     conn.heartbeatWorker.postMessage('stop');
     conn.heartbeatWorker.terminate();
     conn.heartbeatWorker = null;
+  }
+  if (conn.heartbeatWorkerUrl) {
+    URL.revokeObjectURL(conn.heartbeatWorkerUrl);
+    conn.heartbeatWorkerUrl = null;
   }
 }
 
@@ -1524,6 +1537,7 @@ function getOrCreateConnection(origin: string, token: string): ConnectionState {
     conn = {
       ws: null,
       heartbeatWorker: null,
+      heartbeatWorkerUrl: null,
       reconnectAttempts: 0,
       reconnectTimer: undefined,
       token,

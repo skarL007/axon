@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { userMemberAvatars } from './spaceProfile.js';
 import { eq, or, and, inArray, isNotNull } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
+import { batchInArray } from './sqlBatch.js';
 
 export interface DeletionBroadcastTargets {
   /** Space IDs the user is a member of (for member_left broadcasts) */
@@ -234,14 +235,19 @@ export function tombstoneUser(uid: string, options?: TombstoneOptions): string[]
         .map(m => m.id);
 
       if (msgIds.length > 0) {
-        const dmAttachments = tx.select({ filename: schema.attachments.filename })
-          .from(schema.attachments)
-          .where(inArray(schema.attachments.dmMessageId, msgIds))
-          .all();
+        const dmAttachments = batchInArray(msgIds, (chunk) =>
+          tx.select({ filename: schema.attachments.filename })
+            .from(schema.attachments)
+            .where(inArray(schema.attachments.dmMessageId, chunk))
+            .all(),
+        );
         for (const att of dmAttachments) filesToDelete.push(att.filename);
 
-        tx.delete(schema.attachments).where(inArray(schema.attachments.dmMessageId, msgIds)).run();
-        tx.delete(schema.dmReactions).where(inArray(schema.dmReactions.dmMessageId, msgIds)).run();
+        batchInArray(msgIds, (chunk) => {
+          tx.delete(schema.attachments).where(inArray(schema.attachments.dmMessageId, chunk)).run();
+          tx.delete(schema.dmReactions).where(inArray(schema.dmReactions.dmMessageId, chunk)).run();
+          return [];
+        });
       }
       tx.delete(schema.dmChannels).where(eq(schema.dmChannels.id, dmId)).run();
     }
@@ -256,15 +262,20 @@ export function tombstoneUser(uid: string, options?: TombstoneOptions): string[]
 
       if (userMessageIds.length > 0) {
         // Collect attachment files for disk cleanup
-        const msgAttachments = tx.select({ filename: schema.attachments.filename })
-          .from(schema.attachments)
-          .where(inArray(schema.attachments.messageId, userMessageIds))
-          .all();
+        const msgAttachments = batchInArray(userMessageIds, (chunk) =>
+          tx.select({ filename: schema.attachments.filename })
+            .from(schema.attachments)
+            .where(inArray(schema.attachments.messageId, chunk))
+            .all(),
+        );
         for (const att of msgAttachments) filesToDelete.push(att.filename);
 
         // Delete attachments, embeds, then messages (FK order)
-        tx.delete(schema.attachments).where(inArray(schema.attachments.messageId, userMessageIds)).run();
-        tx.delete(schema.embeds).where(inArray(schema.embeds.messageId, userMessageIds)).run();
+        batchInArray(userMessageIds, (chunk) => {
+          tx.delete(schema.attachments).where(inArray(schema.attachments.messageId, chunk)).run();
+          tx.delete(schema.embeds).where(inArray(schema.embeds.messageId, chunk)).run();
+          return [];
+        });
         tx.delete(schema.messages).where(eq(schema.messages.userId, uid)).run();
       }
     }

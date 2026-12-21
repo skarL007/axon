@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import Database from 'better-sqlite3';
 import type { SpawnedInstance } from './twoInstanceHarness.js';
 
 export interface TestUser {
@@ -65,6 +66,27 @@ export async function registerLocal(instance: SpawnedInstance, baseName = 't'): 
  *  - Per-entry optional: { label, username, remoteUserId, lastConnectedAt, disconnectedAt, errorMessage }
  *  - LWW guard: updatedAt must be > stored federationRegistryUpdatedAt (else 409).
  */
+/**
+ * Bind a verified `home_user_id` onto a federated test fixture user in
+ * `remote.db`. Public `POST /api/auth/register` intentionally leaves
+ * `home_user_id` NULL without an S2S `attachProof` (C-1), and loopback
+ * harnesses with synthetic `.test.local` identity domains cannot complete live
+ * S2S `verify-attach-proof`.
+ */
+export function bindTestFederatedHomeUserId(
+  remote: SpawnedInstance,
+  remoteUserId: string,
+  homeUserId: string,
+): void {
+  const remoteDb = new Database(remote.dbPath);
+  try {
+    remoteDb.pragma('busy_timeout = 5000');
+    remoteDb.prepare('UPDATE users SET home_user_id = ? WHERE id = ?').run(homeUserId, remoteUserId);
+  } finally {
+    remoteDb.close();
+  }
+}
+
 export async function createFederatedUser(
   home: SpawnedInstance,
   remote: SpawnedInstance,
@@ -89,6 +111,7 @@ export async function createFederatedUser(
     throw new Error(`createFederatedUser remote register failed: ${res.status} ${txt}`);
   }
   const data = await res.json() as { user: { id: string }; token: string };
+  bindTestFederatedHomeUserId(remote, data.user.id, homeUser.id);
 
   const remoteUser: TestUser = {
     id: data.user.id,

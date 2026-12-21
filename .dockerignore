@@ -17,3 +17,17 @@ dist-electron
 packages/desktop
 npm
 livekit
+docs/
+server-portable/
+e2e/
+tests/
+.github/
+.circleci/
+assets/
+deploy/
+*.pem
+*.key
+*.db
+**/*.pem
+**/*.key
+**/*.db

@@ -423,18 +423,13 @@ export function refreshSystemAudioVerdict(): boolean {
  */
 export type DesktopAudioRoute = 'loopback' | 'native' | 'none';
 
-/** Chromium's loopback failed on this device this session and the native capture worked. */
-let _desktopLoopbackRefused = false;
-
 export function desktopAudioRoute(shareAudio: boolean): DesktopAudioRoute {
   if (!shareAudio) return 'none';
   return nativeSystemAudioSupported() ? 'native' : 'loopback';
 }
 
-/** Test seam: forget the session's loopback refusal. */
-export function resetDesktopAudioRouteForTests(): void {
-  _desktopLoopbackRefused = false;
-}
+/** Test seam kept for compatibility with audio-routing test harnesses. */
+export function resetDesktopAudioRouteForTests(): void {}
 
 /**
  * Adds the native PID-isolated system-audio track to a video-only desktop capture.
@@ -701,8 +696,8 @@ export async function captureScreenShareWithoutAudio(sourceId: string, { nativeA
   );
   const video = stream.getVideoTracks()[0];
   if (video) video.contentHint = opts.contentHint;
-  if (nativeAudio && nativeSystemAudioSupported() && await attachNativeSystemAudio(stream, sourceId)) {
-    _desktopLoopbackRefused = true;
+  if (nativeAudio && nativeSystemAudioSupported()) {
+    await attachNativeSystemAudio(stream, sourceId);
   }
   return stream;
 }
@@ -1118,9 +1113,7 @@ async function acquireScreenShareAudio(sourceId: string): Promise<MediaStreamTra
   } catch (err) {
     if (!nativeSystemAudioSupported() || isCaptureCancellation(err)) throw err;
     console.warn('[ScreenShare] Loopback audio failed, trying the native capture:', err);
-    const track = await captureNativeSystemAudio(sourceId ? { sourceId } : undefined);
-    _desktopLoopbackRefused = true;
-    return track;
+    return captureNativeSystemAudio(sourceId ? { sourceId } : undefined);
   }
 }
 

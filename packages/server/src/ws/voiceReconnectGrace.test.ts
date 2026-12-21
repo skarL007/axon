@@ -59,13 +59,13 @@ describe('voice reconnect grace', () => {
   it('finalizes a stale space voice session exactly once', () => {
     const ws = socket();
     joinSpace('grace-expire-user', 'grace-expire-room', ws);
-    const sendSpy = vi.spyOn(connectionManager, 'sendToSpace');
+    const sendSpy = vi.spyOn(connectionManager, 'sendToChannel');
 
     close(ws);
     vi.advanceTimersByTime(VOICE_RECONNECT_GRACE_MS * 2);
 
     expect(connectionManager.getUserRoom('grace-expire-user')).toBeNull();
-    expect(sendSpy.mock.calls.filter(([, event]) =>
+    expect(sendSpy.mock.calls.filter(([, , event]) =>
       event.type === 'voice_state_update' && event.userId === 'grace-expire-user' && event.action === 'leave',
     )).toHaveLength(1);
   });

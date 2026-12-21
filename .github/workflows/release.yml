@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to build and attach artifacts to (e.g. v1.8.11)'
+        description: 'Release tag to build and attach artifacts to (e.g. v1.8.14)'
         required: true
         type: string
 
@@ -33,11 +33,19 @@ jobs:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
 
       - id: meta
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
           else
             TAG="${GITHUB_REF_NAME}"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag format: '$TAG' (expected ^v[0-9]+\.[0-9]+\.[0-9]+$)" >&2
+            exit 1
           fi
           VERSION="${TAG#v}"
           PKG_VERSION="$(node -e "console.log(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")"
@@ -87,16 +95,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Compile desktop TypeScript & Windows WASAPI helper
-        run: |
-          pnpm --filter @backspace/desktop exec tsc
-          node packages/desktop/scripts/buildWinLoopback.js
+      - name: Compile desktop TypeScript
+        run: pnpm --filter @backspace/desktop exec tsc
+
+      - name: Compile Windows WASAPI loopback helper
+        if: matrix.platform == 'win'
+        run: node packages/desktop/scripts/buildWinLoopback.js
 
       - name: Package Electron installers
         working-directory: packages/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npx electron-builder ${{ matrix.eb_args }}
+        run: pnpm exec electron-builder ${{ matrix.eb_args }}
 
       - name: Verify packaged Electron security fuses
         shell: bash
@@ -140,19 +150,40 @@ jobs:
           merge-multiple: true
           path: dist-all
 
-      - name: Verify update manifests (latest.yml / latest-portable*.yml)
+      - name: Verify update manifests (latest.yml / latest-portable*.yml / latest-linux*.yml)
+        env:
+          RELEASE_VERSION: ${{ needs.meta.outputs.version }}
         run: |
           ls -la dist-all
           node -e '
             const fs = require("fs");
             const path = require("path");
             const dir = "dist-all";
-            const ver = "${{ needs.meta.outputs.version }}";
-            for (const feed of ["latest.yml", "latest-portable.yml"]) {
+            const ver = process.env.RELEASE_VERSION;
+            if (!ver || !/^\d+\.\d+\.\d+$/.test(ver)) {
+              throw new Error("Invalid RELEASE_VERSION: " + JSON.stringify(ver));
+            }
+            const versionRe = new RegExp("^version:\\s*" + ver.replace(/\./g, "\\.") + "$", "m");
+            const requiredFeeds = ["latest.yml", "latest-portable.yml"];
+            const optionalFeeds = [
+              "latest-portable-arm64.yml",
+              "latest-linux.yml",
+              "latest-linux-arm64.yml",
+              "latest-mac.yml",
+            ];
+            for (const feed of requiredFeeds) {
               const p = path.join(dir, feed);
               if (!fs.existsSync(p)) throw new Error("Missing " + feed);
               const text = fs.readFileSync(p, "utf8");
-              if (!new RegExp("^version:\\s*" + ver.replace(/\./g, "\\.") + "$", "m").test(text)) {
+              if (!versionRe.test(text)) {
+                throw new Error(feed + " version mismatch");
+              }
+            }
+            for (const feed of optionalFeeds) {
+              const p = path.join(dir, feed);
+              if (!fs.existsSync(p)) continue;
+              const text = fs.readFileSync(p, "utf8");
+              if (!versionRe.test(text)) {
                 throw new Error(feed + " version mismatch");
               }
             }

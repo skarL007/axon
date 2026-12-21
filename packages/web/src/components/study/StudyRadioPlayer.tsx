@@ -75,30 +75,49 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
   const [corner, setCorner] = useState<DockCorner>(readCorner);
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
   const dragOffsetRef = useRef<{ dx: number; dy: number } | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      dragCleanupRef.current?.();
+    };
+  }, []);
 
   // Dragging: the dock follows the pointer, then snaps to the nearest corner.
   const onDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
     const card = e.currentTarget.parentElement;
     if (!card || e.button !== 0) return;
+    dragCleanupRef.current?.();
     const rect = card.getBoundingClientRect();
     dragOffsetRef.current = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     const move = (ev: PointerEvent) => {
       const offset = dragOffsetRef.current;
       if (!offset) return;
       setDrag({ x: ev.clientX - offset.dx, y: ev.clientY - offset.dy });
     };
-    const up = (ev: PointerEvent) => {
+    const cleanup = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
       dragOffsetRef.current = null;
+      dragCleanupRef.current = null;
+    };
+    const up = (ev: PointerEvent) => {
+      cleanup();
       setDrag(null);
       const next: DockCorner = `${ev.clientY < window.innerHeight / 2 ? 't' : 'b'}${ev.clientX < window.innerWidth / 2 ? 'l' : 'r'}` as DockCorner;
       setCorner(next);
       writeCorner(next);
     };
+    const cancel = () => {
+      cleanup();
+      setDrag(null);
+    };
+    dragCleanupRef.current = cleanup;
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
   };
   const [error, setError] = useState(false);
   /** The station's own id failed: play the channel's current live instead. */
@@ -108,6 +127,7 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
   const readyRef = useRef(false);
+  const [playerReadyTick, setPlayerReadyTick] = useState(0);
   const currentVolumeRef = useRef(0);
   const [activated, setActivated] = useState(false);
 
@@ -138,8 +158,7 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
   const outputScale = isDeafened ? 0 : Math.max(0, Math.min(1, outputVolume / 100));
   const scaledRadioVolume = outputScale === 0 ? 0 : Math.round(radio.volume * outputScale);
   const targetVolume = duckedPlayerVolume(scaledRadioVolume, duckFactor);
-  const targetRef = useRef(targetVolume);
-  targetRef.current = targetVolume;
+  const effectiveTarget = radio.playing ? targetVolume : 0;
 
   // ── Player lifecycle: created on first play, rebuilt when the station changes ──
   useEffect(() => {
@@ -178,6 +197,7 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
               currentVolumeRef.current = 0;
               event.target.setVolume(0);
               if (useStudyStore.getState().radio.playing) event.target.playVideo();
+              setPlayerReadyTick((n) => n + 1);
             },
             onError: () => {
               if (!disposed) failRef.current();
@@ -251,26 +271,40 @@ export const StudyRadioPlayer = memo(function StudyRadioPlayer() {
   }, [radio.playing]);
 
   // ── Smooth volume (fade in on play, dips while people talk) ──
+  // Runs only while ramping toward `effectiveTarget` and clears itself as soon
+  // as playback is idle or volume has settled.
   useEffect(() => {
-    if (!activated) return;
+    if (!activated || !readyRef.current || !playerRef.current) return;
+    if (Math.abs(effectiveTarget - currentVolumeRef.current) < 0.5) return;
     const id = window.setInterval(() => {
       const player = playerRef.current;
-      if (!player || !readyRef.current) return;
-      const target = useStudyStore.getState().radio.playing ? targetRef.current : 0;
+      if (!player || !readyRef.current) {
+        window.clearInterval(id);
+        return;
+      }
       const current = currentVolumeRef.current;
-      if (Math.abs(target - current) < 0.5) return;
+      if (Math.abs(effectiveTarget - current) < 0.5) {
+        window.clearInterval(id);
+        return;
+      }
       // Down fast (a voice starts), up slowly (the room goes quiet).
-      const step = target < current ? 6 : 1.5;
-      const next = target < current ? Math.max(target, current - step) : Math.min(target, current + step);
+      const step = effectiveTarget < current ? 6 : 1.5;
+      const next = effectiveTarget < current
+        ? Math.max(effectiveTarget, current - step)
+        : Math.min(effectiveTarget, current + step);
       currentVolumeRef.current = next;
       try {
         player.setVolume(Math.round(next));
       } catch {
         // Player torn down between ticks.
       }
+      if (Math.abs(effectiveTarget - next) < 0.5) {
+        currentVolumeRef.current = effectiveTarget;
+        window.clearInterval(id);
+      }
     }, RAMP_STEP_MS);
     return () => window.clearInterval(id);
-  }, [activated]);
+  }, [activated, effectiveTarget, playerReadyTick]);
 
   // ── Timer pill refresh ──
   useEffect(() => {

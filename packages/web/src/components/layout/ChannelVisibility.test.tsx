@@ -82,7 +82,7 @@ beforeEach(() => {
       status: 'online',
       isAdmin: true,
       createdAt: 1,
-    } as any,
+    } as never,
     token: 'test-token',
     isLoading: false,
   });
@@ -101,7 +101,7 @@ beforeEach(() => {
         avatar: null,
         bio: null,
         roles: [],
-        user: { id: 'user-alex', username: 'alex', displayName: 'Alex', avatar: null, status: 'online', createdAt: 1 } as any,
+        user: { id: 'user-alex', username: 'alex', displayName: 'Alex', avatar: null, status: 'online', createdAt: 1 } as never,
       },
     ],
     roles: [],
@@ -251,7 +251,7 @@ describe('MobileSpacesScreen & loadSpaceDetail hydration', () => {
       members: [],
       roles: [],
       myPermissions: ALL_PERMS,
-    } as any);
+    } as never);
 
     await act(async () => {
       await useSpaceStore.getState().loadSpaceDetail(SPACE.id);

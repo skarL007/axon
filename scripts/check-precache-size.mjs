@@ -50,24 +50,46 @@ async function main() {
     throw new Error(`${path.relative(root, distDir)}/sw.js not found; build the web app first`);
   }
   const files = collectPrecacheCandidates(distDir, readPrecacheManifest(swSource));
-  const { budgetBytes, overBudget, largest } = evaluatePrecacheBudget(limitBytes, files);
+  const {
+    budgetBytes,
+    overBudget,
+    largest,
+    totalPrecachedBytes,
+    totalBudgetBytes,
+    totalOverBudget,
+  } = evaluatePrecacheBudget(limitBytes, files);
   const share = `${Math.round(PRECACHE_BUDGET_SHARE * 100)}%`;
 
   console.log(`Precache limit ${kib(limitBytes)}, budget ${share} of it: ${kib(budgetBytes)}.`);
   console.log(`${files.filter((f) => f.precached).length} precached files.`);
+  const totalMargin = totalBudgetBytes - totalPrecachedBytes;
+  const totalRelation = totalMargin >= 0 ? `${kib(totalMargin)} under` : `${kib(-totalMargin)} over`;
+  console.log(`Total precached: ${kib(totalPrecachedBytes)} / ${kib(totalBudgetBytes)} (${totalRelation} the aggregate budget).`);
   if (largest) {
     const margin = budgetBytes - largest.bytes;
     const relation = margin >= 0 ? `${kib(margin)} under` : `${kib(-margin)} over`;
     console.log(`Largest: ${largest.path}, ${kib(largest.bytes)} (${relation} the budget).`);
   }
 
+  let failed = false;
   if (overBudget.length > 0) {
-    console.error(`\n${overBudget.length} file(s) over the budget:`);
+    failed = true;
+    console.error(`\n${overBudget.length} file(s) over the per-file budget:`);
     for (const file of overBudget) {
       const note = file.precached ? '' : ', NOT precached: workbox dropped it for being over the limit';
       console.error(`  ${file.path}: ${kib(file.bytes)}${note}`);
     }
     console.error('\nSplit the chunk (React.lazy for surfaces not needed on the first screen) before it reaches the limit.');
+  }
+  if (totalOverBudget) {
+    failed = true;
+    console.error(
+      `\nTotal precache size ${kib(totalPrecachedBytes)} exceeds aggregate budget ${kib(totalBudgetBytes)} ` +
+        `by ${kib(totalPrecachedBytes - totalBudgetBytes)}.`,
+    );
+    console.error('Exclude non-critical or lazy chunks (locales, heavy panels, static media) from Workbox precache.');
+  }
+  if (failed) {
     process.exit(1);
   }
   console.log('OK');

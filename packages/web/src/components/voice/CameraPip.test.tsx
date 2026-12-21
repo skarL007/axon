@@ -25,7 +25,7 @@ vi.mock('../../audio/AudioManager', () => ({
 }));
 
 vi.mock('../../hooks/useLiveKit', async (importOriginal) => {
-  const actual: any = await importOriginal();
+  const actual = await importOriginal<typeof import('../../hooks/useLiveKit')>();
   return {
     ...actual,
     getActiveRoom: () => null,
@@ -83,7 +83,10 @@ function createParticipant(
     lkVideoTrack,
     lkScreenTrack,
     cachedUser: null,
-  } as any;
+  } as unknown as ParticipantInfo & {
+    lkVideoTrack: (Track & { attach: ReturnType<typeof vi.fn>; detach: ReturnType<typeof vi.fn> }) | null;
+    lkScreenTrack: (Track & { attach: ReturnType<typeof vi.fn>; detach: ReturnType<typeof vi.fn> }) | null;
+  };
 }
 
 function createUserTile(participant: ParticipantInfo): UserTile {
@@ -111,6 +114,12 @@ function createStreamTile(participant: ParticipantInfo): StreamTileType {
 function installFakeVideoPip() {
   let currentPipElement: Element | null = null;
   const pipWindows = new Map<Element, EventTarget & { width: number; height: number }>();
+  const setPipElement = (el: HTMLVideoElement) => {
+    const pipWin = Object.assign(new EventTarget(), { width: 640, height: 360 });
+    currentPipElement = el;
+    pipWindows.set(el, pipWin);
+    return pipWin;
+  };
 
   Object.defineProperty(document, 'pictureInPictureEnabled', {
     configurable: true,
@@ -139,9 +148,7 @@ function installFakeVideoPip() {
       currentPipElement = null;
       prev.dispatchEvent(new Event('leavepictureinpicture'));
     }
-    const pipWin = Object.assign(new EventTarget(), { width: 640, height: 360 });
-    currentPipElement = this;
-    pipWindows.set(this, pipWin);
+    const pipWin = setPipElement(this);
     return pipWin as unknown as PictureInPictureWindow;
   });
   Object.defineProperty(HTMLVideoElement.prototype, 'requestPictureInPicture', {

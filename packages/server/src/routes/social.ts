@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { eq, and, or, ne, like, sql, inArray, isNull } from 'drizzle-orm';
+import { eq, and, or, ne, sql, inArray, isNull } from 'drizzle-orm';
+import { likeContainsEscaped } from '../utils/sqlLike.js';
 import { getDb, getRawDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
@@ -646,6 +647,10 @@ export async function socialRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 403, 'friend_request_not_recipient');
     }
 
+    if (friendRequest.status !== 'pending') {
+      return sendError(reply, 400, 'friend_request_not_pending');
+    }
+
     if (status === 'accepted') {
       // Insert friend and update request status atomically
       const now = Date.now();
@@ -928,10 +933,9 @@ export async function socialRoutes(app: FastifyInstance): Promise<void> {
     ];
 
     if (q) {
-      const pattern = `%${q}%`;
       conditions.push(or(
-        like(schema.users.username, pattern),
-        like(schema.users.displayName, pattern),
+        likeContainsEscaped(schema.users.username, q),
+        likeContainsEscaped(schema.users.displayName, q),
       )!);
     }
 
@@ -1088,8 +1092,6 @@ export async function socialRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(200).send([]);
     }
 
-    const pattern = `%${q}%`;
-
     const conditions = [
       eq(schema.users.isDeleted, 0),
       eq(schema.users.discoverable, 1),
@@ -1100,8 +1102,8 @@ export async function socialRoutes(app: FastifyInstance): Promise<void> {
       // the client-side cross-instance fan-out instead.
       sql`(${schema.users.homeInstance} IS NULL OR ${schema.users.homeInstance} = '')`,
       or(
-        like(schema.users.username, pattern),
-        like(schema.users.displayName, pattern),
+        likeContainsEscaped(schema.users.username, q),
+        likeContainsEscaped(schema.users.displayName, q),
       )!,
     ];
 

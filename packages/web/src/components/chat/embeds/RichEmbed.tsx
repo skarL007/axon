@@ -10,13 +10,18 @@ const PROVIDER_HEIGHTS: Record<string, number> = {
   spotify: 152,
 };
 
+const MIN_IFRAME_HEIGHT = 120;
+const MAX_IFRAME_HEIGHT = 800;
+
 function getIframeHeight(embed: Embed): number {
-  if (embed.height != null) return embed.height;
-  if (embed.provider != null) {
+  let raw = 200;
+  if (embed.height != null && Number.isFinite(embed.height)) {
+    raw = embed.height;
+  } else if (embed.provider != null) {
     const providerHeight = PROVIDER_HEIGHTS[embed.provider];
-    if (providerHeight != null) return providerHeight;
+    if (providerHeight != null) raw = providerHeight;
   }
-  return 200;
+  return Math.min(MAX_IFRAME_HEIGHT, Math.max(MIN_IFRAME_HEIGHT, Math.round(raw)));
 }
 
 export function RichEmbed({ embed }: RichEmbedProps) {
@@ -48,7 +53,7 @@ export function RichEmbed({ embed }: RichEmbedProps) {
         <button
           type="button"
           onClick={() => setIsLoaded(true)}
-          className="w-full text-left focus:outline-none group"
+          className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset rounded-lg group"
           aria-label={`Load ${providerLabel ?? 'embed'}`}
         >
           <div className="flex items-start gap-3 p-3">

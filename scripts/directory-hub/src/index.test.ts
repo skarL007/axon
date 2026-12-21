@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Mock } from 'vitest';
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import type { Env } from './env';
-import { createWorker } from './index';
+import { createWorker, normalizeFeedParams } from './index';
 import { applyDocument } from './store';
 import { documentHash } from './hash';
 import type { ValidDocument, ValidSpace } from './validate';
@@ -45,18 +45,16 @@ function get(url: string): Request {
 }
 
 /**
- * Every feed read gets a query string of its own. The Cache API works in the
- * pool but its isolated-storage rollback between tests is not guaranteed, so
- * a URL read in one test must never be read again in another. The handler
- * ignores `t`.
+ * Tracks canonical cache keys written to `caches.default` during a test so
+ * `beforeEach` can evict them cleanly. Unknown query parameters are stripped
+ * by the feed handler, so tests cannot use a random `?t=` param to bypass the
+ * cache anymore.
  */
-let nextFeedRead = 0;
+const touchedCacheKeys = new Set<string>();
 
 function feedUrl(params: Record<string, string> = {}): string {
-  nextFeedRead += 1;
   const url = new URL(`${HUB}/v1/spaces`);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-  url.searchParams.set('t', String(nextFeedRead));
   return url.href;
 }
 
@@ -99,6 +97,10 @@ function answering(make: () => Response | Promise<Response>): OutboundSpy {
 }
 
 async function call(outbound: OutboundSpy, req: Request, e: Env = env): Promise<Response> {
+  const parsed = new URL(req.url);
+  if (req.method === 'GET' && parsed.pathname === '/v1/spaces') {
+    touchedCacheKeys.add(normalizeFeedParams(req.url).cacheKeyUrl);
+  }
   const ctx = createExecutionContext();
   const res = await createWorker(outbound).fetch(req, e, ctx);
   await waitOnExecutionContext(ctx);
@@ -188,6 +190,10 @@ async function listDefault(): Promise<void> {
 }
 
 beforeEach(async () => {
+  for (const key of touchedCacheKeys) {
+    await caches.default.delete(new Request(key, { method: 'GET' }));
+  }
+  touchedCacheKeys.clear();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM spaces'),
     env.DB.prepare('DELETE FROM origins'),
@@ -235,6 +241,37 @@ describe('POST /v1/ping', () => {
     const spy = answering(() => jsonResponse(document()));
     const res = await call(spy, post(ping({ pad: 'x'.repeat(1100) })));
     expect(res.status).toBe(400);
+    expect(spy).not.toHaveBeenCalled();
+    expect(await fetchAttempt(ORIGIN)).toBeNull();
+  });
+
+  it('cancels a streaming ping body once it exceeds 1024 bytes without buffering the rest', async () => {
+    const CHUNK = 512;
+    const TOTAL = 32 * 1024;
+    let pulled = 0;
+    let cancelled = false;
+    const chunk = new Uint8Array(CHUNK).fill('x'.charCodeAt(0));
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(chunk);
+        if (pulled * CHUNK >= TOTAL) controller.close();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const req = new Request(`${HUB}/v1/ping`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': address() },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+    const spy = answering(() => jsonResponse(document()));
+    const res = await call(spy, req);
+    expect(res.status).toBe(400);
+    expect(pulled).toBeLessThanOrEqual(6);
+    expect(cancelled).toBe(true);
     expect(spy).not.toHaveBeenCalled();
     expect(await fetchAttempt(ORIGIN)).toBeNull();
   });
@@ -584,7 +621,7 @@ describe('GET /v1/spaces', () => {
     expect(body.spaces.map((s) => s.id)).toEqual(['a']);
   });
 
-  it('is served from caches.default for a minute', async () => {
+  it('is served from caches.default for a minute and normalizes query params so unknown params cannot bypass cache', async () => {
     const spy = answering(() => jsonResponse(document()));
     const url = feedUrl();
     const first = (await readJson(await call(spy, get(url)))) as { spaces: unknown[] };
@@ -593,15 +630,35 @@ describe('GET /v1/spaces', () => {
     // Same URL, so the cached answer is served and the new row is not seen yet.
     const second = (await readJson(await call(spy, get(url)))) as { spaces: unknown[] };
     expect(second.spaces).toHaveLength(0);
-    // A different URL misses the cache and sees the row.
-    const third = (await readJson(await call(spy, get(feedUrl())))) as { spaces: unknown[] };
+    // Unknown params (`?junk=1`) and reordered/equivalent defaults collapse onto
+    // the same canonical cache key and still hit the cached entry instead of scanning D1.
+    const junkHit = (await readJson(await call(spy, get(`${HUB}/v1/spaces?junk=1&foo=bar`)))) as { spaces: unknown[] };
+    expect(junkHit.spaces).toHaveLength(0);
+    const reorderedHit = (await readJson(await call(spy, get(`${HUB}/v1/spaces?offset=0&limit=50&q=`)))) as { spaces: unknown[] };
+    expect(reorderedHit.spaces).toHaveLength(0);
+    // A genuinely different known query parameter misses the cache and sees the row.
+    const third = (await readJson(await call(spy, get(feedUrl({ limit: '10' }))))) as { spaces: unknown[] };
     expect(third.spaces).toHaveLength(1);
   });
 
-  it('answers 429 when the per-address limiter says no', async () => {
-    const limiter = { limit: async () => ({ success: false }) } as unknown as RateLimit;
-    const res = await call(answering(() => jsonResponse(document())), get(feedUrl()), { ...env, RATE_LIMITER: limiter });
-    expect(res.status).toBe(429);
+  it('checks caches.default before consuming RATE_LIMITER on cache hits, and enforces 429 on cache misses', async () => {
+    const spy = answering(() => jsonResponse(document()));
+    const url = feedUrl({ limit: '25' });
+    // Warm the cache first.
+    const warm = await call(spy, get(url));
+    expect(warm.status).toBe(200);
+
+    // On a cache hit (even with extra unknown query params), RATE_LIMITER must not be invoked.
+    const limitSpy = vi.fn(async () => ({ success: false }));
+    const limiter = { limit: limitSpy } as unknown as RateLimit;
+    const hit = await call(spy, get(`${url}&junk=bypass`), { ...env, RATE_LIMITER: limiter });
+    expect(hit.status).toBe(200);
+    expect(limitSpy).not.toHaveBeenCalled();
+
+    // On a cache miss, RATE_LIMITER runs and denies with 429.
+    const miss = await call(spy, get(feedUrl({ limit: '26' })), { ...env, RATE_LIMITER: limiter });
+    expect(miss.status).toBe(429);
+    expect(limitSpy).toHaveBeenCalledTimes(1);
   });
 });
 

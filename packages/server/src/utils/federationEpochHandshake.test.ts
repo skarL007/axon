@@ -140,7 +140,12 @@ describe('POST /api/federation/peer/accept — peer_instance_id (epoch) persiste
     expect(row?.peerInstanceId).toBe('epoch-A');
   });
 
-  it('writes peer_instance_id when creating a brand-new peer', async () => {
+  it('writes peer_instance_id when creating a brand-new peer with verified epoch callback', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      const body = JSON.stringify({ instanceId: 'epoch-B' });
+      const headers = buildFederationHeaders(body, REMOTE_SECRET, 'https://remote.example');
+      return new Response(body, { status: 200, headers });
+    }));
     const response = await app.inject({
       method: 'POST',
       url: '/api/federation/peer/accept',
@@ -157,6 +162,29 @@ describe('POST /api/federation/peer/accept — peer_instance_id (epoch) persiste
       .where(eq(schema.federationPeers.origin, 'https://remote.example')).get();
     expect(row?.status).toBe('active');
     expect(row?.peerInstanceId).toBe('epoch-B');
+  });
+
+  it('rejects brand-new peer when claimed instanceId disagrees with verified /epoch callback', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      const body = JSON.stringify({ instanceId: 'real-epoch-B' });
+      const headers = buildFederationHeaders(body, REMOTE_SECRET, 'https://remote.example');
+      return new Response(body, { status: 200, headers });
+    }));
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/federation/peer/accept',
+      payload: {
+        sourceOrigin: 'https://remote.example',
+        hmacSecret: REMOTE_SECRET,
+        instanceName: 'Remote Backspace',
+        instanceId: 'spoofed-epoch',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    const row = testDb.select().from(schema.federationPeers)
+      .where(eq(schema.federationPeers.origin, 'https://remote.example')).get();
+    expect(row).toBeUndefined();
   });
 
   it('refuses overriding a rejected peer back to active (403)', async () => {
@@ -216,7 +244,12 @@ describe('POST /api/federation/peer/accept — peer_instance_id (epoch) persiste
     expect(row?.peerInstanceId).toBe('epoch-D');
   });
 
-  it('writes null peer_instance_id when body omits instanceId (legacy peer)', async () => {
+  it('records verified callback epoch when body omits instanceId', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      const body = JSON.stringify({ instanceId: 'epoch-from-callback' });
+      const headers = buildFederationHeaders(body, REMOTE_SECRET, 'https://remote.example');
+      return new Response(body, { status: 200, headers });
+    }));
     const response = await app.inject({
       method: 'POST',
       url: '/api/federation/peer/accept',
@@ -231,10 +264,15 @@ describe('POST /api/federation/peer/accept — peer_instance_id (epoch) persiste
     const row = testDb.select().from(schema.federationPeers)
       .where(eq(schema.federationPeers.origin, 'https://remote.example')).get();
     expect(row?.status).toBe('active');
-    expect(row?.peerInstanceId).toBeNull();
+    expect(row?.peerInstanceId).toBe('epoch-from-callback');
   });
 
   it('returns our own instanceId in the response body', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      const body = JSON.stringify({ instanceId: 'epoch-E' });
+      const headers = buildFederationHeaders(body, REMOTE_SECRET, 'https://remote.example');
+      return new Response(body, { status: 200, headers });
+    }));
     const response = await app.inject({
       method: 'POST',
       url: '/api/federation/peer/accept',

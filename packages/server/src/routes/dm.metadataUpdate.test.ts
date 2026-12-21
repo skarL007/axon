@@ -70,11 +70,12 @@ vi.mock('../utils/fileCleanup.js', async () => {
   return {
     ...actual,
     deleteUploadFile: vi.fn(),
+    deleteUploadFileIfUnreferenced: vi.fn(),
     deleteAttachmentByFilename: vi.fn(),
     deleteAttachmentFiles: vi.fn(),
   };
 });
-import { deleteUploadFile, deleteAttachmentByFilename } from '../utils/fileCleanup.js';
+import { deleteUploadFileIfUnreferenced, deleteAttachmentByFilename } from '../utils/fileCleanup.js';
 
 // Connection manager mock retrieval for spy assertions
 import { connectionManager } from '../ws/handler.js';
@@ -404,7 +405,7 @@ describe('PATCH /api/dm/:id — group metadata update', () => {
     expect(JSON.parse(sys[0]!.content!)).toEqual({ event: 'icon_changed' });
     expect(sys[0]!.sourceMessageId).toMatch(/:icon$/);
 
-    expect(deleteUploadFile).toHaveBeenCalledWith('oldicon.png');
+    expect(deleteUploadFileIfUnreferenced).toHaveBeenCalledWith('oldicon.png');
     expect(deleteAttachmentByFilename).toHaveBeenCalledWith('oldicon.png');
   });
 
@@ -527,7 +528,7 @@ describe('PATCH /api/dm/:id — group metadata update', () => {
     expect(outboxRows.length).toBe(0);
 
     // No icon deletion
-    expect(deleteUploadFile).not.toHaveBeenCalled();
+    expect(deleteUploadFileIfUnreferenced).not.toHaveBeenCalled();
   });
 
   it('concurrent change of both fields → two system messages with deterministic dedup-suffixed sourceMessageId', async () => {
@@ -570,7 +571,7 @@ describe('PATCH /api/dm/:id — group metadata update', () => {
     expect(nameRoot).toBe(iconRoot);
 
     // Old icon was a local filename — cleanup should fire
-    expect(deleteUploadFile).toHaveBeenCalledWith('old.png');
+    expect(deleteUploadFileIfUnreferenced).toHaveBeenCalledWith('old.png');
     expect(deleteAttachmentByFilename).toHaveBeenCalledWith('old.png');
   });
 });

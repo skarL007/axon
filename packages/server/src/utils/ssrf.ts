@@ -334,6 +334,9 @@ export async function safeFetch(url: string, init: RequestInit = {}): Promise<Re
       : await fetch(currentUrl, { ...currentInit, redirect: 'manual' });
 
     if (response.status >= 300 && response.status < 400) {
+      if (currentInit.redirect === 'error') {
+        throw new Error(`Redirects are not allowed (HTTP ${response.status})`);
+      }
       const location = response.headers.get('location');
       if (!location) return response; // 3xx without a target — hand back as-is
       // Resolve relative redirects against the current URL, then loop to re-validate.

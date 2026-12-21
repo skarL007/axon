@@ -4,7 +4,8 @@ import { verifyJwt, isTokenRevokedByPasswordChange } from '../utils/auth.js';
 import { getDb, schema } from '../db/index.js';
 import { eq, and, or, inArray, desc, sql } from 'drizzle-orm';
 import { handleClientEvent } from './events.js';
-import { computePermissions, PermissionBits, permissionsToString } from '../utils/permissions.js';
+import { computePermissions, isCategoryVisibleToUser, PermissionBits, permissionsToString } from '../utils/permissions.js';
+import { removeLiveKitSpaceParticipant } from '../utils/livekitAdmin.js';
 import type {
   User,
   Space,
@@ -267,7 +268,7 @@ class ConnectionManager {
     if (left) {
       if (left.room.roomType === 'space') {
         const meta = left.room.metadata as SpaceRoomMeta;
-        this.sendToSpace(meta.spaceId, {
+        this.sendToChannel(meta.spaceId, left.roomId, {
           type: 'voice_state_update', channelId: left.roomId, userId, action: 'leave',
         });
       } else {
@@ -465,7 +466,8 @@ class ConnectionManager {
     this.leaveRoom(roomId, userId);
     this.clearVoiceUserStatus(userId);
     this.clearVoiceWs(userId);
-    this.sendToSpace(spaceId, {
+    removeLiveKitSpaceParticipant(roomId, userId);
+    this.sendToChannel(spaceId, roomId, {
       type: 'voice_state_update',
       channelId: roomId,
       userId,
@@ -496,6 +498,7 @@ class ConnectionManager {
         this.clearVoiceUserStatus(participantId);
         this.clearVoiceWs(participantId);
         this.clearSpaceVoiceState(spaceId, participantId);
+        removeLiveKitSpaceParticipant(roomId, participantId);
         this.sendToUser(participantId, {
           type: 'voice_disconnected',
           userId: participantId,
@@ -1058,14 +1061,14 @@ class ConnectionManager {
     }
   }
 
-  /** Send to a room — routes to sendToSpace (space rooms) or sendToDmMembers (DM rooms). */
+  /** Send to a room — routes to sendToChannel (space rooms) or sendToDmMembers (DM rooms). */
   sendToRoom(roomId: string, event: ServerEvent, excludeUserId?: string): void {
     const room = this.voiceRooms.get(roomId);
     if (!room) return;
 
     if (room.roomType === 'space') {
       const meta = room.metadata as SpaceRoomMeta;
-      this.sendToSpace(meta.spaceId, event, excludeUserId);
+      this.sendToChannel(meta.spaceId, roomId, event, excludeUserId);
     } else {
       this.sendToDmMembers(roomId, event, excludeUserId);
     }
@@ -1073,7 +1076,7 @@ class ConnectionManager {
 
   /**
    * Send only to the users currently sitting in a voice room (every socket of
-   * each). Unlike `sendToRoom`, which reaches the whole space for a space room,
+   * each). Unlike `sendToRoom`, which reaches channel viewers for a space room,
    * this never tells a non-participant anything.
    */
   sendToRoomParticipants(roomId: string, event: ServerEvent): void {
@@ -1117,7 +1120,8 @@ class ConnectionManager {
     if (left) {
       if (left.room.roomType === 'space') {
         const meta = left.room.metadata as SpaceRoomMeta;
-        this.sendToSpace(meta.spaceId, {
+        removeLiveKitSpaceParticipant(left.roomId, userId);
+        this.sendToChannel(meta.spaceId, left.roomId, {
           type: 'voice_state_update',
           channelId: left.roomId,
           userId,
@@ -1481,11 +1485,13 @@ function buildReadyPayload(userId: string): {
 
       // Filter channels by VIEW_CHANNEL and attach per-channel permissions
       const visibleChannels: Channel[] = [];
+      const visibleChannelCategoryIds = new Set<string>();
       for (const ch of channels) {
         const chPerms = computePermissions(userId, spaceRow.id, ch.id);
         const hasView = (chPerms & PermissionBits.VIEW_CHANNEL) !== 0n || (chPerms & PermissionBits.ADMINISTRATOR) !== 0n;
         if (hasView) {
           visibleChannelIdSet.add(ch.id);
+          if (ch.categoryId) visibleChannelCategoryIds.add(ch.categoryId);
           visibleChannels.push({
             id: ch.id,
             spaceId: ch.spaceId,
@@ -1502,6 +1508,10 @@ function buildReadyPayload(userId: string): {
         }
       }
 
+      const visibleCategories = (categoriesBySpace.get(spaceRow.id) ?? []).filter((c) =>
+        isCategoryVisibleToUser(userId, spaceRow.id, c.id, visibleChannelCategoryIds),
+      );
+
       spaces.push({
         id: spaceRow.id,
         name: spaceRow.name,
@@ -1515,7 +1525,7 @@ function buildReadyPayload(userId: string): {
         description: spaceRow.description ?? null,
         createdAt: spaceRow.createdAt,
         channels: visibleChannels,
-        categories: categoriesBySpace.get(spaceRow.id) ?? [],
+        categories: visibleCategories,
         members,
         roles: roles.map(r => ({
           id: r.id,

@@ -86,7 +86,7 @@ function applyMigrations(db: Database.Database): void {
 
 const OWNER_INSTANCE = 'orbit.ddns.net';
 const OWNER_ORIGIN = `https://${OWNER_INSTANCE}`;
-const FEDERATED_ID = 'fed-bootstrap-1';
+const FEDERATED_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 // Tiny PNG body for fetch stubs — matches the shape downloadProfileAsset
 // expects (image/* content-type, non-empty body).

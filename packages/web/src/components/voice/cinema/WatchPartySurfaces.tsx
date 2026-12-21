@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   loadYouTubeIframeApi,
   YOUTUBE_PLAYER_HOST,
@@ -6,6 +6,7 @@ import {
   type YouTubePlayer,
 } from '../../../utils/youtubeIframeApi';
 import { useVoiceStore } from '../../../stores/voiceStore';
+import { sanitizeHttpUrl } from '../../../utils/safeUrl';
 import { htmlVideoCinemaPlayer, youtubeCinemaPlayer, type CinemaPlayer } from './cinemaPlayer';
 
 /** Why a player could not show the video; each maps to a `voice:cinema.player.*` message. */
@@ -103,14 +104,14 @@ export function YouTubeSurface({
     confirmed: true,
   });
 
-  const clearConfirmTimer = () => {
+  const clearConfirmTimer = useCallback(() => {
     if (confirmTimerRef.current !== null) {
       clearTimeout(confirmTimerRef.current);
       confirmTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const publishWrapper = (ytPlayer: YouTubePlayer, track: ActiveTrackState) => {
+  const publishWrapper = useCallback((ytPlayer: YouTubePlayer, track: ActiveTrackState) => {
     wrapperRef.current?.dispose?.();
     const boundTrackKey = track.trackKey;
     const wrapper = youtubeCinemaPlayer(
@@ -128,9 +129,9 @@ export function YouTubeSurface({
     );
     wrapperRef.current = wrapper;
     callbacks.current.onPlayer(boundTrackKey, wrapper);
-  };
+  }, []);
 
-  const loadTrackOnExistingPlayer = (ytPlayer: YouTubePlayer, track: ActiveTrackState): boolean => {
+  const loadTrackOnExistingPlayer = useCallback((ytPlayer: YouTubePlayer, track: ActiveTrackState): boolean => {
     clearConfirmTimer();
     const startSeconds = Math.max(0, Math.floor(track.startAtSec));
     try {
@@ -157,16 +158,17 @@ export function YouTubeSurface({
 
     publishWrapper(ytPlayer, track);
     return true;
-  };
+  }, [clearConfirmTimer, publishWrapper]);
 
   // Mount one YT.Player for the lifetime of this YouTube surface (or recreate on hard recovery).
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    const stateListeners = stateListenersRef.current;
     disposedRef.current = false;
     apiFailedRef.current = false;
     ytPlayerRef.current = null;
-    stateListenersRef.current.clear();
+    stateListeners.clear();
 
     const initialTrack = activeTrackRef.current;
     const bootTrackKey = initialTrack.trackKey;
@@ -226,7 +228,7 @@ export function YouTubeSurface({
                   clearConfirmTimer();
                 }
               }
-              for (const listener of [...stateListenersRef.current]) listener(event.data);
+              for (const listener of [...stateListeners]) listener(event.data);
               if (current.confirmed && event.data === YouTubePlayerState.ENDED && (!loadedId || loadedId === current.videoId)) {
                 callbacks.current.onEnded?.(current.trackKey);
               }
@@ -253,7 +255,7 @@ export function YouTubeSurface({
       clearConfirmTimer();
       wrapperRef.current?.dispose?.();
       wrapperRef.current = null;
-      stateListenersRef.current.clear();
+      stateListeners.clear();
       ytPlayerRef.current = null;
       callbacks.current.onPlayer(null, null);
       try {
@@ -264,7 +266,7 @@ export function YouTubeSurface({
       mount.remove();
       container.replaceChildren();
     };
-  }, [remountNonce]);
+  }, [remountNonce, clearConfirmTimer, publishWrapper, loadTrackOnExistingPlayer]);
 
   // Switch videos in-place whenever trackKey or videoId changes on the live player.
   useEffect(() => {
@@ -295,7 +297,7 @@ export function YouTubeSurface({
     if (!loadTrackOnExistingPlayer(ytPlayer, nextTrack)) {
       setRemountNonce((n) => n + 1);
     }
-  }, [trackKey, videoId, startAtSec, shouldPlay]);
+  }, [trackKey, videoId, startAtSec, shouldPlay, loadTrackOnExistingPlayer]);
 
   return <div ref={containerRef} className="absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full" />;
 }
@@ -325,7 +327,12 @@ export function HtmlVideoSurface({ trackKey, url, onPlayer, onFailure, onEnded }
     const video = videoRef.current;
     if (!video) return;
     let disposed = false;
-    if (isHlsUrl(url) && video.canPlayType('application/vnd.apple.mpegurl') === '') {
+    const safeUrl = sanitizeHttpUrl(url, { allowRelative: false });
+    if (!safeUrl) {
+      callbacks.current.onFailure(trackKey, 'unsupported');
+      return;
+    }
+    if (isHlsUrl(safeUrl) && video.canPlayType('application/vnd.apple.mpegurl') === '') {
       callbacks.current.onFailure(trackKey, 'unsupported');
       return;
     }
@@ -344,7 +351,7 @@ export function HtmlVideoSurface({ trackKey, url, onPlayer, onFailure, onEnded }
     };
     video.addEventListener('error', handleError);
     video.addEventListener('ended', handleEnded);
-    video.src = url;
+    video.src = safeUrl;
     video.load();
     const wrapper = htmlVideoCinemaPlayer(video, () => !disposed);
     callbacks.current.onPlayer(trackKey, wrapper);

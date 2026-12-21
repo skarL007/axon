@@ -147,6 +147,37 @@ describe('JoinPage guest entry', () => {
     expect(mockInitSession).toHaveBeenCalledWith('guest-jwt-1', expect.objectContaining({ displayName: 'Luna', isGuest: true }));
     expect(mockNavigate).toHaveBeenCalledWith('/channels/sp-2');
   });
+
+  it('renders the AGPL § 13 SourceCodeLink visibly on /join/:inviteCode', async () => {
+    mockInstanceInfo.mockResolvedValue({
+      name: 'Axon',
+      version: '1.8.14',
+      commit: 'abc1234',
+      sourceCodeUrl: 'https://github.com/skarL007/axon',
+      registrationOpen: true,
+    });
+    mockInvitePreview.mockResolvedValue({
+      spaceId: 'sp-3',
+      spaceName: 'Open Hall',
+      icon: null,
+      avatarColor: 'mint',
+      description: null,
+      memberCount: 2,
+      instanceName: 'Axon',
+      allowGuestJoin: false,
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/join/agpl1234']}>
+        <Routes>
+          <Route path="/join/:inviteCode" element={<JoinPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const link = await screen.findByRole('link', { name: /Source code/i });
+    expect(link).toHaveAttribute('href', 'https://github.com/skarL007/axon');
+  });
 });
 
 describe('RegisterPage guest invite tab', () => {

@@ -103,4 +103,50 @@ describe('Embed URL and iframe hardening', () => {
     );
     expect(vidBad.firstChild).toBeNull();
   });
+
+  it('clamps RichEmbed iframeHeight to safe bounds [120, 800] and renders visible focus-visible styles', () => {
+    render(
+      <RichEmbed
+        embed={makeEmbed({
+          embedType: 'rich',
+          provider: 'spotify',
+          embedUrl: 'https://open.spotify.com/embed/track/low',
+          height: 12,
+        })}
+      />,
+    );
+    const loadBtn = screen.getByRole('button', { name: /Load Spotify/i });
+    expect(loadBtn.className).toContain('focus-visible:ring-2');
+    fireEvent.click(loadBtn);
+    expect(screen.getByTitle('Sample')).toHaveAttribute('height', '120');
+
+    cleanup();
+    render(
+      <RichEmbed
+        embed={makeEmbed({
+          embedType: 'rich',
+          provider: 'spotify',
+          embedUrl: 'https://open.spotify.com/embed/track/high',
+          height: 50000,
+        })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Load Spotify/i }));
+    expect(screen.getByTitle('Sample')).toHaveAttribute('height', '800');
+  });
+
+  it('renders visible focus-visible ring on VideoEmbed play trigger button', () => {
+    render(
+      <VideoEmbed
+        embed={makeEmbed({
+          embedType: 'video',
+          provider: 'youtube',
+          url: 'https://www.youtube.com/watch?v=abc123',
+          embedUrl: 'https://www.youtube-nocookie.com/embed/abc123',
+        })}
+      />,
+    );
+    const playBtn = screen.getByRole('button', { name: /Play Sample/i });
+    expect(playBtn.className).toContain('focus-visible:ring-2');
+  });
 });

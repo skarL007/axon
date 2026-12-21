@@ -19,6 +19,22 @@ welcome: bug reports, fixes, features, documentation, and design.
 - **You own your diff.** Run and test everything you submit, and read the full
   diff yourself before opening a pull request.
 
+## Design before code
+
+Before writing code for changes that other contributors will have to live with,
+open a **Design proposal** issue using the [design proposal template](.github/ISSUE_TEMPLATE/design_proposal.yml):
+
+- Setting a repo-wide convention or changing core module boundaries
+- Adding a runtime or framework-level dependency
+- Changing the database schema, REST/WebSocket/federation protocol, or desktop preload bridge
+- Altering build, packaging, security, or update-feed invariants
+
+Keep the proposal short (a few paragraphs covering the problem, proposed
+approach, alternatives considered, and reversibility). For decisions that
+should outlive the pull request, a maintainer will request an Architecture
+Decision Record under [`docs/decisions/`](docs/decisions/README.md) before
+implementation begins.
+
 ## Development setup
 
 Requirements: **Node.js 24 (LTS)** and **pnpm 10**. Run `nvm use` (reads

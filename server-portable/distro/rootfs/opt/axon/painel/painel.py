@@ -18,6 +18,7 @@ import shutil
 import socket
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -262,7 +263,10 @@ def le_env(caminho: Path) -> dict[str, str]:
         for linha in _split_linhas_crlf(caminho.read_text(encoding='utf-8')):
             if '=' in linha and not linha.lstrip().startswith('#'):
                 k, v = linha.split('=', 1)
-                dados[k.strip()] = v.strip()
+                v = v.rstrip('\r\n')
+                if len(v) >= 2 and v[0] == v[-1] and v[0] in ('"', "'"):
+                    v = v[1:-1]
+                dados[k.strip()] = v
     except FileNotFoundError:
         pass
     return dados
@@ -717,22 +721,23 @@ def roda_tarefa(nome: str, comando: list[str]) -> bool:
     return True
 
 
-def roda_tarefa_fn(nome: str, fn) -> bool:
+def roda_tarefa_fn(nome: str, fn, ja_reservada: bool = False) -> bool:
     """Executa uma tarefa em Python em background emitindo linhas/etapas no mesmo estado."""
     with _trava:
-        if _tarefa['rodando']:
-            return False
-        _tarefa.update(
-            nome=nome,
-            rodando=True,
-            ok=None,
-            etapaAtual=0,
-            totalEtapas=0,
-            labelEtapa='',
-            log='',
-            inicio=time.time(),
-            fim=0.0,
-        )
+        if not ja_reservada:
+            if _tarefa['rodando']:
+                return False
+            _tarefa.update(
+                nome=nome,
+                rodando=True,
+                ok=None,
+                etapaAtual=0,
+                totalEtapas=0,
+                labelEtapa='',
+                log='',
+                inicio=time.time(),
+                fim=0.0,
+            )
 
     def corre():
         try:
@@ -1072,78 +1077,93 @@ def inicia_restauracao_backup(ident: str) -> dict:
     with _trava:
         if _tarefa['rodando']:
             raise RuntimeError('ja tem uma acao rodando; espere terminar')
+        _tarefa.update(
+            nome=f'Restaurando backup {bk.name}',
+            rodando=True,
+            ok=None,
+            etapaAtual=0,
+            totalEtapas=4,
+            labelEtapa='Criando backup de seguranca',
+            log='',
+            inicio=time.time(),
+            fim=0.0,
+        )
 
-    pre_backup_id = ''
     try:
-        pre = cria_backup_sqlite('antes-restaurar', manter_max=BACKUPS_MANTER_MAX, preservar_extra=bk)
-        pre_backup_id = pre['id']
-    except RuntimeError:
-        # Instalacao vazia sem banco atual ainda: prossegue sem pre-backup.
-        pass
+        pre_backup_id = ''
+        try:
+            pre = cria_backup_sqlite('antes-restaurar', manter_max=BACKUPS_MANTER_MAX, preservar_extra=bk)
+            pre_backup_id = pre['id']
+        except RuntimeError:
+            # Instalacao vazia sem banco atual ainda: prossegue sem pre-backup.
+            pass
 
-    tipo, destino = _dados_origem()
+        tipo, destino = _dados_origem()
 
-    def _executa(log):
-        log(f'ETAPA=1/4:Backup de seguranca concluido ({pre_backup_id or "sem banco previo"})\n')
-        log('ETAPA=2/4:Parando container axon\n')
-        r_stop = subprocess.run(['docker', 'stop', 'axon'], capture_output=True, text=True, timeout=60)
-        if r_stop.returncode != 0 and 'No such container' not in (r_stop.stderr or ''):
-            log(f'Aviso ao parar container axon: {r_stop.stderr.strip()}\n')
+        def _executa(log):
+            log(f'ETAPA=1/4:Backup de seguranca concluido ({pre_backup_id or "sem banco previo"})\n')
+            log('ETAPA=2/4:Parando container axon\n')
+            r_stop = subprocess.run(['docker', 'stop', 'axon'], capture_output=True, text=True, timeout=60)
+            if r_stop.returncode != 0 and 'No such container' not in (r_stop.stderr or ''):
+                log(f'Aviso ao parar container axon: {r_stop.stderr.strip()}\n')
 
-        log('ETAPA=3/4:Restaurando backspace.db\n')
-        if tipo == 'dir':
-            alvo_dir = Path(destino)
-            alvo_dir.mkdir(parents=True, exist_ok=True)
-            for suf in ('-wal', '-shm'):
-                (alvo_dir / f'backspace.db{suf}').unlink(missing_ok=True)
-            tmp_alvo = alvo_dir / 'backspace.db.restaurando'
-            shutil.copy2(db_origem, tmp_alvo)
-            destino_db = alvo_dir / 'backspace.db'
-            os.replace(tmp_alvo, destino_db)
-            if hasattr(os, 'geteuid') and os.geteuid() == 0:
-                for p_own in (alvo_dir, destino_db):
-                    try:
-                        os.chown(p_own, 1000, 1000)
-                    except OSError:
-                        pass
-        else:
-            r_vol = subprocess.run(
-                [
-                    'docker', 'run', '--rm',
-                    '-u', '0:0',
-                    '-v', f'{destino}:/dst',
-                    '-v', f'{bk}:/src:ro',
-                    '--entrypoint', 'sh',
-                    'axon:portatil', '-c',
-                    'set -e; rm -f /dst/backspace.db-wal /dst/backspace.db-shm; '
-                    'cp -a /src/backspace.db /dst/backspace.db.restaurando; '
-                    'mv -f /dst/backspace.db.restaurando /dst/backspace.db; '
-                    'chown 1000:1000 /dst/backspace.db',
-                ],
-                capture_output=True,
-                text=True,
-                timeout=120,
-            )
-            if r_vol.returncode != 0:
-                log(f'ERRO ao restaurar volume Docker: {r_vol.stderr.strip()}\n')
+            log('ETAPA=3/4:Restaurando backspace.db\n')
+            if tipo == 'dir':
+                alvo_dir = Path(destino)
+                alvo_dir.mkdir(parents=True, exist_ok=True)
+                for suf in ('-wal', '-shm'):
+                    (alvo_dir / f'backspace.db{suf}').unlink(missing_ok=True)
+                tmp_alvo = alvo_dir / 'backspace.db.restaurando'
+                shutil.copy2(db_origem, tmp_alvo)
+                destino_db = alvo_dir / 'backspace.db'
+                os.replace(tmp_alvo, destino_db)
+                if hasattr(os, 'geteuid') and os.geteuid() == 0:
+                    for p_own in (alvo_dir, destino_db):
+                        try:
+                            os.chown(p_own, 1000, 1000)
+                        except OSError:
+                            pass
+            else:
+                r_vol = subprocess.run(
+                    [
+                        'docker', 'run', '--rm',
+                        '-u', '0:0',
+                        '-v', f'{destino}:/dst',
+                        '-v', f'{bk}:/src:ro',
+                        '--entrypoint', 'sh',
+                        'axon:portatil', '-c',
+                        'set -e; rm -f /dst/backspace.db-wal /dst/backspace.db-shm; '
+                        'cp -a /src/backspace.db /dst/backspace.db.restaurando; '
+                        'mv -f /dst/backspace.db.restaurando /dst/backspace.db; '
+                        'chown 1000:1000 /dst/backspace.db',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                )
+                if r_vol.returncode != 0:
+                    log(f'ERRO ao restaurar volume Docker: {r_vol.stderr.strip()}\n')
+                    return False
+
+            log('ETAPA=4/4:Religando axon e validando saude\n')
+            r_start = subprocess.run(['docker', 'start', 'axon'], capture_output=True, text=True, timeout=60)
+            if r_start.returncode != 0:
+                log(f'ERRO ao religar axon: {r_start.stderr.strip()}\n')
                 return False
+            if not _espera_health(timeout_seg=60):
+                log('ERRO: /api/health nao respondeu apos restauracao\n')
+                return False
+            with _trava:
+                _token_cache.update(token='', quando=0.0, user_id='')
+                _stats_cache.update(dados=None, quando=0.0)
+            log('Restauracao concluida e servidor saudavel.\n')
+            return True
 
-        log('ETAPA=4/4:Religando axon e validando saude\n')
-        r_start = subprocess.run(['docker', 'start', 'axon'], capture_output=True, text=True, timeout=60)
-        if r_start.returncode != 0:
-            log(f'ERRO ao religar axon: {r_start.stderr.strip()}\n')
-            return False
-        if not _espera_health(timeout_seg=60):
-            log('ERRO: /api/health nao respondeu apos restauracao\n')
-            return False
+        roda_tarefa_fn(f'Restaurando backup {bk.name}', _executa, ja_reservada=True)
+    except Exception:
         with _trava:
-            _token_cache.update(token='', quando=0.0, user_id='')
-            _stats_cache.update(dados=None, quando=0.0)
-        log('Restauracao concluida e servidor saudavel.\n')
-        return True
-
-    if not roda_tarefa_fn(f'Restaurando backup {bk.name}', _executa):
-        raise RuntimeError('ja tem uma acao rodando; espere terminar')
+            _tarefa.update(rodando=False, ok=False, fim=time.time())
+        raise
     return {'ok': True, 'backupPreRestauracao': pre_backup_id}
 
 
@@ -1780,17 +1800,23 @@ class Painel(BaseHTTPRequestHandler):
                 db_path = bk / 'backspace.db'
                 if not db_path.is_file() or db_path.is_symlink() or db_path.resolve().parent != bk:
                     return self._json(404, {'erro': 'backup nao encontrado'})
+                cabecalhos_enviados = False
                 try:
-                    tamanho = db_path.stat().st_size
-                    self.send_response(200)
-                    self.send_header('Content-Type', 'application/octet-stream')
-                    self.send_header('Content-Disposition', f'attachment; filename="axon-backup-{bk.name}.db"')
-                    self.send_header('Content-Length', str(tamanho))
-                    self.end_headers()
                     with open(db_path, 'rb') as f:
+                        tamanho = os.fstat(f.fileno()).st_size
+                        self.send_response(200)
+                        self.send_header('Content-Type', 'application/octet-stream')
+                        self.send_header('Content-Disposition', f'attachment; filename="axon-backup-{bk.name}.db"')
+                        self.send_header('Content-Length', str(tamanho))
+                        self.end_headers()
+                        cabecalhos_enviados = True
                         shutil.copyfileobj(f, self.wfile)
                     return None
                 except OSError as e:
+                    if cabecalhos_enviados:
+                        sys.stderr.write(redige_segredos(f'erro ao enviar backup {bk.name}: {e}\n'))
+                        self.close_connection = True
+                        return None
                     return self._json(500, {'erro': redige_segredos(f'falha ao ler backup: {e}')})
             if caminho == '/api/diagnostico':
                 return self._json(200, diagnostico())
@@ -1900,9 +1926,18 @@ class Painel(BaseHTTPRequestHandler):
                 k in CONF_INFRA and mudancas[k] != antes.get(k, padroes_infra.get(k, ''))
                 for k in mudancas
             )
+            reiniciando = False
             if mudou_infra:
-                roda_tarefa('Aplicando configuracao', religar())
-            return self._json(200, {'ok': True, 'reiniciando': mudou_infra})
+                reiniciando = roda_tarefa('Aplicando configuracao', religar())
+                if not reiniciando:
+                    return self._json(409, {
+                        'ok': True,
+                        'salvo': True,
+                        'reiniciando': False,
+                        'reinicioPendente': True,
+                        'erro': 'configuracoes salvas, mas ja tem uma acao rodando; reinicie o servidor quando terminar para aplicar',
+                    })
+            return self._json(200, {'ok': True, 'reiniciando': reiniciando})
 
         if caminho == '/api/usuario/reset-senha':
             ident = str(corpo.get('id', '')).strip()
@@ -1940,7 +1975,18 @@ class Painel(BaseHTTPRequestHandler):
             return self._json(200, {'ok': True})
 
         if caminho == '/api/backups/criar':
-            item = cria_backup_sqlite('manual', manter_max=BACKUPS_MANTER_MAX)
+            with _trava:
+                if _tarefa['rodando']:
+                    return self._json(409, {'erro': 'ja tem uma acao rodando; espere terminar'})
+                _tarefa['rodando'] = True
+                nome_anterior = _tarefa['nome']
+                _tarefa['nome'] = 'Criando backup SQLite'
+            try:
+                item = cria_backup_sqlite('manual', manter_max=BACKUPS_MANTER_MAX)
+            finally:
+                with _trava:
+                    _tarefa['rodando'] = False
+                    _tarefa['nome'] = nome_anterior
             return self._json(201, {**item, 'ok': True, 'backup': item})
 
         if caminho == '/api/backups/restaurar':
@@ -1966,8 +2012,15 @@ class Painel(BaseHTTPRequestHandler):
         if caminho == '/api/link/novo':
             if not le_conf().get('LINK_PUBLICO', 'sim').lower() == 'sim':
                 raise ValueError('o link publico esta desligado')
-            docker('rm', '-f', 'axon-link', timeout=60)
-            if not roda_tarefa('Gerando link novo', religar()):
+            pkg = pacote()
+            if not pkg:
+                raise RuntimeError('pasta do pacote desconhecida; abra o Axon Servidor de novo')
+            comando = [
+                'bash', '-c',
+                'docker rm -f axon-link >/dev/null 2>&1 || true; exec bash "$1/axon-start.sh" "$2"',
+                '_', str(RAIZ), str(pkg),
+            ]
+            if not roda_tarefa('Gerando link novo', comando):
                 raise RuntimeError('ja tem uma acao rodando; espere terminar')
             return self._json(202, {'ok': True})
 

@@ -8,11 +8,6 @@ import { useSpaceStore } from '../../stores/spaceStore';
 import { useUIStore } from '../../stores/uiStore';
 import type { Friend, FriendRequest } from '@backspace/shared';
 
-// Mock the mascot animation hook
-vi.mock('../../hooks/useMascotAnimation', () => ({
-  useMascotAnimation: vi.fn(),
-}));
-
 // Stub AudioManager to avoid AudioWorkletNode reference error in jsdom
 vi.mock('../../audio/AudioManager', () => ({
   AudioManager: {
@@ -47,7 +42,7 @@ vi.mock('../../api/client', async (importOriginal) => ({
 // Mock the instanceStore (imported by socialStore)
 vi.mock('../../stores/instanceStore', () => ({
   useInstanceStore: Object.assign(
-    (selector: (s: any) => any) => selector({
+    (selector: (s: unknown) => unknown) => selector({
       instances: [],
       _autoConnectDone: true,
     }),
@@ -61,7 +56,7 @@ vi.mock('../../stores/instanceStore', () => ({
 
 vi.mock('../../stores/discoverStore', () => ({
   useDiscoverStore: Object.assign(
-    (selector: (s: any) => any) => selector({
+    (selector: (s: unknown) => unknown) => selector({
       users: [],
       isLoading: false,
       searchQuery: '',
@@ -85,7 +80,7 @@ vi.mock('../../stores/discoverStore', () => ({
 
 vi.mock('../../stores/authStore', () => ({
   useAuthStore: Object.assign(
-    (selector: (s: any) => any) => selector({
+    (selector: (s: unknown) => unknown) => selector({
       user: { id: 'current-user' },
     }),
     {
@@ -99,7 +94,7 @@ vi.mock('../../stores/authStore', () => ({
 // Mock activityStore
 vi.mock('../../stores/activityStore', () => ({
   useActivityStore: Object.assign(
-    (selector: (s: any) => any) => selector({
+    (selector: (s: unknown) => unknown) => selector({
       userActivities: new Map(),
     }),
     {
@@ -616,7 +611,7 @@ describe('FriendsPage', () => {
 
     it('switches to Add Friend tab when clicking the empty-state "Add a friend" pill', async () => {
       const user = userEvent.setup();
-      useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any] });
+      useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as never] });
       useSocialStore.setState({ friends: [], requests: [] });
       renderFriendsPage();
 
@@ -628,7 +623,7 @@ describe('FriendsPage', () => {
       const user = userEvent.setup();
       useSocialStore.setState({ friends: [], requests: [] });
       useSpaceStore.setState({
-        spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any],
+        spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as never],
         channels: [],
         voiceChannelIds: new Set(['voice-1']),
         channelToSpaceMap: new Map([['voice-1', 'space-1']]),
@@ -668,7 +663,7 @@ describe('FriendsPage', () => {
     });
 
     it('renders clean 08/12 lounge stage without SynapticField, video, or aura blobs, with blender3d hero Axo (w-72 desktop / w-56 mobile)', () => {
-      useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as any] });
+      useSpaceStore.setState({ spaces: [{ id: 'space-1', name: 'Club', _instanceOrigin: '' } as never] });
       useSocialStore.setState({ friends: [], requests: [] });
       const { container, unmount } = renderFriendsPage();
 

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import Database from 'better-sqlite3';
 import type { FederationRelayEvent, FederationRelayResponse } from '@backspace/shared';
 import {
@@ -26,34 +27,20 @@ import { buildHeadersForOrigin } from './hmacSign.js';
  *   IDENTITY profile — `bootIdentityPeered()`
  *     `PUBLIC_ORIGIN` unset, so `getOurOrigin()` is `https://<DOMAIN>` and each
  *     instance has a DISTINCT identity domain (`home.test.local`,
- *     `remote0.test.local`, …). The real `/peer/initiate` handshake leaves the
- *     initiator with a transport-keyed peer row (so it can dial) and the
- *     responder with an identity-keyed one (so it can authenticate the
- *     signature) — see `dumpPeerRows` output in the suites. Inbound relay is
- *     therefore fully real, and attribution can actually tell three instances
- *     apart. Used by the attribution and stub-claiming suites.
- *     Because the initiator's row is keyed by the transport origin, a remote
- *     identity domain (`remote0.test.local`) maps to no peer there
- *     (`resolveOriginFromHostname`), so the initiator never asks the identity's
- *     home: first contact falls back to the `<homeUserId>@<domain>` name. In
- *     production the admin dials `https://DOMAIN` and the row is keyed by it.
+ *     `remote0.test.local`, …). Because `https://home.test.local` is a
+ *     synthetic non-routable hostname and `/api/federation/peer/accept`
+ *     cryptographically verifies `sourceOrigin` via an outbound `/epoch`
+ *     callback (H-3), this profile wires matching peer rows via the test-only
+ *     `seed-peer` endpoint (`peerInstances`), giving each side both transport
+ *     and identity peer rows. Inbound relay is therefore fully real, and
+ *     attribution can tell three instances apart.
  *
  *   TRANSPORT profile — `bootTransportPeered()`
- *     `PUBLIC_ORIGIN=http://127.0.0.1:<port>` on every instance, so identity,
- *     transport and peer key are one string again, exactly as in production.
- *     Outbound relay routing (`getGroupDmTargetOrigins`, `sendCallRelay`)
- *     resolves to a live peer and events are really delivered. The cost is that
- *     `extractDomain` collapses every instance to `127.0.0.1`, so inbound
- *     attribution cannot discriminate — which is fine for suites that assert
- *     OUTBOUND addressing. Used by the relay-scoping and call-addressing suites.
- *     An identity names a peer here by its bare host, as a stored replica does,
- *     and that host maps to the peer's (ported) row, so the signed lookups an
- *     instance makes of an identity's home are real: the first-contact suite
- *     uses this profile with one remote.
- *
- * Both profiles peer through the real HMAC handshake
- * (`POST /api/federation/peer/initiate` → `/peer/accept` → signed `/epoch`
- * verification). No suite inserts a `federation_peers` row.
+ *     `PUBLIC_ORIGIN=http://127.0.0.1:<port>` on every instance (or the proxy
+ *     tap's origin when `dialOrigins` is passed), so identity, transport and
+ *     peer key are one string again, exactly as in production. Peers through
+ *     the REAL mutual HMAC handshake (`POST /api/federation/peer/initiate` →
+ *     `/peer/accept` → reverse `/epoch` callback → forward `/epoch`).
  */
 
 export interface PeeredHarness {
@@ -88,13 +75,48 @@ export interface PeeringOptions {
   beforePeering?: (home: SpawnedInstance, remotes: SpawnedInstance[]) => void | Promise<void>;
 }
 
+/**
+ * Seed the exact peer pair an identity-profile handshake produces:
+ * - `initiator` gets `{ origin: responder.origin, status: 'active' }` (transport row)
+ * - `responder` gets `{ origin: identityOrigin(initiator), status: 'active' }` (identity row)
+ * Needed because `identityOrigin(initiator)` (`https://*.test.local`) is
+ * non-routable and cannot answer `/peer/accept`'s outbound `/epoch` callback (H-3).
+ */
+export async function seedIdentityPair(
+  initiator: SpawnedInstance,
+  responder: SpawnedInstance,
+): Promise<string> {
+  const sharedSecret = crypto.randomBytes(32).toString('hex');
+  const seedOn = async (target: SpawnedInstance, peerOrigin: string, instanceName: string) => {
+    const res = await fetch(`${target.origin}/api/admin/test/seed-peer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin: peerOrigin,
+        hmacSecret: sharedSecret,
+        status: 'active',
+        instanceName,
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(`seedIdentityPair failed on ${target.origin}: ${res.status} ${await res.text()}`);
+    }
+  };
+  await seedOn(initiator, responder.origin, responder.domain);
+  await seedOn(responder, identityOrigin(initiator), initiator.domain);
+  return sharedSecret;
+}
+
 async function bootAndPeer(
   remoteCount: number,
   options: BootOptions,
   peering: PeeringOptions = {},
 ): Promise<PeeredHarness> {
   const { dialOrigins, beforePeering } = peering;
-  const m = await bootHomePlusRemotes(remoteCount, options);
+  const m = await bootHomePlusRemotes(remoteCount, {
+    ...options,
+    ...(dialOrigins ? { remotePublicOrigins: dialOrigins } : {}),
+  });
   const harness: PeeredHarness = {
     home: m.home,
     remotes: m.remotes,
@@ -113,12 +135,16 @@ async function bootAndPeer(
     }
     for (let i = 0; i < m.remotes.length; i++) {
       const remote = m.remotes[i]!;
-      const dial = dialOrigins?.[i] ?? remote.origin;
-      const res = await initiatePeering(m.home, harness.homeAdminToken, { ...remote, origin: dial });
-      if (res.status !== 200 || res.body.verified !== true) {
-        throw new Error(
-          `real handshake home -> ${dial} failed: ${res.status} ${JSON.stringify(res.body)}`,
-        );
+      if (options.publicOriginAsTransport) {
+        const dial = dialOrigins?.[i] ?? remote.origin;
+        const res = await initiatePeering(m.home, harness.homeAdminToken, { ...remote, origin: dial });
+        if (res.status !== 200 || res.body.verified !== true) {
+          throw new Error(
+            `real handshake home -> ${dial} failed: ${res.status} ${JSON.stringify(res.body)}`,
+          );
+        }
+      } else {
+        await seedIdentityPair(m.home, remote);
       }
     }
   } catch (err) {

@@ -1047,19 +1047,37 @@ export class BackspaceApiClient {
   }
 }
 
+function safeGetToken(): string | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    return localStorage.getItem('backspace_token');
+  } catch {
+    return null;
+  }
+}
+
 function handleUnauthorized(): void {
   try {
-    localStorage.removeItem('backspace_token');
-    localStorage.removeItem('backspace_instances');
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && key.startsWith('backspace_instances_')) {
-        keysToRemove.push(key);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('backspace_token');
+      localStorage.removeItem('backspace_instances');
+      localStorage.removeItem('composerStore@v1');
+      localStorage.removeItem('pendingMessageStore@v1');
+      localStorage.removeItem('transferStore@v1');
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (
+          key &&
+          (key.startsWith('backspace_instances_') ||
+            key.startsWith('backspace_true_home_status:'))
+        ) {
+          keysToRemove.push(key);
+        }
       }
-    }
-    for (const key of keysToRemove) {
-      localStorage.removeItem(key);
+      for (const key of keysToRemove) {
+        localStorage.removeItem(key);
+      }
     }
   } catch {
     // Storage unavailable
@@ -1074,7 +1092,7 @@ function handleUnauthorized(): void {
 
 export const api = new BackspaceApiClient(
   '/api',
-  () => localStorage.getItem('backspace_token'),
+  safeGetToken,
   handleUnauthorized,
 );
 

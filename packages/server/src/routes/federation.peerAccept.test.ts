@@ -140,7 +140,8 @@ describe('POST /api/federation/peer/accept — instance_name persistence', () =>
     vi.unstubAllGlobals();
   });
 
-  it('writes instance_name when creating a new peer (autoAccept=1, no existing row)', async () => {
+  it('writes instance_name when creating a new peer (autoAccept=1, no existing row) with verified epoch callback', async () => {
+    vi.stubGlobal('fetch', epochStubFor(SECRET_A, 'remote-epoch'));
     const response = await app.inject({
       method: 'POST',
       url: '/api/federation/peer/accept',
@@ -157,6 +158,24 @@ describe('POST /api/federation/peer/accept — instance_name persistence', () =>
     expect(row).toBeTruthy();
     expect(row?.instanceName).toBe('Remote Backspace');
     expect(row?.status).toBe('active');
+  });
+
+  it('[H-3] blocks unauthenticated peer origin squatting when sourceOrigin fails signed /epoch verification', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('unauthorized', { status: 401 })));
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/federation/peer/accept',
+      payload: {
+        sourceOrigin: 'https://victim.example',
+        hmacSecret: SECRET_C,
+        instanceName: 'Spoofed Victim',
+      },
+    });
+
+    expect(response.statusCode).toBe(403);
+    const row = testDb.select().from(schema.federationPeers)
+      .where(eq(schema.federationPeers.origin, 'https://victim.example')).get();
+    expect(row).toBeUndefined();
   });
 
   it('writes instance_name when activating an existing pending peer with mutual epoch proof', async () => {
@@ -309,6 +328,7 @@ describe('POST /api/federation/peer/accept — instance_name persistence', () =>
   });
 
   it('writes null instance_name when body omits the field', async () => {
+    vi.stubGlobal('fetch', epochStubFor(SECRET_A, 'remote-epoch'));
     const response = await app.inject({
       method: 'POST',
       url: '/api/federation/peer/accept',
@@ -337,7 +357,12 @@ describe('POST /api/federation/peer/accept — response body carries instanceNam
     app = await buildApp();
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('returns our own instanceName in the response body on new-peer accept', async () => {
+    vi.stubGlobal('fetch', epochStubFor(SECRET_A, 'remote-epoch'));
     const response = await app.inject({
       method: 'POST',
       url: '/api/federation/peer/accept',
@@ -396,6 +421,7 @@ describe('POST /api/federation/peer/accept — response body carries instanceNam
   });
 
   it('returns instanceName: null when instanceName is null and autoAccept=1', async () => {
+    vi.stubGlobal('fetch', epochStubFor(SECRET_A, 'remote-epoch'));
     testDb.update(schema.instanceSettings)
       .set({ instanceName: null })
       .where(eq(schema.instanceSettings.id, 1))

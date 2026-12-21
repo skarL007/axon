@@ -1274,17 +1274,45 @@ export function Mascot({
       }
     });
 
+    let rectRafId = 0;
+    const scheduleRefreshRect = () => {
+      if (disposed || rectRafId) return;
+      if (inJsdom || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+        refreshRect();
+        return;
+      }
+      rectRafId = window.requestAnimationFrame(() => {
+        rectRafId = 0;
+        if (!disposed) refreshRect();
+      });
+    };
+
+    const handleWindowScroll = (ev: Event) => {
+      if (disposed) return;
+      const target = ev.target;
+      // Ignore scroll events from unrelated scroll containers that do not contain the mascot.
+      if (
+        target instanceof Element &&
+        target !== document.documentElement &&
+        target !== document.body &&
+        !target.contains(wrapper)
+      ) {
+        return;
+      }
+      scheduleRefreshRect();
+    };
+
     window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
     window.addEventListener('keydown', handleWindowKeyDown, { passive: true });
-    window.addEventListener('resize', refreshRect, { passive: true });
-    window.addEventListener('scroll', refreshRect, { passive: true, capture: true });
+    window.addEventListener('resize', scheduleRefreshRect, { passive: true });
+    window.addEventListener('scroll', handleWindowScroll, { passive: true, capture: true });
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', onVisibilityChange);
     }
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => refreshRect());
+      resizeObserver = new ResizeObserver(() => scheduleRefreshRect());
       resizeObserver.observe(wrapper);
     }
 
@@ -1310,14 +1338,21 @@ export function Mascot({
       unsubscribeEnv();
       engineRef.current = null;
       stopLoop();
+      if (rectRafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(rectRafId);
+      }
+      rectRafId = 0;
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       renderer?.dispose();
       renderer = null;
+      if (gl && !gl.isContextLost()) {
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+      }
       window.removeEventListener('pointermove', handleWindowPointerMove);
       window.removeEventListener('keydown', handleWindowKeyDown);
-      window.removeEventListener('resize', refreshRect);
-      window.removeEventListener('scroll', refreshRect, true);
+      window.removeEventListener('resize', scheduleRefreshRect);
+      window.removeEventListener('scroll', handleWindowScroll, true);
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', onVisibilityChange);
       }

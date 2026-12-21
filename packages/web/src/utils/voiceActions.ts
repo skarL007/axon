@@ -82,15 +82,26 @@ export async function handleCameraAction(): Promise<void> {
 
       const attemptEnable = async (opts: VideoCaptureOptions, pubOpts?: TrackPublishOptions) => {
         const processor = await createCameraEffectProcessor();
-        return room.localParticipant.setCameraEnabled(
-          true,
-          processor ? { ...opts, processor } : opts,
-          pubOpts ?? {
-            videoCodec: CAMERA_PRESET.codec,
-            videoEncoding: CAMERA_PRESET.encoding,
-            simulcast: true,
+        try {
+          return await room.localParticipant.setCameraEnabled(
+            true,
+            processor ? { ...opts, processor } : opts,
+            pubOpts ?? {
+              videoCodec: CAMERA_PRESET.codec,
+              videoEncoding: CAMERA_PRESET.encoding,
+              simulcast: true,
+            }
+          );
+        } catch (err) {
+          if (processor) {
+            try {
+              await processor.destroy?.();
+            } catch {
+              // Best-effort cleanup of processor created for the failed attempt.
+            }
           }
-        );
+          throw err;
+        }
       };
 
       try {

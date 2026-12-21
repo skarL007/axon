@@ -9,6 +9,54 @@ import type { CallFanoutFailure } from '../../../utils/federationOutbox.js';
 import type { DmRoomMeta, FederatedCallEntry } from '../../../ws/handler.js';
 import type { DmCallUndeliverableFailure, FederationRelayEvent, ServerEvent } from '@backspace/shared';
 import { extractDomain, resolveOrCreateReplicatedUser, resolveRelayActor, attributionRefusal } from '../identity.js';
+import { dmChannelMembers, mayRelayInto, memberWithIdentity, nonMemberRefusal } from '../dmChannels.js';
+import { isNumericSnowflakeId } from '../../../utils/livekitAdmin.js';
+
+function isLoopbackHost(host: string): boolean {
+  const bare = host.toLowerCase().replace(/^\[|\]$/g, '');
+  return bare === 'localhost' || bare === '127.0.0.1' || bare === '::1';
+}
+
+/**
+ * Validate that a federated call's `livekitUrl` uses `wss://` (or `ws://` for
+ * loopback-only test/dev peers) and points at the signing `sourceInstance`
+ * hostname (exact match or direct subdomain).
+ */
+export function isValidFederatedCallLivekitUrl(livekitUrl: unknown, sourceInstance: string): boolean {
+  if (typeof livekitUrl !== 'string' || livekitUrl.length === 0 || livekitUrl.length > 2048) {
+    return false;
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(livekitUrl);
+  } catch {
+    return false;
+  }
+  const sourceHost = extractDomain(sourceInstance).toLowerCase();
+  if (!sourceHost) return false;
+  const urlHost = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+
+  const sourceLoopback = isLoopbackHost(sourceHost);
+  if (parsed.protocol === 'wss:') {
+    // Always allowed for matching host/subdomain
+  } else if (parsed.protocol === 'ws:' && sourceLoopback && isLoopbackHost(urlHost)) {
+    // Plain ws:// allowed only when both peer and LiveKit URL are loopback
+  } else {
+    return false;
+  }
+
+  if (urlHost === sourceHost) return true;
+  if (!sourceLoopback && sourceHost.includes('.') && urlHost.endsWith(`.${sourceHost}`)) {
+    return true;
+  }
+  return false;
+}
+
+function sameOriginDomain(a: string, b: string): boolean {
+  const da = extractDomain(a).toLowerCase();
+  const db = extractDomain(b).toLowerCase();
+  return da.length > 0 && da === db;
+}
 
 export function processDmCallStartEvent(
   event: FederationRelayEvent,
@@ -23,6 +71,17 @@ export function processDmCallStartEvent(
     return;
   }
 
+  if (isNumericSnowflakeId(event.federatedId)) {
+    rejected.push({ messageId: event.messageId, reason: 'invalid_target' });
+    return;
+  }
+
+  if (!isValidFederatedCallLivekitUrl(event.call.livekitUrl, sourceInstance)) {
+    console.warn(`[federation] Refused dm_call_start: invalid livekitUrl from ${extractDomain(sourceInstance)}`);
+    rejected.push({ messageId: event.messageId, reason: 'invalid_livekit_url' });
+    return;
+  }
+
   // Attribution: caller must belong to source instance
   const refusal = attributionRefusal(event.call.caller, sourceInstance, db);
   if (refusal) {
@@ -32,10 +91,46 @@ export function processDmCallStartEvent(
   }
 
   // Find local DM channel by federatedId
-  const channel = db.select({ id: schema.dmChannels.id })
+  const channel = db.select({ id: schema.dmChannels.id, ownerId: schema.dmChannels.ownerId })
     .from(schema.dmChannels)
     .where(eq(schema.dmChannels.federatedId, event.federatedId))
     .get();
+
+  // If a federated call with this federatedId is already active from a different
+  // host, refuse hijacking it from another peer.
+  const existingFedCall = connectionManager.getFederatedCall(event.federatedId);
+  if (existingFedCall && !sameOriginDomain(existingFedCall.federatedCallHost, sourceInstance)) {
+    console.warn(`[federation] Refused dm_call_start: call ${event.federatedId} already hosted by ${extractDomain(existingFedCall.federatedCallHost)}`);
+    rejected.push({ messageId: event.messageId, reason: 'unauthorized_source' });
+    return;
+  }
+
+  // Path A authorization: when the conversation exists locally, the caller MUST
+  // be a member and sourceInstance MUST be one of the peers hosting the DM.
+  if (channel) {
+    const members = dmChannelMembers(channel.id, db);
+    const callerMember = memberWithIdentity(members, event.call.caller);
+    if (!callerMember || !mayRelayInto(members, callerMember.id, sourceInstance)) {
+      const reason = nonMemberRefusal(channel);
+      console.warn(`[federation] Refused dm_call_start in DM ${channel.id} (${reason}): caller is not a member or ${extractDomain(sourceInstance)} is not a peer of the conversation`);
+      rejected.push({ messageId: event.messageId, reason });
+      return;
+    }
+  } else {
+    // Path B: require a participant roster that includes the caller.
+    if (!event.call.participants || !Array.isArray(event.call.participants)) {
+      rejected.push({ messageId: event.messageId, reason: 'channel_not_found' });
+      return;
+    }
+    const callerDomain = extractDomain(event.call.caller.homeInstance).toLowerCase();
+    const callerInRoster = event.call.participants.some(
+      (p) => p.homeUserId === event.call!.caller!.homeUserId && extractDomain(p.homeInstance).toLowerCase() === callerDomain,
+    );
+    if (!callerInRoster) {
+      rejected.push({ messageId: event.messageId, reason: 'unauthorized_source' });
+      return;
+    }
+  }
 
   // Resolve caller to local stub. The call payload carries only a display
   // name, which is not a handle, so no username hint: a caller met here first
@@ -121,15 +216,9 @@ export function processDmCallStartEvent(
 
   } else {
     // ── Path B: DM doesn't exist locally — match by participant identity ──
-    if (!event.call.participants || !Array.isArray(event.call.participants)) {
-      // Old-format relay without participants — backwards-compatible rejection
-      rejected.push({ messageId: event.messageId, reason: 'channel_not_found' });
-      return;
-    }
-
     const ourDomain = extractDomain(getOurOrigin());
 
-    for (const p of event.call.participants) {
+    for (const p of event.call.participants!) {
       const participantDomain = extractDomain(p.homeInstance);
       // Skip the caller — strict match on BOTH homeUserId AND homeInstance
       if (p.homeUserId === event.call.caller.homeUserId
@@ -220,13 +309,7 @@ export function processDmCallAcceptEvent(
     return;
   }
 
-  const refusal = attributionRefusal(event.call.acceptor, sourceInstance, db);
-  if (refusal) {
-    rejected.push({ messageId: event.messageId, reason: refusal });
-    return;
-  }
-
-  const channel = db.select({ id: schema.dmChannels.id })
+  const channel = db.select({ id: schema.dmChannels.id, ownerId: schema.dmChannels.ownerId })
     .from(schema.dmChannels)
     .where(eq(schema.dmChannels.federatedId, event.federatedId))
     .get();
@@ -235,6 +318,18 @@ export function processDmCallAcceptEvent(
   // Check if we're the HOST (have a VoiceRoom)
   const room = dmChannelId ? connectionManager.getRoom(dmChannelId) : undefined;
   if (room && room.roomType === 'dm') {
+    const refusal = attributionRefusal(event.call.acceptor, sourceInstance, db);
+    if (refusal) {
+      rejected.push({ messageId: event.messageId, reason: refusal });
+      return;
+    }
+    const members = dmChannelMembers(dmChannelId!, db);
+    const acceptorMember = memberWithIdentity(members, event.call.acceptor);
+    if (!acceptorMember || !mayRelayInto(members, acceptorMember.id, sourceInstance)) {
+      rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel!) });
+      return;
+    }
+
     const meta = room.metadata as DmRoomMeta;
 
     if (meta.state === 'ringing') {
@@ -271,9 +366,22 @@ export function processDmCallAcceptEvent(
       console.error('[federation] Fan-out dm_call_accept threw:', err),
     );
   } else {
-    // We're a REMOTE instance receiving fan-out — transition local state
+    // We're a REMOTE instance receiving fan-out — only the active call's host
+    // (or an authorized DM peer) may transition local call state.
     const fedCall = connectionManager.getFederatedCall(event.federatedId);
     if (fedCall) {
+      const fromHost = sameOriginDomain(sourceInstance, fedCall.federatedCallHost);
+      if (!fromHost) {
+        rejected.push({ messageId: event.messageId, reason: 'unauthorized_source' });
+        return;
+      }
+      if (channel) {
+        const members = dmChannelMembers(channel.id, db);
+        if (!memberWithIdentity(members, event.call.acceptor)) {
+          rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel) });
+          return;
+        }
+      }
       // Only broadcast if transitioning from ringing → active.
       // If already active (e.g., we initiated the accept and the host is fanning out back),
       // skip the duplicate broadcast to avoid state conflicts on the client.
@@ -285,6 +393,20 @@ export function processDmCallAcceptEvent(
           dmChannelId: fedCall.dmChannelId,
           federatedCallId: event.federatedId,
         } as ServerEvent);
+      }
+    } else {
+      const refusal = attributionRefusal(event.call.acceptor, sourceInstance, db);
+      if (refusal) {
+        rejected.push({ messageId: event.messageId, reason: refusal });
+        return;
+      }
+      if (channel) {
+        const members = dmChannelMembers(channel.id, db);
+        const acceptorMember = memberWithIdentity(members, event.call.acceptor);
+        if (!acceptorMember || !mayRelayInto(members, acceptorMember.id, sourceInstance)) {
+          rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel) });
+          return;
+        }
       }
     }
   }
@@ -305,13 +427,7 @@ export function processDmCallRejectEvent(
     return;
   }
 
-  const refusal = attributionRefusal(event.call.rejector, sourceInstance, db);
-  if (refusal) {
-    rejected.push({ messageId: event.messageId, reason: refusal });
-    return;
-  }
-
-  const channel = db.select({ id: schema.dmChannels.id })
+  const channel = db.select({ id: schema.dmChannels.id, ownerId: schema.dmChannels.ownerId })
     .from(schema.dmChannels)
     .where(eq(schema.dmChannels.federatedId, event.federatedId))
     .get();
@@ -319,6 +435,18 @@ export function processDmCallRejectEvent(
 
   const room = dmChannelId ? connectionManager.getRoom(dmChannelId) : undefined;
   if (room && room.roomType === 'dm') {
+    const refusal = attributionRefusal(event.call.rejector, sourceInstance, db);
+    if (refusal) {
+      rejected.push({ messageId: event.messageId, reason: refusal });
+      return;
+    }
+    const members = dmChannelMembers(dmChannelId!, db);
+    const rejectorMember = memberWithIdentity(members, event.call.rejector);
+    if (!rejectorMember || !mayRelayInto(members, rejectorMember.id, sourceInstance)) {
+      rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel!) });
+      return;
+    }
+
     const meta = room.metadata as DmRoomMeta;
     const hostCallerId = meta.callerId;
     const localDmId = dmChannelId!;
@@ -341,12 +469,37 @@ export function processDmCallRejectEvent(
   } else {
     const fedCall = connectionManager.getFederatedCall(event.federatedId);
     if (fedCall) {
+      if (!sameOriginDomain(sourceInstance, fedCall.federatedCallHost)) {
+        rejected.push({ messageId: event.messageId, reason: 'unauthorized_source' });
+        return;
+      }
+      if (channel) {
+        const members = dmChannelMembers(channel.id, db);
+        if (!memberWithIdentity(members, event.call.rejector)) {
+          rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel) });
+          return;
+        }
+      }
       connectionManager.sendToFederatedCallUsers(event.federatedId, {
         type: 'dm_call_rejected',
         dmChannelId: fedCall.dmChannelId,
         federatedCallId: event.federatedId,
       } as ServerEvent);
       connectionManager.clearFederatedCall(event.federatedId);
+    } else {
+      const refusal = attributionRefusal(event.call.rejector, sourceInstance, db);
+      if (refusal) {
+        rejected.push({ messageId: event.messageId, reason: refusal });
+        return;
+      }
+      if (channel) {
+        const members = dmChannelMembers(channel.id, db);
+        const rejectorMember = memberWithIdentity(members, event.call.rejector);
+        if (!rejectorMember || !mayRelayInto(members, rejectorMember.id, sourceInstance)) {
+          rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel) });
+          return;
+        }
+      }
     }
   }
 
@@ -366,13 +519,7 @@ export function processDmCallEndEvent(
     return;
   }
 
-  const refusal = attributionRefusal(event.call.endedBy, sourceInstance, db);
-  if (refusal) {
-    rejected.push({ messageId: event.messageId, reason: refusal });
-    return;
-  }
-
-  const channel = db.select({ id: schema.dmChannels.id })
+  const channel = db.select({ id: schema.dmChannels.id, ownerId: schema.dmChannels.ownerId })
     .from(schema.dmChannels)
     .where(eq(schema.dmChannels.federatedId, event.federatedId))
     .get();
@@ -380,6 +527,18 @@ export function processDmCallEndEvent(
 
   const room = dmChannelId ? connectionManager.getRoom(dmChannelId) : undefined;
   if (room && room.roomType === 'dm') {
+    const refusal = attributionRefusal(event.call.endedBy, sourceInstance, db);
+    if (refusal) {
+      rejected.push({ messageId: event.messageId, reason: refusal });
+      return;
+    }
+    const members = dmChannelMembers(dmChannelId!, db);
+    const endedByMember = memberWithIdentity(members, event.call.endedBy);
+    if (!endedByMember || !mayRelayInto(members, endedByMember.id, sourceInstance)) {
+      rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel!) });
+      return;
+    }
+
     const meta = room.metadata as DmRoomMeta;
     const hostCallerId = meta.callerId;
     const localDmId = dmChannelId!;
@@ -406,12 +565,37 @@ export function processDmCallEndEvent(
   } else {
     const fedCall = connectionManager.getFederatedCall(event.federatedId);
     if (fedCall) {
+      if (!sameOriginDomain(sourceInstance, fedCall.federatedCallHost)) {
+        rejected.push({ messageId: event.messageId, reason: 'unauthorized_source' });
+        return;
+      }
+      if (channel) {
+        const members = dmChannelMembers(channel.id, db);
+        if (!memberWithIdentity(members, event.call.endedBy)) {
+          rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel) });
+          return;
+        }
+      }
       connectionManager.sendToFederatedCallUsers(event.federatedId, {
         type: 'dm_call_ended',
         dmChannelId: fedCall.dmChannelId,
         federatedCallId: event.federatedId,
       } as ServerEvent);
       connectionManager.clearFederatedCall(event.federatedId);
+    } else {
+      const refusal = attributionRefusal(event.call.endedBy, sourceInstance, db);
+      if (refusal) {
+        rejected.push({ messageId: event.messageId, reason: refusal });
+        return;
+      }
+      if (channel) {
+        const members = dmChannelMembers(channel.id, db);
+        const endedByMember = memberWithIdentity(members, event.call.endedBy);
+        if (!endedByMember || !mayRelayInto(members, endedByMember.id, sourceInstance)) {
+          rejected.push({ messageId: event.messageId, reason: nonMemberRefusal(channel) });
+          return;
+        }
+      }
     }
   }
 

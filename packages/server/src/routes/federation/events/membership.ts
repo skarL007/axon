@@ -12,6 +12,8 @@ import type { DmMessageWithUser, FederationRelayEvent } from '@backspace/shared'
 import { extractDomain, resolveOrCreateReplicatedUser, resolveRelayActor, attributionRefusal } from '../identity.js';
 import { downloadProfileAsset, processProfileUpdateEvent } from '../profile.js';
 import { dmChannelMembers, mayRelayInto, memberWithIdentity } from '../dmChannels.js';
+import { isValidFederatedDmId } from '../../../utils/dmConversation.js';
+import { isNumericSnowflakeId } from '../../../utils/livekitAdmin.js';
 
 export async function processMemberAddEvent(
   event: FederationRelayEvent,
@@ -22,6 +24,12 @@ export async function processMemberAddEvent(
 ): Promise<void> {
   if (!event.federatedId || !event.membership?.user) {
     rejected.push({ messageId: event.messageId, reason: 'missing_membership_payload' });
+    return;
+  }
+
+  if (isNumericSnowflakeId(event.federatedId)) {
+    console.warn(`[federation] Refused member_add: numeric snowflake federatedId from ${extractDomain(sourceInstance)}`);
+    rejected.push({ messageId: event.messageId, reason: 'invalid_target' });
     return;
   }
 
@@ -58,6 +66,11 @@ export async function processMemberAddEvent(
   // ("Relayed member adds" in dm-system.md). The roster and owner arrive in
   // this event, so a refusal here is terminal.
   if (!channel && event.group) {
+    if (!isValidFederatedDmId(event.federatedId)) {
+      console.warn(`[federation] Refused member_add bootstrap: invalid federatedId format from ${extractDomain(sourceInstance)}`);
+      rejected.push({ messageId: event.messageId, reason: 'invalid_target' });
+      return;
+    }
     const owner = event.group.owner;
     if (!owner) {
       console.warn(`[federation] Refused member_add bootstrap of ${event.federatedId}: the group names no owner`);

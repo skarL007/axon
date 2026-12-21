@@ -64,6 +64,23 @@ describe('GitHubClient', () => {
     await expect(loop.client.listPullFiles(7)).rejects.toThrow(/cycle/);
   });
 
+  it('refuses Link rel=next URLs outside https://api.github.com before sending the bearer token', async () => {
+    const base = 'https://api.github.com/repos/skarL007/axon/pulls/7/files';
+    const untrusted = [
+      'https://evil.example/repos/skarL007/axon/pulls/7/files?page=2',
+      'https://api.github.com.evil.example/repos/skarL007/axon/pulls/7/files?page=2',
+      'http://api.github.com/repos/skarL007/axon/pulls/7/files?page=2',
+      'not-a-valid-url',
+    ];
+    for (const badNext of untrusted) {
+      const { calls, client } = fake({
+        [base]: () => json([{ filename: 'a', status: 'modified' }], { headers: { link: `<${badNext}>; rel="next"` } }),
+      });
+      await expect(client.listPullFiles(7)).rejects.toThrow(/untrusted origin|invalid GitHub API URL/);
+      expect(calls).toHaveLength(1);
+    }
+  });
+
   it('reads the merge base from the compare endpoint and validates shas', async () => {
     const { calls, client } = fake({
       'https://api.github.com/repos/skarL007/axon/compare/': () => json({ merge_base_commit: { sha: 'c'.repeat(40) } }),

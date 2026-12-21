@@ -11,8 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview",
-    "e2e:identity-deletion": "playwright test e2e/identity-deletion.spec.ts"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@backspace/shared": "workspace:*",

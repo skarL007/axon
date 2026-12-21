@@ -77,6 +77,20 @@ describe('UpdatesPanel, an update exists', () => {
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });
 
+  it('omits the release notes link when latest.url is not an HTTP(S) URL', async () => {
+    updateStatus.mockResolvedValue(status({
+      latest: {
+        version: '1.0.4',
+        url: 'javascript:alert(1)',
+        publishedAt: '2026-09-03T11:00:00Z',
+      },
+      state: 'update-available',
+    }));
+    render(<UpdatesPanel />);
+    expect(await screen.findByText('Axon 1.0.4 is available')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Release notes' })).toBeNull();
+  });
+
   it('hands over the exact command', async () => {
     render(<UpdatesPanel />);
     expect(await screen.findByText('./update.sh')).toBeInTheDocument();

@@ -661,7 +661,8 @@ async function runQa(opts) {
           'python3',
           [
             '-c',
-            `import sqlite3; c=sqlite3.connect('file:${dbCandidate}?mode=ro', uri=True); print(c.execute('PRAGMA integrity_check').fetchone()[0])`,
+            "import pathlib, sqlite3, sys; c = sqlite3.connect(f'{pathlib.Path(sys.argv[1]).resolve().as_uri()}?mode=ro', uri=True); print(c.execute('PRAGMA integrity_check').fetchone()[0])",
+            dbCandidate,
           ],
           { encoding: 'utf8', timeout: 10_000 },
         ).trim();

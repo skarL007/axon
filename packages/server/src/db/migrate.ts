@@ -79,11 +79,17 @@ export function ensureDefaults(db: Database.Database): void {
     console.log('[defaults] Recorded installed_at');
   }
 
-  // 3. Ensure at least one admin exists (promote earliest registered user)
-  const anyAdmin = db.prepare('SELECT id FROM users WHERE is_admin = 1 LIMIT 1').get();
+  // 3. Ensure at least one admin exists (promote earliest registered local non-guest non-deleted user)
+  const anyAdmin = db.prepare('SELECT id FROM users WHERE is_admin = 1 AND (is_deleted IS NULL OR is_deleted = 0) LIMIT 1').get();
   if (!anyAdmin) {
+    const userCols = new Set(
+      (db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>).map((c) => c.name),
+    );
+    const guestFilter = userCols.has('is_guest') ? ' AND (is_guest IS NULL OR is_guest = 0)' : '';
+    const deletedFilter = userCols.has('is_deleted') ? ' AND (is_deleted IS NULL OR is_deleted = 0)' : '';
+    const homeFilter = userCols.has('home_instance') ? " AND (home_instance IS NULL OR home_instance = '')" : '';
     const firstUser = db.prepare(
-      'SELECT id FROM users ORDER BY created_at ASC LIMIT 1'
+      `SELECT id FROM users WHERE 1=1${homeFilter}${guestFilter}${deletedFilter} ORDER BY created_at ASC LIMIT 1`
     ).get() as { id: string } | undefined;
     if (firstUser) {
       db.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').run(firstUser.id);

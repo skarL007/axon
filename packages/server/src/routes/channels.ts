@@ -3,7 +3,7 @@ import { eq, and, inArray } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
-import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, computeCategoryPermissions } from '../utils/permissions.js';
+import { isMember, hasPermission, getChannelSpaceId, PermissionBits, computePermissions, computeCategoryPermissions, isCategoryVisibleToUser } from '../utils/permissions.js';
 import { permissionsToString, stringToPermissions, overrideChangeRefusal, type HeldBitsRefusal, type OverrideBits } from '@backspace/shared/src/permissions.js';
 import {
   CATEGORY_NAME_MAX_LENGTH,
@@ -15,6 +15,7 @@ import {
 } from '@backspace/shared/src/constants.js';
 import { connectionManager } from '../ws/handler.js';
 import { checkVoicePermissions } from '../ws/events.js';
+import { removeLiveKitSpaceParticipant } from '../utils/livekitAdmin.js';
 import { deleteAttachmentFiles } from '../utils/fileCleanup.js';
 import { sendError } from '../utils/httpErrors.js';
 import { canActOnMemberInSpace, canManageRoleInSpace } from '../utils/roleHierarchy.js';
@@ -375,6 +376,11 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
         if (!cat) {
           return sendError(reply, 400, 'category_not_in_space', { id: categoryId });
         }
+        const targetCatPerms = computeCategoryPermissions(request.userId, spaceId, categoryId);
+        if ((targetCatPerms & PermissionBits.ADMINISTRATOR) === 0n
+            && ((targetCatPerms & PermissionBits.VIEW_CHANNEL) === 0n || (targetCatPerms & PermissionBits.MANAGE_CHANNELS) === 0n)) {
+          return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
+        }
         updates.categoryId = categoryId;
       }
     }
@@ -433,7 +439,8 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       for (const participantId of Array.from(participants)) {
         connectionManager.leaveRoom(id, participantId);
         connectionManager.clearVoiceUserStatus(participantId);
-        connectionManager.sendToSpace(spaceId, {
+        removeLiveKitSpaceParticipant(id, participantId);
+        connectionManager.sendToChannel(spaceId, id, {
           type: 'voice_state_update', channelId: id, userId: participantId, action: 'leave',
         });
         connectionManager.sendToUser(participantId, {
@@ -902,7 +909,11 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 404, 'category_not_found');
     }
 
-    if (!hasPermission(request.userId, category.spaceId, PermissionBits.MANAGE_CHANNELS)) {
+    const actorCatPerms = computeCategoryPermissions(request.userId, category.spaceId, id);
+    if ((actorCatPerms & PermissionBits.VIEW_CHANNEL) === 0n && (actorCatPerms & PermissionBits.ADMINISTRATOR) === 0n) {
+      return sendError(reply, 403, 'missing_permission', { permission: 'VIEW_CHANNEL' });
+    }
+    if ((actorCatPerms & PermissionBits.MANAGE_CHANNELS) === 0n && (actorCatPerms & PermissionBits.ADMINISTRATOR) === 0n) {
       return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
     }
 
@@ -940,11 +951,28 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const updatedData = { ...rowToCategory(updated), isPrivate: isCategoryPrivate(id, category.spaceId) };
-    connectionManager.sendToSpace(category.spaceId, {
-      type: 'category_updated',
-      category: updatedData,
-      spaceId: category.spaceId,
-    });
+    const catChannels = db.select({ id: schema.channels.id })
+      .from(schema.channels)
+      .where(eq(schema.channels.categoryId, id))
+      .all();
+    for (const [uid, spaceIds] of connectionManager.getUserSpaceEntries()) {
+      if (!spaceIds.has(category.spaceId)) continue;
+      const visibleCatIds = new Set<string>();
+      for (const ch of catChannels) {
+        const chPerms = computePermissions(uid, category.spaceId, ch.id);
+        if ((chPerms & PermissionBits.VIEW_CHANNEL) !== 0n) {
+          visibleCatIds.add(id);
+          break;
+        }
+      }
+      if (isCategoryVisibleToUser(uid, category.spaceId, id, visibleCatIds)) {
+        connectionManager.sendToUser(uid, {
+          type: 'category_updated',
+          category: updatedData,
+          spaceId: category.spaceId,
+        });
+      }
+    }
 
     return reply.code(200).send(updatedData);
   });
@@ -962,30 +990,111 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 404, 'category_not_found');
     }
 
-    if (!hasPermission(request.userId, category.spaceId, PermissionBits.MANAGE_CHANNELS)) {
+    const spaceId = category.spaceId;
+    const actorCatPerms = computeCategoryPermissions(request.userId, spaceId, id);
+    if ((actorCatPerms & PermissionBits.VIEW_CHANNEL) === 0n && (actorCatPerms & PermissionBits.ADMINISTRATOR) === 0n) {
+      return sendError(reply, 403, 'missing_permission', { permission: 'VIEW_CHANNEL' });
+    }
+    if ((actorCatPerms & PermissionBits.MANAGE_CHANNELS) === 0n && (actorCatPerms & PermissionBits.ADMINISTRATOR) === 0n) {
       return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
     }
 
-    const spaceId = category.spaceId;
+    const orphanedChannels = db.select({ id: schema.channels.id })
+      .from(schema.channels)
+      .where(eq(schema.channels.categoryId, id))
+      .all();
+
+    // Collect pre-delete viewers so private category IDs are not leaked to non-viewers
+    const viewerIds: string[] = [];
+    for (const [uid, spaceIds] of connectionManager.getUserSpaceEntries()) {
+      if (!spaceIds.has(spaceId)) continue;
+      const visibleCatIds = new Set<string>();
+      for (const ch of orphanedChannels) {
+        const chPerms = computePermissions(uid, spaceId, ch.id);
+        if ((chPerms & PermissionBits.VIEW_CHANNEL) !== 0n) {
+          visibleCatIds.add(id);
+          break;
+        }
+      }
+      if (isCategoryVisibleToUser(uid, spaceId, id, visibleCatIds)) {
+        viewerIds.push(uid);
+      }
+    }
 
     db.transaction((tx) => {
+      // Preserve category overrides onto every orphaned channel BEFORE deleting
+      // the category so private/restricted channels never silently become public.
+      const catOverrides = tx.select()
+        .from(schema.categoryOverrides)
+        .where(eq(schema.categoryOverrides.categoryId, id))
+        .all();
+
+      if (catOverrides.length > 0 && orphanedChannels.length > 0) {
+        for (const ch of orphanedChannels) {
+          const existingChOverrides = tx.select()
+            .from(schema.channelOverrides)
+            .where(eq(schema.channelOverrides.channelId, ch.id))
+            .all();
+
+          for (const catOv of catOverrides) {
+            const catAllow = stringToPermissions(catOv.allow);
+            const catDeny = stringToPermissions(catOv.deny);
+            const existing = existingChOverrides.find(
+              (o) => o.targetType === catOv.targetType && o.targetId === catOv.targetId,
+            );
+            const chAllow = existing ? stringToPermissions(existing.allow) : 0n;
+            const chDeny = existing ? stringToPermissions(existing.deny) : 0n;
+
+            // Exact interleaved-resolution equivalence: channel bits win where
+            // explicitly set; inherited category bits fill in everything else.
+            const mergedAllow = chAllow | (catAllow & ~chDeny);
+            const mergedDeny = chDeny | (catDeny & ~catAllow & ~chAllow);
+
+            if (existing) {
+              tx.update(schema.channelOverrides)
+                .set({
+                  allow: permissionsToString(mergedAllow),
+                  deny: permissionsToString(mergedDeny),
+                })
+                .where(and(
+                  eq(schema.channelOverrides.channelId, ch.id),
+                  eq(schema.channelOverrides.targetType, catOv.targetType),
+                  eq(schema.channelOverrides.targetId, catOv.targetId),
+                ))
+                .run();
+            } else {
+              tx.insert(schema.channelOverrides).values({
+                channelId: ch.id,
+                targetType: catOv.targetType,
+                targetId: catOv.targetId,
+                allow: permissionsToString(mergedAllow),
+                deny: permissionsToString(mergedDeny),
+              }).run();
+            }
+          }
+        }
+      }
+
       // Null out categoryId on all channels in this category
       tx.update(schema.channels).set({ categoryId: null })
         .where(eq(schema.channels.categoryId, id)).run();
-      // Delete the category
+      // Delete the category (cascades category_overrides)
       tx.delete(schema.channelCategories)
         .where(eq(schema.channelCategories.id, id)).run();
     });
 
-    // Broadcast category deletion
-    connectionManager.sendToSpace(spaceId, {
-      type: 'category_deleted',
-      categoryId: id,
-      spaceId,
-    });
+    // Broadcast category deletion only to users who could view the category
+    for (const uid of viewerIds) {
+      connectionManager.sendToUser(uid, {
+        type: 'category_deleted',
+        categoryId: id,
+        spaceId,
+      });
+    }
 
     // Also broadcast updated layout so channels reflect null categoryId
     broadcastChannelLayout(spaceId);
+    checkVoicePermissions(spaceId);
 
     return reply.code(200).send({ success: true });
   });
@@ -1017,20 +1126,31 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 400, 'layout_arrays_required');
     }
 
-    // Validate all channel IDs belong to this space
+    const canManageCategory = (categoryId: string): boolean => {
+      const perms = computeCategoryPermissions(request.userId, id, categoryId);
+      if ((perms & PermissionBits.ADMINISTRATOR) !== 0n) return true;
+      return (perms & PermissionBits.VIEW_CHANNEL) !== 0n && (perms & PermissionBits.MANAGE_CHANNELS) !== 0n;
+    };
+
+    // Validate all channel IDs belong to this space and the caller holds
+    // VIEW_CHANNEL + MANAGE_CHANNELS on every channel being touched.
     const spaceChannels = db.select().from(schema.channels)
       .where(eq(schema.channels.spaceId, id)).all();
-    const spaceChannelIds = new Set(spaceChannels.map(ch => ch.id));
+    const spaceChannelById = new Map(spaceChannels.map(ch => [ch.id, ch]));
     for (const ch of channelUpdates) {
-      if (!spaceChannelIds.has(ch.id)) {
+      const existingCh = spaceChannelById.get(ch.id);
+      if (!existingCh) {
         return sendError(reply, 400, 'channel_not_in_space', { id: ch.id });
       }
       if (typeof ch.position !== 'number' || ch.position < 0) {
         return sendError(reply, 400, 'position_invalid');
       }
+      if (!hasPermission(request.userId, id, PermissionBits.VIEW_CHANNEL | PermissionBits.MANAGE_CHANNELS, ch.id)) {
+        return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
+      }
     }
 
-    // Validate all category IDs belong to this space
+    // Validate all category IDs belong to this space and caller can manage them
     const spaceCategories = db.select().from(schema.channelCategories)
       .where(eq(schema.channelCategories.spaceId, id)).all();
     const spaceCategoryIds = new Set(spaceCategories.map(c => c.id));
@@ -1041,12 +1161,27 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       if (typeof cat.position !== 'number' || cat.position < 0) {
         return sendError(reply, 400, 'position_invalid');
       }
+      if (!canManageCategory(cat.id)) {
+        return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
+      }
     }
 
-    // Validate category references in channels
+    // Validate category references in channels AND guard cross-category moves
+    // so a user cannot move channels out of or into private categories they lack access to.
+    let anyCategoryChanged = false;
     for (const ch of channelUpdates) {
       if (ch.categoryId !== null && !spaceCategoryIds.has(ch.categoryId)) {
         return sendError(reply, 400, 'category_not_in_space', { id: ch.categoryId });
+      }
+      const existingCh = spaceChannelById.get(ch.id)!;
+      if (existingCh.categoryId !== ch.categoryId) {
+        anyCategoryChanged = true;
+        if (existingCh.categoryId !== null && !canManageCategory(existingCh.categoryId)) {
+          return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
+        }
+        if (ch.categoryId !== null && !canManageCategory(ch.categoryId)) {
+          return sendError(reply, 403, 'missing_permission', { permission: 'MANAGE_CHANNELS' });
+        }
       }
     }
 
@@ -1066,8 +1201,11 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
       }
     });
 
-    // Broadcast the updated layout to all space members with per-user channel filtering
+    // Broadcast the updated layout to all space members with per-user channel & category filtering
     broadcastChannelLayout(id);
+    if (anyCategoryChanged) {
+      checkVoicePermissions(id);
+    }
 
     return reply.code(200).send({ success: true });
   });
@@ -1075,7 +1213,7 @@ export async function channelRoutes(app: FastifyInstance): Promise<void> {
 
 /**
  * Broadcast updated channel layout to all space members.
- * Each user gets only the channels they can view (VIEW_CHANNEL check).
+ * Each user gets only the channels and categories they can view (VIEW_CHANNEL check).
  */
 function broadcastChannelLayout(spaceId: string): void {
   const db = getDb();
@@ -1093,9 +1231,11 @@ function broadcastChannelLayout(spaceId: string): void {
     if (!spaceIds.has(spaceId)) continue;
 
     const visibleChannels: Channel[] = [];
+    const visibleChannelCategoryIds = new Set<string>();
     for (const ch of allChannels) {
       const perms = computePermissions(userId, spaceId, ch.id);
       if ((perms & PermissionBits.VIEW_CHANNEL) !== 0n) {
+        if (ch.categoryId) visibleChannelCategoryIds.add(ch.categoryId);
         visibleChannels.push({
           ...rowToChannel(ch),
           isPrivate: isChannelPrivate(ch.id, spaceId),
@@ -1104,11 +1244,15 @@ function broadcastChannelLayout(spaceId: string): void {
       }
     }
 
+    const visibleCategories = categoryData.filter(c =>
+      isCategoryVisibleToUser(userId, spaceId, c.id, visibleChannelCategoryIds),
+    );
+
     connectionManager.sendToUser(userId, {
       type: 'channel_layout_updated',
       spaceId,
       channels: visibleChannels,
-      categories: categoryData,
+      categories: visibleCategories,
     });
   }
 }

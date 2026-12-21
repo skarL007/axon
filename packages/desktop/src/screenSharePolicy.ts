@@ -89,3 +89,175 @@ export function screenEnumerationDecision(input: {
   }
   return 'enumerate';
 }
+
+/**
+ * Whether `screen-share-preselect` may arm a pending capture source.
+ * Requires the main window's top-level frame, window focus (so an unfocused
+ * background page cannot pre-arm a silent capture), and a non-empty string id.
+ */
+export function canPreselectScreenSource(input: {
+  fromMainWindow: boolean;
+  windowFocused: boolean;
+  sourceId: unknown;
+}): boolean {
+  return (
+    input.fromMainWindow &&
+    input.windowFocused &&
+    typeof input.sourceId === 'string' &&
+    input.sourceId.trim().length > 0
+  );
+}
+
+export interface ActiveScreenShareSession {
+  seq: number;
+  origin: string;
+  sourceId: string;
+  startedAt: number;
+}
+
+/**
+ * Tracks the currently active user-approved screen-share session granted by
+ * `setDisplayMediaRequestHandler` in the main process, along with which native
+ * loopback captures belong to it.
+ *
+ * Cleared when:
+ * - all loopback captures belonging to the active share stop/end,
+ * - the main frame navigates away, crashes, or closes.
+ */
+export class ScreenShareSessionTracker {
+  private seq = 0;
+  private active: ActiveScreenShareSession | null = null;
+  private readonly loopbackCaptures = new Map<number, number>();
+
+  getActive(): ActiveScreenShareSession | null {
+    return this.active;
+  }
+
+  markApproved(origin: string, sourceId: string, now: number): ActiveScreenShareSession {
+    this.seq += 1;
+    this.active = { seq: this.seq, origin, sourceId, startedAt: now };
+    return this.active;
+  }
+
+  attachLoopbackCapture(captureId: number, sessionSeq: number): boolean {
+    if (!this.active || this.active.seq !== sessionSeq) return false;
+    this.loopbackCaptures.set(captureId, sessionSeq);
+    return true;
+  }
+
+  hasActiveLoopbackForCurrentSession(): boolean {
+    if (!this.active) return false;
+    for (const seq of this.loopbackCaptures.values()) {
+      if (seq === this.active.seq) return true;
+    }
+    return false;
+  }
+
+  detachLoopbackCapture(captureId: number): void {
+    const seq = this.loopbackCaptures.get(captureId);
+    if (seq === undefined) return;
+    this.loopbackCaptures.delete(captureId);
+    if (this.active && this.active.seq === seq && !this.hasActiveLoopbackForCurrentSession()) {
+      this.active = null;
+    }
+  }
+
+  clear(): void {
+    this.active = null;
+    this.loopbackCaptures.clear();
+  }
+}
+
+/**
+ * Whether `system-audio-loopback-start` is permitted.
+ * Requires main-window top-level frame, window focus, and an active
+ * user-approved screen-share session owned by the same origin.
+ */
+export function canStartSystemAudioLoopback(input: {
+  fromMainWindow: boolean;
+  windowFocused: boolean;
+  senderOrigin: string | null;
+  activeSession: ActiveScreenShareSession | null;
+}): boolean {
+  if (!input.fromMainWindow || !input.windowFocused) return false;
+  if (!input.activeSession || !input.senderOrigin) return false;
+  return input.activeSession.origin === input.senderOrigin;
+}
+
+/**
+ * Whether `system-audio-loopback-set-gain` is permitted.
+ * Requires main-window top-level frame, window focus, an active user-approved
+ * screen-share session for the same origin, and a live loopback capture.
+ */
+export function canSetSystemAudioLoopbackGain(input: {
+  fromMainWindow: boolean;
+  windowFocused: boolean;
+  senderOrigin: string | null;
+  activeSession: ActiveScreenShareSession | null;
+  hasActiveLoopback: boolean;
+}): boolean {
+  if (!canStartSystemAudioLoopback(input)) return false;
+  return input.hasActiveLoopback;
+}
+
+export type PromptedPermission = 'media' | 'display-capture';
+
+/**
+ * Main-process per-origin session consent cache for sensitive media/screen
+ * permissions. Coalesces concurrent prompts for the same `(origin, permission)`
+ * so a remote page cannot stack dialogs or silently activate webcam/mic/screen
+ * capture on a newly connected server without explicit user consent.
+ */
+export class OriginPermissionConsent {
+  private readonly cache = new Map<string, boolean>();
+  private readonly inflight = new Map<string, Promise<boolean>>();
+
+  private key(origin: string, permission: PromptedPermission): string {
+    return `${origin}|${permission}`;
+  }
+
+  getCached(origin: string, permission: PromptedPermission): boolean | undefined {
+    return this.cache.get(this.key(origin, permission));
+  }
+
+  isGranted(origin: string, permission: PromptedPermission): boolean {
+    return this.cache.get(this.key(origin, permission)) === true;
+  }
+
+  request(
+    origin: string,
+    permission: PromptedPermission,
+    promptUser: (origin: string, permission: PromptedPermission) => Promise<boolean>,
+  ): Promise<boolean> {
+    const k = this.key(origin, permission);
+    const cached = this.cache.get(k);
+    if (cached !== undefined) return Promise.resolve(cached);
+    const existing = this.inflight.get(k);
+    if (existing) return existing;
+
+    let promptPromise: Promise<boolean>;
+    try {
+      promptPromise = Promise.resolve(promptUser(origin, permission));
+    } catch {
+      return Promise.resolve(false);
+    }
+
+    const promise = promptPromise
+      .then((granted) => {
+        const decision = granted === true;
+        this.cache.set(k, decision);
+        return decision;
+      })
+      .catch(() => false)
+      .finally(() => {
+        this.inflight.delete(k);
+      });
+
+    this.inflight.set(k, promise);
+    return promise;
+  }
+
+  clear(): void {
+    this.cache.clear();
+  }
+}

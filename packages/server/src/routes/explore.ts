@@ -3,7 +3,8 @@ import { eq, and, sql, inArray } from 'drizzle-orm';
 import { getDb, getRawDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { generateSnowflake } from '../utils/snowflake.js';
-import { isMember, isBanned, isSpaceOwner, hasPermission, computePermissions, PermissionBits, permissionsToString } from '../utils/permissions.js';
+import { isMember, isBanned, isSpaceOwner, hasPermission, computePermissions, isCategoryVisibleToUser, PermissionBits, permissionsToString } from '../utils/permissions.js';
+import { escapeLikePattern } from '../utils/sqlLike.js';
 import { connectionManager } from '../ws/handler.js';
 import { sanitizeUser } from '../utils/sanitize.js';
 import { memberProfileFields, EMPTY_MEMBER_PROFILE } from '../utils/spaceProfile.js';
@@ -70,18 +71,11 @@ function buildFullSpace(spaceId: string, forUserId: string): SpaceWithChannelsAn
     .where(eq(schema.channels.spaceId, spaceId))
     .all();
 
-  const categories = db.select()
+  const rawCategories = db.select()
     .from(schema.channelCategories)
     .where(eq(schema.channelCategories.spaceId, spaceId))
     .orderBy(schema.channelCategories.position)
-    .all()
-    .map(c => ({
-      id: c.id,
-      spaceId: c.spaceId,
-      name: c.name,
-      position: c.position ?? 0,
-      createdAt: c.createdAt,
-    }));
+    .all();
 
   const roles = db.select()
     .from(schema.roles)
@@ -139,10 +133,12 @@ function buildFullSpace(spaceId: string, forUserId: string): SpaceWithChannelsAn
   const spacePerms = computePermissions(forUserId, spaceId);
 
   const visibleChannels: Channel[] = [];
+  const visibleChannelCategoryIds = new Set<string>();
   for (const ch of channels) {
     const chPerms = computePermissions(forUserId, spaceId, ch.id);
     const hasView = (chPerms & PermissionBits.VIEW_CHANNEL) !== 0n || (chPerms & PermissionBits.ADMINISTRATOR) !== 0n;
     if (hasView) {
+      if (ch.categoryId) visibleChannelCategoryIds.add(ch.categoryId);
       visibleChannels.push({
         id: ch.id,
         spaceId: ch.spaceId,
@@ -156,6 +152,16 @@ function buildFullSpace(spaceId: string, forUserId: string): SpaceWithChannelsAn
       });
     }
   }
+
+  const categories = rawCategories
+    .filter(c => isCategoryVisibleToUser(forUserId, spaceId, c.id, visibleChannelCategoryIds))
+    .map(c => ({
+      id: c.id,
+      spaceId: c.spaceId,
+      name: c.name,
+      position: c.position ?? 0,
+      createdAt: c.createdAt,
+    }));
 
   return {
     id: space.id,
@@ -232,9 +238,9 @@ export async function exploreRoutes(app: FastifyInstance): Promise<void> {
     const params: (string | number)[] = [];
 
     if (q) {
-      const likePattern = `%${q}%`;
-      querySql += ` AND (s.name LIKE ? COLLATE NOCASE OR s.description LIKE ? COLLATE NOCASE)`;
-      countSql += ` AND (s.name LIKE ? COLLATE NOCASE OR s.description LIKE ? COLLATE NOCASE)`;
+      const likePattern = `%${escapeLikePattern(q)}%`;
+      querySql += ` AND (s.name LIKE ? ESCAPE '\\' COLLATE NOCASE OR s.description LIKE ? ESCAPE '\\' COLLATE NOCASE)`;
+      countSql += ` AND (s.name LIKE ? ESCAPE '\\' COLLATE NOCASE OR s.description LIKE ? ESCAPE '\\' COLLATE NOCASE)`;
       params.push(likePattern, likePattern);
     }
 
@@ -476,6 +482,10 @@ export async function exploreRoutes(app: FastifyInstance): Promise<void> {
     const now = Date.now();
 
     if (action === 'accept') {
+      if (isBanned(id, joinReq.userId)) {
+        return sendError(reply, 403, 'user_banned');
+      }
+
       // Insert member and update request atomically
       db.transaction((tx) => {
         tx.insert(schema.spaceMembers).values({

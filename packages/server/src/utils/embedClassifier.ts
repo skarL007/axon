@@ -7,36 +7,28 @@ export interface EmbedClassification {
   needsMetadataFetch: boolean;
 }
 
+const YOUTUBE_VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+
 function extractYouTubeId(url: URL): string | null {
   const host = url.hostname.replace(/^www\./, '');
+  let candidate: string | null = null;
 
   if (host === 'youtu.be') {
-    const id = url.pathname.slice(1).split('/')[0];
-    return id || null;
-  }
-
-  if (host === 'youtube.com' || host === 'm.youtube.com') {
+    candidate = url.pathname.slice(1).split('/')[0] || null;
+  } else if (host === 'youtube.com' || host === 'm.youtube.com') {
     const path = url.pathname;
 
     // /watch?v=ID
     if (path === '/watch') {
-      return url.searchParams.get('v');
+      candidate = url.searchParams.get('v');
+    } else {
+      // /shorts/ID, /embed/ID, /v/ID (legacy)
+      const match = path.match(/^\/(?:shorts|embed|v)\/([A-Za-z0-9_-]+)/);
+      candidate = match?.[1] ?? null;
     }
-
-    // /shorts/ID
-    const shortsMatch = path.match(/^\/shorts\/([A-Za-z0-9_-]+)/);
-    if (shortsMatch) return shortsMatch[1] ?? null;
-
-    // /embed/ID
-    const embedMatch = path.match(/^\/embed\/([A-Za-z0-9_-]+)/);
-    if (embedMatch) return embedMatch[1] ?? null;
-
-    // /v/ID (legacy)
-    const vMatch = path.match(/^\/v\/([A-Za-z0-9_-]+)/);
-    if (vMatch) return vMatch[1] ?? null;
   }
 
-  return null;
+  return candidate && YOUTUBE_VIDEO_ID_RE.test(candidate) ? candidate : null;
 }
 
 export function classifyUrl(rawUrl: string): EmbedClassification {

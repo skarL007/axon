@@ -39,7 +39,7 @@
   clip-path: polygon(0 0, 100% 0, 0 100%);
   background: inherit;
 }
-.channel-opening h3 { color: rgb(var(--text-primary)); font-size: clamp(18px, 2vw, 24px); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
+.channel-opening h3 { color: rgb(var(--text-primary)); font-size: clamp(18px, calc(2 * var(--app-vw)), 24px); font-weight: 700; line-height: 1.2; letter-spacing: -.025em; }
 .channel-opening p { font-size: 14px; line-height: 1.4; margin-top: 4px; color: rgb(var(--text-secondary)); }
 .composer-tools { padding-block: 4px; }
 .composer-pill.glass-bubble { background: rgb(var(--bg-elevated) / .97); border: 1px solid rgb(var(--border-soft)); }

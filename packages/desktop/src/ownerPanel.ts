@@ -18,7 +18,6 @@ import type { LocalServerCaller } from './localServerIpc';
 
 export const DEFAULT_OWNER_PANEL_PORT = 8095;
 const PORT_PROBE_TIMEOUT_MS = 250;
-const DRIVE_LETTERS = 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export interface OwnerPanelStatus {
   available: boolean;
@@ -33,15 +32,20 @@ export interface OwnerPanelOpenResult {
   url?: string;
 }
 
+export interface PathStatLike {
+  isSymbolicLink(): boolean;
+  isFile(): boolean;
+}
+
 export interface OwnerPanelDeps {
   platform: NodeJS.Platform;
   env: NodeJS.ProcessEnv;
   existsSync: (p: string) => boolean;
+  lstatSync: (p: string) => PathStatLike;
   readFileSync: (p: string) => string;
   probePort: (port: number) => Promise<boolean>;
   spawnLauncher: (exePath: string) => void;
   openExternal: (url: string) => Promise<void> | void;
-  getDriveRoots: () => string[];
 }
 
 interface DiscoveredInstall {
@@ -51,9 +55,13 @@ interface DiscoveredInstall {
   trustedOrigins: string[];
 }
 
+const LABELED_PUBLIC_URL_LINE =
+  /^\s*(?:LINK\s+(?:PARA\s+OS\s+AMIGOS|P[UÚ]BLICO)|SITE(?:\s+P[UÚ]BLICO)?|PUBLIC\s+URL|URL\s+P[UÚ]BLICA)\s*:\s*(https:\/\/[^\s]+)\s*$/i;
+
 function originOf(rawUrl: string): string | null {
   try {
     const parsed = new URL(rawUrl);
+    if (parsed.username !== '' || parsed.password !== '') return null;
     return parsed.origin === 'null' ? null : parsed.origin;
   } catch {
     return null;
@@ -72,7 +80,13 @@ function isLoopbackOrigin(origin: string | null): boolean {
   }
 }
 
-function parseAcessosMetadata(text: string): { port: number; trustedOrigins: string[] } {
+/**
+ * Extracts the local owner panel port and trusted HTTPS public origin(s) from
+ * `ACESSOS.txt`. Only accepts HTTPS URLs on explicit labeled site/public URL
+ * lines (e.g. `LINK PARA OS AMIGOS:`, `LINK PUBLICO:`, `SITE:`, `PUBLIC URL:`),
+ * ignoring arbitrary URLs elsewhere in the file (such as error output or invites).
+ */
+export function parseAcessosMetadata(text: string): { port: number; trustedOrigins: string[] } {
   let port = DEFAULT_OWNER_PANEL_PORT;
   const portMatch = /http:\/\/127\.0\.0\.1:(\d{4,5})\/#t=[A-Za-z0-9._~+/-]+/.exec(text);
   if (portMatch) {
@@ -85,10 +99,18 @@ function parseAcessosMetadata(text: string): { port: number; trustedOrigins: str
   const origins = new Set<string>();
   for (const line of text.split(/\r?\n/)) {
     if (line.toLowerCase().includes('/register?invite=')) continue;
-    const match = /https:\/\/[A-Za-z0-9._-]+(?::\d+)?/.exec(line);
-    if (!match) continue;
-    const origin = originOf(match[0]);
-    if (origin) origins.add(origin);
+    const match = LABELED_PUBLIC_URL_LINE.exec(line);
+    if (!match?.[1]) continue;
+    try {
+      const parsed = new URL(match[1]);
+      if (parsed.protocol !== 'https:') continue;
+      if (parsed.username !== '' || parsed.password !== '') continue;
+      if (!parsed.hostname || parsed.origin === 'null') continue;
+      if (parsed.pathname.toLowerCase().includes('/register')) continue;
+      origins.add(parsed.origin);
+    } catch {
+      // Ignore malformed URL on labeled line.
+    }
   }
   return { port, trustedOrigins: [...origins] };
 }
@@ -115,6 +137,7 @@ function defaultDeps(openExternal: (url: string) => Promise<void> | void): Owner
     platform: process.platform,
     env: process.env,
     existsSync: (p) => fs.existsSync(p),
+    lstatSync: (p) => fs.lstatSync(p),
     readFileSync: (p) => fs.readFileSync(p, 'utf8'),
     probePort: probeTcpPort,
     spawnLauncher: (exePath) => {
@@ -127,10 +150,6 @@ function defaultDeps(openExternal: (url: string) => Promise<void> | void): Owner
       child.unref();
     },
     openExternal,
-    getDriveRoots: () =>
-      DRIVE_LETTERS
-        .map((letter) => `${letter}:\\`)
-        .filter((root) => fs.existsSync(root)),
   };
 }
 
@@ -141,6 +160,24 @@ export function createOwnerPanelIpc(
     ? defaultDeps(openExternalOrDeps)
     : openExternalOrDeps;
 
+  function isNonSymlinkPath(targetPath: string): boolean {
+    try {
+      return !deps.lstatSync(targetPath).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  }
+
+  function isSafeRegularFile(filePath: string): boolean {
+    if (!deps.existsSync(filePath)) return false;
+    try {
+      const stat = deps.lstatSync(filePath);
+      return !stat.isSymbolicLink() && stat.isFile();
+    } catch {
+      return false;
+    }
+  }
+
   function discoverInstall(): DiscoveredInstall {
     if (deps.platform !== 'win32') {
       return { dir: null, exePath: null, port: DEFAULT_OWNER_PANEL_PORT, trustedOrigins: [] };
@@ -148,20 +185,23 @@ export function createOwnerPanelIpc(
 
     const candidates: string[] = [];
     const localAppData = deps.env.LOCALAPPDATA?.trim();
-    if (localAppData) candidates.push(path.win32.join(localAppData, 'AxonServidor'));
-    for (const root of deps.getDriveRoots()) {
-      const candidate = path.win32.join(root, 'AxonServidor');
-      if (!candidates.includes(candidate)) candidates.push(candidate);
+    if (localAppData && /^[A-Za-z]:[\\/]/.test(localAppData)) {
+      // Standard installer/portable path (`Axon Servidor`, matching AxonServidor.cs,
+      // axon-servidor-setup.nsi, and migrar.ps1), with legacy fallback ONLY inside
+      // `%LOCALAPPDATA%` (never scanning arbitrary drive roots C:\..Z:\).
+      candidates.push(path.win32.join(localAppData, 'Axon Servidor'));
+      candidates.push(path.win32.join(localAppData, 'AxonServidor'));
     }
 
     for (const dir of candidates) {
       const exeCandidate = path.win32.join(dir, 'Axon Servidor.exe');
       const acessosPath = path.win32.join(dir, 'ACESSOS.txt');
       const markerPath = path.win32.join(dir, '.instalado');
-      const hasExe = deps.existsSync(exeCandidate);
-      const hasAcessos = deps.existsSync(acessosPath);
-      const hasMarker = deps.existsSync(markerPath);
+      const hasExe = isSafeRegularFile(exeCandidate);
+      const hasAcessos = isSafeRegularFile(acessosPath);
+      const hasMarker = isSafeRegularFile(markerPath);
       if (!hasExe && !hasAcessos && !hasMarker) continue;
+      if (!isNonSymlinkPath(dir)) continue;
 
       let meta = { port: DEFAULT_OWNER_PANEL_PORT, trustedOrigins: [] as string[] };
       if (hasAcessos) {
@@ -226,7 +266,7 @@ export function createOwnerPanelIpc(
       if (!trusted) {
         return { ok: false, mode: 'failed' };
       }
-      if (install.exePath) {
+      if (install.exePath && install.dir && isNonSymlinkPath(install.dir) && isSafeRegularFile(install.exePath)) {
         try {
           deps.spawnLauncher(install.exePath);
           return { ok: true, mode: 'launcher' };

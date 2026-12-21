@@ -22,7 +22,12 @@ import { pathToFileURL } from 'url';
 import { startActivityDetection, stopActivityDetection, getCurrentActivity } from './activityDetector';
 import { createOwnerPanelIpc } from './ownerPanel';
 import { KeybindManager } from './keybindManager';
-import { deriveStartMinimizedFromArgs, parseExecPathFromDesktopFile, shouldReapplyAppImage } from './autoLaunch';
+import {
+  deriveStartMinimizedFromArgs,
+  parseAutoLaunchSettingsPatch,
+  parseExecPathFromDesktopFile,
+  shouldReapplyAppImage,
+} from './autoLaunch';
 import {
   loadInstanceUrl,
   saveInstanceUrl,
@@ -70,7 +75,12 @@ import { isNavigationAllowed } from './navigationPolicy';
 import {
   isFromMainWindow,
   isFromBundledPage,
+  isRemoteHttpOrigin,
+  safeHttpOrigin,
+  sanitizeBadgeCount,
   sanitizeConnectedOrigins,
+  sanitizeDeepLink,
+  sanitizeNotificationPayload,
   validateExternalHttpUrl,
   isPermissionOriginAllowed,
 } from './ipcSender';
@@ -78,7 +88,13 @@ import {
   screenSharePickerMode,
   isPendingSelectionFresh,
   screenEnumerationDecision,
+  canPreselectScreenSource,
+  canStartSystemAudioLoopback,
+  canSetSystemAudioLoopbackGain,
+  ScreenShareSessionTracker,
+  OriginPermissionConsent,
   type PendingScreenSelection,
+  type PromptedPermission,
   type ScreenSharePickerMode,
 } from './screenSharePolicy';
 import { getDesktopLanguage, isDesktopLanguage, loadStoredLanguage, saveStoredLanguage, translateDesktop } from './l10n';
@@ -149,7 +165,29 @@ let tray: Tray | null = null;
 let isQuitting = false;
 let pendingDeepLink: string | null = null;
 
-const knownInstanceOrigins = new Set<string>();
+/**
+ * User-selected instance origins (initial configured URL and origins chosen
+ * explicitly via bundled `instance-picker.html`). Used for top-level navigation
+ * (`will-navigate` / `will-redirect`) and permission origin checks. NEVER
+ * modified by untrusted remote renderer `set-connected-origins` IPC.
+ */
+const trustedInstanceOrigins = new Set<string>();
+/**
+ * Remote renderer-reported connected origins (`set-connected-origins`).
+ * Isolated strictly to `/join/*` in-app route interception in
+ * `setWindowOpenHandler` (which always denies popup creation). Never grants
+ * top-level navigation or `media`/`display-capture` permissions.
+ */
+const remoteReportedJoinOrigins = new Set<string>();
+
+function recordTrustedInstanceOrigin(url: string | null): void {
+  const origin = safeHttpOrigin(url);
+  if (origin) trustedInstanceOrigins.add(origin);
+}
+
+const screenShareSessions = new ScreenShareSessionTracker();
+const originPermissionConsent = new OriginPermissionConsent();
+let installConfirmInFlight = false;
 
 // ─── AGPL-3.0 § 13 source offer ─────────────────────────────────────────────
 // Upstream fallback for the "Source code" menu items and the About panel.
@@ -684,22 +722,26 @@ function createWindow(): void {
 
   setMainWindow(mainWindow);
   attachRecoveryHandlers(mainWindow);
-  // A system-audio capture belongs to the page that started it: a reload,
-  // a navigation to another instance or a renderer crash leaves nobody to stop it.
+  // A screen-share / system-audio capture belongs to the page that started it:
+  // a reload, a navigation to another instance, a crash, or window teardown
+  // clears the active share session and stops all loopback helpers.
   mainWindow.webContents.on('did-start-navigation', (details) => {
-    if (details.isMainFrame && !details.isSameDocument) systemAudioLoopback.stopAll();
+    if (details.isMainFrame && !details.isSameDocument) clearScreenShareAndLoopback();
   });
-  mainWindow.webContents.on('render-process-gone', () => systemAudioLoopback.stopAll());
-  mainWindow.webContents.on('destroyed', () => systemAudioLoopback.stopAll());
+  mainWindow.webContents.on('render-process-gone', () => clearScreenShareAndLoopback());
+  mainWindow.webContents.on('destroyed', () => clearScreenShareAndLoopback());
   keybindManager.setWindow(mainWindow);
 
   // URL resolution priority:
-  // 1. BACKSPACE_URL env var (managed deployments — validated http/https)
+  // 1. BACKSPACE_URL env var (managed deployments — validated https or loopback http)
   // 2. Saved instance URL from picker
   // 3. No URL → show instance picker
   const envUrl = validateInstanceUrl(process.env.BACKSPACE_URL);
   const initialInstanceUrl = envUrl ?? loadInstanceUrl();
+  trustedInstanceOrigins.clear();
+  remoteReportedJoinOrigins.clear();
   if (initialInstanceUrl) {
+    recordTrustedInstanceOrigin(initialInstanceUrl);
     if (!launchHiddenFlag) {
       createSplashWindow();
     }
@@ -778,6 +820,7 @@ function createWindow(): void {
   });
 
   mainWindow.on('closed', () => {
+    clearScreenShareAndLoopback();
     resourceMonitor.setWindowVisible(false);
     closeSplashWindow();
     setMainWindow(null);
@@ -831,7 +874,7 @@ function createWindow(): void {
       return { action: 'deny' };
     }
     const u = new URL(validatedUrl);
-    if (knownInstanceOrigins.has(u.origin) && u.pathname.startsWith('/join/')) {
+    if ((trustedInstanceOrigins.has(u.origin) || remoteReportedJoinOrigins.has(u.origin)) && u.pathname.startsWith('/join/')) {
       mainWindow?.webContents.send('open-internal-route', u.pathname + u.search);
       return { action: 'deny' };
     }
@@ -852,13 +895,14 @@ function createWindow(): void {
 
   // Deny foreign top-level navigations AND server-initiated redirects. See
   // navigationPolicy.ts for why this is safe for initial loads, the file://
-  // picker, and cross-instance switching.
+  // picker, and cross-instance switching. Only user-selected origins belong in
+  // `trustedInstanceOrigins` — never renderer-pushed `set-connected-origins`.
   const enforceTopLevelNavigation = (event: Electron.Event, url: string, kind: 'will-navigate' | 'will-redirect'): void => {
     const allowed = isNavigationAllowed({
       targetUrl: url,
       currentUrl: mainWindow?.webContents.getURL() ?? null,
       pickerFileUrl: pathToFileURL(getPickerPath()).href,
-      knownInstanceOrigins,
+      trustedInstanceOrigins,
     });
     if (!allowed) {
       console.warn(`[main] Blocked ${kind} to disallowed target: ${url}`);
@@ -969,6 +1013,32 @@ function takePendingScreenSelection(): PendingScreenSelection | null {
   return isPendingSelectionFresh(pending, Date.now()) ? pending : null;
 }
 
+function clearScreenShareAndLoopback(): void {
+  pendingScreenSelection = null;
+  screenShareSessions.clear();
+  systemAudioLoopback.stopAll();
+}
+
+async function promptForPermissionConsent(origin: string, permission: PromptedPermission): Promise<boolean> {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  const isMedia = permission === 'media';
+  const result = await dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    buttons: ['Allow', 'Deny'],
+    defaultId: 1,
+    cancelId: 1,
+    noLink: true,
+    title: isMedia ? 'Allow camera and microphone?' : 'Allow screen sharing?',
+    message: isMedia
+      ? `Allow ${origin} to use your camera and microphone?`
+      : `Allow ${origin} to capture your screen?`,
+    detail: isMedia
+      ? 'This grants the connected server access to your camera and microphone for this session.'
+      : 'This grants the connected server permission to request screen or window capture for this session.',
+  });
+  return result.response === 0;
+}
+
 /**
  * window.open() target name of the call mini window. Must match
  * CALL_MINI_WINDOW_NAME in packages/web/src/utils/callMiniWindow.ts.
@@ -1000,21 +1070,27 @@ function callMiniWindowOptions(owner: BrowserWindow): Electron.BrowserWindowCons
     fullscreenable: false,
     backgroundColor: '#08080e',
     title: 'Axon',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+    },
   };
 }
 
 /**
  * Tells the renderer that the main window left the screen or came back, as a
- * `backspace:window-hidden` / `backspace:window-shown` DOM event. Run with
- * `userGesture` because the renderer answers "hidden" by opening a Document
- * Picture-in-Picture window, which Chromium only allows with user activation.
- * The script is a fixed string chosen here, never data from the page.
+ * `backspace:window-hidden` / `backspace:window-shown` DOM event. Runs with
+ * `userGesture = false` so minimizing/restoring never grants unsolicited
+ * Chromium transient user activation to a remote page. The script is a fixed
+ * string chosen here, never data from the page.
  */
 function signalWindowVisibility(visible: boolean): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const eventName = visible ? 'backspace:window-shown' : 'backspace:window-hidden';
   mainWindow.webContents
-    .executeJavaScript(`window.dispatchEvent(new CustomEvent('${eventName}'))`, true)
+    .executeJavaScript(`window.dispatchEvent(new CustomEvent('${eventName}'))`, false)
     .catch(() => {
       // The page may be mid-navigation or showing the recovery surface; the
       // signal is best-effort and the next minimize/restore sends a fresh one.
@@ -1037,39 +1113,47 @@ function registerIpcHandlers(): void {
 
   // Brings the main window back from the call mini window's "back to app" button.
   ipcMain.on('show-window', (event) => {
-    if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    if (mainWindow!.isMinimized()) mainWindow!.restore();
+    mainWindow!.show();
+    mainWindow!.focus();
   });
 
-  ipcMain.on('show-notification', (event, data: { title: string; body: string; options?: { channelId?: string; spaceId?: string; userId?: string } }) => {
-    if (event.sender !== mainWindow?.webContents) return;
+  ipcMain.on('show-notification', (event, rawData: unknown) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    const data = sanitizeNotificationPayload(rawData);
+    if (!data) return;
     const sender = event.sender;
-    const origin = new URL(sender.getURL()).origin;
+    const origin = safeHttpOrigin(sender.getURL());
+    if (!origin) return;
     showNotification(data.title, data.body, () => {
       if (!mainWindow || mainWindow.isDestroyed() || sender.isDestroyed()) return;
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.show();
       mainWindow.focus();
       // A toast from a previous home instance must not open IDs on the new one.
-      if (sender === mainWindow.webContents && new URL(sender.getURL()).origin === origin && data.options) {
+      if (sender === mainWindow.webContents && safeHttpOrigin(sender.getURL()) === origin && data.options) {
         sender.send('notification-click', data.options);
       }
     });
   });
 
-  ipcMain.on('set-badge-count', (_event, count: number) => {
+  ipcMain.on('set-badge-count', (event, rawCount: unknown) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    const count = sanitizeBadgeCount(rawCount);
+    if (count === null) return;
     if (app.setBadgeCount) {
       app.setBadgeCount(count);
     }
   });
 
-  ipcMain.on('minimize-window', () => {
+  ipcMain.on('minimize-window', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     mainWindow?.minimize();
   });
 
-  ipcMain.on('maximize-window', () => {
+  ipcMain.on('maximize-window', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     if (mainWindow?.isMaximized()) {
       mainWindow.unmaximize();
     } else {
@@ -1077,7 +1161,8 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.on('close-window', () => {
+  ipcMain.on('close-window', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     mainWindow?.close();
   });
 
@@ -1087,20 +1172,24 @@ function registerIpcHandlers(): void {
     applyWindowMode(mode);
   });
 
-  // Connected-origins sync — renderer pushes the current set of instance origins
-  // so setWindowOpenHandler can route /join/* URLs in-app synchronously.
+  // Connected-origins sync — renderer pushes connected peer origins ONLY for
+  // synchronous `/join/*` route interception in setWindowOpenHandler. Never
+  // populates `trustedInstanceOrigins` (will-navigate / media permissions).
   ipcMain.on('set-connected-origins', (event, origins: unknown) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     const sanitized = sanitizeConnectedOrigins(origins);
     if (!sanitized) return;
-    knownInstanceOrigins.clear();
+    remoteReportedJoinOrigins.clear();
     for (const o of sanitized) {
-      knownInstanceOrigins.add(o);
+      remoteReportedJoinOrigins.add(o);
     }
   });
 
   // Instance URL management
-  ipcMain.handle('get-instance-url', () => loadInstanceUrl());
+  ipcMain.handle('get-instance-url', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+    return loadInstanceUrl();
+  });
 
   ipcMain.handle('set-instance-url', (event, url: unknown) => {
     // Only the bundled instance-picker.html top-level frame may change the
@@ -1115,6 +1204,9 @@ function registerIpcHandlers(): void {
       return false;
     }
     saveInstanceUrl(validated);
+    trustedInstanceOrigins.clear();
+    remoteReportedJoinOrigins.clear();
+    recordTrustedInstanceOrigin(validated);
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindowRevealed = false;
       mainReadyToShow = true;
@@ -1135,6 +1227,8 @@ function registerIpcHandlers(): void {
       } catch { /* ignore non-http sender URL */ }
     }
     clearInstanceUrl();
+    trustedInstanceOrigins.clear();
+    remoteReportedJoinOrigins.clear();
     if (mainWindow && !mainWindow.isDestroyed()) {
       closeSplashWindow();
       applyWindowMode('picker');
@@ -1150,8 +1244,10 @@ function registerIpcHandlers(): void {
   // Auto-update IPC
   ipcMain.on('install-update', (event) => {
     // Installing quits the app and runs a downloaded file, on both the
-    // installer and the portable path, so only the main window's own page may
-    // ask for it.
+    // installer and the portable path, so only the main window's own top-level
+    // frame may ask for it. Remote origins additionally require window focus
+    // and explicit native confirmation so a compromised server cannot force a
+    // silent restart/update behind the user's back.
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     const store = getUpdateStore();
     const snapshot = store.get();
@@ -1160,36 +1256,79 @@ function registerIpcHandlers(): void {
     // the user to the download instead of calling a method that returns without
     // doing anything, which is the defect this whole path exists to remove.
     if (snapshot.capability === 'external') return;
+
+    const senderUrl = event.senderFrame?.url ?? '';
+    const isRemote = isRemoteHttpOrigin(senderUrl);
+    if (isRemote && (!mainWindow || mainWindow.isDestroyed() || !mainWindow.isFocused())) {
+      return;
+    }
+
     if (snapshot.capability === 'manual') {
       void shell.openExternal(RELEASES_URL);
       return;
     }
 
-    try {
-      installReadyUpdate();
-    } catch (err) {
-      store.setStatus({
-        phase: 'failed',
-        version: statusVersion(snapshot.status),
-        message: err instanceof PortableUpdateError
-          ? err.message
-          : 'The updater is not available in this build.',
-      });
+    const executeInstall = (): void => {
+      try {
+        installReadyUpdate();
+      } catch (err) {
+        store.setStatus({
+          phase: 'failed',
+          version: statusVersion(store.get().status),
+          message: err instanceof PortableUpdateError
+            ? err.message
+            : 'The updater is not available in this build.',
+        });
+        return;
+      }
+
+      // If the install started, the app is gone before this fires. If it did not,
+      // the user is still looking at a Restart button that appears to have done
+      // nothing, and now the app says so instead of leaving them guessing.
+      setTimeout(() => {
+        const current = getUpdateStore().get();
+        if (current.status.phase !== 'ready') return;
+        getUpdateStore().setStatus({
+          phase: 'failed',
+          version: statusVersion(current.status),
+          message: 'Restarting to install the update did not start.',
+        });
+      }, INSTALL_WATCHDOG_MS);
+    };
+
+    if (isRemote) {
+      if (snapshot.status.phase !== 'ready' || installConfirmInFlight) return;
+      installConfirmInFlight = true;
+      const version = statusVersion(snapshot.status);
+      const origin = safeHttpOrigin(senderUrl) ?? 'the connected server';
+      void dialog
+        .showMessageBox(mainWindow!, {
+          type: 'question',
+          buttons: ['Restart & Install', 'Cancel'],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+          title: 'Install Axon update?',
+          message: version
+            ? `Restart Axon to install version ${version}?`
+            : 'Restart Axon to install the pending update?',
+          detail: `Requested by ${origin}.`,
+        })
+        .then((res) => {
+          if (res.response === 0) {
+            executeInstall();
+          }
+        })
+        .catch(() => {
+          // Dialog cancelled or window destroyed — fail closed.
+        })
+        .finally(() => {
+          installConfirmInFlight = false;
+        });
       return;
     }
 
-    // If the install started, the app is gone before this fires. If it did not,
-    // the user is still looking at a Restart button that appears to have done
-    // nothing, and now the app says so instead of leaving them guessing.
-    setTimeout(() => {
-      const current = getUpdateStore().get();
-      if (current.status.phase !== 'ready') return;
-      getUpdateStore().setStatus({
-        phase: 'failed',
-        version: statusVersion(current.status),
-        message: 'Restarting to install the update did not start.',
-      });
-    }, INSTALL_WATCHDOG_MS);
+    executeInstall();
   });
 
   ipcMain.on('check-for-updates', (event) => {
@@ -1203,11 +1342,17 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('get-update-status', () => getUpdateStore().get());
+  ipcMain.handle('get-update-status', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+    return getUpdateStore().get();
+  });
 
   // Sandbox restrictions are independent of update capability. A package may
   // delegate updates while still supporting host login-item registration.
-  ipcMain.handle('is-sandboxed', () => isSandboxed());
+  ipcMain.handle('is-sandboxed', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return false;
+    return isSandboxed();
+  });
 
   ipcMain.on('dismiss-update', (event, payload: { version?: unknown }) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
@@ -1225,7 +1370,10 @@ function registerIpcHandlers(): void {
     void shell.openExternal(RELEASES_URL);
   });
 
-  ipcMain.handle('get-app-version', () => app.getVersion());
+  ipcMain.handle('get-app-version', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+    return app.getVersion();
+  });
 
   // Local server control (Docker in WSL2 on this same PC). Every channel
   // answers with a LocalServerResult instead of throwing, so the renderer gets
@@ -1274,7 +1422,7 @@ function registerIpcHandlers(): void {
 
   // Screen share picker coordination (used by setDisplayMediaRequestHandler)
   ipcMain.on('screen-share-selected', (_event, _sourceId: string | null, _shareAudio?: boolean) => {
-    // Handled via ipcMain.once in the display media handler — this is just
+    // Handled via listener in the display media handler — this is just
     // a safety net to prevent unhandled-message warnings
   });
   // Setup-screen flow: the renderer lists sources up front, and preselects one
@@ -1303,26 +1451,44 @@ function registerIpcHandlers(): void {
   });
   // handle, not on: the renderer awaits this before calling getDisplayMedia(),
   // so the selection is guaranteed to be armed when the display-media handler
-  // runs. Fire-and-forget left the two unordered — the handler could win, fall
-  // back to the prompted flow, and leave this armed to hijack the next share.
-  ipcMain.handle('screen-share-preselect', (event, sourceId: string, shareAudio?: boolean) => {
-    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
-    if (typeof sourceId !== 'string' || !sourceId) return;
-    pendingScreenSelection = { sourceId, shareAudio: shareAudio === true, at: Date.now() };
+  // runs. Requires window focus so an unfocused background page cannot arm a
+  // capture source silently.
+  ipcMain.handle('screen-share-preselect', (event, sourceId: unknown, shareAudio?: unknown) => {
+    const allowed = canPreselectScreenSource({
+      fromMainWindow: isFromMainWindow(event.sender, event.senderFrame, mainWindow),
+      windowFocused: mainWindow?.isFocused() ?? false,
+      sourceId,
+    });
+    if (!allowed) return;
+    pendingScreenSelection = { sourceId: sourceId as string, shareAudio: shareAudio === true, at: Date.now() };
   });
   // System-picker sessions have no tile to preselect; the renderer only tells
   // us whether loopback audio should ride along with whatever the portal returns.
-  ipcMain.on('screen-share-audio-preference', (event, shareAudio?: boolean) => {
+  ipcMain.on('screen-share-audio-preference', (event, shareAudio?: unknown) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    if (!mainWindow?.isFocused()) return;
     lastSystemPickerShareAudio = shareAudio === true;
   });
 
-  // Native system audio for screen share (Windows). The capture outlives the
-  // request that started it, so its PCM goes back over the sender's own
-  // channel; only the main window may start one, and every capture it holds
-  // ends when that page navigates, crashes or closes (see createWindow).
+  // Native system audio for screen share (Windows). Requires an active,
+  // user-approved screen-share session owned by the same origin AND window
+  // focus, so an untrusted remote server cannot silently record system audio
+  // or duck Windows sessions without an active share.
   ipcMain.handle('system-audio-loopback-start', async (event, rawOptions?: unknown): Promise<SystemAudioStartResult> => {
-    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return { ok: false, reason: 'unsupported', detail: null };
+    const fromMain = isFromMainWindow(event.sender, event.senderFrame, mainWindow);
+    if (!fromMain) return { ok: false, reason: 'unsupported', detail: null };
+    const activeSession = screenShareSessions.getActive();
+    const allowed = canStartSystemAudioLoopback({
+      fromMainWindow: fromMain,
+      windowFocused: mainWindow?.isFocused() ?? false,
+      senderOrigin: safeHttpOrigin(event.senderFrame?.url),
+      activeSession,
+    });
+    if (!allowed || !activeSession) {
+      return { ok: false, reason: 'failed', detail: 'Active screen share session and window focus required.' };
+    }
+
+    const sessionSeq = activeSession.seq;
     const sender = event.sender;
     const rawSource = rawOptions && typeof rawOptions === 'object' && 'sourceId' in rawOptions
       ? (rawOptions as { sourceId?: unknown }).sourceId
@@ -1330,36 +1496,46 @@ function registerIpcHandlers(): void {
     const sourceId = typeof rawSource === 'string' && /^(?:window|screen):[A-Za-z0-9:_-]{1,96}$/.test(rawSource)
       ? rawSource
       : null;
-    return systemAudioLoopback.start(
+    const result = await systemAudioLoopback.start(
       {
         data: (id, pcm) => {
           if (!sender.isDestroyed()) sender.send('system-audio-loopback-data', id, pcm);
         },
         ended: (id, info) => {
+          screenShareSessions.detachLoopbackCapture(id);
           if (!sender.isDestroyed()) sender.send('system-audio-loopback-ended', id, info);
         },
       },
       { sourceId, excludePid: process.pid },
     );
+    if (result.ok && !screenShareSessions.attachLoopbackCapture(result.id, sessionSeq)) {
+      systemAudioLoopback.stop(result.id);
+      return { ok: false, reason: 'failed', detail: 'Screen share session ended.' };
+    }
+    return result;
   });
   ipcMain.on('system-audio-loopback-stop', (event, id: unknown) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
     if (typeof id !== 'number' || !Number.isInteger(id)) return;
     systemAudioLoopback.stop(id);
+    screenShareSessions.detachLoopbackCapture(id);
   });
   ipcMain.on('system-audio-loopback-set-gain', (event, id: unknown, gain: unknown) => {
-    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return;
+    const allowed = canSetSystemAudioLoopbackGain({
+      fromMainWindow: isFromMainWindow(event.sender, event.senderFrame, mainWindow),
+      windowFocused: mainWindow?.isFocused() ?? false,
+      senderOrigin: safeHttpOrigin(event.senderFrame?.url),
+      activeSession: screenShareSessions.getActive(),
+      hasActiveLoopback: screenShareSessions.hasActiveLoopbackForCurrentSession(),
+    });
+    if (!allowed) return;
     if (typeof id !== 'number' || !Number.isInteger(id)) return;
     if (typeof gain !== 'number' || !Number.isFinite(gain)) return;
     systemAudioLoopback.setLocalGain(id, gain);
   });
 
   // Auto-launch settings
-  ipcMain.handle('get-auto-launch-settings', (): { openAtLogin: boolean; startMinimized: boolean } => {
-    if (isSandboxed()) {
-      return { openAtLogin: false, startMinimized: false };
-    }
-
+  const readCurrentAutoLaunch = (): { openAtLogin: boolean; startMinimized: boolean } => {
     if (process.platform === 'win32') {
       // Pass path/args so getLoginItemSettings can find the matching launchItems[] entry.
       // We can't know in advance whether the user's saved choice was minimized or not,
@@ -1391,9 +1567,19 @@ function registerIpcHandlers(): void {
       openAtLogin: osState.openAtLogin,
       startMinimized: saved.startMinimized,
     };
+  };
+
+  ipcMain.handle('get-auto-launch-settings', (event): { openAtLogin: boolean; startMinimized: boolean } => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) {
+      return { openAtLogin: false, startMinimized: false };
+    }
+    if (isSandboxed()) {
+      return { openAtLogin: false, startMinimized: false };
+    }
+    return readCurrentAutoLaunch();
   });
 
-  ipcMain.handle('set-auto-launch-settings', (event, settings: { openAtLogin?: boolean; startMinimized?: boolean }) => {
+  ipcMain.handle('set-auto-launch-settings', async (event, rawSettings: unknown) => {
     if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) {
       return { openAtLogin: false, startMinimized: false };
     }
@@ -1403,30 +1589,41 @@ function registerIpcHandlers(): void {
 
     // Read current truth from the OS (not from disk) so a partial update preserves
     // whatever the user (or Task Manager / System Settings) most recently set.
-    let currentOpenAtLogin: boolean;
-    let currentStartMinimized: boolean;
-
-    if (process.platform === 'win32') {
-      const osState = app.getLoginItemSettings({ path: process.execPath });
-      const ownEntry = osState.launchItems?.find(
-        (item) => item.name === 'Axon' || item.path?.toLowerCase() === process.execPath.toLowerCase(),
-      );
-      currentOpenAtLogin = osState.executableWillLaunchAtLogin ?? false;
-      // See `get-auto-launch-settings`: when the entry is absent, fall back to disk
-      // cache so a partial update that re-enables openAtLogin restores the user's
-      // previously-saved startMinimized choice rather than resetting to false.
-      currentStartMinimized = ownEntry
-        ? deriveStartMinimizedFromArgs(ownEntry.args)
-        : loadAutoLaunchSettings().startMinimized;
-    } else {
-      const osState = app.getLoginItemSettings();
-      const saved = loadAutoLaunchSettings();
-      currentOpenAtLogin = osState.openAtLogin;
-      currentStartMinimized = saved.startMinimized;
+    const current = readCurrentAutoLaunch();
+    const patch = parseAutoLaunchSettingsPatch(rawSettings);
+    if (!patch) {
+      return current;
     }
 
-    const newOpenAtLogin = settings.openAtLogin ?? currentOpenAtLogin;
-    const newStartMinimized = settings.startMinimized ?? currentStartMinimized;
+    const senderUrl = event.senderFrame?.url ?? '';
+    const isRemote = isRemoteHttpOrigin(senderUrl);
+    if (isRemote && (!mainWindow || mainWindow.isDestroyed() || !mainWindow.isFocused())) {
+      return current;
+    }
+
+    const newOpenAtLogin = patch.openAtLogin ?? current.openAtLogin;
+    const newStartMinimized = patch.startMinimized ?? current.startMinimized;
+
+    if (isRemote && newOpenAtLogin && !current.openAtLogin) {
+      if (!mainWindow || mainWindow.isDestroyed()) return current;
+      const origin = safeHttpOrigin(senderUrl) ?? 'the connected server';
+      const confirmed = await dialog
+        .showMessageBox(mainWindow, {
+          type: 'question',
+          buttons: ['Allow', 'Cancel'],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+          title: 'Launch Axon at login?',
+          message: 'Allow Axon to start automatically when you sign in?',
+          detail: `Requested by ${origin}.`,
+        })
+        .then((res) => res.response === 0)
+        .catch(() => false);
+      if (!confirmed) {
+        return current;
+      }
+    }
 
     applyLoginItemSettings(newOpenAtLogin, newStartMinimized);
 
@@ -1505,7 +1702,10 @@ function registerIpcHandlers(): void {
     handleRecoveryAction(action);
   });
 
-  ipcMain.handle('get-recovery-state', () => recoveryStore.get());
+  ipcMain.handle('get-recovery-state', (event) => {
+    if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+    return recoveryStore.get();
+  });
 }
 
 // ─── Auto-Update ────────────────────────────────────────────────────────────
@@ -1602,6 +1802,7 @@ function createPortableUpdater(): PortableUpdater | null {
   return new PortableUpdater({
     feedBase,
     arch,
+    currentVersion: app.getVersion(),
     currentExe,
     fallbackDir: app.getPath('downloads'),
     // net.fetch goes through Chromium's network stack, so it honours the
@@ -1610,7 +1811,7 @@ function createPortableUpdater(): PortableUpdater | null {
     // The portable launcher is this process's parent and keeps the .exe open
     // until the app is gone: the helper waits for exactly that process.
     launcherPid: process.ppid,
-    logPath: path.join(app.getPath('temp'), 'axon-portable-update.log'),
+    logPath: path.join(app.getPath('userData'), 'axon-portable-update.log'),
     env: process.env,
     systemRoot: process.env['SystemRoot'],
   });
@@ -1662,7 +1863,10 @@ function initAutoUpdater(): void {
       portableUpdater = createPortableUpdater();
       if (portableUpdater !== null) {
         // The previous attempt may have died mid-download or mid-swap.
-        removeLeftovers(path.dirname(process.env['PORTABLE_EXECUTABLE_FILE'] ?? ''));
+        const currentPortableExe = process.env['PORTABLE_EXECUTABLE_FILE'] ?? '';
+        if (currentPortableExe) {
+          removeLeftovers(path.dirname(currentPortableExe), currentPortableExe);
+        }
         removeLeftovers(app.getPath('downloads'));
       }
     }
@@ -1850,8 +2054,9 @@ function initAutoUpdater(): void {
 
 // ─── Deep Linking ───────────────────────────────────────────────────────────
 
-function handleDeepLink(url: string): void {
-  if (!url.startsWith('axon://')) return;
+function handleDeepLink(rawUrl: string): void {
+  const url = sanitizeDeepLink(rawUrl);
+  if (!url) return;
 
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('deep-link', url);
@@ -1908,8 +2113,8 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', (_event, commandLine) => {
-    // Find the deep link URL in the command line args
-    const deepLinkArg = commandLine.find((arg) => arg.startsWith('axon://'));
+    // Find and validate the deep link URL in the command line args
+    const deepLinkArg = commandLine.map(sanitizeDeepLink).find((arg): arg is string => arg !== null);
     if (deepLinkArg) {
       handleDeepLink(deepLinkArg);
     }
@@ -1962,28 +2167,64 @@ if (!gotTheLock) {
     await session.defaultSession.clearStorageData({ storages: ['serviceworkers'] });
     await session.defaultSession.clearCache();
 
-    // Explicitly handle media (microphone, camera) and notifications permissions,
-    // strictly scoped to the connected instance origin (or allowlisted peers).
+    // Explicitly handle media (microphone, camera), display-capture, and
+    // notifications permissions, strictly scoped to the user-selected instance
+    // origin (never renderer-pushed `set-connected-origins`). Sensitive media /
+    // display-capture requests on remote origins require native user consent
+    // (cached per origin for the session) so a malicious server cannot silently
+    // activate webcam/mic/screen capture.
     session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
       if (permission !== 'media' && permission !== 'notifications' && permission !== 'display-capture') {
         callback(false);
         return;
       }
-      const reqUrl = details?.requestingUrl || webContents?.getURL() || '';
-      const currentUrl = mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.getURL() : null;
-      callback(isPermissionOriginAllowed(reqUrl, currentUrl, knownInstanceOrigins));
+      if (!mainWindow || mainWindow.isDestroyed() || webContents !== mainWindow.webContents || details?.isMainFrame === false) {
+        callback(false);
+        return;
+      }
+      const reqUrl = details?.requestingUrl || webContents.getURL() || '';
+      const currentUrl = mainWindow.webContents.getURL();
+      if (!isPermissionOriginAllowed(reqUrl, currentUrl, trustedInstanceOrigins)) {
+        callback(false);
+        return;
+      }
+      if (permission === 'notifications') {
+        callback(true);
+        return;
+      }
+      const origin = safeHttpOrigin(reqUrl);
+      if (!origin) {
+        callback(false);
+        return;
+      }
+      void originPermissionConsent
+        .request(origin, permission, promptForPermissionConsent)
+        .then((granted) => callback(granted), () => callback(false));
     });
 
     // 'display-capture' is not a permission Electron gates through the check
     // handler (Electron's typings only include it on the request handler); the
     // screen share path is answered by setDisplayMediaRequestHandler below.
-    session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin) => {
+    // For 'media', return true ONLY after explicit per-origin user consent has
+    // been cached in this session (returning false lets Chromium invoke
+    // setPermissionRequestHandler so the user is prompted).
+    session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
       if (permission !== 'media' && permission !== 'notifications') {
         return false;
       }
-      const reqUrl = requestingOrigin || webContents?.getURL() || '';
-      const currentUrl = mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents.getURL() : null;
-      return isPermissionOriginAllowed(reqUrl, currentUrl, knownInstanceOrigins);
+      if (!mainWindow || mainWindow.isDestroyed() || webContents !== mainWindow.webContents || details?.isMainFrame === false) {
+        return false;
+      }
+      const reqUrl = requestingOrigin || details?.securityOrigin || details?.requestingUrl || webContents.getURL() || '';
+      const currentUrl = mainWindow.webContents.getURL();
+      if (!isPermissionOriginAllowed(reqUrl, currentUrl, trustedInstanceOrigins)) {
+        return false;
+      }
+      if (permission === 'notifications') {
+        return true;
+      }
+      const origin = safeHttpOrigin(reqUrl);
+      return origin !== null && originPermissionConsent.isGranted(origin, 'media');
     });
 
     // Intercept getDisplayMedia(). Two ways to answer it:
@@ -1994,20 +2235,51 @@ if (!gotTheLock) {
     //   2. Prompted (older web clients, or nothing preselected): push the
     //      sources to the renderer and wait for screen-share-selected.
     // Audio loopback controlled by user's shareAudio toggle.
-    session.defaultSession.setDisplayMediaRequestHandler(async (_request, callback) => {
+    session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
+      const denyDisplayMedia = (): void => {
+        (callback as unknown as () => void)();
+      };
       console.log('[Main:ScreenShare] Handler invoked');
       try {
+        if (!mainWindow || mainWindow.isDestroyed()) {
+          denyDisplayMedia();
+          return;
+        }
+        if (!request.frame || request.frame !== mainWindow.webContents.mainFrame) {
+          console.warn('[Main:ScreenShare] Blocked display-media request from non-main frame');
+          denyDisplayMedia();
+          return;
+        }
+        const reqUrl = request.securityOrigin || request.frame.url || '';
+        const currentUrl = mainWindow.webContents.getURL();
+        if (!isPermissionOriginAllowed(reqUrl, currentUrl, trustedInstanceOrigins)) {
+          console.warn('[Main:ScreenShare] Blocked display-media request from untrusted origin');
+          denyDisplayMedia();
+          return;
+        }
+        const reqOrigin = safeHttpOrigin(reqUrl);
+        if (!reqOrigin) {
+          denyDisplayMedia();
+          return;
+        }
+        const consented = await originPermissionConsent.request(reqOrigin, 'display-capture', promptForPermissionConsent);
+        if (!consented) {
+          console.warn('[Main:ScreenShare] User denied display-capture consent for', reqOrigin);
+          denyDisplayMedia();
+          return;
+        }
+
         const pending = takePendingScreenSelection();
         if (pending) {
           let selected = lastScreenSources.find((s) => s.id === pending.sourceId);
           if (!selected) selected = (await enumerateScreenSources()).find((s) => s.id === pending.sourceId);
           if (!selected) {
             console.warn('[Main:ScreenShare] Preselected source vanished:', pending.sourceId);
-            // @ts-ignore — deny the request without crashing
-            callback();
+            denyDisplayMedia();
             return;
           }
           console.log('[Main:ScreenShare] Using preselected source:', pending.sourceId, 'audio:', pending.shareAudio);
+          screenShareSessions.markApproved(reqOrigin, selected.id, Date.now());
           callback({ video: selected, ...(pending.shareAudio ? { audio: 'loopback' } : {}) });
           return;
         }
@@ -2017,8 +2289,7 @@ if (!gotTheLock) {
 
         if (sources.length === 0) {
           console.warn('[Main:ScreenShare] No sources — Screen Recording permission may not be granted, or the system picker was cancelled');
-          // @ts-ignore — Electron throws if we pass {} when video was requested; pass nothing to deny
-          callback();
+          denyDisplayMedia();
           return;
         }
 
@@ -2031,30 +2302,44 @@ if (!gotTheLock) {
           // captured against the setting it thinks is in force.
           const shareAudio = lastSystemPickerShareAudio ?? false;
           console.log('[Main:ScreenShare] System picker returned one source:', sources[0]!.id, 'audio:', shareAudio);
+          screenShareSessions.markApproved(reqOrigin, sources[0]!.id, Date.now());
           callback({ video: sources[0]!, ...(shareAudio ? { audio: 'loopback' } : {}) });
           return;
         }
 
-        // Send sources to renderer, wait for user selection
-        mainWindow?.webContents.send('screen-share-sources', serializeScreenSources(sources));
+        // Send sources to renderer, wait for user selection from main window's main frame
+        mainWindow.webContents.send('screen-share-sources', serializeScreenSources(sources));
 
         const { sourceId, shareAudio } = await new Promise<{ sourceId: string | null; shareAudio: boolean }>((resolve) => {
-          ipcMain.once('screen-share-selected', (_event, id: string | null, wantAudio?: boolean) => {
-            resolve({ sourceId: id, shareAudio: wantAudio ?? true });
-          });
+          const onSelected = (evt: Electron.IpcMainEvent, id: unknown, wantAudio?: unknown) => {
+            if (!isFromMainWindow(evt.sender, evt.senderFrame, mainWindow)) return;
+            cleanup();
+            resolve({
+              sourceId: typeof id === 'string' && id.length > 0 ? id : null,
+              shareAudio: wantAudio === undefined ? true : wantAudio === true,
+            });
+          };
+          const onCancel = () => {
+            cleanup();
+            resolve({ sourceId: null, shareAudio: false });
+          };
+          const cleanup = () => {
+            ipcMain.removeListener('screen-share-selected', onSelected);
+            mainWindow?.removeListener('closed', onCancel);
+          };
+          ipcMain.on('screen-share-selected', onSelected);
+          mainWindow?.once('closed', onCancel);
         });
         console.log('[Main:ScreenShare] User selected:', sourceId, 'audio:', shareAudio);
 
         if (!sourceId) {
-          // @ts-ignore — deny the request without crashing
-          callback();
+          denyDisplayMedia();
           return;
         }
 
         const selected = sources.find((s) => s.id === sourceId);
         if (!selected) {
-          // @ts-ignore — deny the request without crashing
-          callback();
+          denyDisplayMedia();
           return;
         }
 
@@ -2067,11 +2352,11 @@ if (!gotTheLock) {
         //     `PulseaudioLoopbackForScreenShare` feature flag we enable above.
         //     Fails on PipeWire-only systems without pulse compat — the
         //     renderer catches that and toasts the user.
+        screenShareSessions.markApproved(reqOrigin, selected.id, Date.now());
         callback({ video: selected, ...(shareAudio ? { audio: 'loopback' } : {}) });
       } catch (err) {
         console.error('[Main:ScreenShare] Handler error:', err);
-        // @ts-ignore — deny the request without crashing
-        callback();
+        denyDisplayMedia();
       } finally {
         // The caches exist only to serve one setup flow: the NativeImage list to
         // resolve a preselected id within this request, the serialized one to
@@ -2163,7 +2448,10 @@ if (!gotTheLock) {
       mainWindow?.webContents.send('activity-detected', activity);
     });
 
-    ipcMain.handle('get-current-activity', () => getCurrentActivity());
+    ipcMain.handle('get-current-activity', (event) => {
+      if (!isFromMainWindow(event.sender, event.senderFrame, mainWindow)) return null;
+      return getCurrentActivity();
+    });
 
     // Linux/AppImage path-refresh ONLY. On Windows and macOS the OS is the source
     // of truth for openAtLogin (Task 4) and we must not override user changes made
@@ -2203,7 +2491,7 @@ if (!gotTheLock) {
     }
 
     // Check if the app was launched with a deep link (Windows/Linux)
-    const launchArg = process.argv.find((arg) => arg.startsWith('axon://'));
+    const launchArg = process.argv.map(sanitizeDeepLink).find((arg): arg is string => arg !== null);
     if (launchArg) {
       pendingDeepLink = launchArg;
     }

@@ -19,6 +19,7 @@ import { resolveEmbeds, reResolveEmbeds, embedRowToEmbed } from '../utils/embedR
 import { appendMutationLog, dmMessageFederationRef, dmMessageMutationTarget, queueOutboxEvent, queueDmRelay, queueDmMessageDeleteRelay, getGroupDmTargetOrigins, sendCallRelay, sendTypingRelay, queueReadStateRelay } from '../utils/federationOutbox.js';
 import { canonicalizeHomeInstance, getOurOrigin, normalizeOriginForCompare } from '../utils/federationAuth.js';
 import { generateFederatedCallToken } from '../routes/livekit.js';
+import { removeLiveKitSpaceParticipant, syncLiveKitSpaceParticipantPermissions } from '../utils/livekitAdmin.js';
 import { config } from '../config.js';
 import { canActOnMemberInSpace } from '../utils/roleHierarchy.js';
 import { ERROR_MESSAGES } from '../utils/httpErrors.js';
@@ -45,12 +46,13 @@ export function checkVoicePermissions(spaceId: string): void {
 
       if (shouldMute !== wasMuted) {
         connectionManager.setPermissionMuted(spaceId, userId, shouldMute);
-        connectionManager.sendToSpace(spaceId, {
+        connectionManager.sendToChannel(spaceId, roomId, {
           type: 'voice_permission_muted',
           userId,
           spaceId,
           muted: shouldMute,
         });
+        syncLiveKitSpaceParticipantPermissions(spaceId, roomId, userId);
       }
     }
   }
@@ -500,7 +502,7 @@ function handleActivityUpdate(event: Record<string, unknown>, userId: string): v
 function broadcastRoomLeave(roomId: string, room: VoiceRoom, userId: string): void {
   if (room.roomType === 'space') {
     const meta = room.metadata as SpaceRoomMeta;
-    connectionManager.sendToSpace(meta.spaceId, {
+    connectionManager.sendToChannel(meta.spaceId, roomId, {
       type: 'voice_state_update',
       channelId: roomId,
       userId,
@@ -735,7 +737,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
   for (const r of restrictions) {
     if (r.restrictionType === 'mute') {
       connectionManager.setSpaceMuted(spaceId, userId, true);
-      connectionManager.sendToSpace(spaceId, {
+      connectionManager.sendToChannel(spaceId, channelId, {
         type: 'voice_space_muted',
         userId,
         channelId,
@@ -744,7 +746,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
       });
     } else if (r.restrictionType === 'deafen') {
       connectionManager.setSpaceDeafened(spaceId, userId, true);
-      connectionManager.sendToSpace(spaceId, {
+      connectionManager.sendToChannel(spaceId, channelId, {
         type: 'voice_space_deafened',
         userId,
         channelId,
@@ -760,7 +762,7 @@ function handleVoiceJoin(event: Record<string, unknown>, userId: string, ws: Web
     const canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
     if (!canSpeak) {
       connectionManager.setPermissionMuted(spaceId, userId, true);
-      connectionManager.sendToSpace(spaceId, {
+      connectionManager.sendToChannel(spaceId, channelId, {
         type: 'voice_permission_muted',
         userId,
         spaceId,
@@ -2347,14 +2349,15 @@ function handleVoiceSpaceMute(event: Record<string, unknown>, userId: string): v
     ).run();
   }
 
-  // Broadcast to all space members
-  connectionManager.sendToSpace(meta.spaceId, {
+  // Broadcast to channel viewers and push LiveKit permission update
+  connectionManager.sendToChannel(meta.spaceId, targetRoom.roomId, {
     type: 'voice_space_muted',
     userId: targetUserId,
     channelId: targetRoom.roomId,
     spaceId: meta.spaceId,
     muted,
   });
+  syncLiveKitSpaceParticipantPermissions(meta.spaceId, targetRoom.roomId, targetUserId);
 }
 
 function handleVoiceSpaceDeafen(event: Record<string, unknown>, userId: string): void {
@@ -2407,13 +2410,14 @@ function handleVoiceSpaceDeafen(event: Record<string, unknown>, userId: string):
     ).run();
   }
 
-  connectionManager.sendToSpace(meta.spaceId, {
+  connectionManager.sendToChannel(meta.spaceId, targetRoom.roomId, {
     type: 'voice_space_deafened',
     userId: targetUserId,
     channelId: targetRoom.roomId,
     spaceId: meta.spaceId,
     deafened,
   });
+  syncLiveKitSpaceParticipantPermissions(meta.spaceId, targetRoom.roomId, targetUserId);
 }
 
 function handleVoiceMove(event: Record<string, unknown>, userId: string): void {
@@ -2465,12 +2469,14 @@ function handleVoiceMove(event: Record<string, unknown>, userId: string): void {
   }
 
   const oldChannelId = currentRoom.roomId;
+  const wasPermissionMuted = connectionManager.isPermissionMuted(meta.spaceId, targetUserId);
 
-  // Leave current room
+  // Leave current room (clears in-memory spaceVoiceState; rehydrated below)
   connectionManager.leaveRoom(oldChannelId, targetUserId);
+  removeLiveKitSpaceParticipant(oldChannelId, targetUserId);
 
-  // Broadcast leave from old channel
-  connectionManager.sendToSpace(meta.spaceId, {
+  // Broadcast leave from old channel to viewers of old channel
+  connectionManager.sendToChannel(meta.spaceId, oldChannelId, {
     type: 'voice_state_update',
     channelId: oldChannelId,
     userId: targetUserId,
@@ -2481,20 +2487,82 @@ function handleVoiceMove(event: Record<string, unknown>, userId: string): void {
   connectionManager.createRoom(targetChannelId, 'space', { type: 'space', spaceId: meta.spaceId });
   connectionManager.joinRoom(targetChannelId, targetUserId);
 
+  // Reload persistent voice restrictions (mute/deafen) that leaveRoom cleared,
+  // and recompute SPEAK permission mute for the destination channel.
+  const restrictions = db.select()
+    .from(schema.voiceRestrictions)
+    .where(and(
+      eq(schema.voiceRestrictions.spaceId, meta.spaceId),
+      eq(schema.voiceRestrictions.userId, targetUserId),
+    ))
+    .all();
+
+  let isSpaceMuted = false;
+  let isSpaceDeafened = false;
+  for (const r of restrictions) {
+    if (r.restrictionType === 'mute') {
+      isSpaceMuted = true;
+      connectionManager.setSpaceMuted(meta.spaceId, targetUserId, true);
+    } else if (r.restrictionType === 'deafen') {
+      isSpaceDeafened = true;
+      connectionManager.setSpaceDeafened(meta.spaceId, targetUserId, true);
+    }
+  }
+
+  const targetPerms = computePermissions(targetUserId, meta.spaceId, targetChannelId);
+  const canSpeakInTarget = (targetPerms & PermissionBits.SPEAK) !== 0n || (targetPerms & PermissionBits.ADMINISTRATOR) !== 0n;
+  const shouldPermMute = !canSpeakInTarget;
+  connectionManager.setPermissionMuted(meta.spaceId, targetUserId, shouldPermMute);
+
   // Read the room after the join: an empty voice channel has no room at all
   // (leaveRoom tears space rooms down when the last participant leaves), so
   // looking it up any earlier reports no duration for the channel this move
   // just occupied.
   const targetRoom = connectionManager.getRoom(targetChannelId);
 
-  // Broadcast join to new channel
-  connectionManager.sendToSpace(meta.spaceId, {
+  // Broadcast join to new channel viewers
+  connectionManager.sendToChannel(meta.spaceId, targetChannelId, {
     type: 'voice_state_update',
     channelId: targetChannelId,
     userId: targetUserId,
     action: 'join',
     channelElapsedSeconds: targetRoom ? getVoiceRoomElapsedSeconds(targetRoom) : undefined,
   });
+
+  // Re-broadcast persistent restrictions and updated permission-mute state
+  const targetSeesChannel = hasPermission(targetUserId, meta.spaceId, PermissionBits.VIEW_CHANNEL, targetChannelId);
+  if (isSpaceMuted) {
+    const ev = {
+      type: 'voice_space_muted' as const,
+      userId: targetUserId,
+      channelId: targetChannelId,
+      spaceId: meta.spaceId,
+      muted: true,
+    };
+    connectionManager.sendToChannel(meta.spaceId, targetChannelId, ev);
+    if (!targetSeesChannel) connectionManager.sendToUser(targetUserId, ev);
+  }
+  if (isSpaceDeafened) {
+    const ev = {
+      type: 'voice_space_deafened' as const,
+      userId: targetUserId,
+      channelId: targetChannelId,
+      spaceId: meta.spaceId,
+      deafened: true,
+    };
+    connectionManager.sendToChannel(meta.spaceId, targetChannelId, ev);
+    if (!targetSeesChannel) connectionManager.sendToUser(targetUserId, ev);
+  }
+  if (shouldPermMute || wasPermissionMuted) {
+    const ev = {
+      type: 'voice_permission_muted' as const,
+      userId: targetUserId,
+      spaceId: meta.spaceId,
+      muted: shouldPermMute,
+    };
+    connectionManager.sendToChannel(meta.spaceId, targetChannelId, ev);
+    if (!targetSeesChannel) connectionManager.sendToUser(targetUserId, ev);
+  }
 
   // Notify the moved user so they reconnect to LiveKit
   connectionManager.sendToUser(targetUserId, {
@@ -2504,18 +2572,33 @@ function handleVoiceMove(event: Record<string, unknown>, userId: string): void {
     newChannelId: targetChannelId,
   });
 
-  // Preserve voice user status during move
+  // Preserve voice user status during move (enforcing space/permission mute & deafen)
   const status = connectionManager.getVoiceUserStatus(targetUserId);
   if (status) {
+    const effectiveMuted = (isSpaceMuted || shouldPermMute) ? true : status.isMuted;
+    const effectiveDeafened = isSpaceDeafened ? true : status.isDeafened;
+    connectionManager.setVoiceUserStatus(
+      targetUserId,
+      effectiveMuted,
+      effectiveDeafened,
+      status.isCameraOn,
+      status.isScreenSharing,
+    );
     connectionManager.sendToRoom(targetChannelId, {
       type: 'voice_status_update',
       userId: targetUserId,
       channelId: targetChannelId,
-      isMuted: status.isMuted,
-      isDeafened: status.isDeafened,
+      isMuted: effectiveMuted,
+      isDeafened: effectiveDeafened,
       isCameraOn: status.isCameraOn,
       isScreenSharing: status.isScreenSharing,
     });
+  }
+
+  // Sync the destination channel's Watch Party state to the moved user's voice socket
+  const movedVoiceWs = connectionManager.getVoiceWs(targetUserId);
+  if (movedVoiceWs) {
+    sendWatchPartySnapshot(movedVoiceWs, targetChannelId);
   }
 }
 
@@ -2549,15 +2632,16 @@ function handleVoiceDisconnect(event: Record<string, unknown>, userId: string): 
 
   const channelId = currentRoom.roomId;
 
-  // Remove from voice room
+  // Remove from voice room and evict from LiveKit server-side
   connectionManager.leaveRoom(channelId, targetUserId);
   connectionManager.clearVoiceWs(targetUserId);
+  removeLiveKitSpaceParticipant(channelId, targetUserId);
 
   // Clear ephemeral voice status (mute/camera/etc)
   connectionManager.clearVoiceUserStatus(targetUserId);
 
-  // Broadcast leave to all space members
-  connectionManager.sendToSpace(meta.spaceId, {
+  // Broadcast leave to channel viewers
+  connectionManager.sendToChannel(meta.spaceId, channelId, {
     type: 'voice_state_update',
     channelId,
     userId: targetUserId,

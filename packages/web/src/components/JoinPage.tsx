@@ -7,8 +7,9 @@ import { useInstanceStore, RemoteLoginRequiredError, type RemoteLoginReason } fr
 import { api, createApiClient } from '../api/client';
 import { parseInviteInput, buildInstanceJoinUrl } from '../utils/inviteParser';
 import { Avatar } from './ui/Avatar';
+import { SourceCodeLink } from './ui/SourceCodeLink';
 import { AuthShell } from './auth/AuthShell';
-import type { InvitePreview } from '@backspace/shared';
+import type { InstanceInfoResponse, InvitePreview } from '@backspace/shared';
 import {
   GUEST_NICKNAME_MIN,
   GUEST_NICKNAME_MAX,
@@ -43,6 +44,17 @@ export function JoinPage() {
       loadUser();
     }
   }, [token, user, isAuthLoading, loadUser]);
+
+  // AGPL § 13: anonymous visitors must be able to reach the source of the running
+  // version from the public invite landing page.
+  const [instanceInfo, setInstanceInfo] = useState<InstanceInfoResponse | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(api.instance.info())
+      .then((info) => { if (!cancelled && info) setInstanceInfo(info); })
+      .catch(() => { /* Non-critical — link is omitted if unreachable. */ });
+    return () => { cancelled = true; };
+  }, []);
 
   const [preview, setPreview] = useState<InvitePreview | null>(null);
   const [previewError, setPreviewError] = useState('');
@@ -242,6 +254,15 @@ export function JoinPage() {
   } catch { /* ignore */ }
 
   const redirectParam = rawInviteCode ? `?redirect=/join/${encodeURIComponent(rawInviteCode)}` : '';
+  const sourceCodeFooter = instanceInfo?.sourceCodeUrl ? (
+    <div className="mt-7 pt-4 border-t border-beam/[0.06] flex justify-center">
+      <SourceCodeLink
+        sourceCodeUrl={instanceInfo.sourceCodeUrl}
+        version={instanceInfo.version}
+        commit={instanceInfo.commit}
+      />
+    </div>
+  ) : null;
 
   // Loading state
   if (isLoadingPreview) {
@@ -286,6 +307,7 @@ export function JoinPage() {
               {t('common:actions.logIn')}
             </Link>
           )}
+          {sourceCodeFooter}
       </AuthShell>
     );
   }
@@ -651,6 +673,9 @@ export function JoinPage() {
             </div>
           </form>
         )}
+
+        {/* AGPL § 13: source offer for anonymous visitors on /join/:inviteCode. */}
+        {sourceCodeFooter}
     </AuthShell>
   );
 }

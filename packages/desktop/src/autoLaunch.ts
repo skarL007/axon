@@ -50,3 +50,29 @@ export function shouldReapplyAppImage(
   if (!recordedExecPath) return false;
   return currentAppImagePath !== recordedExecPath;
 }
+
+export interface AutoLaunchSettingsPatch {
+  openAtLogin?: boolean;
+  startMinimized?: boolean;
+}
+
+/**
+ * Validates the `set-auto-launch-settings` IPC payload. Requires a non-null
+ * plain object whose `openAtLogin` / `startMinimized` fields (when provided)
+ * are booleans. Returns `null` on invalid input so the handler fails safely
+ * instead of throwing a `TypeError`.
+ */
+export function parseAutoLaunchSettingsPatch(raw: unknown): AutoLaunchSettingsPatch | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const patch: AutoLaunchSettingsPatch = {};
+  if ('openAtLogin' in obj && obj.openAtLogin !== undefined) {
+    if (typeof obj.openAtLogin !== 'boolean') return null;
+    patch.openAtLogin = obj.openAtLogin;
+  }
+  if ('startMinimized' in obj && obj.startMinimized !== undefined) {
+    if (typeof obj.startMinimized !== 'boolean') return null;
+    patch.startMinimized = obj.startMinimized;
+  }
+  return patch;
+}

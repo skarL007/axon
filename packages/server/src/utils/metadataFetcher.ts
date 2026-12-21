@@ -51,7 +51,6 @@ export async function fetchUrlMetadata(url: string): Promise<UrlMetadata | null>
       },
       signal: controller.signal,
     });
-    clearTimeout(timeout);
 
     if (!response.ok) {
       return null;

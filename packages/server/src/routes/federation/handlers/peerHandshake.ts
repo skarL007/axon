@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
 import { getDb, schema } from '../../../db/index.js';
 import { authenticate, requireAdmin } from '../../../utils/auth.js';
 import { generateHmacSecret, parseFederationHeaders, verifyPeerSignature } from '../../../utils/federationAuth.js';
@@ -9,7 +8,7 @@ import { markPeerReset } from '../../../utils/federationReset.js';
 import { claimAdminHandshake, releaseAdminHandshake } from '../../../utils/federationPeering.js';
 import { generateSnowflake } from '../../../utils/snowflake.js';
 import { connectionManager } from '../../../ws/handler.js';
-import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { queueApprovalRequest } from './approvals.js';
 import { resolveLocalOrigin, sanitizePeer, validateOrigin } from '../origin.js';
@@ -304,14 +303,10 @@ export function registerPeerHandshakeRoutes(app: FastifyInstance): void {
           // renders a friendly label and we record the peer's authenticated
           // epoch baseline. Tolerate omission and non-JSON bodies.
           let remoteInstanceName: string | null = null;
-          let remoteInstanceId: string | null = null;
           try {
-            const body = (await response.json()) as { instanceName?: string | null; instanceId?: string | null };
+            const body = (await response.json()) as { instanceName?: string | null };
             if (typeof body?.instanceName === 'string' && body.instanceName.length > 0) {
               remoteInstanceName = body.instanceName;
-            }
-            if (typeof body?.instanceId === 'string' && body.instanceId.length > 0) {
-              remoteInstanceId = body.instanceId;
             }
           } catch {
             // Non-JSON body — leave null.
@@ -637,14 +632,53 @@ export function registerPeerHandshakeRoutes(app: FastifyInstance): void {
         return reply.code(200).send({ accepted: true, instanceName: ourInstanceName, instanceId: ourInstanceId });
       }
 
-      // New peer — create and activate
+      // New peer (autoAccept === 1): NEVER blindly trust an unauthenticated
+      // inbound sourceOrigin. Verify origin reachability, shared-secret
+      // possession, and signed epoch via /api/federation/epoch before saving
+      // the peer as active — preventing origin squatting and S2S forgery.
+      const verifiedEpoch = await fetchPeerEpoch({ origin: sourceOrigin, hmacSecret }, 'asserted');
+      if (!verifiedEpoch) {
+        return reply.code(403).send({
+          accepted: false,
+          code: 'PEER_VERIFICATION_FAILED',
+          error: 'Could not verify sourceOrigin identity and shared secret via /api/federation/epoch',
+          statusCode: 403,
+        });
+      }
+      if (reqInstanceId && reqInstanceId !== verifiedEpoch) {
+        return reply.code(403).send({
+          accepted: false,
+          code: 'PEER_VERIFICATION_FAILED',
+          error: 'Claimed instanceId does not match verified peer epoch',
+          statusCode: 403,
+        });
+      }
+
+      // Re-check for a concurrent insert while the outbound epoch check ran.
+      const racedPeer = db
+        .select({ id: schema.federationPeers.id })
+        .from(schema.federationPeers)
+        .where(eq(schema.federationPeers.origin, sourceOrigin))
+        .get();
+      if (racedPeer) {
+        return reply.code(409).send({
+          accepted: false,
+          code: 'PEER_EXISTS_RESET_REQUIRED',
+          error: 'This instance already holds peering for you; its admin must reset that peering before a new handshake can be accepted.',
+          instanceName: ourInstanceName,
+          instanceId: ourInstanceId,
+          statusCode: 409,
+        });
+      }
+
+      // New peer — create and activate with verified epoch baseline
       const peerId = generateSnowflake();
       db.insert(schema.federationPeers).values({
         id: peerId,
         origin: sourceOrigin,
         hmacSecret,
         instanceName: reqInstanceName ?? null,
-        peerInstanceId: reqInstanceId ?? null,
+        peerInstanceId: verifiedEpoch,
         status: 'active',
         initiatedBy: 'remote',
         lastSeenAt: Date.now(),

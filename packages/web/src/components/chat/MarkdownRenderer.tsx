@@ -151,7 +151,8 @@ function buildComponents(): Components {
     a: ({ href, children }) => {
       if (href?.startsWith(CUSTOM_EMOJI_SCHEME)) {
         const emoji = parseCustomEmojiHref(href);
-        if (emoji) return <CustomEmoji id={emoji.id} name={emoji.name} />;
+        if (!emoji) return children ?? null;
+        return <CustomEmoji id={emoji.id} name={emoji.name} />;
       }
       if (href?.startsWith('mention://')) {
         return <ChannelMentionBadge userId={href.slice('mention://'.length)} />;

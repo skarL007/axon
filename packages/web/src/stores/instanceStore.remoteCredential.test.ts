@@ -12,7 +12,7 @@ const ISSUED_SECRET = 'fake-issued-secret-for-orbit';
 const OTHER_SECRET = 'fake-issued-secret-for-zeta';
 
 // ── Home-instance API (`api`) ───────────────────────────────────────────────
-const verifyPassword = vi.fn(async (_password: string) => ({ valid: true }));
+const verifyPassword = vi.fn<(password: string) => Promise<{ valid: boolean }>>(async () => ({ valid: true }));
 const federationCredential = vi.fn(
   async (data: { origin: string; markProvisioned?: boolean }) => ({
     origin: data.origin,
@@ -21,6 +21,9 @@ const federationCredential = vi.fn(
   }),
 );
 const ensurePeered = vi.fn(async () => ({ peeringStatus: 'active' }));
+const attachProof = vi.fn<(targetDomain: string) => Promise<{ token: string; expiresIn: number }>>(
+  async () => ({ token: 'a'.repeat(64), expiresIn: 60 }),
+);
 
 // ── Target-instance API (built by `createApiClient`) ────────────────────────
 const remoteRegister = vi.fn();
@@ -32,6 +35,9 @@ const remoteInfo = vi.fn(async () => ({ name: 'Orbit' }));
 vi.mock('../api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/client')>()),
   api: {
+    auth: {
+      attachProof: (targetDomain: string) => attachProof(targetDomain),
+    },
     users: {
       verifyPassword: (password: string) => verifyPassword(password),
       federationCredential: (data: { origin: string; markProvisioned?: boolean }) =>
@@ -120,6 +126,8 @@ beforeEach(() => {
   verifyPassword.mockClear();
   federationCredential.mockClear();
   ensurePeered.mockClear();
+  attachProof.mockReset();
+  attachProof.mockResolvedValue({ token: 'a'.repeat(64), expiresIn: 60 });
   remoteRegister.mockReset();
   remoteLogin.mockReset();
   remoteInfo.mockClear();
@@ -147,6 +155,46 @@ describe('connectToRemote never hands the home password to a remote instance', (
     // The regression: the home password is not among them.
     expect(passwordsSentToRemote()).not.toContain(HOME_PASSWORD);
     expect(federationCredential).toHaveBeenCalledWith({ origin: REMOTE });
+  });
+
+  it('mints an attachProof for the target hostname and sends it with remote registration', async () => {
+    remoteRegister.mockResolvedValue(authResponse());
+
+    await useInstanceStore.getState().connectToRemote('https://orbit.example:8443', HOME_PASSWORD, 'Erin');
+
+    expect(attachProof).toHaveBeenCalledWith('orbit.example');
+    expect(remoteRegister).toHaveBeenCalledWith(
+      'https://orbit.example:8443',
+      expect.objectContaining({
+        homeInstance: 'nova.example',
+        homeUserId: 'user-1',
+        attachProof: 'a'.repeat(64),
+      }),
+    );
+  });
+
+  it('degrades gracefully when attachProof minting fails on an older or unpeered home instance', async () => {
+    attachProof.mockRejectedValueOnce(new Error('not supported'));
+    remoteRegister.mockResolvedValue(authResponse());
+
+    await useInstanceStore.getState().connectToRemote(REMOTE, HOME_PASSWORD, 'Erin');
+
+    expect(remoteRegister).toHaveBeenCalledWith(
+      REMOTE,
+      expect.not.objectContaining({ attachProof: expect.anything() }),
+    );
+  });
+
+  it('retries registration without attachProof when an unpeered remote rejects the proof with 403', async () => {
+    remoteRegister
+      .mockRejectedValueOnce(new HttpError(403, 'No active federation peer for the specified homeInstance'))
+      .mockResolvedValueOnce(authResponse());
+
+    await useInstanceStore.getState().connectToRemote(REMOTE, HOME_PASSWORD, 'Erin');
+
+    expect(remoteRegister).toHaveBeenCalledTimes(2);
+    expect(remoteRegister.mock.calls[0]?.[1]).toEqual(expect.objectContaining({ attachProof: 'a'.repeat(64) }));
+    expect(remoteRegister.mock.calls[1]?.[1]).toEqual(expect.not.objectContaining({ attachProof: expect.anything() }));
   });
 
   it('verifies the entered password against the home instance only', async () => {

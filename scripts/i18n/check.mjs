@@ -454,10 +454,10 @@ const BRACES = String.raw`\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}`;
 // TypeScript generic is (`useRef<HTMLDivElement>(null)`), hence the lookbehind.
 const TAG = String.raw`(?<![\w$.\])])<\/?[A-Za-z][\w.:-]*(?:\s+(?:[^<>{}]|${BRACES})*)?\/?>`;
 const JSX_TEXT_RE = new RegExp(`(${TAG})((?:[^<>{}]|${BRACES})+?)(?=<)`, 'g');
-// Text that is really JavaScript between two elements of a conditional:
-// `</div>) : ready ? (<div>`. JSX text never starts with a closing bracket and
-// never carries operators.
-const JS_CONTEXT_RE = /^\s*[)\]}]|===|!==|&&|\|\||=>/;
+// Text that is really JavaScript between two elements of a conditional or
+// consecutive returns: `</div>) : ready ? (<div>` or `<A />; return <B />`.
+// JSX text never starts with a closing bracket/semicolon and never carries operators.
+const JS_CONTEXT_RE = /^\s*[)\]};]|===|!==|&&|\|\||=>/;
 const ATTRIBUTE_RE = new RegExp(String.raw`\b(${TEXT_ATTRIBUTES.join('|')})=(["'])([^"'\n]*?)\2`, 'g');
 const TOAST_RE = /\baddToast\(\s*(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
 

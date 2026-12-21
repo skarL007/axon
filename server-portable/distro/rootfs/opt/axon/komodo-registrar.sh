@@ -15,6 +15,7 @@ for _ in $(seq 1 60); do curl -fsS "$API/version" >/dev/null 2>&1 && break; slee
 JWT=""
 post_stdin() {
   if [[ -n "$JWT" ]]; then
+    [[ "$JWT" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "token JWT invalido" >&2; return 1; }
     curl -fsS -X POST "$API/$1" \
       -H 'Content-Type: application/json' \
       -K <(printf 'header = "Authorization: %s"\n' "$JWT") \

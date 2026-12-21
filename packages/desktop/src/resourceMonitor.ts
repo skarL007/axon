@@ -1,6 +1,18 @@
 import { execFile, type ChildProcess } from 'node:child_process';
 import os from 'node:os';
-import path from 'node:path';
+import { resolveWindowsSystemBinary } from './ipcSender';
+
+/**
+ * Resolves `typeperf.exe` under `%SystemRoot%\System32\` only when
+ * `SystemRoot` is an absolute drive-qualified Windows path (`/^[A-Za-z]:[\\/]/`).
+ * Returns `null` when missing or relative so we fail closed against CWD/UNC
+ * binary planting.
+ */
+export function resolveTypeperfPath(
+  systemRoot: string | undefined = process.env.SystemRoot ?? process.env.WINDIR,
+): string | null {
+  return resolveWindowsSystemBinary('typeperf.exe', systemRoot);
+}
 
 export type ResourceGpuSource = 'windows-pdh' | 'electron-gpu-proc' | 'unavailable';
 export type ResourceMonitorMode = 'off' | 'compact' | 'expanded';
@@ -267,8 +279,10 @@ export function createResourceMonitor(deps: ResourceMonitorDeps) {
   let disposed = false;
 
   const defaultSampleWindowsGpu = (axonPids: ReadonlySet<number>): Promise<WindowsGpuSample | null> => {
-    const sysRoot = process.env.SystemRoot || 'C:\\Windows';
-    const exePath = path.join(sysRoot, 'System32', 'typeperf.exe');
+    const exePath = resolveTypeperfPath();
+    if (!exePath) {
+      return Promise.resolve(null);
+    }
     const args = [
       '\\GPU Engine(*engtype_3D)\\Utilization Percentage',
       '\\GPU Process Memory(*)\\Dedicated Usage',

@@ -283,6 +283,38 @@ registra_atualizacao() {  # estado instalada nova texto
   } > "$ATU/resultado.txt.novo" 2>/dev/null && mv -f "$ATU/resultado.txt.novo" "$ATU/resultado.txt" 2>/dev/null || true
 }
 
+extrai_tar_seguro() { # arquivo.tar.gz destino_dir
+  local arq="$1" dest="$2" lista membro
+  [[ -f "$arq" && -d "$dest" ]] || return 1
+  lista="$(tar -tzf "$arq" 2>/dev/null)" || return 1
+  [[ -n "$lista" ]] || return 1
+  while IFS= read -r membro; do
+    [[ -z "$membro" ]] && continue
+    if [[ "$membro" == /* || "$membro" == ".." || "$membro" == ../* || "$membro" == */.. || "$membro" == */../* ]]; then
+      say "!! Arquivo tar rejeitado (caminho inseguro): $membro"
+      return 1
+    fi
+  done <<< "$lista"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$arq" <<'PY' || return 1
+import posixpath, sys, tarfile
+with tarfile.open(sys.argv[1], 'r:gz') as tf:
+    for m in tf.getmembers():
+        name = m.name
+        if not name or name.startswith('/') or '\x00' in name:
+            sys.exit(1)
+        if '..' in name.split('/'):
+            sys.exit(1)
+        if m.issym() or m.islnk() or m.isdev() or m.isfifo():
+            sys.exit(1)
+        norm = posixpath.normpath(name)
+        if norm == '..' or norm.startswith('../') or norm.startswith('/'):
+            sys.exit(1)
+PY
+  fi
+  tar --no-same-owner --no-same-permissions -xzf "$arq" -C "$dest"
+}
+
 atualiza_app() {
   [[ -f "$ATU/axon-web.tar.gz" && -f "$ATU/versao" && -f "$ATU/base" ]] || return 0
   local quer bases tem recusada bk tmp cid
@@ -333,7 +365,7 @@ atualiza_app() {
 
   tmp="$(mktemp -d "$RAIZ/.atualiza.XXXXXX")"
   cid=""
-  if tar -xzf "$ATU/axon-web.tar.gz" -C "$tmp" && [[ -f "$tmp/dist/index.html" ]] \
+  if extrai_tar_seguro "$ATU/axon-web.tar.gz" "$tmp" && [[ -f "$tmp/dist/index.html" ]] \
     && docker tag axon:portatil axon:portatil-anterior \
     && cid="$(docker create --entrypoint sh axon:portatil-anterior -c 'rm -rf /app/packages/web/dist && mkdir -p /app/packages/web/dist')" \
     && docker start -a "$cid" >/dev/null 2>&1 \
@@ -521,9 +553,21 @@ ADMIN_USUARIO="$(printf '%s' "${ADMIN_USUARIO:-admin}" | tr 'A-Z' 'a-z' | tr -cd
 [[ -n "$ADMIN_USUARIO" ]] || ADMIN_USUARIO=admin
 
 write_if_changed() { # destino, conteudo em stdin; devolve 0 se mudou
-  local tmp; tmp="$(mktemp)"; cat > "$tmp"
-  if ! cmp -s "$tmp" "$1"; then mv "$tmp" "$1"; chmod 600 "$1"; return 0; fi
-  rm -f "$tmp"; return 1
+  (
+    dst="$1"
+    dir="$(dirname "$dst")"
+    tmp="$(umask 077 && mktemp "${dir}/.tmp.XXXXXX")"
+    trap 'rm -f "${tmp:-}"' EXIT
+    cat > "$tmp"
+    chmod 600 "$tmp"
+    if ! cmp -s "$tmp" "$dst"; then
+      mv -f "$tmp" "$dst"
+      tmp=""
+      exit 0
+    fi
+    chmod 600 "$dst" 2>/dev/null || true
+    exit 1
+  )
 }
 
 # Host publico conhecido agora (no modo link, o ultimo link gerado).
@@ -653,10 +697,34 @@ IFACE_VOZ="$(ip -4 route show default 2>/dev/null | awk '{for (i = 1; i < NF; i+
 IFACE_VOZ="${IFACE_VOZ:-eth0}"
 # Rede "ponte" (Mac): o LiveKit roda num container comum, cuja interface e eth0.
 [[ "$VOZ_REDE" == ponte ]] && IFACE_VOZ=eth0
+# Modo host: vincula sinalizacao HTTP (7890) apenas em 127.0.0.1 e no IP local
+# da bridge do Docker (para o Caddy alcancar), bloqueando acesso externo na LAN.
+DOCKER_GW=""
+if [[ "$VOZ_REDE" == host ]]; then
+  DOCKER_GW="$(docker network inspect bridge --format '{{range .IPAM.Config}}{{if .Gateway}}{{.Gateway}}{{end}}{{end}}' 2>/dev/null | head -1 || true)"
+  if [[ -z "$DOCKER_GW" ]]; then
+    DOCKER_GW="$(ip -4 -o addr show dev docker0 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1 || true)"
+  fi
+  if [[ -n "$DOCKER_GW" && "$DOCKER_GW" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ && "$DOCKER_GW" != "127.0.0.1" ]]; then
+    if ! ip -4 -o addr show 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | grep -qxF "$DOCKER_GW"; then
+      DOCKER_GW=""
+    fi
+  else
+    DOCKER_GW=""
+  fi
+fi
 {
   echo "port: 7890"
   echo "bind_addresses:"
-  echo "  - 0.0.0.0"
+  if [[ "$VOZ_REDE" == ponte ]]; then
+    # Container isolado na rede bridge do compose (porta 7890 nao e publicada no host).
+    echo "  - 0.0.0.0"
+  else
+    echo "  - 127.0.0.1"
+    if [[ -n "$DOCKER_GW" ]]; then
+      echo "  - $DOCKER_GW"
+    fi
+  fi
   echo "rtc:"
   echo "  tcp_port: 7891"
   echo "  udp_port: 7892"
@@ -715,7 +783,13 @@ fi
 [[ "$MODO" == dominio ]] && PROFILES+=(tunel)
 [[ "$MODO" == link ]] && PROFILES+=(link)
 [[ "$KOMODO" == sim ]] && PROFILES+=(komodo)
-if [[ "$VOZ_REDE" == ponte ]]; then LK_UPSTREAM=livekit-ponte:7890; else LK_UPSTREAM=host.docker.internal:7890; fi
+if [[ "$VOZ_REDE" == ponte ]]; then
+  LK_UPSTREAM=livekit-ponte:7890
+elif [[ -n "$DOCKER_GW" ]]; then
+  LK_UPSTREAM="${DOCKER_GW}:7890"
+else
+  LK_UPSTREAM=host.docker.internal:7890
+fi
 {
   echo "AXON_PORTA=$AXON_PORTA"
   echo "PAINEL_PORTA=$PAINEL_PORTA"
@@ -770,9 +844,15 @@ say "Axon respondendo"
 # ---- conta do dono (administrador), criada uma vez ----------------------------
 # Helpers seguros: corpo JSON via python3/stdin (`-d @-`) e header Authorization
 # via FD (`-K <(printf ...)`), sem nunca expor senhas/tokens em argv/ps.
+valida_jwt_tok() { [[ -n "${1:-}" && "$1" =~ ^[A-Za-z0-9._-]+$ ]]; }
+
 axon_post_json() { # method path [bearer_token]  (JSON body no stdin)
   local method="$1" rota="$2" tok="${3:-}"
   if [[ -n "$tok" ]]; then
+    if ! valida_jwt_tok "$tok"; then
+      echo "token JWT invalido" >&2
+      return 1
+    fi
     curl -sS -X "$method" "http://$HOST_LOCAL:$AXON_PORTA$rota" \
       -H 'Content-Type: application/json' \
       -K <(printf 'header = "Authorization: Bearer %s"\n' "$tok") \
@@ -803,14 +883,18 @@ if [[ ! -f .nome-ok || ! -f .telemetria-ok || "$(cat .stream-ok 2>/dev/null)" !=
   tok="$(printf '%s' "$login" | python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("token",""))
 except Exception: pass')"
+  if [[ -n "$tok" ]] && ! valida_jwt_tok "$tok"; then
+    say "!! Token JWT retornado pelo login tem formato invalido; ignorando chamadas autenticadas."
+    tok=""
+  fi
   nome="$(printf '%s' "${NOME_SERVIDOR:-Axon}" | tr -d '\r\n' | cut -c1-32)"
-  if [[ ! -f .nome-ok && -n "$tok" ]] && AXON_N="$nome" python3 -c 'import json,os; print(json.dumps({"instanceName":os.environ["AXON_N"]}))' \
+  if [[ ! -f .nome-ok ]] && valida_jwt_tok "$tok" && AXON_N="$nome" python3 -c 'import json,os; print(json.dumps({"instanceName":os.environ["AXON_N"]}))' \
        | curl -fsS -X PATCH "http://$HOST_LOCAL:$AXON_PORTA/api/settings/instance" \
          -K <(printf 'header = "Authorization: Bearer %s"\n' "$tok") \
          -H 'Content-Type: application/json' --data-binary @- >/dev/null 2>&1; then
     touch .nome-ok; say "Servidor chamado '$nome'"
   fi
-  if [[ ! -f .telemetria-ok && -n "$tok" ]] && printf '%s' '{"enabled":false}' \
+  if [[ ! -f .telemetria-ok ]] && valida_jwt_tok "$tok" && printf '%s' '{"enabled":false}' \
        | curl -fsS -X PUT "http://$HOST_LOCAL:$AXON_PORTA/api/admin/telemetry" \
          -K <(printf 'header = "Authorization: Bearer %s"\n' "$tok") \
          -H 'Content-Type: application/json' --data-binary @- >/dev/null 2>&1; then
@@ -818,7 +902,7 @@ except Exception: pass')"
   fi
   # .stream-ok guarda o teto aplicado ("kbps:resolucao"); so reaplica quando o
   # axon.conf pede outro, entao o que o admin escolher no app fica.
-  if [[ "$(cat .stream-ok 2>/dev/null)" != "$STREAM_ALVO" && -n "$tok" ]] \
+  if [[ "$(cat .stream-ok 2>/dev/null)" != "$STREAM_ALVO" ]] && valida_jwt_tok "$tok" \
      && printf '{"maxBitrateKbps":%s,"allowedResolutions":%s,"maxResolution":%s}' "$STREAM_MAX_KBPS" "$RESOLUCOES" "$STREAM_MAX_RES" \
         | curl -fsS -X PATCH "http://$HOST_LOCAL:$AXON_PORTA/api/settings/streaming" \
           -K <(printf 'header = "Authorization: Bearer %s"\n' "$tok") \

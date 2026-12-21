@@ -689,6 +689,9 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
     if (!user || user.isDeleted) {
       return sendError(reply, 401, 'account_deleted');
     }
+    if (user.isGuest === 1) {
+      return sendError(reply, 403, 'guest_not_allowed');
+    }
     if (user.homeInstance && user.federationHomeOrphaned !== 1) {
       return sendError(reply, 409, 'federation_credential_home_only');
     }
@@ -748,13 +751,18 @@ export async function userRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, 400, 'validation_failed', { field: 'origins', reason: 'must be a non-empty array of strings' });
     }
 
+    const uniqueOrigins = Array.from(new Set(origins.map(o => o.trim()).filter(o => o.length > 0)));
+    if (uniqueOrigins.length === 0 || uniqueOrigins.length > 25) {
+      return sendError(reply, 400, 'validation_failed', { field: 'origins', reason: 'must contain between 1 and 25 unique origins' });
+    }
+
     const db = getDb();
     const ourOrigin = getOurOrigin();
     const homeInstance = extractDomain(ourOrigin);
 
     const results: Record<string, FederationIdentityDeleteResult> = {};
 
-    await Promise.all(origins.map(async (origin) => {
+    await Promise.all(uniqueOrigins.map(async (origin) => {
       try {
         // Leave mode: no S2S call, just clean up the registry entry
         if (mode === 'leave') {

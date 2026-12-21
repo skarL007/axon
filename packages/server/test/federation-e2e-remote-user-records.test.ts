@@ -7,6 +7,7 @@ import {
   peerSecretOn,
   postSignedRelay,
   readDb,
+  seedIdentityPair,
   sendDmMessage,
   settleRelays,
   waitUntil,
@@ -17,7 +18,6 @@ import {
 import { dmWithHomeUser, groupDelivered, queuedOnce, rowFor } from './helpers/dmScope.js';
 import { registerLocal, type TestUser } from './helpers/testUsers.js';
 import { connectWs, type WsCapture } from './helpers/wsListener.js';
-import { initiatePeering } from './helpers/realHandshake.js';
 import type { SpawnedInstance } from './helpers/twoInstanceHarness.js';
 
 // Real instances over real HTTP; the 5s unit default is too tight.
@@ -104,10 +104,7 @@ beforeAll(async () => {
   H = h.home;
   R = h.remotes[0]!;
   C = h.remotes[1]!;
-  const peered = await initiatePeering(C, h.remoteAdminTokens[1]!, R);
-  if (peered.status !== 200 || peered.body.verified !== true) {
-    throw new Error(`handshake C -> R failed: ${peered.status} ${JSON.stringify(peered.body)}`);
-  }
+  await seedIdentityPair(C, R);
   alice = await registerLocal(R, 'alice');
   aliceWs = await connectWs(R.origin, alice.token);
 }, 120_000);

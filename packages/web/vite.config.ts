@@ -71,10 +71,28 @@ function emitVersionManifest(): Plugin {
   };
 }
 
+const NON_EN_LOCALE_RE = /[\\/]src[\\/]locales[\\/]([^\\/]+)[\\/]([^\\/]+)\.json$/;
+const LAZY_SETTINGS_PANEL_RE =
+  /[\\/]src[\\/]components[\\/]modals[\\/](?:settingsPanels|instanceSettingsPanels|spaceSettingsPanels)[\\/][^\\/]+\.tsx$/;
+
+function classifyChunkFileName(facadeModuleId: string | null): string {
+  if (facadeModuleId) {
+    const localeMatch = NON_EN_LOCALE_RE.exec(facadeModuleId);
+    if (localeMatch && localeMatch[1] !== 'en') {
+      return `assets/locales/${localeMatch[1]}-${localeMatch[2]}-[hash].js`;
+    }
+    if (LAZY_SETTINGS_PANEL_RE.test(facadeModuleId)) {
+      return 'assets/panels/[name]-[hash].js';
+    }
+  }
+  return 'assets/[name]-[hash].js';
+}
+
 export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
+        chunkFileNames: (chunkInfo) => classifyChunkFileName(chunkInfo.facadeModuleId),
         codeSplitting: {
           groups: [
             { name: 'vendor-livekit', test: /node_modules[\\/](?:livekit-client|@livekit)[\\/]/ },
@@ -145,14 +163,16 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         // CI fails when a precached file nears this limit; see src/build/precache.ts.
         maximumFileSizeToCacheInBytes: PRECACHE_MAX_FILE_BYTES,
-        // Keep index.html (NetworkFirst navigation) and optional/live assets
-        // out of universal precache.
+        // Keep index.html (NetworkFirst navigation), on-demand locale/settings
+        // chunks, and optional/live assets out of universal precache.
         globIgnores: [
           'index.html',
           '**/camera-effects/**',
           '**/mascot/*.mp4',
           '**/mascot/*.webm',
-          '**/mascot/live25d/**',
+          '**/mascot/axo-mint-v2.bin',
+          'assets/locales/**',
+          'assets/panels/**',
           'version.json',
           '**/DesktopDownloadPanel*',
         ],
