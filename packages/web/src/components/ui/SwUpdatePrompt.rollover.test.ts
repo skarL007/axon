@@ -9,8 +9,19 @@ const SOURCE = readFileSync(path.resolve(import.meta.dirname, '../../../public/s
 
 type LifecycleHandler = (event: { waitUntil: (promise: Promise<unknown>) => void }) => void;
 
+class FakeCache {
+  entries = new Map<string, Response>();
+
+  put(request: Request | string, response: Response): Promise<void> {
+    const key = typeof request === 'string' ? request : request.url;
+    this.entries.set(key, response);
+    return Promise.resolve();
+  }
+}
+
 class FakeCacheStorage {
   names = new Set<string>();
+  stores = new Map<string, FakeCache>();
   failWith: Error | null = null;
 
   has(name: string): Promise<boolean> {
@@ -18,14 +29,20 @@ class FakeCacheStorage {
     return Promise.resolve(this.names.has(name));
   }
 
-  open(name: string): Promise<object> {
+  open(name: string): Promise<FakeCache> {
     if (this.failWith) return Promise.reject(this.failWith);
     this.names.add(name);
-    return Promise.resolve({});
+    let cache = this.stores.get(name);
+    if (!cache) {
+      cache = new FakeCache();
+      this.stores.set(name, cache);
+    }
+    return Promise.resolve(cache);
   }
 
   delete(name: string): Promise<boolean> {
     if (this.failWith) return Promise.reject(this.failWith);
+    this.stores.delete(name);
     return Promise.resolve(this.names.delete(name));
   }
 }
@@ -34,6 +51,7 @@ class FakeCacheStorage {
 class FakeWorkerScope {
   private handlers = new Map<string, LifecycleHandler[]>();
   readonly skipWaiting = vi.fn(() => Promise.resolve());
+  readonly location = { href: 'https://axon.test/sw.js' };
 
   constructor(
     readonly caches: FakeCacheStorage,
@@ -117,12 +135,18 @@ describe('sw-rollover', () => {
     expect(next.skipWaiting).not.toHaveBeenCalled();
   });
 
-  it('writes a marker cache that workbox precache cleanup does not delete', async () => {
+  it('writes a non-empty marker cache with a sentinel entry that workbox precache cleanup does not delete', async () => {
     const scope = new FakeWorkerScope(caches, { active: null });
     await scope.dispatch('activate');
     expect(caches.names.size).toBe(1);
     const [marker] = [...caches.names];
     expect(marker).not.toContain('-precache-');
+    const store = caches.stores.get(marker!);
+    expect(store).toBeDefined();
+    expect(store!.entries.size).toBe(1);
+    const sentinel = store!.entries.get('https://axon.test/__axon-sw-marker');
+    expect(sentinel).toBeDefined();
+    expect(await sentinel!.text()).toBe('1');
   });
 
   it('does not fail the install when Cache Storage throws', async () => {

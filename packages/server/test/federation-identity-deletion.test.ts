@@ -138,7 +138,7 @@ async function mirrorOnRemote(
   authoredMessageIds: string[];
   dmChannelId: string;
 }> {
-  const { registerLocal } = await import('./helpers/testUsers.js');
+  const { registerLocal, bindTestFederatedHomeUserId } = await import('./helpers/testUsers.js');
 
   const federatedUsername = `${homeUser.username}@${home.domain}`;
   const regRes = await fetch(`${remote.origin}/api/auth/register`, {
@@ -154,6 +154,7 @@ async function mirrorOnRemote(
   });
   if (!regRes.ok) throw new Error(`mirror register failed (${remote.origin}): ${regRes.status} ${await regRes.text()}`);
   const data = await regRes.json() as { user: { id: string }; token: string };
+  bindTestFederatedHomeUserId(remote, data.user.id, homeUser.id);
   const remoteUser: TestUser = {
     id: data.user.id,
     username: federatedUsername,

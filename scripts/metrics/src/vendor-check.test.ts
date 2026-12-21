@@ -46,6 +46,7 @@ function sha256Hex(filePath: string): string {
 describe('vendor.json checksum manifest', () => {
   const manifest = loadManifest();
   const packageEntries = Object.entries(manifest);
+  const hasSiteDir = existsSync(path.join(repoRoot, 'site'));
 
   it('lists at least one vendored package', () => {
     expect(packageEntries.length).toBeGreaterThan(0);
@@ -60,8 +61,17 @@ describe('vendor.json checksum manifest', () => {
 
     for (const [relativeFile, recordedDigest] of fileEntries) {
       const absoluteFile = path.join(repoRoot, relativeFile);
+      const skipAbsentSiteAsset = relativeFile.startsWith('site/') && !hasSiteDir;
 
-      it(`${packageName}: ${relativeFile} exists on disk`, () => {
+      it(`${packageName}: ${relativeFile} records a valid sha256 digest`, () => {
+        expect(
+          /^sha256-[a-f0-9]{64}$/.test(recordedDigest),
+          `vendor.json entry for "${relativeFile}" (package "${packageName}") must be a ` +
+            `"sha256-<64-hex>" digest, got "${recordedDigest}".`,
+        ).toBe(true);
+      });
+
+      it.skipIf(skipAbsentSiteAsset)(`${packageName}: ${relativeFile} exists on disk`, () => {
         expect(
           existsSync(absoluteFile),
           `vendor.json (package "${packageName}") lists "${relativeFile}" but no file exists ` +
@@ -69,7 +79,7 @@ describe('vendor.json checksum manifest', () => {
         ).toBe(true);
       });
 
-      it(`${packageName}: ${relativeFile} matches its recorded sha256`, () => {
+      it.skipIf(skipAbsentSiteAsset)(`${packageName}: ${relativeFile} matches its recorded sha256`, () => {
         if (!existsSync(absoluteFile)) {
           // Covered by the existence assertion above; fail loudly here too
           // rather than letting a missing file read as a vacuous pass.

@@ -386,6 +386,8 @@ export function StreamTile({ tile, large, stats, inCinemaStage = false }: Stream
     return () => tile.screenTrack?.removeEventListener('ended', onEnded);
   }, [tile.screenTrack]);
 
+  const tileHasAudio = participant.hasScreenAudioPublication === true || participant.screenAudioTrack !== null;
+
   // --- CONTEXT MENU ---
   const handleContextMenu = useCallback(
     (e: React.MouseEvent) => {
@@ -580,7 +582,7 @@ export function StreamTile({ tile, large, stats, inCinemaStage = false }: Stream
 
       openContextMenu({ x: e.clientX, y: e.clientY }, items);
     },
-    [isLocal, userId, participant.identity, canPopout, isPoppedOut, liveLkScreenTrack, openContextMenu, t],
+    [isLocal, userId, participant.identity, canPopout, isPoppedOut, liveLkScreenTrack, tileHasAudio, openContextMenu, t],
   );
 
   const handleWatch = useCallback(() => {
@@ -590,7 +592,6 @@ export function StreamTile({ tile, large, stats, inCinemaStage = false }: Stream
     handleViewerWatchToggle(userId, true);
   }, [userId, participant.identity]);
 
-  const tileHasAudio = participant.hasScreenAudioPublication === true || participant.screenAudioTrack !== null;
   const tileDuckingActive = isLocal
     ? (localStreamAudioMode !== 'none' && localStreamDucking)
     : (isWatching && tileHasAudio && !streamMuted && streamVolume > 0 && streamDucking);

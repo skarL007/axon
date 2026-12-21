@@ -16,11 +16,14 @@ directories:
 files:
   - dist/**/*
   - resources/**/*
-  # Exclude host-compiled native module artifacts from the asar.
-  # electron-rebuild (postinstall) compiles uiohook-napi for the build machine,
-  # creating build/Release/*.node. node-gyp-build checks build/ BEFORE prebuilds/,
-  # so if these directories enter the asar, the app crashes on every platform
-  # (including the build platform after afterPack removes the unpacked file).
+  # Exclude host-compiled build/ directories from app.asar so app.asar never
+  # holds a dangling index entry for build/Release/uiohook_napi.node (which
+  # node-gyp-build probes BEFORE prebuilds/ and would crash on cross-platform
+  # or post-cleanup builds). On macOS, afterPack.js promotes the locally
+  # compiled patched `build/Release/uiohook_napi.node` (kCGEventTapOptionListenOnly)
+  # directly into `app.asar.unpacked/node_modules/uiohook-napi/prebuilds/darwin-<arch>/uiohook-napi.node`
+  # whenever its Mach-O architecture matches the target build, before cleaning
+  # any stray build/ directories and signing the bundle.
   - "!**/node_modules/uiohook-napi/build/**"
   - "!**/node_modules/uiohook-napi/build.bak/**"
   - "!**/node_modules/uiohook-napi/bin/**"

@@ -762,6 +762,37 @@ rollback_completo() {
   exit 1
 }
 
+extrai_tar_seguro() {
+  local arq="$1" dest="$2" lista membro
+  [[ -f "$arq" && -d "$dest" ]] || return 1
+  lista="$(tar -tzf "$arq" 2>/dev/null)" || return 1
+  [[ -n "$lista" ]] || return 1
+  while IFS= read -r membro; do
+    [[ -z "$membro" ]] && continue
+    if [[ "$membro" == /* || "$membro" == ".." || "$membro" == ../* || "$membro" == */.. || "$membro" == */../* ]]; then
+      return 1
+    fi
+  done <<< "$lista"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$arq" <<'PY' || return 1
+import posixpath, sys, tarfile
+with tarfile.open(sys.argv[1], 'r:gz') as tf:
+    for m in tf.getmembers():
+        name = m.name
+        if not name or name.startswith('/') or '\x00' in name:
+            sys.exit(1)
+        if '..' in name.split('/'):
+            sys.exit(1)
+        if m.issym() or m.islnk() or m.isdev() or m.isfifo():
+            sys.exit(1)
+        norm = posixpath.normpath(name)
+        if norm == '..' or norm.startswith('../') or norm.startswith('/'):
+            sys.exit(1)
+PY
+  fi
+  tar --no-same-owner --no-same-permissions -xzf "$arq" -C "$dest"
+}
+
 # ---- 6. Aplica nova imagem + scripts + codigo-fonte -------------------------
 etapa 6 8 "Aplicando nova imagem e scripts"
 painel_antes="$(md5sum "$RAIZ/painel/painel.py" 2>/dev/null | cut -d' ' -f1 || true)"
@@ -775,7 +806,7 @@ if [[ "$KIND" == "fullImage" ]]; then
 else
   say "Montando nova imagem web limpa (rm -rf dist anterior)..."
   mkdir -p "$STAGING/web"
-  tar -xzf "$STAGING/$ART_FILE" -C "$STAGING/web" || rollback_completo "extracao do pacote web falhou"
+  extrai_tar_seguro "$STAGING/$ART_FILE" "$STAGING/web" || rollback_completo "extracao do pacote web falhou"
   [[ -f "$STAGING/web/dist/index.html" ]] || rollback_completo "pacote web sem dist/index.html"
   # Limpa o dist antigo em um container efemero antes de copiar para nunca deixar chunks orfaos
   cid="$(docker create --entrypoint sh axon:portatil-anterior -c 'rm -rf /app/packages/web/dist && mkdir -p /app/packages/web/dist')" \
@@ -795,7 +826,7 @@ fi
 
 if [[ -n "$SCR_URL" ]]; then
   mkdir -p "$STAGING/scripts"
-  tar -xzf "$STAGING/$SCR_FILE" -C "$STAGING/scripts" || rollback_completo "extracao de scripts falhou"
+  extrai_tar_seguro "$STAGING/$SCR_FILE" "$STAGING/scripts" || rollback_completo "extracao de scripts falhou"
   pkg="$(le_pkg)"
   for f in axon-start.sh axon-update.sh compose.yaml Caddyfile komodo-registrar.sh painel/painel.py painel/index.html; do
     if [[ -f "$STAGING/scripts/$f" ]]; then

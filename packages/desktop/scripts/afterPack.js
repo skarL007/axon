@@ -40,24 +40,184 @@ const path = require('path');
 
 const { signMacAppIfUnsigned } = require('./macSign');
 
+const ARCH_BY_ENUM = {
+  0: 'ia32',
+  1: 'x64',
+  2: 'armv7l',
+  3: 'arm64',
+  4: 'universal',
+};
+
+const MACHO_CPU_TYPE_X86_64 = 0x01000007;
+const MACHO_CPU_TYPE_ARM64 = 0x0100000c;
+
 /**
- * Strips host-compiled artifacts and foreign-platform prebuilts from the
+ * Normalizes electron-builder's numeric `Arch` enum (or string arch) to a
+ * standard Node arch name (`x64`, `arm64`, `universal`, etc.).
+ *
+ * @param {number | string | undefined} arch
+ * @returns {string | null}
+ */
+function archToString(arch) {
+  if (typeof arch === 'string' && arch.trim() !== '') return arch.trim();
+  if (typeof arch === 'number' && Object.prototype.hasOwnProperty.call(ARCH_BY_ENUM, arch)) {
+    return ARCH_BY_ENUM[arch];
+  }
+  return null;
+}
+
+/**
+ * Inspects a Mach-O (64-bit thin or universal fat) binary header and returns
+ * the set of supported Node architectures (`arm64`, `x64`), or `null` if the
+ * file is not a recognized Mach-O binary.
+ *
+ * @param {string} filePath
+ * @returns {Set<string> | null}
+ */
+function detectMachOArches(filePath) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    const header = Buffer.alloc(512);
+    const bytesRead = fs.readSync(fd, header, 0, header.length, 0);
+    if (bytesRead < 8) return null;
+
+    const magicBE = header.readUInt32BE(0);
+    const magicLE = header.readUInt32LE(0);
+
+    // Thin 64-bit Mach-O
+    if (magicLE === 0xfeedfacf || magicBE === 0xfeedfacf) {
+      const cpuType = magicLE === 0xfeedfacf ? header.readUInt32LE(4) : header.readUInt32BE(4);
+      const arches = new Set();
+      if (cpuType === MACHO_CPU_TYPE_ARM64) arches.add('arm64');
+      if (cpuType === MACHO_CPU_TYPE_X86_64) arches.add('x64');
+      return arches;
+    }
+
+    // Universal (fat) Mach-O (big-endian header: 0xCAFEBABE, 20-byte fat_arch entries)
+    if (magicBE === 0xcafebabe) {
+      const count = header.readUInt32BE(4);
+      if (count === 0 || count > 16) return null;
+      const arches = new Set();
+      for (let i = 0; i < count; i++) {
+        const offset = 8 + i * 20;
+        if (offset + 4 > bytesRead) break;
+        const cpuType = header.readUInt32BE(offset);
+        if (cpuType === MACHO_CPU_TYPE_ARM64) arches.add('arm64');
+        if (cpuType === MACHO_CPU_TYPE_X86_64) arches.add('x64');
+      }
+      return arches;
+    }
+
+    return null;
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try { fs.closeSync(fd); } catch { /* ignore */ }
+    }
+  }
+}
+
+function resolveDefaultHostUiohookDir() {
+  try {
+    return path.dirname(require.resolve('uiohook-napi/package.json'));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * On macOS builds, promotes a locally compiled patched `build/Release/uiohook_napi.node`
+ * (containing the `kCGEventTapOptionListenOnly` patch from `patches/uiohook-napi@1.5.5.patch`)
+ * into `prebuilds/darwin-<arch>/uiohook-napi.node` BEFORE `build/` is cleaned.
+ *
+ * Verifies the compiled binary's Mach-O architecture matches `targetArch` so an
+ * arm64 host build never corrupts an x64 target bundle (and vice versa).
+ *
+ * @param {string} uiohookDir Path to `app.asar.unpacked/node_modules/uiohook-napi`.
+ * @param {string} platform Target electron-builder platform name.
+ * @param {string | null} targetArch Target architecture (`arm64`, `x64`, etc.).
+ * @param {{ hostUiohookDir?: string | null; hostPlatform?: string; hostArch?: string }} [options]
+ * @returns {{ promoted: boolean; reason: string; source?: string; destination?: string }}
+ */
+function promotePatchedDarwinAddon(uiohookDir, platform, targetArch, options = {}) {
+  if (platform !== 'darwin') {
+    return { promoted: false, reason: 'non-darwin' };
+  }
+  if (!targetArch || (targetArch !== 'arm64' && targetArch !== 'x64')) {
+    return { promoted: false, reason: 'unsupported-arch' };
+  }
+
+  const hostUiohookDir = options.hostUiohookDir !== undefined
+    ? options.hostUiohookDir
+    : resolveDefaultHostUiohookDir();
+
+  const candidates = [
+    path.join(uiohookDir, 'build', 'Release', 'uiohook_napi.node'),
+  ];
+  if (hostUiohookDir) {
+    const hostAddon = path.join(hostUiohookDir, 'build', 'Release', 'uiohook_napi.node');
+    if (!candidates.includes(hostAddon)) candidates.push(hostAddon);
+  }
+
+  const source = candidates.find((p) => fs.existsSync(p));
+  if (!source) {
+    console.warn(`[afterPack] No locally compiled uiohook_napi.node found for darwin-${targetArch}; keeping prebuilt addon`);
+    return { promoted: false, reason: 'missing-build' };
+  }
+
+  const machoArches = detectMachOArches(source);
+  if (machoArches !== null) {
+    if (!machoArches.has(targetArch)) {
+      console.warn(
+        `[afterPack] Skipping promotion of ${source}: Mach-O arch(es) [${[...machoArches].join(', ')}] do not match target darwin-${targetArch}`
+      );
+      return { promoted: false, reason: 'arch-mismatch' };
+    }
+  } else {
+    const hostPlatform = options.hostPlatform ?? process.platform;
+    const hostArch = options.hostArch ?? process.arch;
+    if (hostPlatform !== 'darwin' || hostArch !== targetArch) {
+      console.warn(
+        `[afterPack] Skipping promotion of ${source}: host ${hostPlatform}-${hostArch} does not match target darwin-${targetArch}`
+      );
+      return { promoted: false, reason: 'arch-mismatch' };
+    }
+  }
+
+  const destDir = path.join(uiohookDir, 'prebuilds', `darwin-${targetArch}`);
+  const destination = path.join(destDir, 'uiohook-napi.node');
+  fs.mkdirSync(destDir, { recursive: true });
+  fs.copyFileSync(source, destination);
+  console.log(`[afterPack] Promoted patched uiohook-napi addon (${source}) -> prebuilds/darwin-${targetArch}/uiohook-napi.node`);
+  return { promoted: true, reason: 'promoted', source, destination };
+}
+
+/**
+ * Promotes patched macOS uiohook-napi addon (when built for the target arch),
+ * then strips host-compiled artifacts and foreign-platform prebuilts from the
  * packaged copy of uiohook-napi.
  *
  * @param {string} appDir Resources directory of the packaged app.
  * @param {string} platform electron-builder platform name.
- * @returns {void}
+ * @param {string | null} [targetArch] Target architecture name (`arm64`, `x64`, ...).
+ * @param {{ hostUiohookDir?: string | null; hostPlatform?: string; hostArch?: string }} [options]
+ * @returns {{ promoted: boolean; reason: string; source?: string; destination?: string }}
  */
-function cleanNativeModules(appDir, platform) {
+function cleanNativeModules(appDir, platform, targetArch = null, options = {}) {
   const asarUnpacked = path.join(appDir, 'app.asar.unpacked');
   const uiohookDir = path.join(asarUnpacked, 'node_modules', 'uiohook-napi');
 
   if (!fs.existsSync(uiohookDir)) {
     console.log(`[afterPack] uiohook-napi not found in ${platform} build — skipping cleanup`);
-    return;
+    return { promoted: false, reason: 'missing-uiohook' };
   }
 
-  // 1. Remove host-compiled artifacts that shadow prebuilts
+  // 1. Promote patched darwin build/Release/uiohook_napi.node into prebuilds/ BEFORE cleaning build/
+  const promotion = promotePatchedDarwinAddon(uiohookDir, platform, targetArch, options);
+
+  // 2. Remove host-compiled artifacts that shadow prebuilts
   for (const dir of ['build', 'build.bak', 'bin']) {
     const target = path.join(uiohookDir, dir);
     if (fs.existsSync(target)) {
@@ -66,7 +226,7 @@ function cleanNativeModules(appDir, platform) {
     }
   }
 
-  // 2. Strip prebuilts for other platforms (saves ~1-2MB per build)
+  // 3. Strip prebuilts for other platforms (saves ~1-2MB per build)
   const prebuildsDir = path.join(uiohookDir, 'prebuilds');
   if (fs.existsSync(prebuildsDir)) {
     for (const entry of fs.readdirSync(prebuildsDir)) {
@@ -78,7 +238,8 @@ function cleanNativeModules(appDir, platform) {
     }
   }
 
-  console.log(`[afterPack] Native module cleanup done for ${platform}`);
+  console.log(`[afterPack] Native module cleanup done for ${platform}${targetArch ? `-${targetArch}` : ''}`);
+  return promotion;
 }
 
 /**
@@ -145,8 +306,14 @@ async function flipElectronFuses(context, platform) {
   );
 }
 
+exports.archToString = archToString;
+exports.detectMachOArches = detectMachOArches;
+exports.promotePatchedDarwinAddon = promotePatchedDarwinAddon;
+exports.cleanNativeModules = cleanNativeModules;
+
 exports.default = async function afterPack(context) {
   const platform = context.electronPlatformName; // 'darwin', 'linux', 'win32'
+  const targetArch = archToString(context.arch);
   const isMac = platform === 'darwin';
   const appName = `${context.packager.appInfo.productFilename}.app`;
   const appDir = path.join(
@@ -155,7 +322,7 @@ exports.default = async function afterPack(context) {
     isMac ? `${appName}/Contents/Resources` : 'resources'
   );
 
-  cleanNativeModules(appDir, platform);
+  cleanNativeModules(appDir, platform, targetArch);
 
   await flipElectronFuses(context, platform);
 

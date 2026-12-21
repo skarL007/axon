@@ -8,9 +8,10 @@ export function getInstanceUrlPath(): string {
 
 /**
  * Validates and normalizes an instance URL before persisting or passing to
- * `BrowserWindow.loadURL()`. Strictly allows only `https:` or `http:` URLs
- * without embedded credentials, blocking `file:`, `javascript:`, `data:`, etc.
- * Returns null if invalid.
+ * `BrowserWindow.loadURL()`. Strictly allows `https:` URLs (and `http:` only
+ * for loopback hosts `localhost`, `127.0.0.1`, `[::1]`) without embedded
+ * credentials, blocking remote plaintext `http:`, `file:`, `javascript:`,
+ * `data:`, etc. Returns null if invalid.
  */
 export function validateInstanceUrl(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -22,9 +23,13 @@ export function validateInstanceUrl(raw: unknown): string | null {
   } catch {
     return null;
   }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
-  if (!parsed.hostname) return null;
+  if (!parsed.hostname || parsed.origin === 'null') return null;
   if (parsed.username !== '' || parsed.password !== '') return null;
+  const host = parsed.hostname.toLowerCase();
+  const isLoopback = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1';
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && isLoopback)) {
+    return null;
+  }
   // Normalize trailing slash on bare origins while preserving subpaths.
   if (parsed.pathname === '/' && !parsed.search && !parsed.hash) {
     return parsed.origin;
@@ -41,11 +46,7 @@ export function resolveDefaultInstanceOrigin(envOrigin = process.env.AXON_DESKTO
   if (typeof envOrigin === 'string' && envOrigin.trim() !== '') {
     const validated = validateInstanceUrl(envOrigin);
     if (validated) {
-      const parsed = new URL(validated);
-      const loopback = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]';
-      if (parsed.protocol === 'https:' || (parsed.protocol === 'http:' && loopback)) {
-        return parsed.origin;
-      }
+      return new URL(validated).origin;
     }
   }
   return null;
@@ -95,7 +96,7 @@ export function loadInstanceUrl(): string | null {
 export function saveInstanceUrl(url: string): string {
   const validated = validateInstanceUrl(url);
   if (!validated) {
-    throw new Error('Invalid instance URL: only http:// and https:// URLs without credentials are allowed.');
+    throw new Error('Invalid instance URL: only https:// (or loopback http://) URLs without credentials are allowed.');
   }
   fs.writeFileSync(getInstanceUrlPath(), JSON.stringify({ url: validated }));
   return validated;

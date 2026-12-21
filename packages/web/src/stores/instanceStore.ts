@@ -119,7 +119,12 @@ function saveCachedTokens(instances: ConnectedInstance[], userId: string): void 
       username: inst.username,
     };
   }
-  localStorage.setItem(storageKey(userId), JSON.stringify(cache));
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(storageKey(userId), JSON.stringify(cache));
+  } catch {
+    // Storage unavailable (private window / blocked storage / quota)
+  }
 }
 
 // ─── Network error detection ────────────────────────────────────────────────
@@ -773,22 +778,57 @@ export const useInstanceStore = create<InstanceState>((set, get) => ({
         credentialOrigin = credential.origin;
         finalUsername = `${bareUsername}@${trueHomeHost}`;
 
+        // Best-effort mint a one-time S2S attachProof on the home instance so a
+        // peered remote can cryptographically verify homeUserId on registration.
+        let attachProof: string | undefined;
+        if (homeApi.auth?.attachProof) {
+          try {
+            const targetHostname = new URL(origin).hostname;
+            const proof = await homeApi.auth.attachProof(targetHostname);
+            if (proof?.token) attachProof = proof.token;
+          } catch {
+            // Non-fatal: unpeered or older home instances degrade gracefully.
+          }
+        }
+
         // 2a: Attempt registration with namespaced username
         let refusal: RemoteLoginReason | null = null;
+        const registerPayload = {
+          username: finalUsername,
+          password: credential.secret,
+          displayName: displayName || currentUser.displayName || undefined,
+          homeInstance: trueHomeHost,
+          homeUserId: trueHomeUserId,
+        };
         try {
-          response = await tempClient.auth.register({
-            username: finalUsername,
-            password: credential.secret,
-            displayName: displayName || currentUser.displayName || undefined,
-            homeInstance: trueHomeHost,
-            homeUserId: trueHomeUserId,
-          });
+          response = await tempClient.auth.register(
+            attachProof ? { ...registerPayload, attachProof } : registerPayload,
+          );
         } catch (err) {
-          // Already registered, or registration closed: fall through to login,
-          // remembering which, because only the first says an account exists.
-          refusal = registrationRefusal(err);
-          if (!refusal) {
-            throw err;
+          // If the remote rejected the proof only because peering isn't active
+          // yet (403 without a closed-registration/invite error code), retry
+          // without attachProof so open unpeered remotes still connect.
+          const isUnpeeredProofRejection =
+            Boolean(attachProof)
+            && err instanceof HttpError
+            && err.status === 403
+            && !err.code;
+          if (isUnpeeredProofRejection) {
+            try {
+              response = await tempClient.auth.register(registerPayload);
+            } catch (retryErr) {
+              refusal = registrationRefusal(retryErr);
+              if (!refusal) {
+                throw retryErr;
+              }
+            }
+          } else {
+            // Already registered, or registration closed: fall through to login,
+            // remembering which, because only the first says an account exists.
+            refusal = registrationRefusal(err);
+            if (!refusal) {
+              throw err;
+            }
           }
         }
 
@@ -1666,7 +1706,14 @@ setUserIdForOriginResolver((origin: string): string | undefined => {
 // gap and gives one source of truth for the home JWT.
 
 setTokenForOriginResolver((origin: string): string | null => {
-  if (!origin) return localStorage.getItem('backspace_token');
+  if (!origin) {
+    if (typeof localStorage === 'undefined') return null;
+    try {
+      return localStorage.getItem('backspace_token');
+    } catch {
+      return null;
+    }
+  }
   const instance = useInstanceStore.getState().instances.find(i => i.origin === origin);
   return instance?.token ?? null;
 });

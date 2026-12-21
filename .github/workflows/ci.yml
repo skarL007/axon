@@ -30,8 +30,18 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check shell script syntax (bash -n)
+        run: |
+          mapfile -t scripts < <(find . -name '*.sh' -not -path '*/node_modules/*' -not -path '*/.git/*' | sort)
+          for script in "${scripts[@]}"; do
+            bash -n "$script"
+          done
+
       - name: Check i18n parity across all 10 locales
         run: node scripts/check-i18n.mjs
+
+      - name: Lint repository
+        run: pnpm lint
 
       - name: Build & test shared package
         run: |
@@ -44,6 +54,9 @@ jobs:
           pnpm --filter @backspace/web exec tsc --noEmit
           pnpm --filter @backspace/desktop exec tsc --noEmit
 
+      - name: Build server package
+        run: pnpm --filter @backspace/server build
+
       - name: Run server unit tests
         run: pnpm --filter @backspace/server test
 
@@ -52,6 +65,18 @@ jobs:
 
       - name: Run desktop unit tests
         run: pnpm --filter @backspace/desktop test
+
+      - name: Typecheck & test scripts tooling (pr-triage & metrics)
+        run: |
+          pnpm --filter @backspace/pr-triage test
+          pnpm --filter @backspace/metrics test
+
+      - name: Typecheck & test Cloudflare Workers (directory-hub & telemetry-receiver)
+        run: |
+          pnpm --filter @backspace/directory-hub typecheck
+          pnpm --filter @backspace/directory-hub test
+          pnpm --filter @backspace/telemetry-receiver typecheck
+          pnpm --filter @backspace/telemetry-receiver test
 
       - name: Build web bundle & check build invariants
         run: |

@@ -32,6 +32,7 @@ body:
       label: Deployment mode
       description: How is this instance deployed?
       options:
+        - Axon Portable Server
         - All-in-One (bundled Caddy)
         - Behind my own reverse proxy
         - Behind a tunnel (Cloudflare, Tailscale)
@@ -55,7 +56,7 @@ body:
     attributes:
       label: Axon version
       description: The version shown in the app, or the image tag / commit you deployed.
-      placeholder: "1.0.0"
+      placeholder: "1.8.14"
     validations:
       required: true
   - type: dropdown

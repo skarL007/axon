@@ -29,7 +29,7 @@ import { sendError } from '../utils/httpErrors.js';
 
 /** Members a group DM can hold, the owner included. */
 const GROUP_DM_MAX_MEMBERS = 10;
-import { deleteAttachmentFiles, deleteUploadFile, deleteAttachmentByFilename } from '../utils/fileCleanup.js';
+import { deleteAttachmentFiles, deleteUploadFileIfUnreferenced, deleteAttachmentByFilename } from '../utils/fileCleanup.js';
 import { isValidAssetUrl } from './users.js';
 import {
   GROUP_DM_NAME_MIN_LENGTH,
@@ -1262,7 +1262,11 @@ export async function dmRoutes(app: FastifyInstance): Promise<void> {
           if (attachment.uploaderId !== request.userId) {
             return sendError(reply, 403, 'attachment_not_owned');
           }
-          if (!attachment.mimetype.startsWith(GROUP_DM_ICON_MIME_PREFIX)) {
+          if (attachment.messageId !== null || attachment.dmMessageId !== null) {
+            return sendError(reply, 400, 'attachment_invalid');
+          }
+          const normalizedMime = attachment.mimetype.split(';')[0]!.trim().toLowerCase();
+          if (!normalizedMime.startsWith(GROUP_DM_ICON_MIME_PREFIX) || normalizedMime === 'image/svg+xml') {
             return sendError(reply, 400, 'icon_not_image');
           }
           if (attachment.size > GROUP_DM_ICON_MAX_BYTES) {
@@ -1378,10 +1382,10 @@ export async function dmRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
-    // ---- Old icon cleanup (mirror users.ts:463-466 precedent) ----
+    // ---- Old icon cleanup (reference-checked, mirroring spaces.ts) ----
     if (iconChanged && oldIcon && !oldIcon.startsWith('http')) {
-      deleteUploadFile(oldIcon);
       deleteAttachmentByFilename(oldIcon);
+      deleteUploadFileIfUnreferenced(oldIcon);
     }
     // Clean up the attachment record for the newly-set icon — the file is
     // now referenced via dm_channels.icon (protected by the storage janitor),

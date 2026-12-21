@@ -77,6 +77,20 @@ function identityOfRow(row: MemberIdentityRow): string {
 
 /** The shape of a 1-on-1 key: 32 lowercase hex characters. A group key is a UUID. */
 const ONE_ON_ONE_KEY_SHAPE = /^[0-9a-f]{32}$/;
+const GROUP_KEY_UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PURELY_NUMERIC_SHAPE = /^\d+$/;
+
+/**
+ * Validate a federated DM conversation key received over S2S federation.
+ * Strictly rejects purely numeric strings (snowflakes that could collide with
+ * space channel IDs) and accepts only canonical group UUIDs or 32-char
+ * lowercase hex 1-on-1 keys.
+ */
+export function isValidFederatedDmId(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (PURELY_NUMERIC_SHAPE.test(value)) return false;
+  return GROUP_KEY_UUID_SHAPE.test(value) || ONE_ON_ONE_KEY_SHAPE.test(value);
+}
 
 /**
  * Whether a row that has no owner and two members is a 1-on-1. Its key must be

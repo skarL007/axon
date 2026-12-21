@@ -70,7 +70,7 @@ export function createLoggerConfig() {
  * unregistered `Content-Type` and 400 for empty `POST`/`PUT`/`PATCH` JSON bodies.
  */
 export function registerEmptyBodyParser(app: FastifyInstance): void {
-  const defaultJsonParser = app.getDefaultJsonParser('error', 'ignore');
+  const defaultJsonParser = app.getDefaultJsonParser('error', 'error');
   app.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body, done) => {
     if (request.method === 'DELETE' && body.length === 0) {
       done(null, undefined);
@@ -180,21 +180,24 @@ export function registerGlobalErrorHandler(app: FastifyInstance): void {
 export const HSTS_HEADER_VALUE = 'max-age=31536000';
 
 /**
- * Reads the effective client-facing scheme forwarded by a reverse proxy or
- * Cloudflare Tunnel (`X-Forwarded-Proto` first value, falling back to
- * `CF-Visitor` JSON `{"scheme":"http"|"https"}`). Returns `null` when no
- * recognized forwarding header is present (e.g. direct loopback healthchecks).
+ * Reads the effective client-facing scheme forwarded by the nearest trusted
+ * reverse proxy or Cloudflare Tunnel (right-most entry of `X-Forwarded-Proto`,
+ * falling back to `CF-Visitor` JSON `{"scheme":"http"|"https"}`). Reading the
+ * right-most entry prevents clients from bypassing HTTPS redirect by prepending
+ * a spoofed `X-Forwarded-Proto: https` value. Returns `null` when no recognized
+ * forwarding header is present (e.g. direct loopback healthchecks).
  */
 export function extractForwardedProto(request: Pick<FastifyRequest, 'headers'>): 'http' | 'https' | null {
   const rawProto = request.headers['x-forwarded-proto'];
-  const firstHeader = Array.isArray(rawProto) ? rawProto[0] : rawProto;
-  if (typeof firstHeader === 'string' && firstHeader.trim() !== '') {
-    const scheme = firstHeader.split(',')[0]?.trim().toLowerCase();
+  const headerVal = Array.isArray(rawProto) ? rawProto[rawProto.length - 1] : rawProto;
+  if (typeof headerVal === 'string' && headerVal.trim() !== '') {
+    const parts = headerVal.split(',').map((p) => p.trim().toLowerCase()).filter(Boolean);
+    const scheme = parts[parts.length - 1];
     if (scheme === 'http' || scheme === 'https') return scheme;
   }
 
   const rawCfVisitor = request.headers['cf-visitor'];
-  const cfHeader = Array.isArray(rawCfVisitor) ? rawCfVisitor[0] : rawCfVisitor;
+  const cfHeader = Array.isArray(rawCfVisitor) ? rawCfVisitor[cfHeaderIndex(rawCfVisitor)] : rawCfVisitor;
   if (typeof cfHeader === 'string' && cfHeader.length > 0 && cfHeader.length <= 256) {
     try {
       const parsed = JSON.parse(cfHeader) as { scheme?: unknown };
@@ -208,6 +211,10 @@ export function extractForwardedProto(request: Pick<FastifyRequest, 'headers'>):
   }
 
   return null;
+}
+
+function cfHeaderIndex(arr: string[]): number {
+  return Math.max(0, arr.length - 1);
 }
 
 /**

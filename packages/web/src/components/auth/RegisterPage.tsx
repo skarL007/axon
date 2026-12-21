@@ -427,7 +427,13 @@ export function RegisterPage() {
         avatarColor: ac,
         ...(tokenForRegister ? { inviteToken: tokenForRegister } : {}),
       });
-      localStorage.setItem('backspace_token', response.token);
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('backspace_token', response.token);
+        }
+      } catch {
+        // Storage unavailable — session token will still live in memory via initSession
+      }
 
       // Step 2: Upload avatar while still on the register page
       let finalUser = response.user;

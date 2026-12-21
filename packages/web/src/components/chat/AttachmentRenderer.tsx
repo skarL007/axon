@@ -5,6 +5,9 @@ import { useUIStore } from '../../stores/uiStore';
 import { useTransferStore } from '../../stores/transferStore';
 import { Tooltip } from '../ui/Tooltip';
 import { useFormatters } from '../../i18n/formatters';
+import { sanitizeHttpUrl } from '../../utils/safeUrl';
+
+const HAS_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 interface AttachmentRendererProps {
   attachment: Attachment;
@@ -44,10 +47,15 @@ const BROWSER_SUPPORTS_HEVC: boolean = (() => {
  * Resolves the displayable URL for an attachment. Same logic used by inline
  * `<img>`/`<video>`/`<audio>` rendering and the file-card download button —
  * exported so right-click menus can use it without duplicating the rule.
+ * Rejects protocol-relative (`//...`) and non-HTTP(S) schemes.
  */
 export function attUrlOf(filename: string): string {
-  if (filename.startsWith('http') || filename.startsWith('/')) return filename;
-  return `/api/uploads/${filename}`;
+  const trimmed = filename.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') || HAS_SCHEME_RE.test(trimmed)) {
+    return sanitizeHttpUrl(trimmed, { allowRelative: true }) ?? '';
+  }
+  return sanitizeHttpUrl(`/api/uploads/${trimmed}`, { allowRelative: true }) ?? '';
 }
 
 interface VideoAttachmentProps {
@@ -170,12 +178,8 @@ export function AttachmentRenderer({ attachment }: AttachmentRendererProps) {
   const startDownload = useTransferStore((s) => s.startDownload);
 
   const attUrl = attUrlOf(attachment.filename);
-
-  const thumbUrl = attachment.thumbnailFilename
-    ? attachment.thumbnailFilename.startsWith('http') || attachment.thumbnailFilename.startsWith('/')
-      ? attachment.thumbnailFilename
-      : `/api/uploads/${attachment.thumbnailFilename}`
-    : null;
+  const thumbUrl = attachment.thumbnailFilename ? (attUrlOf(attachment.thumbnailFilename) || null) : null;
+  if (!attUrl) return null;
 
   const { mimetype, originalName, size } = attachment;
 

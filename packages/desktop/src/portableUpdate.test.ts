@@ -286,6 +286,29 @@ describe('removeLeftovers', () => {
     expect(fs.readdirSync(dir).sort()).toEqual([...keep].sort());
   });
 
+  it('removes renamed portable .old/.part leftovers matching currentExe while keeping unrelated files and symlinks', () => {
+    const runningExe = path.join(dir, 'MyAxon.exe');
+    fs.writeFileSync(runningExe, 'exe');
+    fs.writeFileSync(path.join(dir, 'MyAxon.exe.old'), 'old');
+    fs.writeFileSync(path.join(dir, 'MyAxon.exe.part'), 'part');
+    fs.writeFileSync(path.join(dir, 'Other.exe.old'), 'keep');
+    const symlinkTarget = path.join(dir, 'victim.txt');
+    fs.writeFileSync(symlinkTarget, 'important');
+    const symlinkName = 'Axon-1.8.1-win-x64-portable.exe.old';
+    if (process.platform !== 'win32') {
+      fs.symlinkSync(symlinkTarget, path.join(dir, symlinkName));
+    }
+
+    const removed = removeLeftovers(dir, runningExe);
+    expect(removed.sort()).toEqual(['MyAxon.exe.old', 'MyAxon.exe.part']);
+    expect(fs.existsSync(runningExe)).toBe(true);
+    expect(fs.existsSync(path.join(dir, 'Other.exe.old'))).toBe(true);
+    expect(fs.existsSync(symlinkTarget)).toBe(true);
+    if (process.platform !== 'win32') {
+      expect(fs.lstatSync(path.join(dir, symlinkName)).isSymbolicLink()).toBe(true);
+    }
+  });
+
   it('is silent for a folder that does not exist', () => {
     expect(removeLeftovers(path.join(dir, 'nope'))).toEqual([]);
   });
@@ -380,6 +403,7 @@ describe('PortableUpdater', () => {
     const updater = new PortableUpdater({
       feedBase: BASE,
       arch: 'x64',
+      currentVersion: '1.8.0',
       currentExe: currentExe(),
       fallbackDir: path.join(dir, 'Downloads'),
       fetchImpl: serve(files),
@@ -415,6 +439,16 @@ describe('PortableUpdater', () => {
     expect(env['AXON_SWAP_STAGED']).toBe(path.join(dir, entry.fileName));
     expect(env['AXON_SWAP_SHA512']).toBe(entry.sha512);
     expect(env['AXON_SWAP_SIZE']).toBe(String(entry.size));
+  });
+
+  it('refuses downgrades and equal-version updates (D-03)', async () => {
+    const fetchSpy = vi.fn<FetchLike>(serve(served));
+    const { updater } = make(served, { currentVersion: '1.8.1', fetchImpl: fetchSpy });
+    await expect(updater.prepare('1.8.1')).rejects.toMatchObject({ code: 'version-mismatch' });
+    await expect(updater.prepare('1.8.0')).rejects.toMatchObject({ code: 'version-mismatch' });
+    await expect(updater.prepare('1.7.9')).rejects.toMatchObject({ code: 'version-mismatch' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(updater.preparedVersion()).toBeNull();
   });
 
   it('checks the file again when Restart is clicked, and refuses one that changed on disk since the download', async () => {
@@ -668,7 +702,15 @@ describe('portableUpdate redirect allowlist, manifest byte cap, and timeouts', (
   it('allows only github.com (same repo), objects.githubusercontent.com, and release-assets.githubusercontent.com over HTTPS', () => {
     expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases/download/v1.8.3/Axon.exe', GITHUB_BASE)).toBe(true);
     expect(isAllowedPortableTargetUrl('https://objects.githubusercontent.com/github-production-release-asset/abc', GITHUB_BASE)).toBe(true);
-    expect(isAllowedPortableTargetUrl('https://release-assets.githubusercontent.com/github-production-release-asset/abc', GITHUB_BASE)).toBe(true);
+    expect(isAllowedPortableTargetUrl('https://release-assets.githubusercontent.com/github-production-release-asset/abc?sig=abc%2Fdef%3D', GITHUB_BASE)).toBe(true);
+
+    // Reject percent-encoded traversal (%2e, %2f, %5c, double-encoded) and backslashes
+    expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases/%2e%2e/%2e%2e/evil/repo/Axon.exe', GITHUB_BASE)).toBe(false);
+    expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases/%252e%252e/%252e%252e/evil/repo/Axon.exe', GITHUB_BASE)).toBe(false);
+    expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases/download/v1%2f..%2f..%2fevil', GITHUB_BASE)).toBe(false);
+    expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases/download/v1%5c..%5cevil', GITHUB_BASE)).toBe(false);
+    expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases\\..\\..\\evil/Axon.exe', GITHUB_BASE)).toBe(false);
+    expect(isAllowedPortableTargetUrl('https://github.com/skarL007/axon/releases/../../evil/repo/releases/download/v1/Axon.exe', GITHUB_BASE)).toBe(false);
 
     // Reject wildcard *.githubusercontent.com, other repos, non-HTTPS, non-443, arbitrary hosts
     expect(isAllowedPortableTargetUrl('https://raw.githubusercontent.com/attacker/repo/main/Axon.exe', GITHUB_BASE)).toBe(false);
@@ -725,6 +767,7 @@ describe('portableUpdate redirect allowlist, manifest byte cap, and timeouts', (
     const updater = new PortableUpdater({
       feedBase: GITHUB_BASE,
       arch: 'x64',
+      currentVersion: '1.8.0',
       currentExe: path.join(dir, 'Axon.exe'),
       fallbackDir: dir,
       fetchImpl: badRedirectFetch,
@@ -741,6 +784,7 @@ describe('portableUpdate redirect allowlist, manifest byte cap, and timeouts', (
     const updater = new PortableUpdater({
       feedBase: GITHUB_BASE,
       arch: 'x64',
+      currentVersion: '1.8.0',
       currentExe: path.join(dir, 'Axon.exe'),
       fallbackDir: dir,
       fetchImpl: async (input) => response([huge], { url: input }),

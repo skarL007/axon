@@ -303,12 +303,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           });
         }
 
-        const stubConflict = conflicting.find((u) => u.passwordHash === '!federation-replicated');
-        if (stubConflict && !verifiedByProof) {
-          resolvedHomeUserId = null;
-        } else {
-          resolvedHomeUserId = candidateHomeUserId;
-        }
+        // Only persist homeUserId when cryptographically verified via S2S
+        // attachProof. Even when registrationOpen === true and no stub exists
+        // yet, an unverified caller must never pre-claim (homeInstance, homeUserId).
+        resolvedHomeUserId = verifiedByProof ? candidateHomeUserId : null;
       }
     }
 
@@ -316,7 +314,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const now = Date.now();
 
     // First registered user becomes instance admin (replicated users are never admins)
-    const userCount = db.select().from(schema.users).all().length;
+    const userCountRow = db.select({ count: sql<number>`count(*)` }).from(schema.users).get();
+    const userCount = userCountRow?.count ?? 0;
     const isFirstUser = userCount === 0 && !normalizedHomeInstance;
 
     const avatarColor = (requestedAvatarColor && (AVATAR_COLORS as readonly string[]).includes(requestedAvatarColor))
@@ -731,7 +730,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         userId: user.id,
         username: user.username,
         iatMs: Date.now(),
-      });
+      }, { expiresIn: '24h' });
 
       const response: GuestAuthResponse = {
         token,
@@ -740,7 +739,21 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.code(201).send(response);
     }
 
-    // Space invite code path: verify space exists and explicitly allows guest join.
+    // Space invite code path: enforce instance-level registrationOpen so a
+    // non-admin space manager cannot bypass closed registration via allowGuestJoin.
+    // Closed instances must use admin-issued registration invite links with allowGuest=1.
+    const instanceRow = db.select({ registrationOpen: schema.instanceSettings.registrationOpen })
+      .from(schema.instanceSettings)
+      .where(eq(schema.instanceSettings.id, 1))
+      .get();
+    const registrationOpen = instanceRow?.registrationOpen !== null && instanceRow?.registrationOpen !== undefined
+      ? instanceRow.registrationOpen === 1
+      : config.registrationOpen;
+    if (!registrationOpen) {
+      return sendError(reply, 403, 'guest_not_allowed');
+    }
+
+    // Verify space exists and explicitly allows guest join.
     const space = db.select().from(schema.spaces).where(eq(schema.spaces.inviteCode, rawSpaceInviteCode)).get();
     if (!space) {
       return sendError(reply, 404, 'invite_not_found');
@@ -783,7 +796,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       userId: user.id,
       username: user.username,
       iatMs: Date.now(),
-    });
+    }, { expiresIn: '24h' });
 
     const response: GuestAuthResponse = {
       token,
@@ -804,6 +817,14 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     config: { rateLimit: { max: 5, timeWindow: '15 minutes' } },
   }, async (request, reply) => {
     const db = getDb();
+
+    const caller = db.select({ isGuest: schema.users.isGuest })
+      .from(schema.users)
+      .where(eq(schema.users.id, request.userId))
+      .get();
+    if (caller?.isGuest === 1) {
+      return sendError(reply, 403, 'guest_not_allowed');
+    }
 
     const rawTarget = request.body?.targetDomain;
     if (typeof rawTarget !== 'string' || rawTarget.trim().length === 0 || rawTarget.length > 255) {

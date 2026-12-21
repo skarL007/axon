@@ -207,7 +207,7 @@ describe('E2E Chat, DM, Search (isolation + LIKE escape + has=link) & LiveKit Gr
     const memLkJson = await memLk.json() as { token: string; url: string };
     expect(memLkJson.url).toBe('wss://livekit.test.local');
     const claims = decodeJwtPayload(memLkJson.token);
-    const expectedRoom = dm.federatedId ? dm.federatedId : `dm-${dm.id}`;
+    const expectedRoom = dm.federatedId ? `dm-fed-${dm.federatedId}` : `dm-${dm.id}`;
     expect(claims.video?.room).toBe(expectedRoom);
     expect(claims.video?.roomJoin).toBe(true);
     expect(claims.video?.canPublish).toBe(true);
@@ -259,7 +259,7 @@ describe('E2E Chat, DM, Search (isolation + LIKE escape + has=link) & LiveKit Gr
     expect(tokenRes.status).toBe(200);
     const { token } = await tokenRes.json() as { token: string };
     const claims = decodeJwtPayload(token);
-    expect(claims.video?.room).toBe(voiceChannelId);
+    expect(claims.video?.room).toBe(`space-${voiceChannelId}`);
     expect(claims.video?.canPublish).toBe(true);
     const sources = claims.video?.canPublishSources ?? [];
     expect(sources).toContain('microphone');

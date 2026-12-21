@@ -1,7 +1,7 @@
 Unicode true
 
 !ifndef VERSION
-  !define VERSION "1.8.13"
+  !define VERSION "1.8.14"
 !endif
 !ifndef PAYLOAD_DIR
   !define PAYLOAD_DIR "payload"

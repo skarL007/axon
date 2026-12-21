@@ -20,8 +20,10 @@
  * The marker name must not contain "-precache-": workbox's
  * cleanupOutdatedCaches deletes caches whose names do.
  */
+/* global Request, Response */
 (function registerProtocolRollover(scope) {
   const MARKER_CACHE = 'axon-sw-protocol-prompt-v5';
+  const MARKER_ENTRY_PATH = '/__axon-sw-marker';
   const LEGACY_MARKERS = ['backspace-sw-protocol-prompt-v3', 'axon-sw-protocol-prompt-v4'];
 
   scope.addEventListener('install', (event) => {
@@ -41,7 +43,12 @@
   scope.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
       try {
-        await scope.caches.open(MARKER_CACHE);
+        const cache = await scope.caches.open(MARKER_CACHE);
+        const markerUrl = new URL(
+          MARKER_ENTRY_PATH,
+          (scope.location && scope.location.href) || 'https://axon.local/',
+        ).href;
+        await cache.put(new Request(markerUrl), new Response('1'));
         if (typeof scope.caches.delete === 'function') {
           for (const legacy of LEGACY_MARKERS) {
             await scope.caches.delete(legacy);

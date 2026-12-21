@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { resolveTestRunRoot } from './helpers/twoInstanceHarness.js';
@@ -95,8 +96,9 @@ describe('check-build-invariants (Layer 0)', () => {
       writeFileSync(path.join(dir, 'Axon-Servidor-1.8.1.zip'), dummyZip);
       writeFileSync(path.join(dir, 'Migrar-Axon-Servidor.zip'), dummyMig);
 
-      const sha512 = 'A'.repeat(86) + '==';
-      const sha256 = 'a'.repeat(64);
+      const sha512 = createHash('sha512').update(dummyExe).digest('base64');
+      const zipSha256 = createHash('sha256').update(dummyZip).digest('hex');
+      const migSha256 = createHash('sha256').update(dummyMig).digest('hex');
 
       writeFileSync(
         path.join(dir, 'latest.yml'),
@@ -118,13 +120,13 @@ describe('check-build-invariants (Layer 0)', () => {
           filename: 'Axon-Servidor-1.8.1.zip',
           url: 'https://chat.axon.example/desktop/Axon-Servidor-1.8.1.zip',
           size: dummyZip.length,
-          sha256,
+          sha256: zipSha256,
         },
         migrationPackage: {
           filename: 'Migrar-Axon-Servidor.zip',
           url: 'https://chat.axon.example/desktop/Migrar-Axon-Servidor.zip',
           size: dummyMig.length,
-          sha256,
+          sha256: migSha256,
         },
       });
       writeFileSync(path.join(dir, 'latest-server.json'), serverFeed);
@@ -135,7 +137,7 @@ describe('check-build-invariants (Layer 0)', () => {
       expect(dirRes.checked).toBe(3);
 
       // Bad sha256 fails cleanly
-      const bad = validateServerFeedJson(serverFeed.replace(sha256, 'short'));
+      const bad = validateServerFeedJson(serverFeed.replace(zipSha256, 'short'));
       expect(bad.errors.some((e: string) => e.includes('sha256'))).toBe(true);
     } finally {
       rmSync(dir, { recursive: true, force: true });

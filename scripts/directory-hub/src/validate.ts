@@ -19,6 +19,7 @@ export const MAX_DOCUMENT_BYTES = 512 * 1024;
 
 /** The document never carries more spaces than this; the instance truncates at the same figure. */
 export const MAX_SPACES = 200;
+export const MAX_SPACE_ID_LENGTH = 128;
 export const MAX_NAME_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 200;
 export const MAX_INSTANCE_NAME_LENGTH = 100;
@@ -136,7 +137,7 @@ function isAssetUrl(v: unknown, origin: string): v is string | null {
 function parseSpace(raw: unknown, origin: string): ValidSpace | null {
   if (!isRecord(raw)) return null;
   const { id, name, description, icon, banner, avatarColor, visibility, memberCount, createdAt } = raw;
-  if (typeof id !== 'string' || id.length === 0) return null;
+  if (typeof id !== 'string' || id.length === 0 || id.length > MAX_SPACE_ID_LENGTH) return null;
   if (typeof name !== 'string' || name.length === 0 || name.length > MAX_NAME_LENGTH) return null;
   if (description !== null && (typeof description !== 'string' || description.length > MAX_DESCRIPTION_LENGTH)) return null;
   if (!isAssetUrl(icon, origin) || !isAssetUrl(banner, origin)) return null;

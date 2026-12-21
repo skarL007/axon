@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   deriveStartMinimizedFromArgs,
+  parseAutoLaunchSettingsPatch,
   parseExecPathFromDesktopFile,
   shouldReapplyAppImage,
 } from './autoLaunch';
@@ -74,5 +75,27 @@ describe('shouldReapplyAppImage', () => {
   it('returns false when there is no current AppImage env (not in AppImage runtime)', () => {
     expect(shouldReapplyAppImage(null, '/anything')).toBe(false);
     expect(shouldReapplyAppImage(null, null)).toBe(false);
+  });
+});
+
+describe('parseAutoLaunchSettingsPatch', () => {
+  it('accepts valid full or partial plain objects', () => {
+    expect(parseAutoLaunchSettingsPatch({ openAtLogin: true })).toEqual({ openAtLogin: true });
+    expect(parseAutoLaunchSettingsPatch({ startMinimized: false })).toEqual({ startMinimized: false });
+    expect(parseAutoLaunchSettingsPatch({ openAtLogin: true, startMinimized: true })).toEqual({
+      openAtLogin: true,
+      startMinimized: true,
+    });
+    expect(parseAutoLaunchSettingsPatch({})).toEqual({});
+  });
+
+  it('rejects null, undefined, primitives, arrays, and non-boolean fields without throwing', () => {
+    expect(parseAutoLaunchSettingsPatch(null)).toBeNull();
+    expect(parseAutoLaunchSettingsPatch(undefined)).toBeNull();
+    expect(parseAutoLaunchSettingsPatch('true')).toBeNull();
+    expect(parseAutoLaunchSettingsPatch(42)).toBeNull();
+    expect(parseAutoLaunchSettingsPatch([])).toBeNull();
+    expect(parseAutoLaunchSettingsPatch({ openAtLogin: 'yes' })).toBeNull();
+    expect(parseAutoLaunchSettingsPatch({ startMinimized: 1 })).toBeNull();
   });
 });

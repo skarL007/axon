@@ -66,7 +66,7 @@ export function VideoEmbed({ embed }: VideoEmbedProps) {
             type="button"
             data-embed-thumbnail
             onClick={() => setIsPlaying(true)}
-            className="absolute inset-0 w-full h-full flex items-center justify-center group focus:outline-none"
+            className="absolute inset-0 w-full h-full flex items-center justify-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-inset"
             aria-label={`Play ${embed.title ?? 'video'}`}
           >
             {safeImageUrl ? (

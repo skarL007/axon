@@ -3,10 +3,17 @@ import { AccessToken, TrackSource } from 'livekit-server-sdk';
 import { authenticate } from '../utils/auth.js';
 import { sendError } from '../utils/httpErrors.js';
 import { config } from '../config.js';
-import { getChannelSpaceId, hasPermission, computePermissions, isDmMember, PermissionBits } from '../utils/permissions.js';
+import { getChannelSpaceId, hasPermission, isDmMember, PermissionBits } from '../utils/permissions.js';
 import type { LiveKitTokenRequest, LiveKitTokenResponse } from '@backspace/shared';
 import { getDb, schema } from '../db/index.js';
-import { eq, and } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import {
+  computeSpaceVoiceLiveKitGrants,
+  dmCallRoomName,
+  federatedDmCallRoomName,
+  isNumericSnowflakeId,
+  spaceVoiceRoomName,
+} from '../utils/livekitAdmin.js';
 
 /**
  * Generate a LiveKit token for a federated call participant.
@@ -14,17 +21,21 @@ import { eq, and } from 'drizzle-orm';
  * Short TTL (5 min) — must join quickly.
  */
 export async function generateFederatedCallToken(
-  roomName: string,
+  federatedId: string,
   homeUserId: string,
   displayName: string,
 ): Promise<string> {
+  if (!federatedId || isNumericSnowflakeId(federatedId)) {
+    throw new Error('Invalid federated DM identifier for LiveKit room');
+  }
+
   const token = new AccessToken(config.livekit.apiKey!, config.livekit.apiSecret!, {
     identity: `${homeUserId}:${displayName}`,
     ttl: '5m',
   });
 
   token.addGrant({
-    room: roomName,
+    room: federatedDmCallRoomName(federatedId),
     roomJoin: true,
     canPublish: true,
     canPublishSources: [
@@ -50,14 +61,12 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
 
     const { channelId, dmChannelId } = (request.body ?? {}) as { channelId?: string; dmChannelId?: string };
 
-    // Determine room name based on channel type
+    // Determine namespaced room name and grants based on channel type so DM
+    // rooms and space voice rooms can never collide.
     let roomName: string;
-
-    // Default: full publish & subscribe (DM calls always get full permissions)
-    let canPublishMic = true;
-    let canPublishCamera = true;
-    let canStream = true;
-    let canSubscribe = true;
+    let canPublishSources: TrackSource[];
+    let canSubscribe: boolean;
+    let canPublishData: boolean;
 
     if (dmChannelId && typeof dmChannelId === 'string') {
       // DM call token
@@ -65,15 +74,28 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
         return sendError(reply, 403, 'not_dm_member');
       }
 
-      // Federated DMs use federatedId as room name (cross-instance stable).
-      // Local-only DMs use dm-{dmChannelId}.
       const db = getDb();
       const channel = db.select({ federatedId: schema.dmChannels.federatedId })
         .from(schema.dmChannels)
         .where(eq(schema.dmChannels.id, dmChannelId))
         .get();
 
-      roomName = channel?.federatedId ? channel.federatedId : `dm-${dmChannelId}`;
+      if (channel?.federatedId && isNumericSnowflakeId(channel.federatedId)) {
+        return sendError(reply, 400, 'validation_failed', {
+          field: 'dmChannelId',
+          reason: 'Invalid federated DM identifier',
+        });
+      }
+
+      roomName = dmCallRoomName(channel?.federatedId, dmChannelId);
+      canPublishSources = [
+        TrackSource.MICROPHONE,
+        TrackSource.CAMERA,
+        TrackSource.SCREEN_SHARE,
+        TrackSource.SCREEN_SHARE_AUDIO,
+      ];
+      canSubscribe = true;
+      canPublishData = true;
     } else if (channelId && typeof channelId === 'string') {
       // Space voice channel token — verify channel exists AND is a voice channel
       const spaceId = getChannelSpaceId(channelId);
@@ -91,27 +113,12 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
       if (!hasPermission(request.userId, spaceId, PermissionBits.VIEW_CHANNEL | PermissionBits.CONNECT, channelId)) {
         return sendError(reply, 403, 'voice_connect_forbidden');
       }
-      // Check SPEAK and STREAM permissions for granular token grants
-      const perms = computePermissions(request.userId, spaceId, channelId);
-      const canSpeak = (perms & PermissionBits.SPEAK) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
-      canStream = (perms & PermissionBits.STREAM) !== 0n || (perms & PermissionBits.ADMINISTRATOR) !== 0n;
 
-      // Enforce persistent moderator voice restrictions at the LiveKit token layer
-      // so a modified client cannot bypass space mute or space deafen.
-      const restrictions = db.select({ restrictionType: schema.voiceRestrictions.restrictionType })
-        .from(schema.voiceRestrictions)
-        .where(and(
-          eq(schema.voiceRestrictions.spaceId, spaceId),
-          eq(schema.voiceRestrictions.userId, request.userId),
-        ))
-        .all();
-      const isSpaceMuted = restrictions.some((r) => r.restrictionType === 'mute');
-      const isSpaceDeafened = restrictions.some((r) => r.restrictionType === 'deafen');
-
-      canPublishMic = canSpeak && !isSpaceMuted;
-      canPublishCamera = canSpeak;
-      canSubscribe = !isSpaceDeafened;
-      roomName = channelId;
+      const grants = computeSpaceVoiceLiveKitGrants(request.userId, spaceId, channelId);
+      canPublishSources = grants.canPublishSources;
+      canSubscribe = grants.canSubscribe;
+      canPublishData = grants.canPublishData;
+      roomName = spaceVoiceRoomName(channelId);
     } else {
       return sendError(reply, 400, 'validation_failed');
     }
@@ -123,25 +130,13 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
       ttl: '1h',
     });
 
-    // Build canPublishSources based on permissions & moderator restrictions
-    const canPublishSources: TrackSource[] = [];
-    if (canPublishMic) {
-      canPublishSources.push(TrackSource.MICROPHONE);
-    }
-    if (canPublishCamera) {
-      canPublishSources.push(TrackSource.CAMERA);
-    }
-    if (canStream) {
-      canPublishSources.push(TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO);
-    }
-
     token.addGrant({
       room: roomName,
       roomJoin: true,
       canPublish: canPublishSources.length > 0,
       canPublishSources,
       canSubscribe,
-      canPublishData: true,
+      canPublishData,
     });
 
     const jwt = await token.toJwt();
@@ -150,7 +145,7 @@ export async function livekitRoutes(app: FastifyInstance): Promise<void> {
 
     const response: LiveKitTokenResponse = {
       token: jwt,
-      url: livekitUrl
+      url: livekitUrl,
     };
     return reply.code(200).send(response);
   });

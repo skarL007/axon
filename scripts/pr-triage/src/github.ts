@@ -64,7 +64,8 @@ export class GitHubClient {
   }
 
   private async request(path: string, init: RequestInit = {}, accept?: string): Promise<Response> {
-    const url = path.startsWith('https://') ? path : `${API_ROOT}${path}`;
+    const url = path.startsWith('https://') || path.startsWith('http://') ? path : `${API_ROOT}${path}`;
+    assertGitHubOrigin(url);
     const headers: Record<string, string> = { ...this.headers, ...(init.headers as Record<string, string> | undefined) };
     if (accept) headers['Accept'] = accept;
     return this.fetchFn(url, { ...init, headers });
@@ -89,7 +90,9 @@ export class GitHubClient {
       const page = (await res.json()) as T[];
       if (!Array.isArray(page)) throw new Error(`expected an array from ${next}`);
       out.push(...page);
-      next = nextLink(res.headers.get('link'));
+      const link = nextLink(res.headers.get('link'));
+      if (link !== null) assertGitHubOrigin(link);
+      next = link;
     }
     return out;
   }
@@ -169,6 +172,18 @@ export class GitHubClient {
 
 function assertSha(value: string): void {
   if (!/^[0-9a-f]{40}$/.test(value)) throw new Error(`not a commit sha: ${JSON.stringify(value)}`);
+}
+
+function assertGitHubOrigin(url: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch (cause) {
+    throw new Error(`invalid GitHub API URL: ${url}`, { cause });
+  }
+  if (parsed.origin !== API_ROOT) {
+    throw new Error(`refusing to send bearer token to untrusted origin ${parsed.origin} (expected ${API_ROOT})`);
+  }
 }
 
 export function nextLink(header: string | null): string | null {

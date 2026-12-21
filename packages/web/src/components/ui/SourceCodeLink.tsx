@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { sanitizeHttpUrl } from '../../utils/safeUrl';
 
 interface SourceCodeLinkProps {
   /** URL to the Corresponding Source of the running version (AGPL § 13). */
@@ -32,13 +33,16 @@ export function SourceCodeLink({
   className,
 }: SourceCodeLinkProps) {
   const { t } = useTranslation('common');
+  const safeSourceCodeUrl = sanitizeHttpUrl(sourceCodeUrl, { allowRelative: false });
+  if (!safeSourceCodeUrl) return null;
+
   const build = version ? `v${version}${commit ? ` (${commit})` : ''}` : '';
   const label = build ? t('sourceCode.labelWithBuild', { build }) : t('sourceCode.label');
   const isStacked = layout === 'stacked' && build.length > 0;
 
   return (
     <a
-      href={sourceCodeUrl}
+      href={safeSourceCodeUrl}
       target="_blank"
       rel="noreferrer noopener"
       className={`${

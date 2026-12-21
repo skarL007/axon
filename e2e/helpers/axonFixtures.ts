@@ -104,7 +104,7 @@ export async function ensureAccount(
 ): Promise<E2eAccount | null> {
   const envUser = process.env.E2E_USER?.trim();
   const envPass = process.env.E2E_PASS?.trim();
-  if (envUser && envPass && prefix === 'pw') {
+  if (envUser && envPass && prefix.startsWith('pw')) {
     const res = await request.post('/api/auth/login', {
       data: { username: envUser, password: envPass },
     });

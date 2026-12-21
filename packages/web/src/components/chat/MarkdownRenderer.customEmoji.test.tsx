@@ -84,4 +84,10 @@ describe('custom emoji in rendered messages', () => {
     render(<ReactionPill emoji="<:party_blob:123456789012345678>" reactions={[]} onToggle={() => {}} />);
     expect(screen.getByRole('img', { name: ':party_blob:' })).toBeInTheDocument();
   });
+
+  it('renders malformed customemoji:// links as plain text instead of an anchor', () => {
+    const { container } = render(<MarkdownRenderer content="[spoof](customemoji://not-a-valid-emoji)" />);
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).toBe('spoof');
+  });
 });

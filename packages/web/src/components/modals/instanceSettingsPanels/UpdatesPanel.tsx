@@ -4,6 +4,7 @@ import { useFormatters, type Formatters } from '../../../i18n/formatters';
 import { useUIStore } from '../../../stores/uiStore';
 import { useSettingsStore } from '../../../stores/settingsStore';
 import { OwnerPanelCard } from './OwnerPanelCard';
+import { sanitizeHttpUrl } from '../../../utils/safeUrl';
 import type { InstanceUpdateStatus } from '@backspace/shared';
 
 /**
@@ -207,14 +208,20 @@ export function UpdatesPanel() {
               </div>
               <div className="text-xs text-txt-tertiary mt-0.5">
                 {status.latest.publishedAt && t('admin:updates.available.released', { date: formatReleaseDate(status.latest.publishedAt, f) })}
-                <a
-                  href={status.latest.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-txt-link hover:underline"
-                >
-                  {t('admin:updates.available.releaseNotes')}
-                </a>
+                {(() => {
+                  const safeReleaseUrl = sanitizeHttpUrl(status.latest.url, { allowRelative: false });
+                  if (!safeReleaseUrl) return null;
+                  return (
+                    <a
+                      href={safeReleaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-txt-link hover:underline"
+                    >
+                      {t('admin:updates.available.releaseNotes')}
+                    </a>
+                  );
+                })()}
               </div>
             </div>
 

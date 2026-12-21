@@ -249,6 +249,22 @@ export function hasPermission(
   return (perms & permission) === permission;
 }
 
+/**
+ * Whether a category should be visible to `userId`. A category is visible if:
+ * - the user has VIEW_CHANNEL (or ADMINISTRATOR) on the category itself, OR
+ * - the user can view at least one channel belonging to that category.
+ */
+export function isCategoryVisibleToUser(
+  userId: string,
+  spaceId: string,
+  categoryId: string,
+  visibleChannelCategoryIds: ReadonlySet<string>,
+): boolean {
+  if (visibleChannelCategoryIds.has(categoryId)) return true;
+  const catPerms = computeCategoryPermissions(userId, spaceId, categoryId);
+  return (catPerms & PermissionBits.VIEW_CHANNEL) !== 0n || (catPerms & PermissionBits.ADMINISTRATOR) !== 0n;
+}
+
 // ─── Existing helpers ───────────────────────────────────────────────────────
 
 export function getMember(spaceId: string, userId: string) {

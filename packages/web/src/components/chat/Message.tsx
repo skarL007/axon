@@ -585,14 +585,18 @@ export function Message({ message, isCompact, isFirstInGroup, previousMessageId 
 
         {(isFirstInGroup || message.replyTo) && (
           <div className="flex items-baseline gap-2 mb-0.5">
-            <span onClick={handleUsernameClick}>
+            <button
+              type="button"
+              onClick={handleUsernameClick}
+              className="inline-flex items-baseline text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/70"
+            >
               <PersonName
                 name={displayName}
                 person={displayIdentity}
                 className="font-semibold cursor-pointer hover:underline text-[15px] leading-tight"
                 style={roleColor}
               />
-            </span>
+            </button>
             <span className="text-meta tabular-nums text-txt-tertiary hover:cursor-default">
               {formatMessageTimestamp(t, fmt, message.createdAt)}
             </span>

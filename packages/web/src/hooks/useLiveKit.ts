@@ -1106,6 +1106,7 @@ export function useLiveKit() {
   useEffect(() => {
     return () => {
       _connectGeneration++;
+      republishRef.current?.clear();
       SpeakingDetector.getInstance().clear();
       deactivateHwOverdrive();
       AudioManager.getInstance().releaseInputStream();

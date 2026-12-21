@@ -22,14 +22,17 @@ export interface JwtPayload {
   iatMs?: number;
 }
 
-export function signJwt(payload: JwtPayload): string {
+export function signJwt(
+  payload: JwtPayload,
+  options?: { expiresIn?: jwt.SignOptions['expiresIn'] },
+): string {
   const enriched: JwtPayload = payload.iat !== undefined
     ? payload
     : { ...payload, iatMs: payload.iatMs ?? Date.now() };
-  const options: jwt.SignOptions = {
-    expiresIn: config.jwtExpiresIn as unknown as jwt.SignOptions['expiresIn'],
+  const signOptions: jwt.SignOptions = {
+    expiresIn: options?.expiresIn ?? (config.jwtExpiresIn as unknown as jwt.SignOptions['expiresIn']),
   };
-  return jwt.sign(enriched, config.jwtSecret, options);
+  return jwt.sign(enriched, config.jwtSecret, signOptions);
 }
 
 /**

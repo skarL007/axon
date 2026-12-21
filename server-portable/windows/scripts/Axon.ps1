@@ -24,6 +24,8 @@ $Distro = 'axon-portatil'
 $Disco = Join-Path $Pacote 'sistema'
 $RaizTar = Join-Path $Pacote 'imagens\axon-distro.tar.gz'
 $ImagensTar = Join-Path $Pacote 'imagens\axon-imagens.tar.gz'
+$WslExe = [IO.Path]::Combine($env:SystemRoot, 'System32', 'wsl.exe')
+$NotepadExe = [IO.Path]::Combine($env:SystemRoot, 'System32', 'notepad.exe')
 
 function Passo($t) { Write-Host "-> $t" -ForegroundColor Cyan }
 function Ok($t) { Write-Host "   OK  $t" -ForegroundColor Green }
@@ -44,7 +46,7 @@ function Falha($t, $codigo = 'GERAL') {
 function Wsl16 {
     $old = [Console]::OutputEncoding
     [Console]::OutputEncoding = [System.Text.Encoding]::Unicode
-    $out = & wsl.exe @args 2>&1 | ForEach-Object { "$_" }
+    $out = & $WslExe @args 2>&1 | ForEach-Object { "$_" }
     $codigo = $LASTEXITCODE
     [Console]::OutputEncoding = $old
     $texto = (@($out) -join "`n") -replace "`0", ''
@@ -89,7 +91,7 @@ function CorrigeLocalDoDisco {
         Falha ("o disco do Axon nao esta mais em '$atual' nem em '$Disco'.`n" +
                "   Volte a pasta para onde estava ou use 'Zerar Axon' para comecar do zero.") 'DISCO_SUMIU'
     }
-    & wsl.exe --terminate $Distro *> $null
+    & $WslExe --terminate $Distro *> $null
     Set-ItemProperty $chave.PSPath -Name BasePath -Value $Disco
     Ok 'A pasta do Axon mudou de lugar; o WSL ja foi avisado'
 }
@@ -120,7 +122,7 @@ if (-not $Desligar -and -not $Zerar -and -not $Atualizar -and -not $ChecarAtuali
 }
 
 # ---- WSL presente? ---------------------------------------------------------
-if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
+if (-not (Test-Path -LiteralPath $WslExe)) {
     Falha ("o WSL nao esta instalado neste PC. Use o botao 'Instalar WSL' (ou, no PowerShell`n" +
            "   como administrador: wsl --install --no-distribution), reinicie o PC e abra o Axon de novo.") 'SEM_WSL'
 }
@@ -143,7 +145,7 @@ if ((Wsl16 --version).Codigo -ne 0) {
 if ($Desligar) {
     Passo 'Desligando o Axon'
     ParaManterVivo
-    & wsl.exe --terminate $Distro *> $null
+    & $WslExe --terminate $Distro *> $null
     Ok 'Axon desligado'
     if (-not $Gui) { Start-Sleep 2 }
     exit 0
@@ -162,7 +164,7 @@ if ($Zerar) {
     if ($r -cne 'ZERAR') { Write-Host 'Cancelado.'; Start-Sleep 2; exit 0 }
     if (Instalada) {
         ParaManterVivo
-        & wsl.exe --terminate $Distro *> $null
+        & $WslExe --terminate $Distro *> $null
         $u = Wsl16 --unregister $Distro
         if ($u.Codigo -ne 0) { Falha "o wsl --unregister falhou: $($u.Texto)" }
     }
@@ -184,13 +186,13 @@ if ($ChecarAtualizacao -or $Atualizar) {
     Passo (if ($Atualizar) { 'Atualizando o Axon Servidor (backup SQLite + SHA-256 + rollback automatico)' } else { 'Verificando atualizacoes do Axon Servidor' })
     $updLocal = Join-Path $Pacote 'scripts\servidor\axon-update.sh'
     if (Test-Path $updLocal) {
-        $updWsl = (& wsl.exe -d $Distro -u root --exec wslpath -u "$updLocal" 2>$null | Select-Object -First 1)
+        $updWsl = (& $WslExe -d $Distro -u root --exec wslpath -u "$updLocal" 2>$null | Select-Object -First 1)
         if ($updWsl) {
-            & wsl.exe -d $Distro -u root --exec sh -c 'tr -d "\r" < "$1" > /opt/axon/axon-update.sh.novo && mv -f /opt/axon/axon-update.sh.novo /opt/axon/axon-update.sh && chmod 755 /opt/axon/axon-update.sh' _ "$updWsl"
+            & $WslExe -d $Distro -u root --exec sh -c 'tr -d "\r" < "$1" > /opt/axon/axon-update.sh.novo && mv -f /opt/axon/axon-update.sh.novo /opt/axon/axon-update.sh && chmod 755 /opt/axon/axon-update.sh' _ "$updWsl"
         }
     }
-    $pkgWsl = (& wsl.exe -d $Distro -u root --exec wslpath -u "$Pacote" 2>$null | Select-Object -First 1)
-    & wsl.exe -d $Distro -u root --exec bash /opt/axon/axon-update.sh $sub --pkg "$pkgWsl"
+    $pkgWsl = (& $WslExe -d $Distro -u root --exec wslpath -u "$Pacote" 2>$null | Select-Object -First 1)
+    & $WslExe -d $Distro -u root --exec bash /opt/axon/axon-update.sh $sub --pkg "$pkgWsl"
     $codigoUpd = $LASTEXITCODE
     if ($Atualizar -and $codigoUpd -eq 0) {
         $pendWin = Join-Path $Pacote 'atualizacao\windows-pendente'
@@ -213,10 +215,11 @@ if ($ChecarAtualizacao -or $Atualizar) {
 # brigam pelas regras de rede.
 $outras = Distros -Rodando | Where-Object { $_ -ne $Distro }
 foreach ($d in $outras) {
-    & wsl.exe -d $d --exec sh -c 'command -v dockerd >/dev/null && pgrep -x dockerd >/dev/null' *> $null
+    if ($d -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') { continue }
+    & $WslExe -d $d --exec sh -c 'command -v dockerd >/dev/null && pgrep -x dockerd >/dev/null' *> $null
     if ($LASTEXITCODE -ne 0) { continue }
     if ($DesligarConflitos) {
-        & wsl.exe --terminate $d *> $null; Ok "'$d' desligada"
+        & $WslExe --terminate $d *> $null; Ok "'$d' desligada"
     } elseif ($IgnorarConflitos) {
         Aviso "A distro WSL '$d' esta rodando Docker; seguindo por causa de -IgnorarConflitos."
     } elseif ($Gui) {
@@ -230,7 +233,7 @@ foreach ($d in $outras) {
             }
         } catch { $r = $null }
         if ($r -and $r -match '^(s|sim)$') {
-            & wsl.exe --terminate $d *> $null; Ok "'$d' desligada"
+            & $WslExe --terminate $d *> $null; Ok "'$d' desligada"
         } else {
             Falha "cancelado para nao derrubar a rede da distro '$d'. Desligue '$d' (ou use -DesligarConflitos) e tente de novo." "CONFLITO:$d"
         }
@@ -286,7 +289,7 @@ CorrigeLocalDoDisco
 # nova sem precisar do systemd que pode estar travado.
 # grep: 0 = ja atualizado, 1 = falta atualizar; outro codigo = a distro nem
 # respondeu, e quem trata isso e o passo seguinte.
-& wsl.exe -d $Distro -u root --exec grep -q cgroupfs /etc/docker/daemon.json *> $null
+& $WslExe -d $Distro -u root --exec grep -q cgroupfs /etc/docker/daemon.json *> $null
 if ($LASTEXITCODE -eq 1) {
     Passo 'Atualizando a configuracao do Docker'
     $daemon = @'
@@ -300,10 +303,10 @@ if ($LASTEXITCODE -eq 1) {
 '@
     # Em base64: pela pipe o PowerShell 5.1 grudaria BOM e CRLF e o Docker nao leria o JSON.
     $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($daemon.Replace("`r", '')))
-    & wsl.exe -d $Distro -u root --exec sh -c "echo $b64 | base64 -d > /etc/docker/daemon.json"
+    & $WslExe -d $Distro -u root --exec sh -c "echo $b64 | base64 -d > /etc/docker/daemon.json"
     if ($LASTEXITCODE -ne 0) { Falha 'nao consegui atualizar a configuracao do Docker.' }
     ParaManterVivo
-    & wsl.exe --terminate $Distro *> $null
+    & $WslExe --terminate $Distro *> $null
     Ok 'Docker atualizado'
 }
 
@@ -375,7 +378,7 @@ if (-not $vivo) {
     # Sem console nenhum: com Start-Process -WindowStyle Hidden, o Windows
     # Terminal (padrao no Windows 11) pode abrir uma aba visivel, e fechar a
     # aba desligaria o servidor.
-    $info = New-Object System.Diagnostics.ProcessStartInfo 'wsl.exe', "-d $Distro -u root --exec sleep infinity"
+    $info = New-Object System.Diagnostics.ProcessStartInfo $WslExe, "-d $Distro -u root --exec sleep infinity"
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
@@ -399,7 +402,7 @@ if (-not $vivo) {
 }
 $prazo = (Get-Date).AddSeconds(90)
 do {
-    & wsl.exe -d $Distro -u root -- true *> $null
+    & $WslExe -d $Distro -u root -- true *> $null
     if ($LASTEXITCODE -eq 0) { break }
     Start-Sleep 2
 } while ((Get-Date) -lt $prazo)
@@ -416,23 +419,27 @@ if ($LASTEXITCODE -ne 0) {
 $inicio = '/opt/axon/axon-start.sh'
 $novo = Join-Path $Pacote 'scripts\servidor\axon-start.sh'
 if (Test-Path $novo) {
-    $inicio = (& wsl.exe -d $Distro -u root --exec wslpath -u "$novo" 2>$null | Select-Object -First 1)
+    $inicio = (& $WslExe -d $Distro -u root --exec wslpath -u "$novo" 2>$null | Select-Object -First 1)
     if (-not $inicio) { $inicio = '/opt/axon/axon-start.sh' }
 }
 Passo 'Subindo o Axon (na primeira vez carrega as imagens: uns 3 a 8 minutos)'
-& wsl.exe -d $Distro -u root --exec bash "$inicio" "$Pacote" 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable saida
+& $WslExe -d $Distro -u root --exec bash "$inicio" "$Pacote" 2>&1 | ForEach-Object { "$_" } | Tee-Object -Variable saida
 if ($LASTEXITCODE -ne 0) { Falha 'o servidor nao subiu (mensagens acima).' 'START' }
 
-$site = ($saida | Where-Object { $_ -match '^SITE=' } | Select-Object -Last 1) -replace '^SITE=', ''
+$site = (($saida | Where-Object { $_ -match '^SITE=' } | Select-Object -Last 1) -replace '^SITE=', '').Trim()
 if (-not $site) { $site = 'http://localhost:8090' }
 $acessos = Join-Path $Pacote 'ACESSOS.txt'
-$painel = ($saida | Where-Object { $_ -match '^PAINEL=' } | Select-Object -Last 1) -replace '^PAINEL=', ''
-$linkErro = ($saida | Where-Object { $_ -match '^LINK_ERRO=' } | Select-Object -Last 1) -replace '^LINK_ERRO=', ''
+$painel = (($saida | Where-Object { $_ -match '^PAINEL=' } | Select-Object -Last 1) -replace '^PAINEL=', '').Trim()
+$linkErro = (($saida | Where-Object { $_ -match '^LINK_ERRO=' } | Select-Object -Last 1) -replace '^LINK_ERRO=', '').Trim()
 
 if ($Gui) { exit 0 }  # a janela le SITE=/PAINEL= e cuida do resto
 
+$siteHttpsValido = $site -match '^https://[A-Za-z0-9.-]+(:\d+)?(/[^\s"<>]*)?$'
+$siteLocalValido = $site -match '^http://(localhost|127\.0\.0\.1):\d+(/[^\s"<>]*)?$'
+$painelValido = $painel -match '^http://127\.0\.0\.1:\d+(/#t=[A-Za-z0-9._~+/=-]+)?$'
+
 Write-Host ''
-if ($site -like 'https://*') {
+if ($siteHttpsValido) {
     Write-Host '  ==============================================================' -ForegroundColor Magenta
     Write-Host '   LINK PARA OS AMIGOS:' -ForegroundColor Magenta
     Write-Host "   $site" -ForegroundColor White
@@ -447,10 +454,17 @@ Write-Host ''
 Write-Host '   Voce e o administrador. O painel admin abre no navegador:' -ForegroundColor Gray
 Write-Host '   link para mandar, senhas, convites e opcoes do servidor.' -ForegroundColor Gray
 Write-Host '   Pode fechar esta janela; o servidor continua ligado ate "Desligar Axon".' -ForegroundColor Gray
-if ($painel) {
+if ($painelValido) {
     Start-Process $painel
 } else {
-    if (Test-Path $acessos) { Start-Process notepad.exe $acessos }
-    Start-Process $site
+    if ($painel) { Aviso 'URL do painel admin ignorada por formato invalido.' }
+    if ((Test-Path -LiteralPath $acessos) -and -not (Eh-ReparsePoint $acessos) -and (Test-Path -LiteralPath $NotepadExe)) {
+        Start-Process -FilePath $NotepadExe -ArgumentList ('"' + $acessos + '"')
+    }
+    if ($siteHttpsValido -or $siteLocalValido) {
+        Start-Process $site
+    } else {
+        Aviso 'URL do servidor ignorada por formato invalido.'
+    }
 }
 Start-Sleep 8

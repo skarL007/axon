@@ -8,6 +8,9 @@ import path from 'node:path';
 /** A file fails the check once it is larger than this share of the limit. */
 export const PRECACHE_BUDGET_SHARE = 0.9;
 
+/** Maximum aggregate size of all precached files combined (5 MiB). */
+export const PRECACHE_MAX_TOTAL_BYTES = 5 * 1024 * 1024;
+
 /**
  * The urls in the precache manifest of a workbox-generated `sw.js`: the
  * first argument of its single `precacheAndRoute([...])` call.
@@ -20,7 +23,7 @@ export function readPrecacheManifest(swSource) {
   if (!call) {
     throw new Error('sw.js has no precacheAndRoute([...]) call; the worker format changed or the build did not generate one');
   }
-  const urls = [...call[1].matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1]);
+  const urls = [...call[1].matchAll(/url:\s*["']([^"']+)["']/g)].map((m) => m[1]);
   if (urls.length === 0) {
     throw new Error('the precacheAndRoute([...]) call in sw.js lists no urls');
   }
@@ -71,21 +74,32 @@ export function collectPrecacheCandidates(distDir, manifestUrls) {
 /**
  * @param {number} limitBytes the worker's maximumFileSizeToCacheInBytes
  * @param {{ path: string, bytes: number, precached: boolean }[]} files
+ * @param {number} [totalLimitBytes] aggregate cap for all precached files combined
  * @returns {{
  *   budgetBytes: number,
  *   overBudget: { path: string, bytes: number, precached: boolean }[],
  *   largest: { path: string, bytes: number, precached: boolean } | null,
+ *   totalPrecachedBytes: number,
+ *   totalBudgetBytes: number,
+ *   totalOverBudget: boolean,
  * }}
  */
-export function evaluatePrecacheBudget(limitBytes, files) {
+export function evaluatePrecacheBudget(limitBytes, files, totalLimitBytes = PRECACHE_MAX_TOTAL_BYTES) {
   if (!Number.isFinite(limitBytes) || limitBytes <= 0) {
     throw new Error(`the precache limit must be a positive number of bytes, got ${limitBytes}`);
   }
+  if (!Number.isFinite(totalLimitBytes) || totalLimitBytes <= 0) {
+    throw new Error(`the aggregate precache limit must be a positive number of bytes, got ${totalLimitBytes}`);
+  }
   const budgetBytes = Math.floor(limitBytes * PRECACHE_BUDGET_SHARE);
   const bySize = [...files].sort((a, b) => b.bytes - a.bytes);
+  const totalPrecachedBytes = files.reduce((sum, f) => (f.precached ? sum + f.bytes : sum), 0);
   return {
     budgetBytes,
     overBudget: bySize.filter((f) => f.bytes > budgetBytes),
     largest: bySize[0] ?? null,
+    totalPrecachedBytes,
+    totalBudgetBytes: totalLimitBytes,
+    totalOverBudget: totalPrecachedBytes > totalLimitBytes,
   };
 }

@@ -199,7 +199,9 @@ describe('parseDocument', () => {
     }
   });
 
-  it('requires id to be a non-empty string', () => {
+  it('requires id to be a non-empty string bounded at 128 characters', () => {
+    expect(parseDocument(document({}, [space({ id: 'i'.repeat(128) })]), ORIGIN).ok).toBe(true);
+    expect(parseDocument(document({}, [space({ id: 'i'.repeat(129) })]), ORIGIN)).toEqual({ ok: false, reason: 'invalid' });
     expect(parseDocument(document({}, [space({ id: '' })]), ORIGIN)).toEqual({ ok: false, reason: 'invalid' });
     expect(parseDocument(document({}, [space({ id: 3 })]), ORIGIN)).toEqual({ ok: false, reason: 'invalid' });
     expect(parseDocument(document({}, [space({ id: undefined })]), ORIGIN)).toEqual({ ok: false, reason: 'invalid' });

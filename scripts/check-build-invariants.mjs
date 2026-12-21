@@ -24,6 +24,7 @@
  *   node scripts/check-build-invariants.mjs --dist packages/web/dist
  *   node scripts/check-build-invariants.mjs --desktop-dir data/desktop [--strict-versions] [--no-verify-files]
  */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,12 +36,21 @@ export const FORBIDDEN_PRECACHE_PATTERNS = [
   { name: 'DesktopDownloadPanel', re: /(?:^|\/)DesktopDownloadPanel[^/]*$/i },
   { name: 'version.json', re: /(?:^|\/)version\.json$/i },
   { name: 'camera-effects/', re: /(?:^|\/)camera-effects\//i },
+  { name: 'mascot/live25d/', re: /(?:^|\/)mascot\/live25d\//i },
 ];
 
 export const REQUIRED_DENYLIST_PREFIXES = ['api', 'ws', 'uploads', 'desktop'];
 
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const SHA256_RE = /^[a-f0-9]{64}$/i;
+
+function sha256HexFile(filePath) {
+  return createHash('sha256').update(readFileSync(filePath)).digest('hex');
+}
+
+function sha512Base64File(filePath) {
+  return createHash('sha512').update(readFileSync(filePath)).digest('base64');
+}
 
 /**
  * Parse precache URLs from Workbox's `precacheAndRoute([...])` call.
@@ -145,6 +155,33 @@ export function validateServiceWorker(swSource) {
 }
 
 /**
+ * Validate `dist/sw-rollover.js` (if present): any `skipWaiting()` call must be
+ * guarded by a marker cache check (`caches.has(...)`), and `activate` must
+ * persist that marker cache so browsers do not trigger unprompted mid-call
+ * takeovers on subsequent updates.
+ */
+export function validateSwRollover(rolloverSource) {
+  const errors = [];
+  const skipRe = /\bskipWaiting\s*\(/g;
+  let match;
+  while ((match = skipRe.exec(rolloverSource)) !== null) {
+    const start = Math.max(0, match.index - 320);
+    const contextBefore = rolloverSource.slice(start, match.index);
+    const guardedByMarkerCache = /\bcaches\.has\s*\(/.test(contextBefore);
+    if (!guardedByMarkerCache) {
+      const snippet = rolloverSource.slice(Math.max(0, match.index - 40), match.index + 30);
+      errors.push(`sw-rollover.js skipWaiting() is not guarded by caches.has(...) marker check near: ${snippet}`);
+    }
+  }
+  const hasActivateMarker =
+    /addEventListener\s*\(\s*["']activate["'][\s\S]*?\bcaches\.open\s*\(/.test(rolloverSource);
+  if (!hasActivateMarker) {
+    errors.push('sw-rollover.js is missing an activate listener that writes the protocol marker cache');
+  }
+  return { errors };
+}
+
+/**
  * Validate `packages/web/dist/version.json` payload.
  */
 export function validateVersionJson(rawText, expectedVersion = null) {
@@ -198,10 +235,18 @@ function validateArtifactRef(label, ref, feedDir, verifyFiles, errors) {
     const target = path.join(feedDir, ref.filename);
     if (!existsSync(target)) {
       errors.push(`${label}: referenced file missing on disk: ${ref.filename}`);
-    } else if (typeof ref.size === 'number') {
-      const actualSize = statSync(target).size;
-      if (actualSize !== ref.size) {
-        errors.push(`${label}: size mismatch for ${ref.filename} (feed=${ref.size}, disk=${actualSize})`);
+    } else {
+      if (typeof ref.size === 'number') {
+        const actualSize = statSync(target).size;
+        if (actualSize !== ref.size) {
+          errors.push(`${label}: size mismatch for ${ref.filename} (feed=${ref.size}, disk=${actualSize})`);
+        }
+      }
+      if (typeof ref.sha256 === 'string' && SHA256_RE.test(ref.sha256)) {
+        const actualSha256 = sha256HexFile(target);
+        if (actualSha256.toLowerCase() !== ref.sha256.toLowerCase()) {
+          errors.push(`${label}: sha256 mismatch for ${ref.filename} (feed=${ref.sha256}, disk=${actualSha256})`);
+        }
       }
     }
   }
@@ -309,6 +354,12 @@ export function validateDesktopFeeds(feedDir, opts = {}) {
             errors.push(`${name}: size mismatch for ${artifact} (yml=${expectedSize}, disk=${actualSize})`);
           }
         }
+        if (sha512 && sha512.length >= 40) {
+          const actualSha512 = sha512Base64File(target);
+          if (actualSha512 !== sha512) {
+            errors.push(`${name}: sha512 mismatch for ${artifact} (yml=${sha512}, disk=${actualSha512})`);
+          }
+        }
       }
     }
   }
@@ -394,6 +445,13 @@ function main() {
     const swRes = validateServiceWorker(readFileSync(swPath, 'utf8'));
     errors.push(...swRes.errors);
     console.log(`[build-invariants] sw.js checked (${swRes.precacheCount} precached entries).`);
+  }
+
+  const swRolloverPath = path.join(opts.distDir, 'sw-rollover.js');
+  if (existsSync(swRolloverPath)) {
+    const rolloverRes = validateSwRollover(readFileSync(swRolloverPath, 'utf8'));
+    errors.push(...rolloverRes.errors);
+    console.log('[build-invariants] sw-rollover.js checked.');
   }
 
   const versionJsonPath = path.join(opts.distDir, 'version.json');

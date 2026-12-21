@@ -33,8 +33,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Axon Servidor")]
 [assembly: AssemblyProduct("Axon Servidor")]
 [assembly: AssemblyDescription("Instala, configura e gerencia o seu servidor Axon")]
-[assembly: AssemblyVersion("1.8.13.0")]
-[assembly: AssemblyFileVersion("1.8.13.0")]
+[assembly: AssemblyVersion("1.8.14.0")]
+[assembly: AssemblyFileVersion("1.8.14.0")]
 
 /// <summary>
 /// Versao real do Windows. Environment.OSVersion mente sem manifesto de
@@ -1202,7 +1202,10 @@ internal sealed class Janela : Form
         var th = new Thread(delegate()
         {
             foreach (string d in alvo)
+            {
+                if (!Instalacao.NomeDistroValido(d)) continue;
                 Instalacao.RodaWslSilencioso("--terminate \"" + d + "\"", 6000);
+            }
             UI(delegate { ExecutaPreVooAsync(); });
         });
         th.IsBackground = true;
@@ -1419,7 +1422,7 @@ internal sealed class Janela : Form
         Log("Pasta de instalação: " + _pasta);
         if (!Instalacao.Iguais(origem, _pasta))
         {
-            Instalacao.GarantePastaSegura(_pasta);
+            Instalacao.GarantePastaSegura(_pasta, Log);
             Status("Instalando o Axon Servidor…", "Copiando para " + _pasta + " (só na primeira vez ou numa atualização).");
             Instalacao.Copia(origem, _pasta, delegate(int pct) { Progresso(pct); });
             Progresso(-1);
@@ -1761,6 +1764,18 @@ internal static class Instalacao
         return lista.OrderByDescending(x => x.LivreBytes).ToList();
     }
 
+    public static string SanitizaValorConf(string bruto)
+    {
+        if (string.IsNullOrEmpty(bruto)) return "";
+        return Regex.Replace(bruto, @"[\x00-\x1f\x7f\u0085\u2028\u2029""'`$;\\|&<>]", "").Trim();
+    }
+
+    public static bool NomeDistroValido(string nome)
+    {
+        return !string.IsNullOrEmpty(nome) &&
+               Regex.IsMatch(nome, @"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$");
+    }
+
     /// <summary>Atualiza chaves em axon.conf preservando todos os comentarios existentes.</summary>
     public static void AtualizaAxonConf(string pasta, IDictionary<string, string> valores)
     {
@@ -1773,6 +1788,7 @@ internal static class Instalacao
         var aplicadas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var saida = new List<string>(linhas.Length + valores.Count);
         var chaveRe = new Regex(@"^\s*([A-Z0-9_]+)\s*=", RegexOptions.Compiled);
+        var chaveValidaRe = new Regex(@"^[A-Z0-9_]+$", RegexOptions.Compiled);
 
         foreach (string linha in linhas)
         {
@@ -1783,7 +1799,7 @@ internal static class Instalacao
                 string novoValor;
                 if (valores.TryGetValue(chave, out novoValor))
                 {
-                    string seguro = (novoValor ?? "").Replace("\r", "").Replace("\n", "");
+                    string seguro = SanitizaValorConf(novoValor);
                     saida.Add(chave + "=" + seguro);
                     aplicadas.Add(chave);
                     continue;
@@ -1795,7 +1811,8 @@ internal static class Instalacao
         foreach (var par in valores)
         {
             if (aplicadas.Contains(par.Key)) continue;
-            string seguro = (par.Value ?? "").Replace("\r", "").Replace("\n", "");
+            if (!chaveValidaRe.IsMatch(par.Key)) continue;
+            string seguro = SanitizaValorConf(par.Value);
             saida.Add(par.Key + "=" + seguro);
         }
 
@@ -1819,7 +1836,7 @@ internal static class Instalacao
         foreach (string bruto in saida.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
             string nome = bruto.Replace("\0", "").Trim();
-            if (nome.Length == 0) continue;
+            if (!NomeDistroValido(nome)) continue;
             if (string.Equals(nome, "axon-portatil", StringComparison.OrdinalIgnoreCase)) continue;
             lista.Add(nome);
         }
@@ -1892,6 +1909,11 @@ internal static class Instalacao
 
     public static void GarantePastaSegura(string pasta)
     {
+        GarantePastaSegura(pasta, null);
+    }
+
+    public static void GarantePastaSegura(string pasta, Action<string> log)
+    {
         string cheia = Path.GetFullPath(pasta);
         if (Directory.Exists(cheia))
         {
@@ -1922,7 +1944,12 @@ internal static class Instalacao
                     }
                 }
             }
-            catch { }
+            catch (Exception e)
+            {
+                string aviso = "Aviso: não foi possível restringir permissões (ACL) da pasta \"" + cheia + "\": " + e.Message;
+                if (log != null) log(aviso);
+                else Trace.WriteLine(aviso);
+            }
         }
     }
 

@@ -33,6 +33,10 @@ const btnOn = `${btnBase} control-btn-on`;
 const btnAlert = `${btnBase} control-btn-alert`;
 const btnHeld = `${btnBase} control-btn-held`;
 
+function setWindowDocumentTitle(win: Window, title: string): void {
+  win.document.title = title;
+}
+
 /**
  * Owns the call mini window (see utils/callMiniWindow.ts): opens it when the
  * user leaves the app during a call, folds an automatically opened one away
@@ -226,9 +230,12 @@ function CallMiniWindowView() {
   // Give a locked camera/stream window a clear OS title for alt-tab and 2nd monitors.
   useEffect(() => {
     if (!pipWindow || pipWindow.closed) return;
-    pipWindow.document.title = lockedTarget && displayParticipant
-      ? `${displayName} — ${document.title}`
-      : document.title;
+    setWindowDocumentTitle(
+      pipWindow,
+      lockedTarget && displayParticipant
+        ? `${displayName} — ${document.title}`
+        : document.title,
+    );
   }, [pipWindow, lockedTarget, displayParticipant, displayName]);
 
   const channelLabel = useMemo(() => {

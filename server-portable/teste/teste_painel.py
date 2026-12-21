@@ -951,5 +951,211 @@ class TestLogsDiagnosticoDesligar(PainelTestBase):
         self.assertNotIn('segredo123456', res)
 
 
+class TestRegressoesHardening(PainelTestBase):
+    def test_backup_baixar_erro_apos_cabecalhos_nao_emite_json_500(self):
+        import io
+        import socket as sock_mod
+
+        db_ativo = self.raiz / 'data' / 'backspace.db'
+        _cria_sqlite_valido(db_ativo, linhas=3)
+        criado = painel.cria_backup_sqlite('manual', manter_max=10)
+        bk_id = criado['id']
+
+        # 1. Falha APOS end_headers() (durante copyfileobj): nao pode escrever HTTP 500 nem JSON no stream
+        def fake_copy_fail(src, dst, *args, **kwargs):
+            dst.write(src.read(16))
+            dst.flush()
+            raise OSError('falha de leitura no meio do envio')
+
+        stderr_buf = io.StringIO()
+        with mock.patch.object(painel.shutil, 'copyfileobj', side_effect=fake_copy_fail), \
+             mock.patch.object(painel.sys, 'stderr', stderr_buf):
+            s = sock_mod.create_connection(('127.0.0.1', self.painel_port), timeout=5)
+            try:
+                req_raw = (
+                    f'GET /api/backups/baixar?id={bk_id} HTTP/1.1\r\n'
+                    f'Host: 127.0.0.1:{self.painel_port}\r\n'
+                    f'X-Painel-Token: {TOKEN_TESTE}\r\n'
+                    f'Connection: close\r\n\r\n'
+                ).encode('ascii')
+                s.sendall(req_raw)
+                chunks = []
+                while True:
+                    data = s.recv(4096)
+                    if not data:
+                        break
+                    chunks.append(data)
+            finally:
+                s.close()
+
+        bruto = b''.join(chunks)
+        self.assertTrue(bruto.startswith(b'HTTP/1.0 200 OK\r\n') or bruto.startswith(b'HTTP/1.1 200 OK\r\n'))
+        self.assertIn(b'SQLite format 3\x00', bruto)
+        self.assertNotIn(b'HTTP/1.0 500', bruto)
+        self.assertNotIn(b'HTTP/1.1 500', bruto)
+        self.assertNotIn(b'"erro"', bruto)
+        self.assertIn('erro ao enviar backup', stderr_buf.getvalue())
+
+        # 2. Falha ANTES de end_headers() (ao abrir o arquivo): devolve JSON 500 limpo
+        real_open = open
+        alvo_db = str((self.raiz / 'backups' / bk_id / 'backspace.db').resolve())
+
+        def fake_open_fail(file, *args, **kwargs):
+            if str(Path(file).resolve()) == alvo_db:
+                raise PermissionError('sem permissao de leitura')
+            return real_open(file, *args, **kwargs)
+
+        with mock.patch('builtins.open', side_effect=fake_open_fail):
+            code_err, hdrs_err, raw_err = self.req('GET', f'/api/backups/baixar?id={bk_id}')
+        self.assertEqual(code_err, 500)
+        self.assertIn('application/json', hdrs_err.get('content-type', ''))
+        self.assertIn('falha ao ler backup', json.loads(raw_err)['erro'])
+
+    def test_backups_criar_serializado_com_tarefas_ativas(self):
+        db_ativo = self.raiz / 'data' / 'backspace.db'
+        _cria_sqlite_valido(db_ativo, linhas=3)
+
+        # Se outra tarefa ja esta rodando -> 409 sem criar backup
+        antes = {b['id'] for b in painel.lista_backups()}
+        with painel._trava:
+            painel._tarefa['rodando'] = True
+        code_busy, _, raw_busy = self.req('POST', '/api/backups/criar', {})
+        self.assertEqual(code_busy, 409)
+        self.assertIn('erro', json.loads(raw_busy))
+        self.assertEqual({b['id'] for b in painel.lista_backups()}, antes)
+        with painel._trava:
+            painel._tarefa['rodando'] = False
+
+        # Durante criacao de backup em curso, segunda chamada concorrente tambem recebe 409
+        entrou = threading.Event()
+        libera = threading.Event()
+        real_cria = painel.cria_backup_sqlite
+
+        def cria_lento(*args, **kwargs):
+            entrou.set()
+            libera.wait(timeout=5)
+            return real_cria(*args, **kwargs)
+
+        res_primeiro: dict = {}
+
+        def faz_primeiro():
+            res_primeiro['resp'] = self.req('POST', '/api/backups/criar', {})
+
+        with mock.patch.object(painel, 'cria_backup_sqlite', side_effect=cria_lento):
+            th = threading.Thread(target=faz_primeiro)
+            th.start()
+            self.assertTrue(entrou.wait(timeout=5))
+            code_conc, _, _ = self.req('POST', '/api/backups/criar', {})
+            self.assertEqual(code_conc, 409)
+            libera.set()
+            th.join(timeout=5)
+
+        self.assertEqual(res_primeiro['resp'][0], 201)
+        with painel._trava:
+            self.assertFalse(painel._tarefa['rodando'])
+
+    def test_restaurar_segura_trava_durante_pre_backup_sem_toctou(self):
+        db_ativo = self.raiz / 'data' / 'backspace.db'
+        _cria_sqlite_valido(db_ativo, linhas=3)
+        criado = painel.cria_backup_sqlite('manual', manter_max=10)
+        ok_proc = subprocess.CompletedProcess(['docker'], 0, '', '')
+
+        real_cria = painel.cria_backup_sqlite
+        observado: dict = {}
+
+        def cria_com_sonda(*args, **kwargs):
+            with painel._trava:
+                observado['rodando_no_pre_backup'] = painel._tarefa['rodando']
+            observado['backup_concorrente_status'] = self.req('POST', '/api/backups/criar', {})[0]
+            observado['restore_concorrente_status'] = self.req(
+                'POST', '/api/backups/restaurar', {'id': criado['id'], 'confirmar': True}
+            )[0]
+            return real_cria(*args, **kwargs)
+
+        with mock.patch.object(painel, 'cria_backup_sqlite', side_effect=cria_com_sonda), \
+             mock.patch.object(painel.subprocess, 'run', return_value=ok_proc):
+            code, _, _ = self.req('POST', '/api/backups/restaurar', {'id': criado['id'], 'confirmar': True})
+            self.assertEqual(code, 202)
+            for _ in range(50):
+                with painel._trava:
+                    if not painel._tarefa['rodando']:
+                        break
+                time.sleep(0.05)
+
+        self.assertTrue(observado.get('rodando_no_pre_backup'))
+        self.assertEqual(observado.get('backup_concorrente_status'), 409)
+        self.assertEqual(observado.get('restore_concorrente_status'), 400)
+        with painel._trava:
+            self.assertTrue(painel._tarefa['ok'])
+
+        # Se ocorrer erro inesperado antes de iniciar thread, a trava deve ser liberada
+        with mock.patch.object(painel, '_dados_origem', side_effect=OSError('falha io')):
+            code_err, _, _ = self.req('POST', '/api/backups/restaurar', {'id': criado['id'], 'confirmar': True})
+        self.assertEqual(code_err, 500)
+        with painel._trava:
+            self.assertFalse(painel._tarefa['rodando'])
+
+    def test_link_novo_nao_derruba_tunel_quando_ocupado(self):
+        with painel._trava:
+            painel._tarefa['rodando'] = True
+        with mock.patch.object(painel, 'docker') as mock_docker, \
+             mock.patch.object(painel.subprocess, 'Popen') as mock_popen:
+            code_busy, _, _ = self.req('POST', '/api/link/novo', {})
+        self.assertEqual(code_busy, 400)
+        mock_docker.assert_not_called()
+        mock_popen.assert_not_called()
+
+        with painel._trava:
+            painel._tarefa['rodando'] = False
+        with mock.patch.object(painel, 'docker') as mock_docker, \
+             mock.patch.object(painel, 'roda_tarefa', return_value=True) as mock_roda:
+            code_ok, _, raw_ok = self.req('POST', '/api/link/novo', {})
+        self.assertEqual(code_ok, 202)
+        self.assertEqual(json.loads(raw_ok), {'ok': True})
+        mock_docker.assert_not_called()
+        mock_roda.assert_called_once()
+        cmd = mock_roda.call_args[0][1]
+        self.assertIn('docker rm -f axon-link', ' '.join(cmd))
+
+    def test_config_infra_ocupado_nao_mente_reiniciando_true(self):
+        with painel._trava:
+            painel._tarefa['rodando'] = True
+        code, _, raw = self.req('POST', '/api/config', {'KOMODO': 'sim'})
+        self.assertEqual(code, 409)
+        dados = json.loads(raw)
+        self.assertFalse(dados['reiniciando'])
+        self.assertTrue(dados['reinicioPendente'])
+        self.assertTrue(dados['salvo'])
+        self.assertIn('acao rodando', dados['erro'])
+        self.assertEqual(painel.le_conf().get('KOMODO'), 'sim')
+
+    def test_le_env_preserva_espacos_em_senhas(self):
+        env_arq = self.raiz / 'teste-espacos.env'
+        env_arq.write_bytes(
+            b'ADMIN_SENHA=  senha com espacos  \n'
+            b'QUOTED="  com aspas  "\n'
+            b"SINGLE='  simples  '\n"
+            b'UNMATCHED="so-uma-aspa\n'
+            b'CRLF=  valor crlf  \r\n'
+        )
+        lido = painel.le_env(env_arq)
+        self.assertEqual(lido['ADMIN_SENHA'], '  senha com espacos  ')
+        self.assertEqual(lido['QUOTED'], '  com aspas  ')
+        self.assertEqual(lido['SINGLE'], '  simples  ')
+        self.assertEqual(lido['UNMATCHED'], '"so-uma-aspa')
+        self.assertEqual(lido['CRLF'], '  valor crlf  ')
+
+        # Round-trip completo em reconectar_admin + _login_admin com senha com espacos nas pontas
+        senha_espacada = '  Senha Espacada! 2026  '
+        self.upstream_state.admin_password = senha_espacada
+        code_rec, _, _ = self.req('POST', '/api/admin/reconectar', {'senha': senha_espacada})
+        self.assertEqual(code_rec, 200)
+        self.assertEqual(painel.le_env(self.raiz / 'segredos.env')['ADMIN_SENHA'], senha_espacada)
+        with painel._trava:
+            painel._token_cache.update(token='', quando=0.0, user_id='')
+        tok, _ = painel._login_admin()
+        self.assertEqual(tok, self.upstream_state.admin_token)
+
+
 if __name__ == '__main__':
     unittest.main()

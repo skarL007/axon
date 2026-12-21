@@ -109,57 +109,31 @@ async function limitByAddress(request: Request, env: Env): Promise<Response | nu
 }
 
 /**
- * Reads the ping body under `MAX_PING_BYTES`. A `Content-Length` over the cap
- * is refused without reading; otherwise the body is read in full and measured
- * afterwards, so a lying or absent header changes nothing. The code-unit
- * check is the cheap one and never over-rejects, since a string of N code
- * units encodes to at least N bytes; the encoded measurement decides.
- */
-async function readPingBody(request: Request): Promise<string | null> {
-  const declared = request.headers.get('content-length');
-  if (declared !== null && /^\d+$/.test(declared) && Number(declared) > MAX_PING_BYTES) return null;
-  const text = await request.text();
-  if (text.length > MAX_PING_BYTES) return null;
-  if (new TextEncoder().encode(text).byteLength > MAX_PING_BYTES) return null;
-  return text;
-}
-
-/** The `origin` field of a ping body that is `{ schema: 1, origin: string }`, else null. */
-function pingOrigin(text: string): unknown {
-  let parsed: unknown;
-  try { parsed = JSON.parse(text); } catch { return null; }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
-  const body = parsed as Record<string, unknown>;
-  if (body['schema'] !== 1) return null;
-  return body['origin'] ?? null;
-}
-
-/**
- * Reads a response body as text under `MAX_DOCUMENT_BYTES`, ping step 5.
+ * Reads a request or response body as text under `maxBytes`.
  *
  * `Content-Length` is checked first, so a body that announces itself as too
  * large costs nothing. Then the body is read chunk by chunk and the stream is
- * cancelled the moment the running total passes the cap, so an instance that
- * streams a gigabyte makes the hub hold at most the cap plus one chunk.
- * `response.text()` would buffer the whole thing before anything could be
- * measured. Returns null when the cap was passed.
+ * cancelled the moment the running total passes the cap, so an abusive sender
+ * or upstream instance that streams megabytes makes the hub hold at most the
+ * cap plus one chunk. `text()` would buffer the whole body before anything
+ * could be measured. Returns null when the cap was passed.
  */
-async function readBounded(response: Response): Promise<string | null> {
-  const declared = response.headers.get('content-length');
-  if (declared !== null && /^\d+$/.test(declared) && Number(declared) > MAX_DOCUMENT_BYTES) {
-    await response.body?.cancel();
+async function readBounded(source: Request | Response, maxBytes: number): Promise<string | null> {
+  const declared = source.headers.get('content-length');
+  if (declared !== null && /^\d+$/.test(declared) && Number(declared) > maxBytes) {
+    await source.body?.cancel();
     return null;
   }
-  if (response.body === null) return '';
+  if (source.body === null) return '';
 
-  const reader = response.body.getReader();
+  const reader = source.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > MAX_DOCUMENT_BYTES) {
+    if (total > maxBytes) {
       await reader.cancel();
       return null;
     }
@@ -173,6 +147,21 @@ async function readBounded(response: Response): Promise<string | null> {
     offset += chunk.byteLength;
   }
   return new TextDecoder().decode(bytes);
+}
+
+/** Reads the ping body under `MAX_PING_BYTES` via the bounded streaming reader. */
+async function readPingBody(request: Request): Promise<string | null> {
+  return readBounded(request, MAX_PING_BYTES);
+}
+
+/** The `origin` field of a ping body that is `{ schema: 1, origin: string }`, else null. */
+function pingOrigin(text: string): unknown {
+  let parsed: unknown;
+  try { parsed = JSON.parse(text); } catch { return null; }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+  const body = parsed as Record<string, unknown>;
+  if (body['schema'] !== 1) return null;
+  return body['origin'] ?? null;
 }
 
 /**
@@ -205,7 +194,7 @@ async function fetchDocument(
   }
   let text: string | null;
   try {
-    text = await readBounded(response);
+    text = await readBounded(response, MAX_DOCUMENT_BYTES);
   } catch {
     return { ok: false, reason: 'unreachable' };
   }
@@ -268,6 +257,30 @@ function clampInteger(raw: string | null, fallback: number, min: number, max: nu
   return Math.min(max, Math.max(min, parsed));
 }
 
+/**
+ * Parses `GET /v1/spaces` query parameters and builds the canonical cache key
+ * URL containing only sorted known query parameters (`limit`, `offset`, `q`).
+ * Unknown query parameters (e.g. `?junk=1`) and out-of-range values collapse
+ * onto the same key so callers cannot bypass `caches.default` to force D1 scans.
+ */
+export function normalizeFeedParams(requestUrl: string): {
+  q: string;
+  limit: number;
+  offset: number;
+  cacheKeyUrl: string;
+} {
+  const parsed = new URL(requestUrl);
+  const q = (parsed.searchParams.get('q') ?? '').trim().slice(0, FEED_QUERY_MAX_CHARS);
+  const limit = clampInteger(parsed.searchParams.get('limit'), FEED_LIMIT_DEFAULT, FEED_LIMIT_MIN, FEED_LIMIT_MAX);
+  const offset = clampInteger(parsed.searchParams.get('offset'), FEED_OFFSET_MIN, FEED_OFFSET_MIN, FEED_OFFSET_MAX);
+
+  const canonical = new URL('/v1/spaces', parsed.origin);
+  canonical.searchParams.set('limit', String(limit));
+  canonical.searchParams.set('offset', String(offset));
+  canonical.searchParams.set('q', q);
+  return { q, limit, offset, cacheKeyUrl: canonical.href };
+}
+
 function toEntry(row: FeedRow): FeedEntry {
   return {
     origin: row.origin,
@@ -289,29 +302,26 @@ function toEntry(row: FeedRow): FeedEntry {
  * `GET /v1/spaces`. Out-of-range values are clamped rather than rejected, the
  * same rule the instance proxy applies before it forwards a query, so the
  * two agree on what a request means. The answer goes through
- * `caches.default`: a `Cache-Control` header alone does not put a Worker
- * response in Cloudflare's cache, and the feed is read by every instance's
- * proxy once a minute per distinct query.
+ * `caches.default` using a normalized cache key URL (only known sorted query
+ * params), checked before consuming `RATE_LIMITER` so cached hits never
+ * exhaust an address's budget or touch D1.
  */
 async function handleFeed(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const limited = await limitByAddress(request, env);
-  if (limited !== null) return limited;
-
+  const { q, limit, offset, cacheKeyUrl } = normalizeFeedParams(request.url);
   const cache = caches.default;
-  const cached = await cache.match(request);
+  const cacheKey = new Request(cacheKeyUrl, { method: 'GET' });
+  const cached = await cache.match(cacheKey);
   if (cached !== undefined) return cached;
 
-  const { searchParams } = new URL(request.url);
-  const q = (searchParams.get('q') ?? '').trim().slice(0, FEED_QUERY_MAX_CHARS);
-  const limit = clampInteger(searchParams.get('limit'), FEED_LIMIT_DEFAULT, FEED_LIMIT_MIN, FEED_LIMIT_MAX);
-  const offset = clampInteger(searchParams.get('offset'), FEED_OFFSET_MIN, FEED_OFFSET_MIN, FEED_OFFSET_MAX);
+  const limited = await limitByAddress(request, env);
+  if (limited !== null) return limited;
 
   const rows = await feed(env.DB, { q, limit, offset, since: Date.now() - FEED_CUTOFF_MS });
   const response = json(200, { schema: 1, spaces: rows.map(toEntry) }, {
     'cache-control': `public, max-age=${FEED_CACHE_SECONDS}`,
     'x-content-type-options': 'nosniff',
   });
-  ctx.waitUntil(cache.put(request, response.clone()));
+  ctx.waitUntil(cache.put(cacheKey, response.clone()));
   return response;
 }
 

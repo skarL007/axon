@@ -2,7 +2,7 @@
 
 > **Plataforma de comunicação auto-hospedada de código aberto (GNU AGPL-3.0-only)** — Voz e Vídeo até 4K (LiveKit WebRTC), Watch Party colaborativo multi-link, Modo Estudo em Grupo, Monitor de Recursos (CPU/RAM/GPU), PWA com atualização em 1 F5, Desktop endurecido e Servidor Portátil em 1 clique.
 
-**Versão em PDF editorial (8 páginas ilustradas):** [`Axon-Guia-Completo-v1.8.7.pdf`](Axon-Guia-Completo-v1.8.7.pdf)  
+**Versão em PDF editorial (10 páginas ilustradas):** [`Axon-Guia-Completo-v1.8.9.pdf`](Axon-Guia-Completo-v1.8.9.pdf)  
 **Repositório oficial e Releases:** `https://github.com/skarL007/axon`
 
 ---

@@ -9,8 +9,7 @@ does not have to reconstruct the argument from a pull request thread.
 An ADR is written before implementation, as the outcome of a design proposal
 issue (see "Design before code" in `CONTRIBUTING.md`). Not every proposal needs
 one; a maintainer asks for an ADR when the decision is large enough that its
-reasoning should outlive the pull request. The mobile client architecture is
-the first example (#125).
+reasoning should outlive the pull request.
 
 ## When an ADR is required
 
@@ -85,6 +84,4 @@ must now follow. Include what is deliberately not tested or not supported.
 
 | Number | Title | Status |
 |---|---|---|
-| 0001 | Mobile client architecture (#125) | Proposed |
-| 0001 | DM conversation identity (#345) | Proposed |
-| 0003 | Self-hosted voice node: LiveKit on WSL2 mirrored with adaptive netwatch | Accepted |
+| 0002 | [DM conversation identity](0002-dm-conversation-identity.md) | Accepted |

@@ -5,7 +5,7 @@ import { getDb, getRawDb, schema } from '../db/index.js';
 import { authenticate } from '../utils/auth.js';
 import { markDirectoryDirty } from '../directory/state.js';
 import { generateSnowflake } from '../utils/snowflake.js';
-import { isMember, isSpaceOwner, isBanned, hasPermission, computePermissions, PermissionBits } from '../utils/permissions.js';
+import { isMember, isSpaceOwner, isBanned, hasPermission, computePermissions, isCategoryVisibleToUser, PermissionBits } from '../utils/permissions.js';
 import { DEFAULT_EVERYONE_PERMISSIONS, ALL_PERMISSIONS, permissionsToString, stringToPermissions, roleBitsChangeRefusal, type HeldBitsRefusal } from '@backspace/shared/src/permissions.js';
 import crypto from 'crypto';
 import { connectionManager } from '../ws/handler.js';
@@ -162,6 +162,15 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: CreateSpaceRequest }>('/api/spaces', {
     preHandler: authenticate,
   }, async (request, reply) => {
+    const db = getDb();
+    const caller = db.select({ isGuest: schema.users.isGuest })
+      .from(schema.users)
+      .where(eq(schema.users.id, request.userId))
+      .get();
+    if (caller?.isGuest === 1) {
+      return sendError(reply, 403, 'guest_not_allowed');
+    }
+
     const { name, icon, banner, avatarColor, visibility, description } = request.body;
 
     if (!name || typeof name !== 'string') {
@@ -195,7 +204,6 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       return sendError(reply, claimedBanner.status, claimedBanner.code);
     }
 
-    const db = getDb();
     const spaceId = generateSnowflake();
     const textCategoryId = generateSnowflake();
     const voiceCategoryId = generateSnowflake();
@@ -419,15 +427,6 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
-    const categories: ChannelCategory[] = categoryRows.map(c => ({
-      id: c.id,
-      spaceId: c.spaceId,
-      name: c.name,
-      position: c.position ?? 0,
-      isPrivate: privateCategoryIds.has(c.id),
-      createdAt: c.createdAt,
-    }));
-
     // Compute space-level permissions for the requesting user
     const spacePerms = computePermissions(request.userId, id);
 
@@ -448,9 +447,11 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
 
     // Filter channels by VIEW_CHANNEL permission and attach per-channel myPermissions
     const visibleChannels: (Channel & { isPrivate: boolean; myPermissions: string })[] = [];
+    const visibleChannelCategoryIds = new Set<string>();
     for (const ch of channels) {
       const perms = computePermissions(request.userId, id, ch.id);
       if ((perms & PermissionBits.VIEW_CHANNEL) !== 0n) {
+        if (ch.categoryId) visibleChannelCategoryIds.add(ch.categoryId);
         visibleChannels.push({
           ...rowToChannel(ch),
           isPrivate: privateChannelIds.has(ch.id),
@@ -458,6 +459,19 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
         });
       }
     }
+
+    // Filter categories: only return categories the user can view (VIEW_CHANNEL
+    // on the category itself, or containing at least one visible channel).
+    const categories: ChannelCategory[] = categoryRows
+      .filter(c => isCategoryVisibleToUser(request.userId, id, c.id, visibleChannelCategoryIds))
+      .map(c => ({
+        id: c.id,
+        spaceId: c.spaceId,
+        name: c.name,
+        position: c.position ?? 0,
+        isPrivate: privateCategoryIds.has(c.id),
+        createdAt: c.createdAt,
+      }));
 
     const canManageRoles = (spacePerms & PermissionBits.MANAGE_ROLES) !== 0n;
 
@@ -573,7 +587,8 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
     }
 
     // Guest invite access is opt-in and incompatible with approval-gated
-    // ('request') spaces: refuse enabling it when visibility is 'request', and
+    // ('request') spaces or closed instance registration: refuse enabling it
+    // when visibility is 'request' or when registrationOpen is false, and
     // auto-clear it if a space switches to 'request'.
     if (allowGuestJoin !== undefined) {
       if (typeof allowGuestJoin !== 'boolean') {
@@ -581,6 +596,18 @@ export async function spaceRoutes(app: FastifyInstance): Promise<void> {
       }
       if (allowGuestJoin && resultingVisibility === 'request') {
         return sendError(reply, 400, 'join_request_required');
+      }
+      if (allowGuestJoin) {
+        const settingsRow = db.select({ registrationOpen: schema.instanceSettings.registrationOpen })
+          .from(schema.instanceSettings)
+          .where(eq(schema.instanceSettings.id, 1))
+          .get();
+        const registrationOpen = settingsRow?.registrationOpen !== null && settingsRow?.registrationOpen !== undefined
+          ? settingsRow.registrationOpen === 1
+          : config.registrationOpen;
+        if (!registrationOpen) {
+          return sendError(reply, 403, 'guest_not_allowed');
+        }
       }
       updates.allowGuestJoin = allowGuestJoin ? 1 : 0;
     }

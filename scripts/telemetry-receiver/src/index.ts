@@ -65,6 +65,42 @@ async function bearerMatches(header: string | null, expected: string | undefined
   return crypto.subtle.timingSafeEqual(presented, configured);
 }
 
+/**
+ * Reads a request body as text under `maxBytes`, cancelling the stream as soon
+ * as the running byte count exceeds the cap so an abusive sender cannot force
+ * the Worker to buffer megabytes via `request.text()`.
+ */
+async function readBounded(request: Request, maxBytes: number): Promise<string | null> {
+  const declared = request.headers.get('content-length');
+  if (declared !== null && /^\d+$/.test(declared) && Number(declared) > maxBytes) {
+    await request.body?.cancel();
+    return null;
+  }
+  if (request.body === null) return '';
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function handlePing(request: Request, env: Env): Promise<Response> {
   // Retired: the instances read 410 as "stop asking" and switch telemetry off.
   if (env.RETIRED === '1') return new Response(null, { status: 410 });
@@ -77,13 +113,8 @@ async function handlePing(request: Request, env: Env): Promise<Response> {
     if (!success) return new Response(null, { status: 429 });
   }
 
-  // The body is read in full and measured afterwards, so a lying or absent
-  // Content-Length changes nothing. This is the cheap check, over UTF-16 code
-  // units, and it never over-rejects: a string of N code units encodes to at
-  // least N bytes. `parsePing` then measures the encoded bytes, and that is
-  // the check that decides.
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return new Response(null, { status: 400 });
+  const text = await readBounded(request, MAX_BODY_BYTES);
+  if (text === null) return new Response(null, { status: 400 });
 
   const receivedAt = new Date().toISOString();
   const result = parsePing(text, receivedAt.slice(0, 10));
@@ -160,7 +191,7 @@ export default {
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'public, max-age=300',
           'x-content-type-options': 'nosniff',
-          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         },
       });
     }

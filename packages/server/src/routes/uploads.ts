@@ -52,12 +52,17 @@ export async function uploadRoutes(app: FastifyInstance): Promise<void> {
     } catch (err) {
       reply.header('Cache-Control', 'no-store');
       const code = (err as NodeJS.ErrnoException).code;
-      if (code === 'ENOENT' || code === 'ENOTDIR') return sendError(reply, 404, 'file_not_found');
+      if (code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR') return sendError(reply, 404, 'file_not_found');
       throw err;
     }
 
     try {
     const stat = await file.stat();
+    if (!stat.isFile()) {
+      await file.close();
+      reply.header('Cache-Control', 'no-store');
+      return sendError(reply, 404, 'file_not_found');
+    }
 
     // Get mimetype from DB, falling back to extension-based lookup for thumbnails/orphans.
     // Normalize away MIME parameters (e.g. `image/svg+xml; charset=utf-8`) before checking.

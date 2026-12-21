@@ -75,6 +75,22 @@ export function safeSharp(input: Buffer, opts?: SafeSharpOptions): Sharp {
 }
 
 /**
+ * Explicit allowlist of raster formats permitted for Sharp metadata probing
+ * and image processing. Rejects SVG, PDF, or unexpected libvips loaders even
+ * if leading-byte sniffing was bypassed.
+ */
+export const ALLOWED_RASTER_IMAGE_FORMATS = new Set([
+  'jpeg',
+  'png',
+  'webp',
+  'gif',
+  'avif',
+  'tiff',
+  'heif',
+  'bmp',
+]);
+
+/**
  * Inspect image header metadata safely without decoding all animated frames.
  * Throws if payload is SVG/XML, single-frame dimensions exceed
  * `SAFE_SHARP_MAX_PIXELS`, or (when `animated: true`) if frame count or total
@@ -94,6 +110,10 @@ export async function probeSafeImageMetadata(
     limitInputPixels: SAFE_SHARP_MAX_PIXELS,
     sequentialRead: true,
   }).metadata();
+
+  if (!meta.format || !ALLOWED_RASTER_IMAGE_FORMATS.has(meta.format)) {
+    throw new Error(`Unsupported or non-raster image format: ${meta.format ?? 'unknown'}`);
+  }
 
   const width = meta.width ?? 0;
   const pageHeight = meta.pageHeight ?? meta.height ?? 0;

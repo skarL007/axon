@@ -30,7 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
-import { Readable } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -1022,20 +1022,37 @@ function handleSizeRejection(
   }
 }
 
+class FileDownloadSizeExceededError extends Error {
+  constructor() {
+    super('Downloaded file exceeded maximum allowed upload size');
+    this.name = 'FileDownloadSizeExceededError';
+  }
+}
+
+export async function processFileQueueTickForTest(): Promise<void> {
+  return processFileQueueTick();
+}
+
 async function processFileQueueEntry(
   db: ReturnType<typeof getDb>,
   entry: typeof schema.federationFileQueue.$inferSelect,
   maxUploadSize: number,
   now: number,
 ): Promise<void> {
-  // SSRF protection: sourceUrl must start at the peer host; safeFetch below
-  // re-validates DNS and every redirect hop before downloading bytes.
+  // SSRF protection: sourceUrl must match the exact peerOrigin (scheme + host +
+  // port) AND reside under `/api/uploads/` with no traversal segments; safeFetch
+  // below re-validates DNS and forbids redirects.
   try {
-    const sourceHostname = new URL(entry.sourceUrl).hostname;
-    const peerHostname = new URL(entry.peerOrigin).hostname;
-    if (sourceHostname !== peerHostname) {
+    const parsedSource = new URL(entry.sourceUrl);
+    const parsedPeer = new URL(entry.peerOrigin);
+    if (
+      parsedSource.origin !== parsedPeer.origin ||
+      !parsedSource.pathname.startsWith('/api/uploads/') ||
+      parsedSource.pathname.includes('..') ||
+      parsedSource.pathname.includes('\\')
+    ) {
       console.warn(
-        `[federation-worker] SSRF blocked: sourceUrl hostname "${sourceHostname}" does not match peer origin "${peerHostname}" for file queue entry ${entry.id}`,
+        `[federation-worker] SSRF blocked: sourceUrl "${entry.sourceUrl}" does not match peer origin "${parsedPeer.origin}/api/uploads/..." for file queue entry ${entry.id}`,
       );
       db.update(schema.federationFileQueue)
         .set({
@@ -1057,7 +1074,7 @@ async function processFileQueueEntry(
     return;
   }
 
-  // Check file size against limit
+  // Check declared file size against limit
   if (entry.size > maxUploadSize) {
     db.update(schema.federationFileQueue)
       .set({
@@ -1075,6 +1092,7 @@ async function processFileQueueEntry(
 
   try {
     const response = await safeFetch(entry.sourceUrl, {
+      redirect: 'error',
       signal: AbortSignal.any([
         fileQueueAbortController.signal,
         AbortSignal.timeout(FILE_DOWNLOAD_TIMEOUT_MS),
@@ -1085,8 +1103,27 @@ async function processFileQueueEntry(
       throw new Error(`HTTP ${response.status} downloading file from ${entry.sourceUrl}`);
     }
 
-    // Generate a unique local filename using the same pattern as the upload route
-    const ext = path.extname(entry.originalName) || '';
+    // Early reject if upstream Content-Length exceeds maxUploadSize
+    const rawContentLength = response.headers?.get?.('content-length');
+    if (rawContentLength) {
+      const declaredLen = parseInt(rawContentLength, 10);
+      if (Number.isFinite(declaredLen) && declaredLen > maxUploadSize) {
+        try { await response.body.cancel(); } catch { /* ignore */ }
+        db.update(schema.federationFileQueue)
+          .set({
+            status: 'rejected',
+            rejectionReason: 'size_limit_exceeded',
+          })
+          .where(eq(schema.federationFileQueue.id, entry.id))
+          .run();
+        handleSizeRejection(db, entry, maxUploadSize, now);
+        return;
+      }
+    }
+
+    // Generate a unique local filename with a strictly sanitized alphanumeric extension
+    const rawExt = path.extname(entry.originalName || '').toLowerCase();
+    const ext = /^\.[a-z0-9]{1,16}$/.test(rawExt) ? rawExt : '';
     const localId = generateSnowflake();
     const localFilename = `${localId}${ext}`;
     const localPath = path.join(config.uploadDir, localFilename);
@@ -1094,15 +1131,39 @@ async function processFileQueueEntry(
     // Ensure upload directory exists
     fs.mkdirSync(config.uploadDir, { recursive: true });
 
-    // Stream the response body to disk
+    // Stream the response body to disk through a hard byte-counting Transform
+    // so a malicious peer lying about size cannot fill the disk before rejection.
+    let bytesWritten = 0;
+    const sizeLimiter = new Transform({
+      transform(chunk: Buffer, _encoding, callback) {
+        bytesWritten += chunk.length;
+        if (bytesWritten > maxUploadSize) {
+          callback(new FileDownloadSizeExceededError());
+          return;
+        }
+        callback(null, chunk);
+      },
+    });
+
     const nodeStream = Readable.fromWeb(response.body as ReadableStream);
     const writeStream = fs.createWriteStream(localPath);
 
     try {
-      await pipeline(nodeStream, writeStream);
+      await pipeline(nodeStream, sizeLimiter, writeStream);
     } catch (pipeErr) {
       // Clean up partial file on failure
       try { fs.unlinkSync(localPath); } catch { /* ignore cleanup errors */ }
+      if (pipeErr instanceof FileDownloadSizeExceededError) {
+        db.update(schema.federationFileQueue)
+          .set({
+            status: 'rejected',
+            rejectionReason: 'size_limit_exceeded',
+          })
+          .where(eq(schema.federationFileQueue.id, entry.id))
+          .run();
+        handleSizeRejection(db, entry, maxUploadSize, now);
+        return;
+      }
       throw pipeErr;
     }
 

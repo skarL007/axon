@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diffSources } from './sources.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const real = readFileSync(path.join(here, '../../../flatpak/node-sources.json'), 'utf8');
+const realSourcesPath = path.join(here, '../../../flatpak/node-sources.json');
+const hasRealSources = existsSync(realSourcesPath);
 
 const npm = (name: string, version: string) => ({
   type: 'file',
@@ -38,8 +39,15 @@ const BASE = [
 const text = (v: unknown) => JSON.stringify(v);
 
 describe('diffSources', () => {
-  it('parses the committed source list and reports nothing against itself', () => {
+  it.skipIf(!hasRealSources)('parses the committed source list and reports nothing against itself', () => {
+    const real = readFileSync(realSourcesPath, 'utf8');
     const diff = diffSources(real, real);
+    if (!diff.ok) throw new Error(diff.reason);
+    expect(diff.value).toEqual({ addedKnown: 0, changedData: 0, removed: 0, concerns: [] });
+  });
+
+  it('reports nothing when diffing a source list against itself', () => {
+    const diff = diffSources(text(BASE), text(BASE));
     if (!diff.ok) throw new Error(diff.reason);
     expect(diff.value).toEqual({ addedKnown: 0, changedData: 0, removed: 0, concerns: [] });
   });

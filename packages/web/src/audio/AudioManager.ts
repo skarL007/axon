@@ -39,6 +39,8 @@ export class AudioManager {
   private stereoMerger: ChannelMergerNode | null = null;
   private rnnoiseEnabled = false;
   private rnnoiseReady = false;
+  private rnnoiseDesired = false;
+  private rnnoiseLoadPromise: Promise<boolean> | null = null;
   private keepAliveOscillator: OscillatorNode | null = null;
 
   // Cached `getUserMedia` denial. After a NotAllowedError, subsequent
@@ -540,11 +542,11 @@ export class AudioManager {
     return (this.rnnoiseEnabled && this.rnnoiseNode) ? this.rnnoiseNode : this.inputGain!;
   }
 
-  async setRnnoiseEnabled(enabled: boolean): Promise<void> {
-    if (enabled === this.rnnoiseEnabled && this.rnnoiseReady) return;
-    if (!this.isInitialized) this.initContext();
+  private ensureRnnoiseLoaded(): Promise<boolean> {
+    if (this.rnnoiseReady && this.rnnoiseNode) return Promise.resolve(true);
+    if (this.rnnoiseLoadPromise) return this.rnnoiseLoadPromise;
 
-    if (enabled && !this.rnnoiseReady) {
+    const loadPromise = (async () => {
       try {
         console.log('[AudioManager] Loading RNNoise worklet...');
         await this.ctx!.audioWorklet.addModule(rnnoiseWorkletPath);
@@ -568,6 +570,7 @@ export class AudioManager {
 
         this.rnnoiseReady = true;
         console.log('[AudioManager] RNNoise worklet loaded and connected (mono→stereo via ChannelMerger)');
+        return true;
       } catch (err) {
         console.error('[AudioManager] Failed to load RNNoise worklet:', err);
         this.rnnoiseReady = false;
@@ -577,9 +580,31 @@ export class AudioManager {
           this.inputSource.disconnect();
           this.inputSource.connect(this.inputGain);
         }
-        return;
+        return false;
       }
+    })();
+
+    this.rnnoiseLoadPromise = loadPromise;
+    void loadPromise.finally(() => {
+      if (this.rnnoiseLoadPromise === loadPromise) {
+        this.rnnoiseLoadPromise = null;
+      }
+    });
+    return loadPromise;
+  }
+
+  async setRnnoiseEnabled(enabled: boolean): Promise<void> {
+    this.rnnoiseDesired = enabled;
+    if (enabled === this.rnnoiseEnabled && (this.rnnoiseReady || !enabled)) return;
+    if (!this.isInitialized) this.initContext();
+
+    if (enabled && !this.rnnoiseReady) {
+      const loaded = await this.ensureRnnoiseLoaded();
+      if (!loaded) return;
+      if (!this.rnnoiseDesired) return;
     }
+
+    if (enabled === this.rnnoiseEnabled) return;
 
     this.rnnoiseEnabled = enabled;
 

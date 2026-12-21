@@ -81,6 +81,10 @@ function isLoopbackHost(hostname: string): boolean {
  * - For other HTTPS feeds (self-hosted): allows same-origin HTTPS only.
  */
 export function isAllowedPortableTargetUrl(targetUrl: string, feedBase: string): boolean {
+  if (targetUrl.includes('\\')) return false;
+  const rawBeforeQuery = targetUrl.split(/[?#]/, 1)[0] ?? '';
+  if (/%(?:25)*(?:2e|2f|5c)/i.test(rawBeforeQuery)) return false;
+
   let target: URL;
   let base: URL;
   try {
@@ -88,6 +92,15 @@ export function isAllowedPortableTargetUrl(targetUrl: string, feedBase: string):
     base = new URL(feedBase);
   } catch {
     return false;
+  }
+
+  if (/%(?:25)*(?:2e|2f|5c)/i.test(target.pathname)) return false;
+  // Also reject literal `.` or `..` path segments before URL normalization.
+  const schemeEnd = rawBeforeQuery.indexOf('://');
+  const pathStart = schemeEnd >= 0 ? rawBeforeQuery.indexOf('/', schemeEnd + 3) : -1;
+  if (pathStart >= 0) {
+    const rawPath = rawBeforeQuery.slice(pathStart);
+    if (/(?:^|\/)\.\.?(?:\/|$)/.test(rawPath)) return false;
   }
 
   if (target.username !== '' || target.password !== '') return false;
@@ -510,20 +523,41 @@ export async function downloadPortableUpdate(opts: DownloadOptions): Promise<str
 
 /**
  * Removes what an interrupted update leaves in `dir` (`.part` and `.old` files
- * of this app's own portable naming) and nothing else.
+ * of this app's own portable naming, plus `<currentExeName>.old`/`.part` when
+ * `currentExe` resides in `dir` and was renamed by the user) and nothing else.
+ * Rejects symlinks and non-regular files via `lstatSync`.
  */
-export function removeLeftovers(dir: string): string[] {
+export function removeLeftovers(dir: string, currentExe?: string): string[] {
   const removed: string[] = [];
+  if (!dir) return removed;
   let names: string[];
   try {
     names = fs.readdirSync(dir);
   } catch {
     return removed;
   }
+
+  const renamedLeftovers = new Set<string>();
+  if (typeof currentExe === 'string' && currentExe.trim() !== '') {
+    const exeDir = path.dirname(currentExe);
+    const sameDir =
+      process.platform === 'win32'
+        ? path.win32.resolve(exeDir).toLowerCase() === path.win32.resolve(dir).toLowerCase()
+        : path.resolve(exeDir) === path.resolve(dir);
+    const exeBase = path.basename(currentExe);
+    if (sameDir && /\.exe$/i.test(exeBase) && !exeBase.includes('/') && !exeBase.includes('\\')) {
+      renamedLeftovers.add(`${exeBase}.old`.toLowerCase());
+      renamedLeftovers.add(`${exeBase}.part`.toLowerCase());
+    }
+  }
+
   for (const name of names) {
-    if (!PORTABLE_LEFTOVER_RE.test(name)) continue;
+    if (!PORTABLE_LEFTOVER_RE.test(name) && !renamedLeftovers.has(name.toLowerCase())) continue;
+    const fullPath = path.join(dir, name);
     try {
-      fs.unlinkSync(path.join(dir, name));
+      const stat = fs.lstatSync(fullPath);
+      if (stat.isSymbolicLink() || !stat.isFile()) continue;
+      fs.unlinkSync(fullPath);
       removed.push(name);
     } catch {
       // In use or protected: leave it, the next start tries again.
@@ -744,6 +778,8 @@ export interface PortableUpdaterDeps {
   /** Base URL of the feed, with the trailing slash. */
   feedBase: string;
   arch: PortableArch;
+  /** Currently running app version (`app.getVersion()`); updates must be strictly newer. */
+  currentVersion: string;
   /** `PORTABLE_EXECUTABLE_FILE`: the .exe the user double-clicked. */
   currentExe: string;
   /** Used when the .exe's folder is read-only. */
@@ -776,10 +812,11 @@ export class PortableUpdater {
   }
 
   /**
-   * Fetches the feed, checks it names `version`, downloads and verifies the
-   * file. Concurrent calls for one version share the work, and a version that
-   * is already prepared returns at once, because the periodic check fires again
-   * every four hours while the user is still deciding.
+   * Fetches the feed, checks it names `version` and is strictly newer than
+   * `currentVersion`, downloads and verifies the file. Concurrent calls for one
+   * version share the work, and a version that is already prepared returns at
+   * once, because the periodic check fires again every four hours while the
+   * user is still deciding.
    */
   prepare(version: string, onProgress?: (percent: number, bytesPerSecond: number) => void): Promise<string> {
     if (this.prepared?.version === version) return Promise.resolve(this.prepared.version);
@@ -795,7 +832,15 @@ export class PortableUpdater {
     version: string,
     onProgress?: (percent: number, bytesPerSecond: number) => void,
   ): Promise<string> {
-    const { feedBase, arch, currentExe, fallbackDir, fetchImpl } = this.deps;
+    const { feedBase, arch, currentVersion, currentExe, fallbackDir, fetchImpl } = this.deps;
+    const requestedCmp = compareVersions(version, currentVersion);
+    if (requestedCmp === null || requestedCmp <= 0) {
+      throw new PortableUpdateError(
+        'version-mismatch',
+        `Refused portable update to ${version}: not newer than running version ${currentVersion}.`,
+      );
+    }
+
     const feedName = portableFeedName(arch);
     const feedUrl = new URL(feedName, feedBase).toString();
 
@@ -821,6 +866,13 @@ export class PortableUpdater {
     if (!entry) throw new PortableUpdateError('feed-invalid', `${portableFeedName(arch)} is not a valid portable feed.`);
     if (entry.version !== version) {
       throw new PortableUpdateError('version-mismatch', `The portable feed is at ${entry.version} while the installer feed is at ${version}.`);
+    }
+    const entryCmp = compareVersions(entry.version, currentVersion);
+    if (entryCmp === null || entryCmp <= 0) {
+      throw new PortableUpdateError(
+        'version-mismatch',
+        `Refused portable update to ${entry.version}: not newer than running version ${currentVersion}.`,
+      );
     }
 
     const { dir, replacesCurrent } = chooseStagingDir(currentExe, fallbackDir, this.deps.writable);

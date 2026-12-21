@@ -158,26 +158,46 @@ public static class SystemAudioLoopback
     [ComVisible(true)]
     public sealed class ActivationHandler : IActivateAudioInterfaceCompletionHandler, IAgileObject, IDisposable
     {
+        readonly object sync = new object();
         readonly ManualResetEventSlim done = new ManualResetEventSlim(false);
+        bool disposed;
         public int ActivateResult = unchecked((int)0x80004005);
         public object ActivatedInterface;
 
         public void ActivateCompleted(IActivateAudioInterfaceAsyncOperation op)
         {
+            int result = unchecked((int)0x80004005);
+            object iface = null;
             try
             {
-                int hr;
-                object iface;
-                int getHr = op.GetActivateResult(out hr, out iface);
-                ActivateResult = getHr < 0 ? getHr : hr;
-                ActivatedInterface = iface;
+                if (op != null)
+                {
+                    int hr;
+                    int getHr = op.GetActivateResult(out hr, out iface);
+                    result = getHr < 0 ? getHr : hr;
+                }
             }
             catch (COMException e)
             {
-                ActivateResult = e.ErrorCode;
+                result = e.ErrorCode;
             }
-            finally
+            catch
             {
+                result = unchecked((int)0x80004005);
+            }
+
+            lock (sync)
+            {
+                if (disposed)
+                {
+                    if (iface != null)
+                    {
+                        try { Marshal.ReleaseComObject(iface); } catch { }
+                    }
+                    return;
+                }
+                ActivateResult = result;
+                ActivatedInterface = iface;
                 done.Set();
             }
         }
@@ -187,9 +207,31 @@ public static class SystemAudioLoopback
             return done.Wait(timeoutMs);
         }
 
+        public object TakeActivatedInterface()
+        {
+            lock (sync)
+            {
+                object iface = ActivatedInterface;
+                ActivatedInterface = null;
+                return iface;
+            }
+        }
+
         public void Dispose()
         {
-            done.Dispose();
+            object leftover = null;
+            lock (sync)
+            {
+                if (disposed) return;
+                disposed = true;
+                leftover = ActivatedInterface;
+                ActivatedInterface = null;
+                done.Dispose();
+            }
+            if (leftover != null)
+            {
+                try { Marshal.ReleaseComObject(leftover); } catch { }
+            }
         }
     }
 
@@ -283,6 +325,7 @@ public static class SystemAudioLoopback
     static volatile bool stopping;
     static volatile float targetLocalGain = 1.0f;
     static readonly object volumeLock = new object();
+    static readonly object activeControllerLock = new object();
     static SessionVolumeController activeVolumeController;
 
     static void Status(string line)
@@ -448,11 +491,12 @@ public static class SystemAudioLoopback
                     throw new COMException("ActivateAudioInterfaceAsync timed out", unchecked((int)0x800705B4));
                 }
                 Check(handler.ActivateResult, "GetActivateResult");
-                if (handler.ActivatedInterface == null)
+                object activated = handler.TakeActivatedInterface();
+                if (activated == null)
                 {
                     throw new COMException("ActivatedInterface is null", unchecked((int)0x80004002));
                 }
-                c.client = (IAudioClient)handler.ActivatedInterface;
+                c.client = (IAudioClient)activated;
 
                 IntPtr format = BuildStereoFloat();
                 try
@@ -479,7 +523,10 @@ public static class SystemAudioLoopback
             finally
             {
                 Marshal.FreeHGlobal(pBlob);
-                if (op != null) Marshal.ReleaseComObject(op);
+                if (op != null)
+                {
+                    try { Marshal.ReleaseComObject(op); } catch { }
+                }
                 handler.Dispose();
             }
         }
@@ -499,12 +546,18 @@ public static class SystemAudioLoopback
                 Check(c.device.Activate(ref iidClient, CLSCTX_ALL, IntPtr.Zero, out o), "Activate");
                 c.client = (IAudioClient)o;
 
-                IntPtr mix;
-                if (c.client.GetMixFormat(out mix) >= 0)
+                IntPtr mix = IntPtr.Zero;
+                if (c.client.GetMixFormat(out mix) >= 0 && mix != IntPtr.Zero)
                 {
-                    c.MixChannels = (ushort)Marshal.ReadInt16(mix, 2);
-                    c.MixRate = Marshal.ReadInt32(mix, 4);
-                    CoTaskMemFree(mix);
+                    try
+                    {
+                        c.MixChannels = (ushort)Marshal.ReadInt16(mix, 2);
+                        c.MixRate = Marshal.ReadInt32(mix, 4);
+                    }
+                    finally
+                    {
+                        CoTaskMemFree(mix);
+                    }
                 }
 
                 IntPtr format = BuildStereoFloat();
@@ -580,12 +633,27 @@ public static class SystemAudioLoopback
                     uint frames, flags;
                     ulong devicePosition, qpcPosition;
                     Check(captureClient.GetBuffer(out data, out frames, out flags, out devicePosition, out qpcPosition), "GetBuffer");
-                    int bytes = checked((int)frames * BYTES_PER_FRAME);
-                    if (bytes > buffer.Length) buffer = new byte[bytes];
-                    bool silent = (flags & AUDCLNT_BUFFERFLAGS_SILENT) != 0;
-                    if (silent) Array.Clear(buffer, 0, bytes);
-                    else Marshal.Copy(data, buffer, 0, bytes);
-                    Check(captureClient.ReleaseBuffer(frames), "ReleaseBuffer");
+                    int bytes = 0;
+                    bool silent = true;
+                    bool released = false;
+                    try
+                    {
+                        bytes = checked((int)frames * BYTES_PER_FRAME);
+                        if (bytes > buffer.Length) buffer = new byte[bytes];
+                        silent = (flags & AUDCLNT_BUFFERFLAGS_SILENT) != 0;
+                        if (silent || data == IntPtr.Zero) Array.Clear(buffer, 0, bytes);
+                        else if (bytes > 0) Marshal.Copy(data, buffer, 0, bytes);
+                        int releaseHr = captureClient.ReleaseBuffer(frames);
+                        released = true;
+                        Check(releaseHr, "ReleaseBuffer");
+                    }
+                    finally
+                    {
+                        if (!released)
+                        {
+                            try { captureClient.ReleaseBuffer(frames); } catch { }
+                        }
+                    }
 
                     if (!silent && compensationGain > 1.005f && bytes > 0)
                     {
@@ -612,11 +680,32 @@ public static class SystemAudioLoopback
 
         public void Dispose()
         {
-            if (started && client != null) client.Stop();
-            started = false;
-            if (captureClient != null) { Marshal.ReleaseComObject(captureClient); captureClient = null; }
-            if (client != null) { Marshal.ReleaseComObject(client); client = null; }
-            if (device != null) { Marshal.ReleaseComObject(device); device = null; }
+            try
+            {
+                if (started && client != null)
+                {
+                    try { client.Stop(); } catch { }
+                }
+                started = false;
+            }
+            finally
+            {
+                if (captureClient != null)
+                {
+                    try { Marshal.ReleaseComObject(captureClient); } catch { }
+                    captureClient = null;
+                }
+                if (client != null)
+                {
+                    try { Marshal.ReleaseComObject(client); } catch { }
+                    client = null;
+                }
+                if (device != null)
+                {
+                    try { Marshal.ReleaseComObject(device); } catch { }
+                    device = null;
+                }
+            }
         }
     }
 
@@ -667,6 +756,7 @@ public static class SystemAudioLoopback
     {
         sealed class TrackedSession
         {
+            public string DeviceId;
             public string InstanceId;
             public uint ProcessId;
             public float OriginalVolume;
@@ -678,6 +768,7 @@ public static class SystemAudioLoopback
         readonly uint excludePid;
         readonly float minSessionScale;
         readonly Dictionary<string, TrackedSession> tracked = new Dictionary<string, TrackedSession>();
+        readonly HashSet<string> touchedDeviceIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         readonly Stopwatch rampClock = Stopwatch.StartNew();
         long lastTickMs;
         float currentGain = 1.0f;
@@ -694,6 +785,11 @@ public static class SystemAudioLoopback
             // safely supports -40 dB (0.01) local muting; full-screen excludes Axon
             // and caps at -28 dB (0.04) so an unscaled system chime stays bounded.
             this.minSessionScale = mode == "include-pid" ? 0.01f : 0.04f;
+        }
+
+        static string MakeTrackedKey(string deviceId, string instId)
+        {
+            return (deviceId ?? "") + "|" + instId;
         }
 
         bool MatchesSession(uint sessionPid, Dictionary<uint, uint> parents)
@@ -769,6 +865,9 @@ public static class SystemAudioLoopback
                 try
                 {
                     if (en.GetDefaultAudioEndpoint(eRender, eConsole, out dev) < 0 || dev == null) return;
+                    string deviceId = null;
+                    if (dev.GetId(out deviceId) < 0) deviceId = null;
+
                     Guid iidMgr = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
                     object mgrObj;
                     if (dev.Activate(ref iidMgr, CLSCTX_ALL, IntPtr.Zero, out mgrObj) < 0 || mgrObj == null) return;
@@ -783,7 +882,7 @@ public static class SystemAudioLoopback
                     }
 
                     Dictionary<uint, uint> parents = SnapshotProcessParents();
-                    HashSet<string> seen = new HashSet<string>();
+                    HashSet<string> seenOnCurrentDevice = new HashSet<string>();
                     int scaledCount = 0;
                     Guid ctx = AXON_VOLUME_CONTEXT;
 
@@ -807,20 +906,22 @@ public static class SystemAudioLoopback
                             {
                                 instId = "pid:" + pid.ToString(CultureInfo.InvariantCulture) + ":" + i.ToString(CultureInfo.InvariantCulture);
                             }
-                            seen.Add(instId);
+                            string trackedKey = MakeTrackedKey(deviceId, instId);
+                            seenOnCurrentDevice.Add(trackedKey);
 
                             float curVol;
                             if (vol.GetMasterVolume(out curVol) < 0) continue;
 
                             TrackedSession ts;
-                            if (!tracked.TryGetValue(instId, out ts))
+                            if (!tracked.TryGetValue(trackedKey, out ts))
                             {
                                 ts = new TrackedSession();
+                                ts.DeviceId = deviceId;
                                 ts.InstanceId = instId;
                                 ts.ProcessId = pid;
                                 ts.OriginalVolume = curVol;
                                 ts.LastWrittenVolume = curVol;
-                                tracked[instId] = ts;
+                                tracked[trackedKey] = ts;
                             }
                             else if (Math.Abs(curVol - ts.LastWrittenVolume) > 0.03f && lastAppliedScale > 0.001f)
                             {
@@ -829,6 +930,10 @@ public static class SystemAudioLoopback
                             }
 
                             if (ts.OriginalVolume <= 0.001f) continue;
+                            if (!string.IsNullOrEmpty(deviceId))
+                            {
+                                touchedDeviceIds.Add(deviceId);
+                            }
                             float nextVol = Math.Max(0.0f, Math.Min(1.0f, ts.OriginalVolume * appliedScale));
                             if (Math.Abs(nextVol - curVol) >= 0.002f)
                             {
@@ -840,20 +945,26 @@ public static class SystemAudioLoopback
                         catch { }
                         finally
                         {
-                            if (ctrl != null) Marshal.ReleaseComObject(ctrl);
+                            if (ctrl != null)
+                            {
+                                try { Marshal.ReleaseComObject(ctrl); } catch { }
+                            }
                         }
                     }
 
-                    // Drop stale entries whose sessions have ended.
-                    if (tracked.Count > seen.Count)
+                    // Drop stale entries whose sessions have ended on THIS endpoint only;
+                    // preserve tracked sessions on other touched endpoints so RestoreAll
+                    // still un-ducks them if the user switched headphones mid-capture.
+                    List<string> stale = new List<string>();
+                    foreach (KeyValuePair<string, TrackedSession> pair in tracked)
                     {
-                        List<string> stale = new List<string>();
-                        foreach (string key in tracked.Keys)
+                        bool sameEndpoint = string.Equals(pair.Value.DeviceId ?? "", deviceId ?? "", StringComparison.OrdinalIgnoreCase);
+                        if (sameEndpoint && !seenOnCurrentDevice.Contains(pair.Key))
                         {
-                            if (!seen.Contains(key)) stale.Add(key);
+                            stale.Add(pair.Key);
                         }
-                        for (int j = 0; j < stale.Count; j++) tracked.Remove(stale[j]);
                     }
+                    for (int j = 0; j < stale.Count; j++) tracked.Remove(stale[j]);
 
                     lastAppliedScale = appliedScale;
                     lastScaledCount = scaledCount;
@@ -861,66 +972,60 @@ public static class SystemAudioLoopback
                 catch { }
                 finally
                 {
-                    if (sessEnum != null) Marshal.ReleaseComObject(sessEnum);
-                    if (mgr != null) Marshal.ReleaseComObject(mgr);
-                    if (dev != null) Marshal.ReleaseComObject(dev);
+                    if (sessEnum != null) { try { Marshal.ReleaseComObject(sessEnum); } catch { } }
+                    if (mgr != null) { try { Marshal.ReleaseComObject(mgr); } catch { } }
+                    if (dev != null) { try { Marshal.ReleaseComObject(dev); } catch { } }
                 }
             }
         }
 
-        public void RestoreAll(IMMDeviceEnumerator en)
+        void RestoreDeviceSessions(IMMDevice dev, string deviceId, Guid ctx)
         {
-            lock (volumeLock)
+            IAudioSessionManager2 mgr = null;
+            IAudioSessionEnumerator sessEnum = null;
+            try
             {
-                if (tracked.Count == 0) return;
-                IMMDeviceEnumerator localEn = en;
-                bool ownsEn = false;
-                IMMDevice dev = null;
-                IAudioSessionManager2 mgr = null;
-                IAudioSessionEnumerator sessEnum = null;
-                try
+                Guid iidMgr = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
+                object mgrObj;
+                if (dev.Activate(ref iidMgr, CLSCTX_ALL, IntPtr.Zero, out mgrObj) < 0 || mgrObj == null) return;
+                mgr = (IAudioSessionManager2)mgrObj;
+                if (mgr.GetSessionEnumerator(out sessEnum) < 0 || sessEnum == null) return;
+
+                int count;
+                if (sessEnum.GetCount(out count) < 0 || count <= 0) return;
+
+                for (int i = 0; i < count; i++)
                 {
-                    if (localEn == null)
+                    IAudioSessionControl ctrl = null;
+                    try
                     {
-                        localEn = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
-                        ownsEn = true;
-                    }
-                    if (localEn.GetDefaultAudioEndpoint(eRender, eConsole, out dev) < 0 || dev == null) return;
-                    Guid iidMgr = new Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F");
-                    object mgrObj;
-                    if (dev.Activate(ref iidMgr, CLSCTX_ALL, IntPtr.Zero, out mgrObj) < 0 || mgrObj == null) return;
-                    mgr = (IAudioSessionManager2)mgrObj;
-                    if (mgr.GetSessionEnumerator(out sessEnum) < 0 || sessEnum == null) return;
-
-                    int count;
-                    if (sessEnum.GetCount(out count) < 0 || count <= 0) return;
-                    Guid ctx = AXON_VOLUME_CONTEXT;
-
-                    for (int i = 0; i < count; i++)
-                    {
-                        IAudioSessionControl ctrl = null;
-                        try
+                        if (sessEnum.GetSession(i, out ctrl) < 0 || ctrl == null) continue;
+                        IAudioSessionControl2 ctrl2 = ctrl as IAudioSessionControl2;
+                        ISimpleAudioVolume vol = ctrl as ISimpleAudioVolume;
+                        if (ctrl2 == null || vol == null) continue;
+                        string instId;
+                        if (ctrl2.GetSessionInstanceIdentifier(out instId) < 0 || string.IsNullOrEmpty(instId))
                         {
-                            if (sessEnum.GetSession(i, out ctrl) < 0 || ctrl == null) continue;
-                            IAudioSessionControl2 ctrl2 = ctrl as IAudioSessionControl2;
-                            ISimpleAudioVolume vol = ctrl as ISimpleAudioVolume;
-                            if (ctrl2 == null || vol == null) continue;
-                            string instId;
-                            if (ctrl2.GetSessionInstanceIdentifier(out instId) < 0 || string.IsNullOrEmpty(instId))
-                            {
-                                uint fallbackPid;
-                                if (ctrl2.GetProcessId(out fallbackPid) < 0) continue;
-                                instId = "pid:" + fallbackPid.ToString(CultureInfo.InvariantCulture) + ":" + i.ToString(CultureInfo.InvariantCulture);
-                            }
-                            TrackedSession ts;
-                            if (!tracked.TryGetValue(instId, out ts))
+                            uint fallbackPid;
+                            if (ctrl2.GetProcessId(out fallbackPid) < 0) continue;
+                            instId = "pid:" + fallbackPid.ToString(CultureInfo.InvariantCulture) + ":" + i.ToString(CultureInfo.InvariantCulture);
+                        }
+                        TrackedSession ts;
+                        string exactKey = MakeTrackedKey(deviceId, instId);
+                        if (!tracked.TryGetValue(exactKey, out ts))
+                        {
+                            string untaggedKey = MakeTrackedKey(null, instId);
+                            if (!tracked.TryGetValue(untaggedKey, out ts))
                             {
                                 uint fallbackPid;
                                 if (ctrl2.GetProcessId(out fallbackPid) >= 0 && fallbackPid > 0)
                                 {
                                     foreach (TrackedSession candidate in tracked.Values)
                                     {
-                                        if (candidate.ProcessId == fallbackPid && candidate.InstanceId.StartsWith("pid:", StringComparison.Ordinal))
+                                        bool sameDevice = string.IsNullOrEmpty(deviceId)
+                                            || string.IsNullOrEmpty(candidate.DeviceId)
+                                            || string.Equals(candidate.DeviceId, deviceId, StringComparison.OrdinalIgnoreCase);
+                                        if (sameDevice && candidate.ProcessId == fallbackPid && candidate.InstanceId.StartsWith("pid:", StringComparison.Ordinal))
                                         {
                                             ts = candidate;
                                             break;
@@ -929,33 +1034,114 @@ public static class SystemAudioLoopback
                                 }
                                 if (ts == null) continue;
                             }
-                            vol.SetMasterVolume(Math.Max(0.0f, Math.Min(1.0f, ts.OriginalVolume)), ref ctx);
+                        }
+                        vol.SetMasterVolume(Math.Max(0.0f, Math.Min(1.0f, ts.OriginalVolume)), ref ctx);
+                    }
+                    catch { }
+                    finally
+                    {
+                        if (ctrl != null)
+                        {
+                            try { Marshal.ReleaseComObject(ctrl); } catch { }
+                        }
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                if (sessEnum != null) { try { Marshal.ReleaseComObject(sessEnum); } catch { } }
+                if (mgr != null) { try { Marshal.ReleaseComObject(mgr); } catch { } }
+            }
+        }
+
+        public void RestoreAll(IMMDeviceEnumerator en)
+        {
+            lock (volumeLock)
+            {
+                if (tracked.Count == 0 && touchedDeviceIds.Count == 0) return;
+                IMMDeviceEnumerator localEn = en;
+                bool ownsEn = false;
+                try
+                {
+                    if (localEn == null)
+                    {
+                        localEn = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+                        ownsEn = true;
+                    }
+                    Guid ctx = AXON_VOLUME_CONTEXT;
+                    HashSet<string> restoredIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                    // Restore every endpoint where sessions were attenuated (even if
+                    // the user switched default playback device mid-capture).
+                    foreach (string devId in touchedDeviceIds)
+                    {
+                        if (string.IsNullOrEmpty(devId)) continue;
+                        IMMDevice touchedDev = null;
+                        try
+                        {
+                            if (localEn.GetDevice(devId, out touchedDev) >= 0 && touchedDev != null)
+                            {
+                                RestoreDeviceSessions(touchedDev, devId, ctx);
+                                restoredIds.Add(devId);
+                            }
                         }
                         catch { }
                         finally
                         {
-                            if (ctrl != null) Marshal.ReleaseComObject(ctrl);
+                            if (touchedDev != null) { try { Marshal.ReleaseComObject(touchedDev); } catch { } }
                         }
+                    }
+
+                    // Also restore the current default render endpoint if it was not
+                    // already restored above (covers fallback when GetId failed).
+                    IMMDevice defaultDev = null;
+                    try
+                    {
+                        if (localEn.GetDefaultAudioEndpoint(eRender, eConsole, out defaultDev) >= 0 && defaultDev != null)
+                        {
+                            string defaultId = null;
+                            if (defaultDev.GetId(out defaultId) < 0) defaultId = null;
+                            if (string.IsNullOrEmpty(defaultId) || !restoredIds.Contains(defaultId))
+                            {
+                                RestoreDeviceSessions(defaultDev, defaultId, ctx);
+                            }
+                        }
+                    }
+                    catch { }
+                    finally
+                    {
+                        if (defaultDev != null) { try { Marshal.ReleaseComObject(defaultDev); } catch { } }
                     }
                 }
                 catch { }
                 finally
                 {
                     tracked.Clear();
+                    touchedDeviceIds.Clear();
                     lastAppliedScale = 1.0f;
                     lastScaledCount = 0;
-                    if (sessEnum != null) Marshal.ReleaseComObject(sessEnum);
-                    if (mgr != null) Marshal.ReleaseComObject(mgr);
-                    if (dev != null) Marshal.ReleaseComObject(dev);
-                    if (ownsEn && localEn != null) Marshal.ReleaseComObject(localEn);
+                    if (ownsEn && localEn != null) { try { Marshal.ReleaseComObject(localEn); } catch { } }
                 }
             }
         }
     }
 
+    static void SetActiveVolumeController(SessionVolumeController ctrl)
+    {
+        lock (activeControllerLock)
+        {
+            activeVolumeController = ctrl;
+        }
+    }
+
     static void RestoreActiveVolumesSafe()
     {
-        SessionVolumeController ctrl = activeVolumeController;
+        SessionVolumeController ctrl;
+        lock (activeControllerLock)
+        {
+            ctrl = activeVolumeController;
+        }
         if (ctrl != null)
         {
             try { ctrl.RestoreAll(null); } catch { }
@@ -1026,7 +1212,7 @@ public static class SystemAudioLoopback
                 {
                     capture = Capture.Open(en, opt, ref processLoopbackSupported);
                     volCtrl = new SessionVolumeController(capture.Mode, capture.TargetPid, opt.ExcludePid);
-                    activeVolumeController = volCtrl;
+                    SetActiveVolumeController(volCtrl);
                     failures = 0;
                     Status((announced ? "reopened" : "ready")
                         + " mode=" + capture.Mode
@@ -1053,7 +1239,7 @@ public static class SystemAudioLoopback
                 finally
                 {
                     if (volCtrl != null) volCtrl.RestoreAll(en);
-                    activeVolumeController = null;
+                    SetActiveVolumeController(null);
                     if (capture != null) capture.Dispose();
                 }
             }
@@ -1062,7 +1248,7 @@ public static class SystemAudioLoopback
         finally
         {
             RestoreActiveVolumesSafe();
-            Marshal.ReleaseComObject(en);
+            try { Marshal.ReleaseComObject(en); } catch { }
         }
     }
 }

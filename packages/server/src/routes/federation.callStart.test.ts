@@ -55,11 +55,13 @@ async function importManager() {
 let sqlite: Database.Database;
 
 /** Insert a minimal native user row so dmMembers FK constraints pass. */
-function seedUser(id: string): void {
+function seedUser(id: string, opts?: { homeUserId?: string; homeInstance?: string }): void {
   testDb.insert(schema.users).values({
     id,
-    username: id,
+    username: opts?.homeInstance ? `${id}@remote.example` : id,
     passwordHash: '!test',
+    homeUserId: opts?.homeUserId ?? null,
+    homeInstance: opts?.homeInstance ?? null,
     createdAt: Date.now(),
   }).run();
 }
@@ -92,7 +94,7 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
       timestamp: Date.now(),
       federatedId,
       call: {
-        livekitUrl: 'wss://lk.example',
+        livekitUrl: 'wss://lk.remote.example',
         tokens: { 'caller-home': 'tok-c', 'unknown-home': 'tok-u' },
         caller: {
           homeUserId: 'caller-home',
@@ -122,20 +124,22 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
     const { processRelayEvents } = await importSUT();
     const cm = await importManager();
 
-    // Arrange: local DM channel with federated_id matches; two local members, both offline
+    // Arrange: local DM channel with federated_id matches; caller stub + two local members, both offline
     const federatedId = 'fed-call-pathA-all-offline';
     const dmChannelId = 'dm-1';
     seedUser('bob-local');
     seedUser('alice-local');
+    seedUser('caller-stub', { homeUserId: 'caller-home', homeInstance: 'https://remote.example' });
     testDb.insert(schema.dmChannels).values({
       id: dmChannelId,
-      ownerId: null,
+      ownerId: 'caller-stub',
       federatedId,
       createdAt: Date.now(),
     }).run();
     testDb.insert(schema.dmMembers).values([
       { dmChannelId, userId: 'bob-local' },
       { dmChannelId, userId: 'alice-local' },
+      { dmChannelId, userId: 'caller-stub' },
     ]).run();
 
     // Stub: both users offline (zero WS connections)
@@ -148,7 +152,7 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
       timestamp: Date.now(),
       federatedId,
       call: {
-        livekitUrl: 'wss://lk.example',
+        livekitUrl: 'wss://lk.remote.example',
         tokens: {
           'caller-home': 'tok-c',
           'bob-local': 'tok-b',
@@ -186,15 +190,17 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
     const dmChannelId = 'dm-2';
     seedUser('bob-local');
     seedUser('carol-local');
+    seedUser('caller-stub', { homeUserId: 'caller-home', homeInstance: 'https://remote.example' });
     testDb.insert(schema.dmChannels).values({
       id: dmChannelId,
-      ownerId: null,
+      ownerId: 'caller-stub',
       federatedId,
       createdAt: Date.now(),
     }).run();
     testDb.insert(schema.dmMembers).values([
       { dmChannelId, userId: 'bob-local' },
       { dmChannelId, userId: 'carol-local' },
+      { dmChannelId, userId: 'caller-stub' },
     ]).run();
 
     // Bob online, Carol offline
@@ -211,7 +217,7 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
       timestamp: Date.now(),
       federatedId,
       call: {
-        livekitUrl: 'wss://lk.example',
+        livekitUrl: 'wss://lk.remote.example',
         tokens: {
           'caller-home': 'tok-c',
           'bob-local': 'tok-b',
@@ -256,7 +262,7 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
       timestamp: Date.now(),
       federatedId: 'fed-call-caller-name',
       call: {
-        livekitUrl: 'wss://lk.example',
+        livekitUrl: 'wss://lk.remote.example',
         tokens: { 'caller-home': 'tok-c' },
         caller: {
           homeUserId: 'caller-home',
@@ -275,5 +281,101 @@ describe('processRelayEvents → processDmCallStartEvent', () => {
     // a real username for it arrives.
     const caller = testDb.select().from(schema.users).where(eq(schema.users.homeUserId, 'caller-home')).get();
     expect(caller?.username).toBe('caller-home@remote.example');
+  });
+
+  it('[H-7] rejects dm_call_start with hostile livekitUrl pointing to another domain or non-wss scheme', async () => {
+    const { processRelayEvents } = await importSUT();
+    const badUrls = [
+      'wss://evil.attacker.example/livekit',
+      'http://remote.example/livekit',
+      'ws://remote.example/livekit',
+      'javascript:alert(1)',
+    ];
+    for (const livekitUrl of badUrls) {
+      const result = await processRelayEvents([{
+        eventType: 'dm_call_start' as const,
+        messageId: `msg-bad-${livekitUrl}`,
+        encryptionVersion: 0 as const,
+        timestamp: Date.now(),
+        federatedId: 'fed-call-bad-url',
+        call: {
+          livekitUrl,
+          tokens: { 'bob-local': 'tok-b' },
+          caller: { homeUserId: 'caller-home', homeInstance: 'https://remote.example', displayName: 'Caller' },
+          participants: [{ homeUserId: 'caller-home', homeInstance: 'https://remote.example' }],
+        },
+      }], 'https://remote.example', 'https://remote.example', testDb);
+      expect(result.accepted).toEqual([]);
+      expect(result.rejected).toEqual([{ messageId: `msg-bad-${livekitUrl}`, reason: 'invalid_livekit_url' }]);
+    }
+  });
+
+  it('[H-7] rejects dm_call_start / dm_call_end / dm_call_reject from an uninvolved peer on an existing DM call', async () => {
+    const { processRelayEvents } = await importSUT();
+    const cm = await importManager();
+
+    const federatedId = 'fed-call-scoped';
+    const dmChannelId = 'dm-scoped';
+    seedUser('alice-local');
+    seedUser('bob-remote', { homeUserId: 'bob-home', homeInstance: 'https://peer-b.example' });
+    testDb.insert(schema.dmChannels).values({
+      id: dmChannelId,
+      ownerId: null,
+      federatedId,
+      createdAt: Date.now(),
+    }).run();
+    testDb.insert(schema.dmMembers).values([
+      { dmChannelId, userId: 'alice-local' },
+      { dmChannelId, userId: 'bob-remote' },
+    ]).run();
+
+    // Uninvolved peer-c tries to ring alice-local in alice<->bob's DM
+    const startRes = await processRelayEvents([{
+      eventType: 'dm_call_start' as const,
+      messageId: 'msg-spoof-start',
+      encryptionVersion: 0 as const,
+      timestamp: Date.now(),
+      federatedId,
+      call: {
+        livekitUrl: 'wss://peer-c.example/livekit',
+        tokens: { 'alice-local': 'tok-a' },
+        caller: { homeUserId: 'mallory', homeInstance: 'https://peer-c.example', displayName: 'Mallory' },
+        participants: [],
+      },
+    }], 'https://peer-c.example', 'https://peer-c.example', testDb);
+    expect(startRes.accepted).toEqual([]);
+    expect(startRes.rejected).toHaveLength(1);
+
+    // Host has an active call room for dm-scoped; uninvolved peer-c tries to end/reject it
+    cm.createDmRoom(dmChannelId, 'alice-local');
+    const endRes = await processRelayEvents([{
+      eventType: 'dm_call_end' as const,
+      messageId: 'msg-spoof-end',
+      encryptionVersion: 0 as const,
+      timestamp: Date.now(),
+      federatedId,
+      call: {
+        endedBy: { homeUserId: 'mallory', homeInstance: 'https://peer-c.example' },
+      },
+    }], 'https://peer-c.example', 'https://peer-c.example', testDb);
+    expect(endRes.accepted).toEqual([]);
+    expect(endRes.rejected).toHaveLength(1);
+    expect(cm.getRoom(dmChannelId)).toBeDefined();
+
+    const rejectRes = await processRelayEvents([{
+      eventType: 'dm_call_reject' as const,
+      messageId: 'msg-spoof-reject',
+      encryptionVersion: 0 as const,
+      timestamp: Date.now(),
+      federatedId,
+      call: {
+        rejector: { homeUserId: 'mallory', homeInstance: 'https://peer-c.example' },
+      },
+    }], 'https://peer-c.example', 'https://peer-c.example', testDb);
+    expect(rejectRes.accepted).toEqual([]);
+    expect(rejectRes.rejected).toHaveLength(1);
+    expect(cm.getRoom(dmChannelId)).toBeDefined();
+
+    cm.destroyRoom(dmChannelId);
   });
 });

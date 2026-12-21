@@ -1,7 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { getDb, schema } from '../db/index.js';
 import { buildFederationHeaders, verifySignature, getOurOrigin } from './federationAuth.js';
-import { federationFetch } from './federationFetch.js';
+import { federationFetch, type OriginTrust } from './federationFetch.js';
 
 let cached: string | null = null;
 
@@ -60,7 +60,10 @@ export type PeerEpochProbeResult =
  * - `'unreachable'`: network error, timeout, 404 (unupgraded peer), 5xx, or
  *   invalid/unsigned response body
  */
-export async function probePeerEpoch(peer: PeerForEpoch): Promise<PeerEpochProbeResult> {
+export async function probePeerEpoch(
+  peer: PeerForEpoch,
+  trust: OriginTrust = 'approved',
+): Promise<PeerEpochProbeResult> {
   const body = JSON.stringify({});
   const headers = buildFederationHeaders(body, peer.hmacSecret, getOurOrigin());
 
@@ -71,7 +74,7 @@ export async function probePeerEpoch(peer: PeerForEpoch): Promise<PeerEpochProbe
       headers,
       body,
       signal: AbortSignal.timeout(10000),
-    }, 'approved');
+    }, trust);
   } catch {
     return { status: 'unreachable' };
   }
@@ -110,8 +113,11 @@ export async function probePeerEpoch(peer: PeerForEpoch): Promise<PeerEpochProbe
   }
 }
 
-export async function fetchPeerEpoch(peer: PeerForEpoch): Promise<string | null> {
-  const result = await probePeerEpoch(peer);
+export async function fetchPeerEpoch(
+  peer: PeerForEpoch,
+  trust: OriginTrust = 'approved',
+): Promise<string | null> {
+  const result = await probePeerEpoch(peer, trust);
   return result.status === 'ok' ? result.instanceId : null;
 }
 

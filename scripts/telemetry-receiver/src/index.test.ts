@@ -98,6 +98,36 @@ describe('POST /v1/ping', () => {
     expect(await rows()).toHaveLength(0);
   });
 
+  it('cancels a streaming body once it exceeds MAX_BODY_BYTES without buffering the rest', async () => {
+    const CHUNK = 1024;
+    const TOTAL = 64 * 1024;
+    let pulled = 0;
+    let cancelled = false;
+    const chunk = new Uint8Array(CHUNK).fill('x'.charCodeAt(0));
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(chunk);
+        if (pulled * CHUNK >= TOTAL) controller.close();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    nextAddress += 1;
+    const req = new Request('https://hello.test/v1/ping', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': `203.0.113.${nextAddress}` },
+      body: stream,
+      duplex: 'half',
+    } as RequestInit);
+    const res = await call(req);
+    expect(res.status).toBe(400);
+    expect(pulled).toBeLessThanOrEqual(8);
+    expect(cancelled).toBe(true);
+    expect(await rows()).toHaveLength(0);
+  });
+
   it('stores ZZ when the edge has no country', async () => {
     await call(post(ping(), {}));
     expect((await rows())[0]!.country).toBe('ZZ');
@@ -262,6 +292,7 @@ describe('other routes', () => {
     expect(root.headers.get('content-type')).toContain('text/html');
     expect(root.headers.get('x-content-type-options')).toBe('nosniff');
     expect(root.headers.get('content-security-policy')).toContain("default-src 'none'");
+    expect(root.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
     const html = await root.text();
     expect(html).toContain('docs/systems/telemetry.md');
     // Nothing on the page may reach off the host: the policy above forbids it

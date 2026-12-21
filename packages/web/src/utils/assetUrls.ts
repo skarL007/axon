@@ -1,4 +1,7 @@
 import { getApiForOrigin } from '../stores/spaceStore';
+import { sanitizeHttpUrl } from './safeUrl';
+
+const HAS_SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
 /** Strip /api/uploads/ prefix to get bare filename. No-op for bare filenames and absolute URLs. */
 export function stripUploadPrefix(filename: string): string {
@@ -8,11 +11,25 @@ export function stripUploadPrefix(filename: string): string {
 /**
  * Resolve a relative asset filename to an absolute URL for remote origins.
  * Home-origin filenames are returned as-is (components handle the /api/uploads/ prefix).
- * Already-absolute URLs (starting with 'http') pass through unchanged.
+ * Already-absolute HTTP(S) URLs pass through sanitized; protocol-relative (`//...`)
+ * and non-HTTP(S) schemes are rejected (`null`).
  */
 export function resolveAssetUrl(filename: string | null | undefined, origin: string): typeof filename {
-  if (!filename || !origin || filename.startsWith('http')) return filename;
-  return getApiForOrigin(origin).uploads.url(stripUploadPrefix(filename));
+  if (!filename) return filename;
+  const trimmed = filename.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return null;
+  if (HAS_SCHEME_RE.test(trimmed)) {
+    return sanitizeHttpUrl(trimmed, { allowRelative: false });
+  }
+  if (!origin) {
+    if (trimmed.startsWith('/')) {
+      return sanitizeHttpUrl(trimmed, { allowRelative: true });
+    }
+    return sanitizeHttpUrl(`/api/uploads/${trimmed}`, { allowRelative: true }) ? trimmed : null;
+  }
+  const resolved = getApiForOrigin(origin).uploads.url(stripUploadPrefix(trimmed));
+  return sanitizeHttpUrl(resolved, { allowRelative: true });
 }
 
 /**
@@ -22,10 +39,10 @@ export function resolveAssetUrl(filename: string | null | undefined, origin: str
 export function normalizeUserAssets<T extends { avatar?: string | null; banner?: string | null }>(user: T, origin: string): T {
   if (!origin) return user;
   if (user.avatar) {
-    user.avatar = resolveAssetUrl(user.avatar, origin) ?? user.avatar;
+    user.avatar = resolveAssetUrl(user.avatar, origin) ?? null;
   }
   if (user.banner) {
-    user.banner = resolveAssetUrl(user.banner, origin) ?? user.banner;
+    user.banner = resolveAssetUrl(user.banner, origin) ?? null;
   }
   // Qualify users local to the remote instance with their origin domain.
   // These users have no homeInstance (they're native there), so the client
@@ -56,9 +73,9 @@ export function normalizeMessageAssets<T extends { user: { avatar?: string | nul
   normalizeUserAssets(message.user, origin);
   if (message.attachments) {
     for (const att of message.attachments) {
-      att.filename = resolveAssetUrl(att.filename, origin) ?? att.filename;
+      att.filename = resolveAssetUrl(att.filename, origin) ?? '';
       if (att.thumbnailFilename) {
-        att.thumbnailFilename = resolveAssetUrl(att.thumbnailFilename, origin) ?? att.thumbnailFilename;
+        att.thumbnailFilename = resolveAssetUrl(att.thumbnailFilename, origin) ?? null;
       }
     }
   }
@@ -67,9 +84,9 @@ export function normalizeMessageAssets<T extends { user: { avatar?: string | nul
     normalizeUserAssets(message.replyTo.user, origin);
     if (message.replyTo.attachments) {
       for (const att of message.replyTo.attachments) {
-        att.filename = resolveAssetUrl(att.filename, origin) ?? att.filename;
+        att.filename = resolveAssetUrl(att.filename, origin) ?? '';
         if (att.thumbnailFilename) {
-          att.thumbnailFilename = resolveAssetUrl(att.thumbnailFilename, origin) ?? att.thumbnailFilename;
+          att.thumbnailFilename = resolveAssetUrl(att.thumbnailFilename, origin) ?? null;
         }
       }
     }

@@ -1,5 +1,5 @@
 import type { ErrorCode } from './errors.js';
-import type { WatchPartyAction, WatchPartyQueueItem, WatchPartySession } from './watchParty.js';
+import type { WatchPartyAction, WatchPartySession } from './watchParty.js';
 
 export type { WatchPartyAction, WatchPartyQueueItem, WatchPartySession, WatchPartySource, WatchPartySourceKind } from './watchParty.js';
 import { isUnicodeEmoji, type SpaceEmoji } from './customEmoji.js';
@@ -906,6 +906,7 @@ export interface RegisterRequest {
   avatarColor?: string;
   homeInstance?: string;
   homeUserId?: string;
+  attachProof?: string;
   inviteToken?: string;
 }
 
@@ -1442,6 +1443,7 @@ export interface AdminUser {
   avatarColor: string | null;
   status: string;
   isAdmin: boolean;
+  isGuest?: boolean;
   isDeleted: boolean;
   homeInstance: string | null;
   createdAt: number;

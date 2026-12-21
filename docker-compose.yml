@@ -91,7 +91,7 @@ services:
   # ── LiveKit voice/video server ────────────────────────────
   # Activated by COMPOSE_PROFILES=voice in .env
   livekit:
-    image: livekit/livekit-server:v1.9.11
+    image: livekit/livekit-server:v1.13.11
     container_name: livekit
     restart: unless-stopped
     network_mode: host

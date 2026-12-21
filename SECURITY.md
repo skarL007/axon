@@ -28,7 +28,7 @@ Axon is an independent open-source project and currently ships community builds 
 
 - **Windows SmartScreen:** Windows may display *"Windows protected your PC"* on first run. Before clicking **More info → Run anyway**, verify the downloaded file's SHA-256 hash against `SHA256SUMS.txt` (`Get-FileHash <file> -Algorithm SHA256`), and for CI-built releases you can additionally verify GitHub Build Provenance:
   ```powershell
-  gh attestation verify .\Axon-1.8.12-win-x64.exe --repo skarL007/axon
+  gh attestation verify .\Axon-1.8.14-win-x64.exe --repo skarL007/axon
   ```
 - **macOS Gatekeeper:** macOS bundles are ad-hoc signed after Electron Security Fuses are flipped. Verify the DMG checksum against `SHA256SUMS.txt` (or `gh attestation verify` on CI-built releases), then approve opening via **System Settings → Privacy & Security → Open Anyway** if prompted.
 

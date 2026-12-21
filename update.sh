@@ -273,7 +273,7 @@ if [[ "$ASSUME_YES" != true ]]; then
   echo "This will snapshot the database, fetch the newest image, and restart"
   echo "the $SERVICE service. Other containers are left alone. Clients reconnect"
   echo "on their own."
-  read -rp "Continue? [y/N] " yn
+  read -rp "Continue? [y/N] " yn || yn=""
   [[ "${yn,,}" == "y" ]] || { echo "Aborted. Nothing was changed."; exit 0; }
 fi
 

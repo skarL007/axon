@@ -133,6 +133,7 @@ export function useAudioTrackPlayer(
     duckRef.current = duckGain;
 
     return () => {
+      if (audioEl) audioEl.srcObject = null;
       source.disconnect();
       gain.disconnect();
       duckGain.disconnect();

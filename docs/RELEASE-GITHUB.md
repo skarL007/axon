@@ -131,12 +131,24 @@ node scripts/check-build-invariants.mjs --desktop-dir "$OUT_DIR" --allow-missing
 
 ## 5. Tag & Publish via GitHub CLI (`gh`)
 
+Pushing tag `v${VERSION}` immediately triggers `.github/workflows/release.yml`, which also calls `gh release create` if the release does not yet exist. To avoid a race between manual publishing and the tag-triggered workflow, create (or update) the release idempotently:
+
 ```bash
 git tag -a "v${VERSION}" -m "Axon v${VERSION}"
 git push origin main "v${VERSION}"
 
-gh release create "v${VERSION}" \
+# Create the release if `.github/workflows/release.yml` has not created it yet,
+# then upload Portable Server assets with --clobber so neither side races or fails.
+if ! gh release view "v${VERSION}" >/dev/null 2>&1; then
+  gh release create "v${VERSION}" \
+    --title "Axon v${VERSION}" \
+    --generate-notes
+fi
+
+gh release upload "v${VERSION}" \
   "$OUT_DIR/Axon-Servidor-${VERSION}.zip" \
+  "$OUT_DIR/Axon-Servidor-${VERSION}-Setup.exe" \
+  "$OUT_DIR/Axon-Servidor.exe" \
   "$OUT_DIR/Migrar-Axon-Servidor.zip" \
   "$OUT_DIR/axon-server-app-${VERSION}-${COMMIT}.tar.gz" \
   "$OUT_DIR/axon-server-scripts-${VERSION}.tar.gz" \
@@ -144,11 +156,10 @@ gh release create "v${VERSION}" \
   "$OUT_DIR/axon-portatil-codigo-fonte-${VERSION}.tar.gz" \
   "$OUT_DIR/latest-server.json" \
   "$OUT_DIR/SHA256SUMS.txt" \
-  --title "Axon v${VERSION}" \
-  --generate-notes
+  --clobber
 ```
 
-> **Automated Multiplatform Desktop Builds (`.github/workflows/release.yml`):** Pushing tag `v<VERSION>` automatically triggers GitHub Actions to build and attest Desktop packages for **Windows (x64 & ARM64 NSIS + Portable)**, **macOS (ARM64 & x64 DMG, ad-hoc signed after Electron Security Fuses)**, and **Linux (x64 & ARM64 AppImage + deb)**, upload them in atomic manifest order (`latest-portable*.yml` before `latest.yml`), generate SLSA build provenance attestations (`actions/attest-build-provenance`), and regenerate the unified `SHA256SUMS.txt` covering all release assets.
+> **Automated Multiplatform Desktop Builds (`.github/workflows/release.yml`):** Pushing tag `v<VERSION>` automatically triggers GitHub Actions to build and attest Desktop packages for **Windows (x64 & ARM64 NSIS + Portable)**, **macOS (ARM64 & x64 DMG, ad-hoc signed after Electron Security Fuses)**, and **Linux (x64 & ARM64 AppImage + deb)**, upload them in atomic manifest order (`latest-portable*.yml` before `latest.yml`), generate SLSA build provenance attestations (`actions/attest-build-provenance`), and regenerate the unified `SHA256SUMS.txt` covering all release assets. If you upload Portable Server assets after `release.yml` finishes, re-run the `SHA256SUMS.txt` rebuild (or trigger `workflow_dispatch` on `release.yml`) so the final checksum manifest covers every uploaded asset.
 
 ---
 

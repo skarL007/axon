@@ -1,7 +1,7 @@
 {
   "packages/desktop/src/activityDetector.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/desktop/src/keybindManager.ts": {
@@ -10,9 +10,6 @@
     }
   },
   "packages/desktop/src/main.ts": {
-    "@typescript-eslint/ban-ts-comment": {
-      "count": 5
-    },
     "@typescript-eslint/no-require-imports": {
       "count": 3
     },
@@ -113,11 +110,6 @@
       "count": 1
     }
   },
-  "packages/server/src/routes/federation/handlers/peerHandshake.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
-    }
-  },
   "packages/server/src/routes/federation/handlers/relay.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
@@ -210,7 +202,7 @@
   },
   "packages/server/src/ws/handler.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 3
+      "count": 2
     }
   },
   "packages/server/test/federation-e2e-call-addressing.test.ts": {
@@ -252,9 +244,6 @@
     }
   },
   "packages/web/src/components/chat/FriendsPage.test.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 8
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 2
     }
@@ -486,11 +475,6 @@
       "count": 5
     }
   },
-  "packages/web/src/hooks/useMascotAnimation.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
   "packages/web/src/hooks/useTrackStats.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 10
@@ -542,11 +526,6 @@
   "packages/web/src/stores/instanceStore.failover.test.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 2
-    }
-  },
-  "packages/web/src/stores/instanceStore.remoteCredential.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
     }
   },
   "packages/web/src/stores/socialStore.ts": {

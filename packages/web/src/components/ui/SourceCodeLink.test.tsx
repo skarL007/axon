@@ -34,4 +34,9 @@ describe('SourceCodeLink', () => {
     expect(screen.getByText('Source code (AGPL)')).toHaveClass('truncate');
     expect(screen.getByText('v1.8.7 (04dbe81a)')).toHaveClass('truncate');
   });
+
+  it('refuses to render unsafe non-HTTP sourceCodeUrl values', () => {
+    const { container } = render(<SourceCodeLink sourceCodeUrl="javascript:alert(1)" version="1.8.14" />);
+    expect(container.firstChild).toBeNull();
+  });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, type JSX } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useResourceMonitorStore, type ResourceMetricKey } from '../../stores/resourceMonitorStore';
+import { useResourceMonitorStore } from '../../stores/resourceMonitorStore';
 import { useMotionStore } from '../../stores/motionStore';
 import { useUIStore } from '../../stores/uiStore';
 import { TelemetrySparkline } from '../modals/instanceSettingsPanels/TelemetrySparkline';

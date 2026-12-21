@@ -413,6 +413,12 @@ export interface BootOptions {
    */
   publicOriginAsTransport?: boolean;
   /**
+   * Optional per-remote PUBLIC_ORIGIN overrides (e.g. a reverse-proxy tap URL
+   * sitting in front of remote[i]). When set for index i, remote[i] advertises
+   * that origin in outbound S2S callbacks (mirroring a proxied deployment).
+   */
+  remotePublicOrigins?: string[];
+  /**
    * Run the real federation background workers (outbox delivery, recovery,
    * health check) on every instance. Needed only by tests that assert a queued
    * relay actually *arrives* at the peer. Default: false. See
@@ -477,6 +483,10 @@ export async function bootHomePlusRemotes(
   const remotes: SpawnedInstance[] = [];
   for (let i = 0; i < remoteCount; i++) {
     await mkdir(`${runDir}/remote${i}-uploads`, { recursive: true });
+    const overrideOrigin = options.remotePublicOrigins?.[i];
+    const remoteExtraEnv = overrideOrigin
+      ? { ...options.extraEnv, PUBLIC_ORIGIN: overrideOrigin }
+      : options.extraEnv;
     const r = await spawnInstance({
       domain: `remote${i}.test.local`,
       dbPath: `${runDir}/remote${i}.db`,
@@ -488,7 +498,7 @@ export async function bootHomePlusRemotes(
       enableFederationWorkers,
       livekit,
       directoryEndpoint,
-      extraEnv: options.extraEnv,
+      extraEnv: remoteExtraEnv,
     });
     remotes.push(r);
   }

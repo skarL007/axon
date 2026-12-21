@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type os from 'node:os';
-import { createResourceMonitor, parseWindowsTypeperfCsv } from './resourceMonitor';
+import { createResourceMonitor, parseWindowsTypeperfCsv, resolveTypeperfPath } from './resourceMonitor';
 
 const SAMPLE_CSV = [
   '"(PDH-CSV 4.0)","\\\\PC\\GPU Engine(pid_1001_luid_0x00000000_0x0000EECC_phys_0_eng_0_engtype_3D)\\Utilization Percentage","\\\\PC\\GPU Engine(pid_2002_luid_0x00000000_0x0000EECC_phys_0_eng_0_engtype_3D)\\Utilization Percentage","\\\\PC\\GPU Engine(pid_1001_luid_0x00000000_0x0000EECC_phys_0_eng_1_engtype_3D)\\Utilization Percentage","\\\\PC\\GPU Process Memory(pid_1001_luid_0x00000000_0x0000EECC_phys_0)\\Dedicated Usage","\\\\PC\\GPU Process Memory(pid_2002_luid_0x00000000_0x0000EECC_phys_0)\\Dedicated Usage","\\\\PC\\GPU Adapter Memory(luid_0x00000000_0x0000EECC_phys_0)\\Dedicated Usage"',
@@ -13,6 +13,18 @@ function fakeCpus(idle: number, user: number): os.CpuInfo[] {
     { model: 'CPU', speed: 3600, times: { user, nice: 0, sys: 0, irq: 0, idle } },
   ];
 }
+
+describe('resolveTypeperfPath', () => {
+  it('accepts drive-qualified Windows SystemRoot and fails closed on relative, UNC, or missing values', () => {
+    expect(resolveTypeperfPath('C:\\Windows')).toBe('C:\\Windows\\System32\\typeperf.exe');
+    expect(resolveTypeperfPath('D:/Windows')).toBe('D:\\Windows\\System32\\typeperf.exe');
+    expect(resolveTypeperfPath('')).toBeNull();
+    expect(resolveTypeperfPath('Windows')).toBeNull();
+    expect(resolveTypeperfPath('\\Windows')).toBeNull();
+    expect(resolveTypeperfPath('.\\Windows')).toBeNull();
+    expect(resolveTypeperfPath('\\\\attacker\\share')).toBeNull();
+  });
+});
 
 describe('parseWindowsTypeperfCsv', () => {
   it('separates Axon PIDs from total GPU engine load and adapter dedicated VRAM', () => {

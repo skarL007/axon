@@ -160,6 +160,7 @@ function toAdminUser(row: typeof schema.users.$inferSelect): AdminUser {
     avatarColor: row.avatarColor,
     status: row.status ?? 'offline',
     isAdmin: row.isAdmin === 1,
+    isGuest: row.isGuest === 1,
     isDeleted: row.isDeleted === 1,
     homeInstance: row.homeInstance,
     createdAt: row.createdAt,
@@ -539,9 +540,12 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         return sendError(reply, 400, 'deleted_user_role_change');
       }
 
-      // Promote: block federated users
+      // Promote: block federated users and guest accounts
       if (isAdmin && target.homeInstance) {
         return sendError(reply, 403, 'federated_user_cannot_be_admin');
+      }
+      if (isAdmin && target.isGuest === 1) {
+        return sendError(reply, 403, 'guest_not_allowed');
       }
 
       // Demote: prevent removing the last admin
@@ -631,6 +635,9 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       if (target.homeInstance) {
         return sendError(reply, 400, 'federated_user_password_managed_by_home');
       }
+      if (target.isGuest === 1) {
+        return sendError(reply, 400, 'guest_not_allowed');
+      }
 
       const temporaryPassword = crypto.randomBytes(12).toString('base64url');
       const hash = await hashPassword(temporaryPassword);
@@ -718,49 +725,51 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
-  // Test-only: seed federation_peers row directly. STRICTLY gated by NODE_ENV='test'
-  // AND ENABLE_TEST_ROUTES='1'. Returns 404 in any other configuration. Used by
-  // the two-instance integration harness to wire up matching HMAC secrets between
-  // home and remote without running the multi-step approval flow.
-  app.post<{ Body: { origin: string; hmacSecret: string; status?: string; instanceName?: string } }>(
-    '/api/admin/test/seed-peer',
-    async (request, reply) => {
-      if (process.env.NODE_ENV !== 'test' || process.env.ENABLE_TEST_ROUTES !== '1') {
-        return reply.code(404).send({ error: 'Not Found', statusCode: 404 });
-      }
-      const { origin, hmacSecret, status, instanceName } = request.body;
-      if (typeof origin !== 'string' || !origin.startsWith('http')) {
-        return reply.code(400).send({ error: 'origin must be an http(s) URL', statusCode: 400 });
-      }
-      if (typeof hmacSecret !== 'string' || hmacSecret.length < 32) {
-        return reply.code(400).send({ error: 'hmacSecret must be a string ≥32 chars', statusCode: 400 });
-      }
-      const validStatuses = new Set(['active', 'pending', 'awaiting_approval', 'rejected', 'revoked', 'needs_attention', 'unreachable', 'accepted']);
-      if (status !== undefined && !validStatuses.has(status)) {
-        return reply.code(400).send({ error: `status must be one of ${[...validStatuses].join(', ')}`, statusCode: 400 });
-      }
-      const db = getDb();
-      const id = crypto.randomUUID();
-      db.insert(schema.federationPeers)
-        .values({
-          id,
-          origin,
-          instanceName: instanceName ?? null,
-          hmacSecret,
-          status: status ?? 'active',
-          consecutiveFailures: 0,
-          consecutiveAuthFailures: 0,
-          lastSyncedAt: 0,
-          nonceSupported: 1,
-          autoRotateIntervalDays: 90,
-          createdAt: Date.now(),
-        })
-        .onConflictDoUpdate({
-          target: schema.federationPeers.origin,
-          set: { hmacSecret, status: status ?? 'active', instanceName: instanceName ?? null },
-        })
-        .run();
-      return reply.code(200).send({ ok: true, id });
-    },
-  );
+  // Test-only: seed federation_peers row directly. STRICTLY registered only
+  // when NODE_ENV='test' AND ENABLE_TEST_ROUTES='1'. Used by the two-instance
+  // integration harness to wire up matching HMAC secrets between home and
+  // remote without running the multi-step approval flow.
+  if (process.env.NODE_ENV === 'test' && process.env.ENABLE_TEST_ROUTES === '1') {
+    app.post<{ Body: { origin: string; hmacSecret: string; status?: string; instanceName?: string } }>(
+      '/api/admin/test/seed-peer',
+      async (request, reply) => {
+        if (process.env.NODE_ENV !== 'test' || process.env.ENABLE_TEST_ROUTES !== '1') {
+          return reply.code(404).send({ error: 'Not Found', statusCode: 404 });
+        }
+        const { origin, hmacSecret, status, instanceName } = request.body;
+        if (typeof origin !== 'string' || !origin.startsWith('http')) {
+          return reply.code(400).send({ error: 'origin must be an http(s) URL', statusCode: 400 });
+        }
+        if (typeof hmacSecret !== 'string' || hmacSecret.length < 32) {
+          return reply.code(400).send({ error: 'hmacSecret must be a string ≥32 chars', statusCode: 400 });
+        }
+        const validStatuses = new Set(['active', 'pending', 'awaiting_approval', 'rejected', 'revoked', 'needs_attention', 'unreachable', 'accepted']);
+        if (status !== undefined && !validStatuses.has(status)) {
+          return reply.code(400).send({ error: `status must be one of ${[...validStatuses].join(', ')}`, statusCode: 400 });
+        }
+        const db = getDb();
+        const id = crypto.randomUUID();
+        db.insert(schema.federationPeers)
+          .values({
+            id,
+            origin,
+            instanceName: instanceName ?? null,
+            hmacSecret,
+            status: status ?? 'active',
+            consecutiveFailures: 0,
+            consecutiveAuthFailures: 0,
+            lastSyncedAt: 0,
+            nonceSupported: 1,
+            autoRotateIntervalDays: 90,
+            createdAt: Date.now(),
+          })
+          .onConflictDoUpdate({
+            target: schema.federationPeers.origin,
+            set: { hmacSecret, status: status ?? 'active', instanceName: instanceName ?? null },
+          })
+          .run();
+        return reply.code(200).send({ ok: true, id });
+      },
+    );
+  }
 }

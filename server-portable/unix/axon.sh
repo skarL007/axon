@@ -207,17 +207,26 @@ case "$cmd" in
     ok 'Axon desligado'
     exit 0 ;;
   zerar)
+    if [[ -z "${RAIZ:-}" || "$RAIZ" != /* || -L "$RAIZ" ]]; then
+      falha "AXON_RAIZ invalido ou inseguro para zerar: '${RAIZ:-}'"
+    fi
+    raiz_real="$(if [[ -d "$RAIZ" ]]; then cd "$RAIZ" 2>/dev/null && pwd -P; else printf '%s' "${RAIZ%/}"; fi)"
+    home_real="$(cd "$HOME" 2>/dev/null && pwd -P || printf '%s' "${HOME%/}")"
+    case "$raiz_real" in
+      ""|"/"|"."|".."|"$home_real"|"/home"|"/Users"|"/root"|"/tmp"|"/var"|"/etc"|"/usr"|"/opt")
+        falha "AXON_RAIZ invalido ou inseguro para zerar: '$RAIZ'" ;;
+    esac
     cor 33 'Isto APAGA tudo do Axon: contas, mensagens, arquivos enviados e senhas.'
-    read -r -p 'Digite ZERAR para confirmar: ' r
+    read -r -p 'Digite ZERAR para confirmar: ' r || r=""
     [[ "$r" == ZERAR ]] || { echo 'Cancelado.'; exit 0; }
     do_projeto "rm -f" ps
     "${DOCKER[@]}" rm -f "$CONTROLE" >/dev/null 2>&1 || true
     do_projeto rm volume
     # Os arquivos de ~/.axon-servidor foram criados pelo container (root no Linux).
-    if [[ -d "$RAIZ" ]]; then
+    if [[ -d "$RAIZ" && ! -L "$RAIZ" ]]; then
       img="$("${DOCKER[@]}" images -q 'axon-portatil-controle' | head -1)"
       [[ -n "$img" ]] && "${DOCKER[@]}" run --rm -v "$RAIZ:/x" "$img" sh -c 'rm -rf /x/* /x/.[!.]*' >/dev/null 2>&1 || true
-      rm -rf "$RAIZ" 2>/dev/null || true
+      rm -rf -- "$RAIZ" 2>/dev/null || true
     fi
     rm -f "$PKG/ACESSOS.txt"
     ok 'Axon zerado. Rode o Axon de novo para comecar do zero.'
@@ -239,6 +248,23 @@ case "$cmd" in
 esac
 
 # ---- atalhos -------------------------------------------------------------------
+desktop_escape_val() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  printf '%s' "$s"
+}
+desktop_escape_exec() {
+  local s="$1"
+  # FreeDesktop Desktop Entry Spec: dentro de aspas em Exec=, escapar \, ", `, $ e %
+  # (camada 1 string value + camada 2 Exec quoting).
+  s="${s//\\/\\\\\\\\}"
+  s="${s//\"/\\\\\"}"
+  s="${s//\`/\\\\\`}"
+  s="${s//\$/\\\\\$}"
+  s="${s//%/%%}"
+  printf '%s' "$s"
+}
+
 cria_atalhos() {
   chmod +x "$PKG/axon.sh" "$PKG"/*.command 2>/dev/null || true
   if [[ "$SO" == Darwin ]]; then
@@ -249,21 +275,28 @@ cria_atalhos() {
     done
     return
   fi
-  local apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications" mesa
+  if [[ "$PKG" == *$'\n'* || "$PKG" == *$'\r'* ]]; then
+    aviso 'Caminho da pasta contem quebra de linha; pulando criacao de atalhos .desktop.'
+    return
+  fi
+  local apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications" mesa pkg_exec pkg_icon exec_arg
   mesa="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
   mkdir -p "$apps"
+  pkg_exec="$(desktop_escape_exec "$PKG/axon.sh")"
+  pkg_icon="$(desktop_escape_val "$PKG/axon.png")"
   local -a nomes=("Axon Servidor" "Axon - Painel Admin" "Desligar Axon Servidor")
   local -a args=("" "painel" "desligar")
   local -a ids=("axon-servidor" "axon-painel-admin" "axon-desligar")
   local i
   for i in 0 1 2; do
+    exec_arg="${args[$i]:+ ${args[$i]}}"
     cat > "$apps/${ids[$i]}.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=${nomes[$i]}
 Comment=Axon: seu proprio servidor de chat, voz e video
-Exec=bash "$PKG/axon.sh" ${args[$i]}
-Icon=$PKG/axon.png
+Exec=bash "$pkg_exec"$exec_arg
+Icon=$pkg_icon
 Terminal=true
 Categories=Network;Chat;
 EOF
@@ -364,7 +397,12 @@ fi
 
 # ---- liga ------------------------------------------------------------------------------
 passo 'Subindo o Axon'
-saida="$(mktemp)"
+saida=""
+limpa_saida() { rm -f "${saida:-}"; }
+trap limpa_saida EXIT
+trap 'limpa_saida; exit 130' INT
+trap 'limpa_saida; exit 143' TERM
+saida="$(umask 077 && mktemp)"
 set +e
 "${DOCKER[@]}" exec "$CONTROLE" bash "$PKG/scripts/servidor/axon-start.sh" "$PKG" 2>&1 | tee "$saida" | grep -v '^\(PAINEL\|LINK_ERRO\|ETAPA\)='
 codigo=${PIPESTATUS[0]}
@@ -373,6 +411,7 @@ SITE="$(grep '^SITE=' "$saida" | tail -1 | cut -d= -f2- || true)"
 PAINEL="$(grep '^PAINEL=' "$saida" | tail -1 | cut -d= -f2- || true)"
 LINK_ERRO="$(grep '^LINK_ERRO=' "$saida" | tail -1 | cut -d= -f2- || true)"
 rm -f "$saida"
+saida=""
 [[ $codigo == 0 ]] || falha 'o servidor nao subiu (mensagens acima).'
 
 echo

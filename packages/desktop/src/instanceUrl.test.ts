@@ -38,9 +38,16 @@ describe('instance URL', () => {
     expect(loadInstanceUrl()).toBe('https://example.org');
   });
 
-  it('strictly validates http/https schemes and rejects dangerous or credentialed URLs', () => {
+  it('strictly validates https (and loopback http only) and rejects remote plaintext http, dangerous, or credentialed URLs', () => {
     expect(validateInstanceUrl('https://chat.axon.example/')).toBe('https://chat.axon.example');
     expect(validateInstanceUrl('http://127.0.0.1:8130')).toBe('http://127.0.0.1:8130');
+    expect(validateInstanceUrl('http://localhost:3005/')).toBe('http://localhost:3005');
+    expect(validateInstanceUrl('http://[::1]:8130')).toBe('http://[::1]:8130');
+    // Remote plaintext http:// must be rejected
+    expect(validateInstanceUrl('http://chat.axon.example')).toBeNull();
+    expect(validateInstanceUrl('http://192.168.1.50:8080')).toBeNull();
+    expect(validateInstanceUrl('http://10.0.0.1')).toBeNull();
+    expect(() => saveInstanceUrl('http://chat.axon.example')).toThrow();
     expect(validateInstanceUrl('file:///etc/passwd')).toBeNull();
     expect(validateInstanceUrl('javascript:alert(1)')).toBeNull();
     expect(validateInstanceUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
@@ -49,8 +56,12 @@ describe('instance URL', () => {
     expect(() => saveInstanceUrl('file:///C:/Windows/win.ini')).toThrow();
   });
 
-  it('drops a tampered on-disk URL with a disallowed scheme', () => {
+  it('drops a tampered on-disk URL with a disallowed scheme or remote plaintext http', () => {
     fs.writeFileSync(getInstanceUrlPath(), JSON.stringify({ url: 'file:///C:/evil.html' }));
+    expect(loadInstanceUrl()).toBe(DEFAULT_INSTANCE_URL);
+    expect(fs.existsSync(getInstanceUrlPath())).toBe(false);
+
+    fs.writeFileSync(getInstanceUrlPath(), JSON.stringify({ url: 'http://insecure.example.com' }));
     expect(loadInstanceUrl()).toBe(DEFAULT_INSTANCE_URL);
     expect(fs.existsSync(getInstanceUrlPath())).toBe(false);
   });

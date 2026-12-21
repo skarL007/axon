@@ -193,8 +193,26 @@ export function selectMyChosenStatus(state: Pick<AuthState, 'user' | 'trueHomeSt
   return myChosenStatus(state.user, state.trueHomeStatus);
 }
 
+function safeReadStorage(key: string): string | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeWriteStorage(key: string, value: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage unavailable (private window / blocked storage / quota)
+  }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
-  token: localStorage.getItem('backspace_token'),
+  token: safeReadStorage('backspace_token'),
   user: null,
   trueHomeStatus: null,
   isLoading: false,
@@ -207,7 +225,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       previousUserId,
       nextUserId: user.id,
     });
-    localStorage.setItem('backspace_token', token);
+    safeWriteStorage('backspace_token', token);
     set({ token, user, trueHomeStatus: lastTrueHomeStatus(user), isLoading: false });
     useInstanceStore.getState().autoConnectAll().catch(() => {});
   },
@@ -288,7 +306,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const response = await api.users.changePassword({ currentPassword, newPassword });
 
     // Update token in state and localStorage
-    localStorage.setItem('backspace_token', response.token);
+    safeWriteStorage('backspace_token', response.token);
     set({ token: response.token });
   },
 
